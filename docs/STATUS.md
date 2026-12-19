@@ -22,8 +22,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-2's PR. Choose its Done policy: `verified` (as written) or `owner` (only you mark tasks Done).
-2. Vikunja steps for a new project (MON-3, from the starter pack's queue recipe), **not yet confirmed:** subscribe to the Moneyverse project (⋯ → Subscribe); for email, Settings → General → "Send me reminders for tasks via email"; MON-38's 9:00 reminder on 2026-12-20, a task the bot created, is the test.
+1. Review and merge MON-2's PR (#18). Done policy `verified` (owner, 2026-12-19).
+2. MON-3 (Vikunja setup): subscribed to the Moneyverse project (owner, 2026-12-19). Still to confirm: MON-38's reminder on 2026-12-20 at 9:00, on a task the bot created, reaches you (in the app, and by email if Settings → General → "Send me reminders for tasks via email" is on).
 3. MON-38: on 2026-12-20, check the first scheduled backup ran (`journalctl -u moneyverse-backup -n 5 --no-pager` on the Pi). The timer is on (owner, 2026-12-19).
 4. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 5. MON-4: accept or decline the Subfloor UI offer before the redesign. MON-18: the redesign decisions.
