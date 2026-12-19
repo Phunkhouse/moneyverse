@@ -25,6 +25,30 @@ function setting(name: string): string {
   return value
 }
 
+/** A web address setting. The error names the setting, never its value (2026-12-19: a CLI message
+ * written into the settings file only showed as "Invalid URL"). */
+function urlSetting(name: string): string {
+  const value = setting(name)
+  let protocol = ''
+  try {
+    protocol = new URL(value).protocol
+  } catch {
+    // reported below
+  }
+  if (protocol !== 'https:' && protocol !== 'http:')
+    throw new Error(`${name} is not a web address; check the settings file`)
+  return value
+}
+
+function accountIdSetting(name: string): string {
+  const value = setting(name)
+  if (!/^[0-9a-f]{32}$/.test(value))
+    throw new Error(
+      `${name} must be the 32-character account ID, without https:// or the domain`,
+    )
+  return value
+}
+
 const healthcheck = process.env.HEALTHCHECK_URL
 async function ping(suffix: '/start' | '' | '/fail', body?: string) {
   if (!healthcheck) return
@@ -52,14 +76,14 @@ try {
   const bucket = toDir
     ? folderBucket(toDir)
     : r2Bucket({
-        accountId: setting('R2_ACCOUNT_ID'),
+        accountId: accountIdSetting('R2_ACCOUNT_ID'),
         accessKeyId: setting('R2_ACCESS_KEY_ID'),
         secretAccessKey: setting('R2_SECRET_ACCESS_KEY'),
         bucket: process.env.R2_BUCKET || 'moneyverse-backups',
         fetch,
       })
   const { key, bytes } = await runBackup({
-    databaseUrl: setting('TURSO_DATABASE_URL'),
+    databaseUrl: urlSetting('TURSO_DATABASE_URL'),
     token: setting('TURSO_READ_TOKEN'),
     publicKey: await readFile(setting('BACKUP_PUBLIC_KEY_FILE'), 'utf8'),
     bucket,
