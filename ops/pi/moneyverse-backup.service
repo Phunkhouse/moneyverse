@@ -9,7 +9,8 @@ After=network-online.target time-sync.target
 Type=oneshot
 # Settings and secrets: root-owned, mode 600, read by systemd before the service starts.
 EnvironmentFile=/etc/moneyverse-backup/env
-ExecStart=/usr/bin/node /opt/moneyverse/scripts/backup-run.ts
+# env finds Node in /usr/local/bin or /usr/bin (systemd's default PATH); it must not be under /home.
+ExecStart=/usr/bin/env node /opt/moneyverse/scripts/backup-run.ts
 TimeoutStartSec=10min
 
 # Runs as a throwaway user with no home, a read-only system and no way to gain privileges.

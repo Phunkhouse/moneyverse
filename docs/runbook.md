@@ -103,8 +103,9 @@ pnpm db:backup
 3. `wrangler r2 bucket lifecycle add moneyverse-backups expire-30-days --expire-days 30`, then `wrangler r2 bucket lifecycle list moneyverse-backups` shows the rule.
 4. `pnpm backup:keygen`. It writes the private key to `~/Documents/moneyverse-backups/backup-private-key.jwk`. **Copy that file's contents into your password manager now**; without it no cloud backup can be opened.
 5. Cloudflare dashboard → R2 → Manage API tokens → Create API token: permission **Object Read & Write**, applied to the bucket `moneyverse-backups` only. Keep the page open: it shows the Access Key ID and the Secret Access Key once, and your account ID. (R2 has no write-only permission, so the Pi's key could also read or delete backups; it can never decrypt them.)
-6. On the Pi (64-bit Raspberry Pi OS, any Pi 3, 4 or 5), install Node 26 from NodeSource so it is `/usr/bin/node` (**unverified** on the Pi):
-   - `curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -` then `sudo apt-get install -y nodejs`, and `node --version` prints `v26…`.
+6. On the Pi (64-bit Raspberry Pi OS, any Pi 3, 4 or 5), Node 26 must be in `/usr/local/bin` or `/usr/bin`, not under a home folder (the service cannot see `/home`):
+   - `command -v node` and `readlink -f "$(command -v node)"` show where it is, and `node --version` prints `v26…`. The owner's Pi already has it in `/usr/local/bin` (2026-12-19).
+   - Otherwise install it from NodeSource: `curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -` then `sudo apt-get install -y nodejs` (**unverified** on the Pi).
    - Keep the Pi updated (`sudo apt-get install unattended-upgrades`) and reachable only over SSH with a key.
 7. Copy the code to the Pi (also after any change to these files): `COPYFILE_DISABLE=1 tar -cf - package.json scripts/backup-run.ts src/server/backup/envelope.ts src/server/backup/r2.ts src/server/backup/run.ts | ssh <pi> 'sudo mkdir -p /opt/moneyverse && sudo tar -xf - -C /opt/moneyverse --no-same-owner'`
 8. The public key and the settings. The first two commands send their values straight from the Mac to the Pi, so nothing is shown:
