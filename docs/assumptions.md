@@ -13,7 +13,7 @@ When an entry changes, update the rules and tests that depend on it in the same 
 | C-03 | Database: Turso (libSQL) with Drizzle; a plain SQLite file when self-hosted (D-4) | Owner, 2026-11-26 (discovery brief SRC-3) | ADR 0001, schema |
 | C-04 | Free to run (C-1); on a subdomain now (C-2); installable web app, no native app (C-3); mobile first, desktop too (C-4); not public, no open sign-up (C-5) | Owner, 2026-11-26 (discovery brief SRC-1) | Hosting, sign-in, layout |
 | C-05 | The MVP scope, must requirements and AC-1 to AC-16 (D-1 to D-3); build without trying existing trackers first (D-5) | Owner, 2026-11-26 (discovery brief SRC-4) | `docs/SPEC.md` |
-| C-06 | Setup: starter pack MVP profile, Standard CI, public repository, Claude PR review, small custom UI kit like Systerna's; backlog in `docs/BACKLOG.md`; the owner merges | Owner, 2026-11-26, in the setup session | `AGENTS.md`, ADR 0002 |
+| C-06 | Setup: starter pack MVP profile, Standard CI, public repository, Claude PR review, small custom UI kit like Systerna's; backlog in `docs/BACKLOG.md`, moved to the Vikunja queue (`MON`) by the owner on 2026-12-16; the owner merges | Owner, 2026-11-26, in the setup session; 2026-12-16 for the queue | `AGENTS.md`, ADR 0002 |
 | C-07 | ČNB publishes free daily CZK rates for EUR and USD that a server can fetch (was O-12) | ČNB API documentation `https://api.cnb.cz/cnbapi/api-docs`, read and called 2026-11-27: `/exrates/daily` and `/exrates/daily-year`; a weekend returns the previous list with its `validFor` | `src/server/money/rates.ts`, AC-15, ADR 0005 |
 
 ## Open

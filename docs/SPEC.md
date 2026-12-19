@@ -32,7 +32,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-24 | Installable on a phone home screen; layout for phone and desktop |
 | R-25 | Czech interface, with Czech number, date and currency formats |
 
-**Next, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), history import (R-19), trends (R-13), search (R-6), offline entry (R-5), snapshot reminder (R-9), several users (R-20), self-hosting (R-21). See [BACKLOG.md](BACKLOG.md).
+**Next, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), history import (R-19), trends (R-13), search (R-6), offline entry (R-5), snapshot reminder (R-9), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
 
 **Out of scope (non-goals):** bank connections (R-22); trading, prices or holdings per security (A-4); public sign-up (C-5); native apps (C-3).
 

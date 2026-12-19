@@ -14,7 +14,7 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 1. **iPhone (Safari):** open https://money.david-krapka.eu, Share → Add to Home Screen. The icon is the Glass trio on a light tile; the name is "moneyverse".
 2. **Android (Chrome):** menu → Install app (or Add to Home screen).
 3. Open it from the home screen: it starts without the browser bar, on Přehled, signed in.
-4. Launch screen: with the phone in dark mode it is light (#f3f1fb); a manifest cannot follow the system theme. Note whether that bothers you (BACKLOG item from the PR #4 review).
+4. Launch screen: with the phone in dark mode it is light (#f3f1fb); a manifest cannot follow the system theme. Note whether that bothers you (from the PR #4 review; MON-6, and MON-21 changes these colours with the new logo).
 5. On a computer at about 1280 px: the sidebar is on the left with "Přidat transakci"; nothing overlaps or scrolls sideways.
 
 ## AC-1 Quick add in 3 taps (R-1)
