@@ -103,7 +103,7 @@ pnpm db:backup
 3. `wrangler r2 bucket create moneyverse-backups`
 4. `wrangler r2 bucket lifecycle add moneyverse-backups expire-30-days --expire-days 30`, then `wrangler r2 bucket lifecycle list moneyverse-backups` shows the rule.
 5. In the repository root: `pnpm backup:keygen`. It writes the private key to `~/Documents/moneyverse-backups/backup-private-key.jwk`. **Copy that file's contents into your password manager now**; without it no cloud backup can be opened.
-6. Secrets (each command asks for the value; paste it, nothing is echoed):
+6. Secrets. Each command pipes its value straight into Wrangler, so nothing is pasted or shown. If Wrangler says the Worker does not exist yet, run step 7 first, then these. `wrangler secret list` then shows the three names, without values.
    - `turso db show moneyverse --http-url | wrangler secret put TURSO_DATABASE_URL`
    - `turso db tokens create moneyverse --read-only | wrangler secret put TURSO_READ_TOKEN` (read-only; it cannot change the database)
    - `wrangler secret put BACKUP_PUBLIC_KEY < ~/Documents/moneyverse-backups/backup-public-key.jwk`
