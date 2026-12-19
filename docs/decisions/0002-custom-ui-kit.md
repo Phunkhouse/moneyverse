@@ -1,7 +1,7 @@
 # 0002. Custom UI kit with SCSS Modules
 
 Date: 2026-11-26  
-Status: accepted
+Status: accepted; the line on headless libraries is superseded for Subfloor by [0007](0007-subfloor-ui-foundation.md)
 
 ## Context
 

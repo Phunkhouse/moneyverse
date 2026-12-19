@@ -7,8 +7,9 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | Record | Status |
 | --- | --- |
 | [0001 Application stack](0001-application-stack.md) | accepted |
-| [0002 Custom UI kit with SCSS Modules](0002-custom-ui-kit.md) | accepted |
+| [0002 Custom UI kit with SCSS Modules](0002-custom-ui-kit.md) | accepted, partly superseded by 0007 |
 | [0003 Money and currencies](0003-money-and-currencies.md) | accepted |
 | [0004 Invite-only passkey sign-in](0004-invite-only-passkey-sign-in.md) | accepted |
 | [0005 Ledger data model and exchange rates](0005-ledger-data-model.md) | accepted |
 | [0006 Daily encrypted backups to Cloudflare R2](0006-cloud-backups.md) | accepted |
+| [0007 Subfloor as the UI kit's foundation](0007-subfloor-ui-foundation.md) | accepted |
