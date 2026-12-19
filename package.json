@@ -32,6 +32,8 @@
   "dependencies": {
     "@better-auth/passkey": "^1.7.28",
     "@libsql/client": "^0.18.0",
+    "@subfloor/core": "0.30.1",
+    "@subfloor/react": "0.30.1",
     "better-auth": "^1.7.28",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
