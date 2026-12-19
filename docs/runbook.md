@@ -94,21 +94,28 @@ pnpm db:backup
 - **When:** weekly while the app is in use, and before every `pnpm db:migrate:prod`.
 - **Where:** keep the folder on the Mac's encrypted disk (FileVault on), and a second copy somewhere off the Mac that is encrypted, such as an encrypted disk image on an external drive or in your own cloud storage. Keep at least the last 4 weekly files. (Proposal; the owner chooses the second place.)
 
-**Cloud backups** ([ADR 0006](decisions/0006-cloud-backups.md)): a Cloudflare Worker backs up production every day at 02:30 UTC to the private R2 bucket `moneyverse-backups`, encrypted with your public key; R2 deletes them after 30 days. The manual `pnpm db:backup` above stays as a fallback.
+**Cloud backups** ([ADR 0006](decisions/0006-cloud-backups.md)): the owner's Raspberry Pi backs up production every day at 02:30 UTC to the private R2 bucket `moneyverse-backups`, encrypted with your public key; R2 deletes them after 30 days. A systemd timer runs `scripts/backup-run.ts`, which needs only Node. The manual `pnpm db:backup` above stays as a fallback.
 
-*Setup, once* (commands with `pnpm dlx wrangler@4.162.0`, shortened to `wrangler` below; run from `workers/backup/` unless noted):
+*Setup, once.* Steps 1–5 on the Mac, in the repository root (`wrangler` is the global install, 4.162.0). Replace `<pi>` with the Pi's SSH name.
 
 1. Cloudflare dashboard: open R2 and enable it (it may ask for a payment method even for the free tier).
-2. `wrangler login`
-3. `wrangler r2 bucket create moneyverse-backups`
-4. `wrangler r2 bucket lifecycle add moneyverse-backups expire-30-days --expire-days 30`, then `wrangler r2 bucket lifecycle list moneyverse-backups` shows the rule.
-5. In the repository root: `pnpm backup:keygen`. It writes the private key to `~/Documents/moneyverse-backups/backup-private-key.jwk`. **Copy that file's contents into your password manager now**; without it no cloud backup can be opened.
-6. Secrets. Each command pipes its value straight into Wrangler, so nothing is pasted or shown. If Wrangler says the Worker does not exist yet, run step 7 first, then these. `wrangler secret list` then shows the three names, without values.
-   - `turso db show moneyverse --http-url | wrangler secret put TURSO_DATABASE_URL`
-   - `turso db tokens create moneyverse --read-only | wrangler secret put TURSO_READ_TOKEN` (read-only; it cannot change the database)
-   - `wrangler secret put BACKUP_PUBLIC_KEY < ~/Documents/moneyverse-backups/backup-public-key.jwk`
-7. `wrangler deploy`
-8. After the first 02:30 UTC run: Cloudflare dashboard → Workers → moneyverse-backup → Logs (or Cron Events) shows "Stored moneyverse-….sql.enc". Then check it as below.
+2. `wrangler login`, then `wrangler r2 bucket create moneyverse-backups`.
+3. `wrangler r2 bucket lifecycle add moneyverse-backups expire-30-days --expire-days 30`, then `wrangler r2 bucket lifecycle list moneyverse-backups` shows the rule.
+4. `pnpm backup:keygen`. It writes the private key to `~/Documents/moneyverse-backups/backup-private-key.jwk`. **Copy that file's contents into your password manager now**; without it no cloud backup can be opened.
+5. Cloudflare dashboard → R2 → Manage API tokens → Create API token: permission **Object Read & Write**, applied to the bucket `moneyverse-backups` only. Keep the page open: it shows the Access Key ID and the Secret Access Key once, and your account ID. (R2 has no write-only permission, so the Pi's key could also read or delete backups; it can never decrypt them.)
+6. On the Pi (64-bit Raspberry Pi OS, any Pi 3, 4 or 5), install Node 26 from NodeSource so it is `/usr/bin/node` (**unverified** on the Pi):
+   - `curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -` then `sudo apt-get install -y nodejs`, and `node --version` prints `v26…`.
+   - Keep the Pi updated (`sudo apt-get install unattended-upgrades`) and reachable only over SSH with a key.
+7. Copy the code to the Pi (also after any change to these files): `COPYFILE_DISABLE=1 tar -cf - package.json scripts/backup-run.ts src/server/backup/envelope.ts src/server/backup/r2.ts src/server/backup/run.ts | ssh <pi> 'sudo mkdir -p /opt/moneyverse && sudo tar -xf - -C /opt/moneyverse --no-same-owner'`
+8. The public key and the settings. The first two commands send their values straight from the Mac to the Pi, so nothing is shown:
+   - `ssh <pi> 'sudo install -d -m 755 /etc/moneyverse-backup && sudo sh -c "cat > /etc/moneyverse-backup/backup-public-key.jwk"' < ~/Documents/moneyverse-backups/backup-public-key.jwk` (the public key, readable by the service)
+   - `{ printf 'TURSO_DATABASE_URL=%s\n' "$(turso db show moneyverse --http-url)"; printf 'TURSO_READ_TOKEN=%s\n' "$(turso db tokens create moneyverse --read-only)"; echo 'BACKUP_PUBLIC_KEY_FILE=/etc/moneyverse-backup/backup-public-key.jwk'; } | ssh <pi> 'sudo sh -c "umask 077; cat > /etc/moneyverse-backup/env"'` (the token is read-only; it cannot change the database)
+   - `ssh -t <pi> sudo nano /etc/moneyverse-backup/env` and add the R2 values from step 5, one per line: `R2_ACCOUNT_ID=…`, `R2_ACCESS_KEY_ID=…`, `R2_SECRET_ACCESS_KEY=…`. `ls -l /etc/moneyverse-backup` must show `env` as `-rw-------  root`.
+9. Optional alert: create a free check at healthchecks.io (schedule cron `30 2 * * *`, time zone UTC, grace 1 hour, email to you) and add its ping URL as `HEALTHCHECK_URL=…` to the same file. Without it, a failed or missed run is only in the Pi's journal.
+10. Install the timer: `COPYFILE_DISABLE=1 tar -cf - -C ops/pi moneyverse-backup.service moneyverse-backup.timer | ssh <pi> 'sudo tar -xf - -C /etc/systemd/system --no-same-owner && sudo systemctl daemon-reload && sudo systemctl enable --now moneyverse-backup.timer'`
+11. First run now, instead of waiting for 02:30: `ssh <pi> 'sudo systemctl start moneyverse-backup.service; journalctl -u moneyverse-backup -n 20 --no-pager'` must end with `Stored R2 moneyverse-….sql.enc`. Then check that file as below. `ssh <pi> systemctl list-timers moneyverse-backup.timer` shows the next run.
+
+A run missed while the Pi was off starts when it is back (`Persistent=true`). A failure exits non-zero, shows in `journalctl -u moneyverse-backup` and, with step 9, emails you.
 
 *Check or restore a cloud backup:*
 

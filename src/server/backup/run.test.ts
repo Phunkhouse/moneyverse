@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  decryptBackup,
-  generateBackupKeys,
-} from '../../../src/server/backup/envelope.ts'
-import { runBackup, type BucketLike } from './backup.ts'
+import { decryptBackup, generateBackupKeys } from './envelope.ts'
+import { runBackup, type BucketLike } from './run.ts'
 
 // Invented data only.
 const keys = await generateBackupKeys()

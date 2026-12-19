@@ -1,0 +1,13 @@
+# Starts moneyverse-backup.service daily at 02:30 UTC (03:30 or 04:30 in Prague).
+# Install as /etc/systemd/system/moneyverse-backup.timer, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now moneyverse-backup.timer
+[Unit]
+Description=Daily Moneyverse backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+# A run missed while the Pi was off or without power starts as soon as it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

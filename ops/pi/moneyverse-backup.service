@@ -1,0 +1,29 @@
+# The daily Moneyverse cloud backup (ADR 0006, docs/runbook.md "Cloud backups").
+# Install as /etc/systemd/system/moneyverse-backup.service; started by moneyverse-backup.timer.
+[Unit]
+Description=Moneyverse encrypted backup to R2
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+# Settings and secrets: root-owned, mode 600, read by systemd before the service starts.
+EnvironmentFile=/etc/moneyverse-backup/env
+ExecStart=/usr/bin/node /opt/moneyverse/scripts/backup-run.ts
+TimeoutStartSec=10min
+
+# Runs as a throwaway user with no home, a read-only system and no way to gain privileges.
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+UMask=0077

@@ -58,7 +58,7 @@ Node 26 (`.nvmrc`, `engines`) and pnpm (pinned in `packageManager`); run `nvm us
 - `pnpm db:restore-drill <file.sql>`: restores a backup into a temporary Turso database through the shell, compares every table's rows with the file, and destroys it. Owner only.
 - `pnpm backup:keygen`: creates the cloud backup key pair (private key under `~/Documents/moneyverse-backups`, never overwritten). Owner only, once.
 - `pnpm backup:decrypt <file.sql.enc> [--key <jwk>]`: decrypts a cloud backup, strips sessions and runs the local restore check.
-- `workers/backup/`: the daily backup Worker (ADR 0006); tests run with `pnpm test`; the owner deploys it with `pnpm dlx wrangler@4.162.0 deploy` (runbook "Cloud backups"), never CI.
+- `node scripts/backup-run.ts [--to-dir <dir>]`: the daily cloud backup (ADR 0006), run on the owner's Raspberry Pi by `ops/pi/moneyverse-backup.timer`; it needs only Node and the files listed in the runbook ("Cloud backups"), which the owner copies over. `--to-dir` writes the encrypted file locally instead of to R2. Owner only against production.
 - `pnpm rates:backfill --year <YYYY>`: loads whole years of ČNB rates into `DATABASE_URL` (repeatable).
 - **Production is owner-run only.** Never run `db:migrate:prod`, `db:backup`, `db:restore-drill`, `invite:create` or `rates:backfill` against production, and never ask for, read or print production values; give the owner the command from `docs/runbook.md` instead.
 

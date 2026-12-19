@@ -1,8 +1,8 @@
-// Encryption for cloud backups (ADR 0006). The backup Worker holds only the public key, so it can
+// Encryption for cloud backups (ADR 0006). The backup machine holds only the public key, so it can
 // encrypt but never read a backup; the owner keeps the private key offline.
 //
 // File format: "MVB1" | key length (2 bytes, big endian) | RSA-OAEP-wrapped AES key | IV (12) |
-// AES-256-GCM ciphertext with its tag. WebCrypto only, so the same code runs in the Worker and Node.
+// AES-256-GCM ciphertext with its tag. WebCrypto only, with no dependencies.
 
 const MAGIC = new TextEncoder().encode('MVB1')
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' } as const

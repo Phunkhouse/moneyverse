@@ -4,7 +4,7 @@
 //
 // Writes the PRIVATE key to ~/Documents/moneyverse-backups/backup-private-key.jwk (readable by
 // you only) and refuses to overwrite one. Store a copy in your password manager: without it no
-// cloud backup can be opened. Prints the PUBLIC key, which goes to the Worker as a secret.
+// cloud backup can be opened. Prints the PUBLIC key, which goes to the Raspberry Pi (ADR 0006).
 import { access, mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -32,5 +32,5 @@ console.log(
   `Private key: ${privateFile} — copy it into your password manager now.`,
 )
 console.log(
-  `Public key:  ${publicFile} — give it to the Worker (runbook, "Cloud backups").`,
+  `Public key:  ${publicFile} — copy it to the Pi (runbook, "Cloud backups").`,
 )

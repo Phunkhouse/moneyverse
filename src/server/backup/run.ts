@@ -1,9 +1,9 @@
 // The daily cloud backup (ADR 0006): fetch the production dump from Turso, check it looks
-// complete, encrypt it with the owner's public key, store it in R2. Kept small on purpose: a
-// Workers Free cron run has 10 ms of CPU, and waiting on the network does not count.
-import { encryptBackup } from '../../../src/server/backup/envelope.ts'
+// complete, encrypt it with the owner's public key, store it in R2. Runs on the Raspberry Pi
+// (scripts/backup-run.ts); it imports only envelope.ts, so the Pi needs no packages.
+import { encryptBackup } from './envelope.ts'
 
-/** The slice of R2's bucket API the backup uses. */
+/** Where an encrypted backup goes: R2 (r2.ts) or, for a trial run, a local folder. */
 export type BucketLike = {
   put(
     key: string,
