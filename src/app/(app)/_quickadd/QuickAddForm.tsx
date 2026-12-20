@@ -199,9 +199,9 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
       const target = event.target as HTMLElement
       const inField = target.matches('input, textarea, select')
       if (event.key === 'Enter') {
-        // Enter on a chip just tapped still saves (prototype); other buttons keep their own Enter.
+        // Enter on a chip just tapped (a radio) still saves (prototype); buttons keep their own Enter.
         if (
-          target.matches('button:not([aria-pressed])') ||
+          target.matches('button') ||
           target.dataset.newCategory !== undefined
         )
           return

@@ -27,8 +27,6 @@ export const cs = {
     system: 'Podle systému',
     light: 'Světlý',
     dark: 'Tmavý',
-    toLight: 'Přepnout na světlý vzhled',
-    toDark: 'Přepnout na tmavý vzhled',
   },
   // Subfloor's DateField (its own words, in Czech).
   dateField: {

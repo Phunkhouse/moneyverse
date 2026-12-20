@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
+import { ThemeMenu } from '@/ui/kit/ThemeMenu.tsx'
 import styles from './Screen.module.scss'
-import { ThemeToggle } from './ThemeToggle.tsx'
 
 type Props = {
   title: string
   subtitle?: ReactNode
-  /** Extra top bar buttons, shown before the theme toggle. */
+  /** Extra top bar buttons, shown before the theme menu. */
   actions?: ReactNode
   children: ReactNode
 }
@@ -21,7 +21,7 @@ export function Screen({ title, subtitle, actions, children }: Props) {
         </div>
         <div className={styles.actions}>
           {actions}
-          <ThemeToggle />
+          <ThemeMenu />
         </div>
       </header>
       <main className={styles.body}>{children}</main>

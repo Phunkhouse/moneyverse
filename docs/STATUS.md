@@ -6,7 +6,7 @@ Updated: 2026-12-20 by Claude Code
 
 ## Goal
 
-The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit moves onto Subfloor first ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-49), then the redesign, which starts with MON-18 (owner decisions).
+The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit moves onto Subfloor first ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-51), then the redesign, which starts with MON-18 (owner decisions).
 
 ## State
 
@@ -24,18 +24,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Button on Subfloor** (MON-45, PR #27, owner checked on a phone): `Button`, `IconButton` and a new kit `ButtonLink` wrap Subfloor's; primary buttons are solid brand violet (owner, 2026-12-20); every button is 44 px tall. The theme toggle keeps its old look until MON-49; the final audit is MON-51.
 - **Banner and EmptyState on Subfloor** (MON-46, PR #28, owner checked on a phone): tones use Subfloor's words; a new kit `Note` takes the "nothing yet" lines and the charts' footnotes.
 - **Tag on Subfloor** (MON-47, PRs #29 and #30, owner checked on a phone): the kit's `Pill` is now `Tag`; the net worth card's change badge is a `Tag` with a dark tint (5.4:1 on the light gradient).
-- In review (MON-48, branch `feat/subfloor-chips`): the kit's `Chip` is gone. A choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"` (quick add's accounts, category and date; month values' month; the charts' balance account); "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`. Chips are 44 px, the chosen one brand violet with a tick.
+- **Chips on Subfloor** (MON-48, PR #31, owner checked on a phone): a choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"`; "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`, and save waits while it is cleared.
+- In review (MON-49, branch `feat/subfloor-theme`): the theme choice is Subfloor's. The top bar's button is its `ThemeMenu` (Podle systému, Světlý, Tmavý) in the kit's round look; Přehled's Vzhled row is a `Segmented` on `setThemeChoice`; the root layout runs its `themeScript`. The storage key stays `mv-theme`, so saved choices hold. No theme storage or early script of our own is left, and AGENTS.md's list of old UI is empty, so its line is gone.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-48's PR and confirm the listed changes of look on a phone.
+1. Review MON-49's PR and confirm the listed changes on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-49 to MON-51, in the order the owner sets.
+**Then:** the remaining Subfloor moves, one PR each, MON-50 and MON-51, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -50,8 +51,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
-  - `pnpm e2e` passed: 53 tests, 42 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured every chip and the date field in quick add (expense and transfer), month values and the charts, at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch, with screenshots.
-- **Revision:** branch `feat/subfloor-chips` from `main` at `f3effdc`, changes uncommitted at the time.
+  - `pnpm e2e` passed: 54 tests, 43 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
+  - A temporary Playwright script (not committed) measured the top bar's theme button and Přehled's Vzhled row at 375 px light and dark, and opened the button, on production builds of `main` and of this branch, with screenshots.
+- **Revision:** branch `feat/subfloor-theme` from `main` at `31419d3`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
