@@ -2,35 +2,32 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-19 by Claude Code
+Updated: 2026-12-20 by Claude Code
 
 ## Goal
 
-The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets; the redesign tasks start with MON-18 (owner decisions).
+The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit moves onto Subfloor first ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-49), then the redesign, which starts with MON-18 (owner decisions).
 
 ## State
 
 - **The MVP build order is complete:** PRs #1 to #13 are merged, the last being backups.
 - Deployed at https://money.david-krapka.eu. The owner has started entering real data (accounts, no transactions yet), so the risk trigger "has real users" applies.
 - **Restore drill, 2026-11-28 (owner):** a `pnpm db:backup` file restored into Turso with every row through `turso db shell` (PR #14).
-- **Daily cloud backups run** ([ADR 0006](decisions/0006-cloud-backups.md), PRs #15 and #16): the owner's Raspberry Pi (`ssh pi`, Node 26 in `/usr/local/bin`) runs a systemd timer at 02:30 UTC, fetches Turso's dump with a read-only token, encrypts it with the owner's public key and uploads it to R2 (`moneyverse-backups`, deleted after 30 days, Account API token for that bucket only). The Cloudflare Worker of the first version was deleted (the account has no free cron trigger left).
-- **First cloud backup, 2026-12-19 (owner):** the Pi stored `moneyverse-2026-12-19T16-19.sql.enc` (15,882 bytes); downloaded and opened with `pnpm backup:decrypt`, it passed the restore check (3 migrations, all tables, no sessions). Turso accepts the read-only token for `/dump`. **"Backups with a tested restore" is met and now automatic.**
-- Merged PR #17: clearer setting errors in `scripts/backup-run.ts` and runbook fixes from the setup.
-- **The Vikunja queue (project Moneyverse, `MON`) is the only backlog** (MON-2, PR #18): `AGENTS.md` has its "Task queue (Vikunja)" section, Done policy `verified` (owner, 2026-12-19), and records the starter pack's `379276d`; `docs/BACKLOG.md` is removed.
-- **Subfloor accepted** (MON-4, owner, 2026-12-19, [ADR 0007](decisions/0007-subfloor-ui-foundation.md)): the kit's Button, Sheet, Segmented, TextField, Select and Toast move onto Subfloor before the redesign, one PR per component type after a base PR (PR #20).
-- In review (MON-39, branch `feat/subfloor-base`): Subfloor `0.30.1` installed, its `base.css` imported, the global element defaults moved into a `reset` layer named before Subfloor's, the phone's bottom bar given to Subfloor as `--sf-fixed-bottom`, Vitest set to bundle Subfloor, and the AGENTS rules with the list of old UI still to move. No component replaced; every screen measured the same before and after.
-- **Vikunja set up for the owner** (MON-3, owner, 2026-12-19): subscribed to the project, email reminders on, and a reminder on a bot-created task arrived.
+- **Daily cloud backups run on their own** ([ADR 0006](decisions/0006-cloud-backups.md), PRs #15 to #17): the owner's Raspberry Pi runs a systemd timer at 02:30 UTC, fetches Turso's dump with a read-only token, encrypts it with the owner's public key and uploads it to R2 (`moneyverse-backups`, deleted after 30 days). The first file (2026-12-19) passed `pnpm backup:decrypt` and its restore check; the first scheduled run (2026-12-20 03:30 CET) stored its file (owner, MON-38). **"Backups with a tested restore" is met and automatic.** No alert on a failed night yet (MON-37).
+- **Process:** the Vikunja queue is the only backlog, Done policy `verified` (MON-2, PR #18); the owner's Vikunja notifications work (MON-3, PR #19).
+- **Subfloor:** accepted (MON-4, PR #20). Base setup merged (MON-39, PR #21): `0.30.1` installed, its `base.css` loaded, the global reset in a layer before Subfloor's, no component replaced.
+- In review (MON-40, branch `feat/subfloor-sheet`): the kit's `Sheet` wraps Subfloor's dialog, a bottom sheet below 760 px and a centred dialog from it, with its body rendered only while open; screens unchanged. It closes by swiping down on touch screens (new). Subfloor's colours come from ours in `globals.scss`. Focus rings hide after a tap or click, on our controls too, and show after a key; text fields keep theirs. A new Playwright project, `iphone` (WebKit), runs the quick add and month values flows with its own invented user.
 
 ## Next step
 
 **Owner:**
 
-1. MON-38: on 2026-12-20, check the first scheduled backup ran (`journalctl -u moneyverse-backup -n 5 --no-pager` on the Pi). The timer is on (owner, 2026-12-19).
+1. Review MON-40's PR and confirm the listed changes of look on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
-3. MON-18: the redesign decisions. The Subfloor move (ADR 0007, MON-39 to MON-45) comes before the redesign work.
+3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-Then the owner picks the next work from the queue.
+**Then:** the remaining Subfloor moves, one PR each, MON-41 to MON-49, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -45,8 +42,8 @@ Then the owner picks the next work from the queue.
 
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 175 tests and the build.
-  - `pnpm e2e` passed: 39 tests, axe on every screen.
-  - A temporary Playwright script (not committed) read every element's box and 20 computed styles on eight screens, the quick add sheet open and the sign-in page, at 375 and 1280 px, on production builds before and after: no difference except where Next's hidden route announcer sits among the body's elements.
-- **Revision:** branch `feat/subfloor-base` from `main` at `c4434f2`, changes uncommitted at the time.
+  - `pnpm e2e` passed: 47 tests, 39 on `phone` (Chromium, axe on every screen) and 8 on `iphone` (WebKit).
+  - A temporary Playwright script (not committed) measured every element of the four sheets (quick add, month values, new category, new account), open, at 375 and 1280 px, on production builds before and after, and took screenshots, also on an emulated iPhone. Another checked focus rings after a click and after a key.
+- **Revision:** branch `feat/subfloor-sheet` from `main` at `508a8c2`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
-- **Not run:** a scheduled backup run (first one 2026-12-20 at 02:30 UTC); Safari, Firefox and a real phone for this change (no component changed).
+- **Not run:** a real phone, and Firefox.

@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
-import { E2E_ENV, E2E_PORT, E2E_STATE, E2E_URL } from './e2e/env.ts'
+import {
+  E2E_ENV,
+  E2E_PORT,
+  E2E_STATE,
+  E2E_STATE_IPHONE,
+  E2E_URL,
+} from './e2e/env.ts'
 
 // End-to-end tests for the flows users depend on (AGENTS.md): quick add, Undo, edit, delete, and
 // axe on every screen. They run against a production build on a separate database file.
@@ -26,6 +32,14 @@ export default defineConfig({
         viewport: { width: 375, height: 812 },
         hasTouch: true,
       },
+    },
+    // Safari's engine on a touch phone, for the flows that open sheets (Subfloor's dialogs; its
+    // consumer-rules.md asks for WebKit coverage of panels and dialogs). Its own invented user
+    // with the same ledger, so it does not see what the phone run saved.
+    {
+      name: 'iphone',
+      testMatch: ['quick-add.spec.ts', 'month-values.spec.ts'],
+      use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },
   ],
   webServer: {
