@@ -17,10 +17,16 @@ import { undoAction } from './actions.ts'
 import { QuickAddForm } from './QuickAddForm.tsx'
 
 /**
- * The app-wide toast. `undo` reverses the change and returns the message to show next; screens
- * that close or disappear after saving (a banner, a sheet) still get their Undo.
+ * The app-wide toast. `undo` reverses the change and returns what to say next: in the same toast,
+ * or as a problem that stays. Screens that close or disappear after saving (a banner, a sheet)
+ * still get their Undo.
  */
-export type Notice = { message: string; undo?: () => Promise<string> }
+export type Notice = {
+  message: string
+  undo?: () => Promise<{ message: string; problem?: boolean }>
+}
+
+type Shown = Notice & { id: number; problem?: boolean }
 
 type Context = {
   /** Null until the user's accounts and categories have loaded. */
@@ -47,7 +53,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     key: number
     edit?: TransactionItem
   } | null>(null)
-  const [notice, setNotice] = useState<Notice | null>(null)
+  const [notice, setNotice] = useState<Shown | null>(null)
   const [, startUndo] = useTransition()
 
   const open = useCallback((edit?: TransactionItem) => {
@@ -55,13 +61,28 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     setSession({ key: Date.now(), edit })
   }, [])
   const close = useCallback(() => setSession(null), [])
-  const notify = useCallback((next: Notice) => setNotice(next), [])
+  const notify = useCallback(
+    (next: Notice) => setNotice({ ...next, id: Date.now() }),
+    [],
+  )
 
+  // The toast stays after Undo and says what happened; a failure is a new toast that stays.
   const undo = () => {
-    const run = notice?.undo
-    if (!run) return
-    setNotice(null)
-    startUndo(async () => setNotice({ message: await run() }))
+    const shown = notice
+    if (!shown?.undo) return
+    const run = shown.undo
+    startUndo(async () => {
+      const result = await run()
+      setNotice((current) =>
+        !result.problem && current?.id === shown.id
+          ? { ...current, message: result.message, undo: undefined }
+          : {
+              message: result.message,
+              problem: result.problem,
+              id: Date.now(),
+            },
+      )
+    })
   }
 
   const value = useMemo(
@@ -83,13 +104,13 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
             edit={session.edit}
             onSaved={({ message, undo: op }) => {
               close()
-              setNotice({
+              notify({
                 message,
                 undo: async () => {
                   const result = await undoAction(op)
                   return result.status === 'ok'
-                    ? cs.quickAdd.undone
-                    : result.message
+                    ? { message: cs.quickAdd.undone }
+                    : { message: result.message, problem: true }
                 },
               })
             }}
@@ -98,10 +119,12 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
       </Sheet>
       {notice && (
         <Toast
-          key={notice.message + (notice.undo ? ':undo' : '')}
+          key={notice.id}
           message={notice.message}
-          actionLabel={notice.undo ? cs.quickAdd.undo : undefined}
-          onAction={undo}
+          tone={notice.problem ? 'problem' : 'done'}
+          action={
+            notice.undo ? { label: cs.quickAdd.undo, onClick: undo } : undefined
+          }
           onClose={() => setNotice(null)}
         />
       )}

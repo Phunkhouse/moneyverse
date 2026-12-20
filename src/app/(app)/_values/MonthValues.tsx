@@ -54,8 +54,8 @@ export function MonthValuesButton({
                 ? async () => {
                     const result = await undoMonthValuesAction(undo)
                     return result.status === 'ok'
-                      ? cs.quickAdd.undone
-                      : result.message
+                      ? { message: cs.quickAdd.undone }
+                      : { message: result.message, problem: true }
                   }
                 : undefined,
             })
