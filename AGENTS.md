@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Governance
 
-- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); being set up) (checked against the pack's `379276d` on 2026-12-19). The profile section below sets how much process this project uses.
+- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `0.30.1`, moving component by component) (checked against the pack's `379276d` on 2026-12-19). The profile section below sets how much process this project uses.
 - Offers since setup: `subfloor-ui` accepted by the owner on 2026-12-19 (MON-4). `self-hosted-runner` does not apply, because the repository is public.
 - Risk triggers that apply: stores personal data, handles money, has sign-in, is publicly reachable (the app runs on a subdomain behind a login), and has real users from the owner's first real entry (backups with a tested restore must exist before that). Overrides: none.
 - Only the owner changes the profile or an override.
@@ -87,6 +87,12 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 - Money is stored as integer minor units with the account's currency; never floats. Totals and conversions are computed on the server.
 - The prototype in `docs/design/prototype/` is the design source of truth (see `docs/design/README.md`). Custom components with SCSS Modules in a small kit like Systerna's; no Tailwind, shadcn or headless component library without a decision record ([ADR 0002](docs/decisions/0002-custom-ui-kit.md)). Subfloor is the accepted exception: the kit's interactive components wrap it ([ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md)).
 - Do not use `use cache`, `cacheLife` or `cacheTag` on anything that depends on a session or a user's financial data.
+
+## UI foundation: Subfloor
+
+- Before building or changing UI, read `node_modules/@subfloor/core/consumer-rules.md`, the rules for the installed Subfloor version, and follow them.
+- When upgrading Subfloor, read the new `consumer-rules.md` against the old one and check the screens, not only the components, against any new rule; record what breaks a rule as a follow-up task.
+- Old UI not moved yet (Vikunja MON-40 to MON-45 and the tasks after them): in `src/ui/kit/`, `Sheet`, `Select`, `Segmented`, `TextField`, `Toast`, `Button` and `IconButton`, `Banner`, `EmptyState`, `Pill` (a `Tag`) and `Chip` (chips of a `RadioGroup` or `CheckboxGroup`); the theme choice in `src/ui/theme.ts` and `src/app/(app)/_shell/ThemeSwitch.tsx` and `ThemeToggle.tsx` (`ThemeMenu`, or `setThemeChoice` and `themeScript`); focus rings in `src/app/globals.scss`, which should follow `data-sf-input`. Do not extend them or add new uses; each type moves to Subfloor in its own PR. Remove this line when the list is empty.
 
 ## Risk triggers
 

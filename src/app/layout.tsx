@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans, Sora } from 'next/font/google'
 import { cs } from '@/ui/messages.ts'
 import { themeScript } from '@/ui/theme.ts'
 import './globals.scss'
+// After globals.scss, which names the layer order (ADR 0007).
+import '@subfloor/core/base.css'
 
 // Self-hosted at build time by next/font; latin-ext carries the Czech letters.
 const sora = Sora({
