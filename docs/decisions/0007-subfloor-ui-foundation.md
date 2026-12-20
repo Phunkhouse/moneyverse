@@ -21,7 +21,7 @@ The redesign (Vikunja MON-18 onward) restyles every kit component. Moving to Sub
   - Our own SVG charts.
   - The development-only `/dev/kit` page.
   - No Tailwind, shadcn/ui, Radix, React Aria, ECharts, Storybook or token tooling.
-  - Components Subfloor lacks stay ours: Card, Row, Money, Keypad, Chip, Pill, Glyph, IconButton and the charts.
+  - Components Subfloor lacks stay ours: Card, Row, Money, Keypad, Glyph, ActionChip and the charts. (Written as "Card, Row, Money, Keypad, Chip, Pill, Glyph, IconButton and the charts"; Chip, Pill and IconButton turned out to have Subfloor counterparts and moved, see the audit below.)
 - **The move follows the recipe's steps "Move an existing project",** one PR at a time:
   1. A base PR: the packages, `base.css`, the reset, the build and test settings, and the AGENTS snippet with a migration line. It replaces no components.
   2. One PR per component type. Each replaces every use of that type and deletes the old component.
@@ -46,3 +46,45 @@ The redesign (Vikunja MON-18 onward) restyles every kit component. Moving to Sub
   - Browser support narrows to Subfloor's: Safari and iOS 17.4 or later, and the last two versions of Chromium browsers and Firefox. Moneyverse is a personal app used on the owner's phone and computer, so this fits.
   - The redesign starts after about eight small PRs.
 - **Revisit** if Subfloor's churn before 1.0 costs more than the components it replaces, or if a Moneyverse screen needs behaviour Subfloor will not offer.
+
+## Finishing audit (MON-51, 2026-12-20)
+
+The move ended with PRs #21 to #33 (MON-39 to MON-50). The screens were then checked against every rule in `consumer-rules.md` for Subfloor `0.30.1`, and the code searched for raw `<button>`, `<input>`, `<select>`, `<dialog>` and `<textarea>`.
+
+### Raw controls that stay
+
+There is no raw `<select>`, `<dialog>` or `<textarea>` left. These raw controls stay, each for the reason given:
+
+- **The navigation's add button** (`src/app/(app)/_shell/Nav.tsx`): the raised round + on phones, "Přidat transakci" in the sidebar. Its gradient fill and raised size cannot be set through Subfloor's button tokens: buttons there have no sizes, and there is no gradient token, as MON-45 found for primary buttons. It stays until the redesign settles the navigation (MON-18 onward), then becomes a `Button` if its new look allows.
+- **The import form's file picker** (`src/app/(app)/data/ImportForm.tsx`): Subfloor has no file field. It stays a native `<input type="file">` with its own label. If a second project needs one, ask for it in Subfloor.
+- **Hidden fields** in the category and account forms: form data, not controls.
+- **In the kit:**
+  - `Keypad`'s keys: Subfloor has no keypad.
+  - `Row` when it is a button: the whole row is the button, with no button drawn inside it, so it is not a `ButtonLook`.
+  - `ActionChip`: the rules leave chips that are plain buttons to the project.
+- **The bottom bar and sidebar links** (`Nav.tsx`): the app's own navigation landmark, with `aria-current="page"`. They are neither link tabs within a page (`SegmentedLinks`) nor a phone menu (`MobileNav`). They stay ours, and the redesign revisits them.
+
+### Rule breaks left
+
+These break a rule and become follow-up tasks:
+
+1. **Hints, a warning and "nothing yet" lines drawn as our own paragraphs** instead of `Note`:
+   - quick add's "same account" warning (`.warn`);
+   - the account form's two hints;
+   - the category form's "kind is fixed" line;
+   - the account page's archived line and "no transactions yet";
+   - the category lists' "no categories yet".
+2. **The archived accounts and archived categories** fold in a bare, styled `<details>` instead of `Disclosure`.
+3. **Loading fallbacks** are the words "Načítání…" instead of a `Skeleton` laid out like the content: Přehled ×2, Účty, an account's page, Kategorie and Transakce.
+
+### Checked and following the rules
+
+- Buttons, icon buttons and button links.
+- Fields, dates and amounts.
+- Choices: chips and segmented controls.
+- The sheet and the snackbar.
+- Banners, empty states, tags and the theme menu.
+- Focus rings follow `data-sf-input` (`globals.scss`).
+- No global element rules, no sideways scrolling rows, no scroll lock or focus trap of our own.
+
+Muted paragraphs that introduce a card or a sheet are body text, not hints, and stay. The small uppercase labels above sections are ours by the rules.
