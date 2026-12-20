@@ -1,47 +1,23 @@
+// Moneyverse's pills on Subfloor's Segmented: a glass well, the chosen one on the gradient.
+// Through its tokens and part classes, never its behaviour (consumer-rules.md).
 .group {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--glass-line);
-  border-radius: var(--r-pill);
-  background: var(--glass);
-}
+  --sf-segmented-bg: var(--glass);
+  --sf-segmented-gap: 3px;
+  --sf-segmented-padding: 12px;
+  --sf-radius-segmented: var(--r-pill);
+  // The brand gradient a little deeper, so white text keeps 4.5:1 at its pink end (3.5:1 bare).
+  --sf-segmented-current-bg:
+    linear-gradient(rgb(0 0 0 / 15%), rgb(0 0 0 / 15%)), var(--grad);
+  // The chosen one stands apart by its fill and its weight, not by its colour alone.
+  --sf-segmented-current-border: transparent;
 
-.option {
-  position: relative;
+  border-color: var(--glass-line);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
 
-  input {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  span {
-    display: block;
-    padding: 6px 12px;
-    border-radius: var(--r-pill);
-    font-size: var(--fs-sm);
-    font-weight: var(--w-name);
-    color: var(--ink-2);
-    white-space: nowrap;
-    transition: background-color 0.12s ease;
-  }
-
-  input:checked + span {
-    background: var(--grad);
+  :global(.sf-segmented__item:has(:checked)) {
     color: #fff;
     font-weight: var(--w-head);
     box-shadow: 0 6px 14px -8px rgba(124, 58, 237, 0.9);
-  }
-
-  input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  input:disabled + span {
-    opacity: 0.45;
   }
 }
