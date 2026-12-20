@@ -161,7 +161,7 @@ function AddForm({
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
       {state.status === 'error' && !state.fields && (
-        <Banner tone="error">{state.message}</Banner>
+        <Banner tone="problem">{state.message}</Banner>
       )}
       <Button type="submit" block busy={pending}>
         {cs.common.save}
@@ -202,9 +202,9 @@ function EditForm({
         . {cs.categories.kindFixed}
       </p>
       {state.status === 'error' && !state.fields && (
-        <Banner tone="error">{state.message}</Banner>
+        <Banner tone="problem">{state.message}</Banner>
       )}
-      {archiveError && <Banner tone="error">{archiveError}</Banner>}
+      {archiveError && <Banner tone="problem">{archiveError}</Banner>}
       <Button type="submit" block busy={pending}>
         {cs.common.save}
       </Button>

@@ -129,7 +129,7 @@ export function AccountForm({ action, account, today, onDone }: Props) {
       </div>
       <p className={styles.note}>{openingHint}</p>
       {state.status === 'error' && !fields && (
-        <Banner tone="error">{state.message}</Banner>
+        <Banner tone="problem">{state.message}</Banner>
       )}
       <Button type="submit" block busy={pending}>
         {cs.common.save}

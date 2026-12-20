@@ -107,7 +107,7 @@ async function Accounts() {
           </div>
         </div>
       </Card>
-      {missing && <Banner tone="warn">{cs.money.missingRate}</Banner>}
+      {missing && <Banner tone="attention">{cs.money.missingRate}</Banner>}
       <div className={styles.groups}>
         {DISPLAY_GROUPS.map((group) => {
           const list = active.filter((i) =>

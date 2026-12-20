@@ -1,22 +1,35 @@
+import { Banner as SubfloorBanner } from '@subfloor/react'
 import type { ReactNode } from 'react'
 import styles from './Banner.module.scss'
 
 type Props = {
-  tone?: 'info' | 'warn' | 'error'
-  /** A button or link at the right, such as "Zadat hodnoty". */
+  /** Subfloor's words: `neutral`, `attention` (a warning), `problem` (an error), `done`. */
+  tone?: 'neutral' | 'attention' | 'problem' | 'done'
+  /** A kit button or link beside the words, such as "Zadat hodnoty". */
   action?: ReactNode
+  /**
+   * Announced as soon as it appears: on for a problem, which follows an action. Pass `false` for
+   * one that is there when the page loads.
+   */
+  alert?: boolean
   children: ReactNode
 }
 
-/** A message across the screen. Errors are announced as alerts. */
-export function Banner({ tone = 'info', action, children }: Props) {
-  const classes = [styles.banner, tone !== 'info' && styles[tone]]
-    .filter(Boolean)
-    .join(' ')
+/** A notice above the content it is about: Subfloor's Banner (ADR 0007). */
+export function Banner({
+  tone = 'neutral',
+  action,
+  alert = tone === 'problem',
+  children,
+}: Props) {
   return (
-    <div className={classes} role={tone === 'error' ? 'alert' : undefined}>
-      <p className={styles.text}>{children}</p>
-      {action}
-    </div>
+    <SubfloorBanner
+      className={styles.banner}
+      tone={tone}
+      action={action}
+      role={alert ? 'alert' : undefined}
+    >
+      <p>{children}</p>
+    </SubfloorBanner>
   )
 }

@@ -17,6 +17,7 @@ import {
   Glyph,
   IconButton,
   Money,
+  Note,
   Pill,
   Row,
   RowList,
@@ -394,10 +395,13 @@ export function KitGallery() {
         <Banner action={<Button variant="ghost">Zadat</Button>}>
           <b>Hodnoty investic za listopad</b> chybí u dvou účtů.
         </Banner>
-        <Banner tone="warn">
+        <Banner tone="attention">
           Kurz ČNB pro dnešek zatím není, použit poslední známý.
         </Banner>
-        <Banner tone="error">Uložení se nepovedlo. Zkuste to znovu.</Banner>
+        <Banner tone="problem">Uložení se nepovedlo. Zkuste to znovu.</Banner>
+        <Banner tone="done">Data jsou nahraná.</Banner>
+        <Note>Zatím tu nic není.</Note>
+        <Note tone="problem">Soubor se nepodařilo přečíst.</Note>
       </section>
     </main>
   )
