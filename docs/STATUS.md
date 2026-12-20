@@ -26,18 +26,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Tag on Subfloor** (MON-47, PRs #29 and #30, owner checked on a phone): the kit's `Pill` is now `Tag`; the net worth card's change badge is a `Tag` with a dark tint (5.4:1 on the light gradient).
 - **Chips on Subfloor** (MON-48, PR #31, owner checked on a phone): a choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"`; "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`, and save waits while it is cleared.
 - **Theme on Subfloor** (MON-49, PR #32, owner checked on a phone): the top bar's button is Subfloor's `ThemeMenu` (Podle systému, Světlý, Tmavý); Přehled's Vzhled row is a `Segmented` on `setThemeChoice`; the layout runs its `themeScript`; the key stays `mv-theme`. No theme storage or early script of our own is left, and AGENTS.md's list of old UI is gone.
-- In review (MON-50, branch `feat/subfloor-number-field`): amounts are the kit's `AmountField`, Subfloor's `NumberField` in Czech form with two decimals (the account form's opening balance, month values, quick add's amount that arrived on a transfer into another currency). A form sends its text; the two sheets send the number as plain text, and NaN while the text cannot be read, so they never save an amount other than the one shown. The server's `parseAmount` still parses and checks every amount into minor units, with tests for what the field sends. A third invented e2e user has a EUR account (`e2e/amounts.spec.ts`).
+- **Amounts on Subfloor** (MON-50, PR #33, owner checked on a phone): the kit's `AmountField` (Subfloor's `NumberField`, Czech form, two decimals) for the opening balance, month values and a transfer's arrived amount; the server's `parseAmount` still parses and checks every amount, with tests for what the field sends.
+- In review (MON-51, branch `docs/subfloor-audit`): the finishing audit, recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md). The raw controls that stay, and why: the navigation's add button (until the redesign), the file picker, hidden fields, the keypad's keys, a whole-row button, action chips and the navigation links. Three rule breaks are left as Backlog tasks: our own hint and "nothing yet" lines (→ `Note`, MON-52), the archived sections (→ `Disclosure`, MON-53), and the loading words (→ `Skeleton`, MON-54).
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-50's PR and confirm the listed changes on a phone.
+1. Review MON-51's PR (documentation only).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the last Subfloor task, MON-51 (the final audit).
+**Then:** the move to Subfloor is complete; the redesign starts with MON-18 (owner decisions).
 
 ## Blockers and open questions
 
@@ -53,7 +54,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 194 tests and the build.
   - `pnpm e2e` passed: 56 tests, 45 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured the three amount fields at 375 px, light and dark, typed and left, on production builds of `main` and of this branch, with screenshots.
-- **Revision:** branch `feat/subfloor-number-field` from `main` at `bfa85f4`, changes uncommitted at the time.
+  - The audit: `git grep` for raw controls, own notices, folding sections, sideways rows and focus rings in `src/`, read against `consumer-rules.md` for `0.30.1`.
+- **Revision:** branch `docs/subfloor-audit` from `main` at `af077cc`; documentation changes only, uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
