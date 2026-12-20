@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Card, EmptyState, Pill } from '@/ui/kit/index.ts'
+import { Card, EmptyState, Tag } from '@/ui/kit/index.ts'
 import { PlanIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
@@ -15,7 +15,7 @@ export default function PlanPage() {
         <EmptyState
           icon={<PlanIcon />}
           title={cs.plan.soonTitle}
-          action={<Pill tone="accent">{cs.common.comingLater}</Pill>}
+          action={<Tag tone="accent">{cs.common.comingLater}</Tag>}
         >
           {cs.plan.soonBody}
         </EmptyState>

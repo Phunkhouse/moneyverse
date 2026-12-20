@@ -18,12 +18,12 @@ import {
   IconButton,
   Money,
   Note,
-  Pill,
   Row,
   RowList,
   Segmented,
   Select,
   Sheet,
+  Tag,
   TextField,
 } from '@/ui/kit/index.ts'
 import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
@@ -183,11 +183,11 @@ export function KitGallery() {
           </Card>
           <Card title="Štítky">
             <div className={styles.row}>
-              <Pill>Neutrální</Pill>
-              <Pill tone="accent">Připravujeme</Pill>
-              <Pill tone="positive">+3,2 %</Pill>
-              <Pill tone="warn">90 %</Pill>
-              <Pill tone="negative">Překročeno</Pill>
+              <Tag>Neutrální</Tag>
+              <Tag tone="accent">Připravujeme</Tag>
+              <Tag tone="done">+3,2 %</Tag>
+              <Tag tone="attention">90 %</Tag>
+              <Tag tone="problem">Překročeno</Tag>
             </div>
           </Card>
           <Card title="Textové pole">
