@@ -22,12 +22,18 @@ test('a theme chosen in the top bar holds after a reload and shows in the Vzhled
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await expect(row.getByRole('radio', { name: 'Tmavý' })).toBeChecked()
 
-  // The early script applies the stored choice before the page is drawn.
-  await page.reload({ waitUntil: 'commit' })
-  await page.waitForSelector('body')
-  expect(
-    await page.evaluate(() => document.documentElement.dataset.theme),
-  ).toBe('dark')
+  // The early script applies the stored choice before the page is drawn: the theme is already
+  // on <html> when the parser first adds <body>.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.body) return
+      document.documentElement.dataset.themeAtBody =
+        document.documentElement.dataset.theme ?? 'none'
+      observer.disconnect()
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme-at-body', 'dark')
   await expect(row.getByRole('radio', { name: 'Tmavý' })).toBeChecked()
 
   // Back to the device's theme from the row: nothing is stored, and the menu follows.
