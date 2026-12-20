@@ -10,9 +10,11 @@ import {
 } from '@/ui/charts/Chart.tsx'
 import { formatDate, formatMoney } from '@/ui/format.ts'
 import {
+  ActionChip,
   Banner,
   Button,
   Card,
+  ChoiceChips,
   EmptyState,
   Glyph,
   IconButton,
@@ -62,6 +64,7 @@ const periods = [
 export function KitGallery() {
   const [period, setPeriod] = useState<'month' | 'quarter' | 'year'>('month')
   const [busy, setBusy] = useState(false)
+  const [chip, setChip] = useState('karta')
   const [sheet, setSheet] = useState(false)
   return (
     <main className={styles.page}>
@@ -181,6 +184,25 @@ export function KitGallery() {
               />
             </div>
           </Card>
+          <Card title="Čipy">
+            <div className={styles.stack}>
+              <ChoiceChips
+                label="Účet"
+                options={[
+                  { value: 'bezny', label: 'Běžný účet' },
+                  { value: 'karta', label: 'Karta' },
+                  { value: 'eur', label: 'Cesty', tag: 'EUR' },
+                ]}
+                value={chip}
+                onValueChange={setChip}
+              />
+              <div className={styles.row}>
+                <ActionChip>Další…</ActionChip>
+                <ActionChip>+ Nová</ActionChip>
+              </div>
+            </div>
+          </Card>
+
           <Card title="Štítky">
             <div className={styles.row}>
               <Tag>Neutrální</Tag>

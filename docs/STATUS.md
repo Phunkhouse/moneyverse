@@ -23,19 +23,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Toast on Subfloor** (MON-44, PR #26, owner checked on a phone): Subfloor's `Snackbar`, styled in `globals.scss`; Undo says "Vráceno zpět" in the same snackbar.
 - **Button on Subfloor** (MON-45, PR #27, owner checked on a phone): `Button`, `IconButton` and a new kit `ButtonLink` wrap Subfloor's; primary buttons are solid brand violet (owner, 2026-12-20); every button is 44 px tall. The theme toggle keeps its old look until MON-49; the final audit is MON-51.
 - **Banner and EmptyState on Subfloor** (MON-46, PR #28, owner checked on a phone): tones use Subfloor's words; a new kit `Note` takes the "nothing yet" lines and the charts' footnotes.
-- **Tag on Subfloor** (MON-47, PR #29, owner checked on a phone): the kit's `Pill` is now `Tag`, wrapping Subfloor's, with the same colour pairs.
-- In review (MON-47 follow-up, branch `fix/net-worth-tag`): the overview's net worth change badge is a kit `Tag` (tone `hero`) with a dark tint, so its white words reach 5.4:1 on the light theme's gradient (3.4:1 before).
+- **Tag on Subfloor** (MON-47, PRs #29 and #30, owner checked on a phone): the kit's `Pill` is now `Tag`; the net worth card's change badge is a `Tag` with a dark tint (5.4:1 on the light gradient).
+- In review (MON-48, branch `feat/subfloor-chips`): the kit's `Chip` is gone. A choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"` (quick add's accounts, category and date; month values' month; the charts' balance account); "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`. Chips are 44 px, the chosen one brand violet with a tick.
 
 ## Next step
 
 **Owner:**
 
-1. Review the MON-47 follow-up PR and confirm the badge on a phone.
+1. Review MON-48's PR and confirm the listed changes of look on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-48 to MON-51, in the order the owner sets.
+**Then:** the remaining Subfloor moves, one PR each, MON-49 to MON-51, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -51,7 +51,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
   - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured the badge at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch; contrast computed across the hero gradient.
-- **Revision:** branch `fix/net-worth-tag` from `main` at `dfe74f1`, changes uncommitted at the time.
+  - A temporary Playwright script (not committed) measured every chip and the date field in quick add (expense and transfer), month values and the charts, at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch, with screenshots.
+- **Revision:** branch `feat/subfloor-chips` from `main` at `f3effdc`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.

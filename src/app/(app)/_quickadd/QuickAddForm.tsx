@@ -1,22 +1,16 @@
 'use client'
 
 import Link from 'next/link'
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import { currencySymbol, formatMoney, type Currency } from '@/ui/format.ts'
 import {
+  ActionChip,
   applyKey,
   Banner,
   Button,
-  Chip,
-  Chips,
+  ChoiceChips,
+  DateField,
   Keypad,
   Note,
   Segmented,
@@ -275,37 +269,23 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
 
       {kind === 'transfer' ? (
         <>
-          <Field label={cs.quickAdd.fromAccount}>
-            <Chips label={cs.quickAdd.fromAccount}>
-              {cashAccounts.map((a) => (
-                <Chip
-                  key={a.id}
-                  pressed={a.id === accountId}
-                  tag={a.currency !== 'CZK' ? a.currency : undefined}
-                  onClick={() => setAccountId(a.id)}
-                >
-                  {a.name}
-                </Chip>
-              ))}
-            </Chips>
-          </Field>
-          <Field label={cs.quickAdd.toAccount}>
-            <Chips label={cs.quickAdd.toAccount}>
-              {data.accounts.map((a) => (
-                <Chip
-                  key={a.id}
-                  pressed={a.id === toAccountId}
-                  tag={a.currency !== 'CZK' ? a.currency : undefined}
-                  onClick={() => setToAccountId(a.id)}
-                >
-                  {a.name}
-                </Chip>
-              ))}
-            </Chips>
+          <ChoiceChips
+            label={cs.quickAdd.fromAccount}
+            options={cashAccounts.map(accountOption)}
+            value={accountId}
+            onValueChange={setAccountId}
+          />
+          <div className={styles.field}>
+            <ChoiceChips
+              label={cs.quickAdd.toAccount}
+              options={data.accounts.map(accountOption)}
+              value={toAccountId}
+              onValueChange={setToAccountId}
+            />
             {toAccountId === accountId && (
               <p className={styles.warn}>{cs.quickAdd.sameAccount}</p>
             )}
-          </Field>
+          </div>
           {crossCurrency && toAccount && (
             <TextField
               label={cs.quickAdd.toAmount(toAccount.currency)}
@@ -319,28 +299,28 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         </>
       ) : (
         <>
-          <Field label={cs.quickAdd.category}>
-            <Chips label={cs.quickAdd.category}>
-              {shown.map((c) => (
-                <Chip
-                  key={c.id}
-                  pressed={c.id === categoryId}
-                  onClick={() => setCategoryId(c.id)}
-                >
-                  {c.name}
-                </Chip>
-              ))}
-              {!showAll && categories.length > SHOWN_CATEGORIES && (
-                <Chip onClick={() => setShowAll(true)}>
-                  {cs.quickAdd.moreCategories}
-                </Chip>
-              )}
-              {newCategory === null && (
-                <Chip onClick={() => setNewCategory('')}>
-                  {cs.quickAdd.newCategory}
-                </Chip>
-              )}
-            </Chips>
+          <div className={styles.field}>
+            <ChoiceChips
+              label={cs.quickAdd.category}
+              options={shown.map((c) => ({ value: c.id, label: c.name }))}
+              value={categoryId ?? ''}
+              onValueChange={setCategoryId}
+            />
+            {((!showAll && categories.length > SHOWN_CATEGORIES) ||
+              newCategory === null) && (
+              <div className={styles.actions}>
+                {!showAll && categories.length > SHOWN_CATEGORIES && (
+                  <ActionChip onClick={() => setShowAll(true)}>
+                    {cs.quickAdd.moreCategories}
+                  </ActionChip>
+                )}
+                {newCategory === null && (
+                  <ActionChip onClick={() => setNewCategory('')}>
+                    {cs.quickAdd.newCategory}
+                  </ActionChip>
+                )}
+              </div>
+            )}
             {categories.length === 0 && newCategory === null && (
               <Note>{cs.quickAdd.noCategories}</Note>
             )}
@@ -366,47 +346,43 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
                 </Button>
               </div>
             )}
-          </Field>
-          <Field label={cs.quickAdd.account}>
-            <Chips label={cs.quickAdd.account}>
-              {cashAccounts.map((a) => (
-                <Chip
-                  key={a.id}
-                  pressed={a.id === accountId}
-                  tag={a.currency !== 'CZK' ? a.currency : undefined}
-                  onClick={() => setAccountId(a.id)}
-                >
-                  {a.name}
-                </Chip>
-              ))}
-            </Chips>
-          </Field>
+          </div>
+          <ChoiceChips
+            label={cs.quickAdd.account}
+            options={cashAccounts.map(accountOption)}
+            value={accountId}
+            onValueChange={setAccountId}
+          />
         </>
       )}
 
-      <Field label={cs.quickAdd.date}>
-        <Chips label={cs.quickAdd.date}>
-          <Chip
-            pressed={date === data.today}
-            onClick={() => setDate(data.today)}
-          >
-            {cs.quickAdd.today}
-          </Chip>
-          <Chip pressed={date === yesterday} onClick={() => setDate(yesterday)}>
-            {cs.quickAdd.yesterday}
-          </Chip>
-          <input
-            type="date"
-            className={styles.date}
-            value={date}
-            max={data.today}
-            aria-label={cs.quickAdd.pickDate}
-            onChange={(event) =>
-              event.target.value && setDate(event.target.value)
-            }
-          />
-        </Chips>
-      </Field>
+      <div className={styles.dateRow}>
+        <ChoiceChips
+          label={cs.quickAdd.date}
+          options={[
+            { value: 'today', label: cs.quickAdd.today },
+            { value: 'yesterday', label: cs.quickAdd.yesterday },
+          ]}
+          value={
+            date === data.today
+              ? 'today'
+              : date === yesterday
+                ? 'yesterday'
+                : ''
+          }
+          onValueChange={(day) =>
+            setDate(day === 'today' ? data.today : yesterday)
+          }
+        />
+        <DateField
+          label={cs.quickAdd.pickDate}
+          hideLabel
+          className={styles.date}
+          value={date}
+          max={data.today}
+          onValueChange={(day) => day && setDate(day)}
+        />
+      </div>
 
       <TextField
         label={cs.quickAdd.what}
@@ -442,13 +418,11 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className={styles.field}>
-      <span className={styles.label} aria-hidden="true">
-        {label}
-      </span>
-      {children}
-    </div>
-  )
+/** An account as a chip, with its currency before the name when it is not CZK. */
+function accountOption(account: QuickAddData['accounts'][number]) {
+  return {
+    value: account.id,
+    label: account.name,
+    tag: account.currency !== 'CZK' ? account.currency : undefined,
+  }
 }

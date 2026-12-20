@@ -6,8 +6,7 @@ import { formatAmount, formatMoney, formatMonthName } from '@/ui/format.ts'
 import {
   Banner,
   Button,
-  Chip,
-  Chips,
+  ChoiceChips,
   Note,
   Sheet,
   TextField,
@@ -118,13 +117,16 @@ function MonthValuesForm({
       }}
     >
       <p className={styles.muted}>{cs.values.intro}</p>
-      <Chips label={cs.values.month}>
-        {data.months.map((m) => (
-          <Chip key={m} pressed={m === month} onClick={() => setMonth(m)}>
-            {formatMonthName(m)}
-          </Chip>
-        ))}
-      </Chips>
+      <ChoiceChips
+        label={cs.values.month}
+        hideLabel
+        options={data.months.map((m) => ({
+          value: m,
+          label: formatMonthName(m),
+        }))}
+        value={month}
+        onValueChange={setMonth}
+      />
       {accounts.map((account, index) => {
         const value = account.values[month]
         const shown = formatMoney(value.shown, account.currency)
