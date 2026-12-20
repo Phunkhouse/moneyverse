@@ -45,9 +45,9 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:**
-  - `pnpm verify` passed: format:check, lint, typecheck, 175 tests and the build.
+  - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
   - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
   - A temporary Playwright script (not committed) measured the toast after saving and after Undo, at 375 and 1280 px, light and dark, on production builds of `main` and of this branch, with screenshots and the accessibility tree.
 - **Revision:** branch `feat/subfloor-toast` from `main` at `faea8a5`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, and a failed undo (no test can make the server refuse one).
+- **Not run:** a real phone, Firefox, and a failed undo end to end (no test can make the server refuse one; `notice.test.ts` covers what the toast does then).

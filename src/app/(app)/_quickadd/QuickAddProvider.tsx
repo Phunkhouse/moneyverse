@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
   type ReactNode,
@@ -14,19 +15,8 @@ import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import { undoAction } from './actions.ts'
+import { afterUndo, type Notice, type Shown } from './notice.ts'
 import { QuickAddForm } from './QuickAddForm.tsx'
-
-/**
- * The app-wide toast. `undo` reverses the change and returns what to say next: in the same toast,
- * or as a problem that stays. Screens that close or disappear after saving (a banner, a sheet)
- * still get their Undo.
- */
-export type Notice = {
-  message: string
-  undo?: () => Promise<{ message: string; problem?: boolean }>
-}
-
-type Shown = Notice & { id: number; problem?: boolean }
 
 type Context = {
   /** Null until the user's accounts and categories have loaded. */
@@ -61,8 +51,10 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     setSession({ key: Date.now(), edit })
   }, [])
   const close = useCallback(() => setSession(null), [])
+  // Each toast's own key, so a new one always opens afresh.
+  const lastId = useRef(0)
   const notify = useCallback(
-    (next: Notice) => setNotice({ ...next, id: Date.now() }),
+    (next: Notice) => setNotice({ ...next, id: ++lastId.current }),
     [],
   )
 
@@ -73,15 +65,8 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     const run = shown.undo
     startUndo(async () => {
       const result = await run()
-      setNotice((current) =>
-        !result.problem && current?.id === shown.id
-          ? { ...current, message: result.message, undo: undefined }
-          : {
-              message: result.message,
-              problem: result.problem,
-              id: Date.now(),
-            },
-      )
+      const nextId = ++lastId.current
+      setNotice((current) => afterUndo(current, shown.id, result, nextId))
     })
   }
 
