@@ -3,7 +3,7 @@
 import type { InsightsData } from '@/app/_lib/money.ts'
 import { LineChart } from '@/ui/charts/Chart.tsx'
 import { formatMoney, formatMonthLong, formatMonthShort } from '@/ui/format.ts'
-import { Card } from '@/ui/kit/index.ts'
+import { Card, Tag } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './insights.module.scss'
 
@@ -29,11 +29,11 @@ export function NetWorthHero({ data }: { data: InsightsData }) {
           </div>
           {delta !== null && (
             <div className={styles.delta}>
-              <b>
+              <Tag tone="hero">
                 {delta >= 0 ? '▲' : '▼'}{' '}
                 {formatMoney(Math.abs(delta), 'CZK', { decimals: 'never' })}
                 {percent && ` · ${percent} %`}
-              </b>
+              </Tag>
               <span>{cs.charts.vsLastMonth}</span>
             </div>
           )}

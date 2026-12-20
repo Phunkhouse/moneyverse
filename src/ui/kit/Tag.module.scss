@@ -31,4 +31,13 @@
     --sf-tag-bg: var(--neg-soft);
     --sf-tag-color: var(--neg);
   }
+
+  // On the hero card's gradient, at the size of the words around it. A dark tint keeps white at
+  // 5.4:1 or more anywhere on the light theme's gradient (a light one gave 3.4:1), 17:1 in dark.
+  &[data-tone='hero'] {
+    --sf-tag-bg: rgb(20 16 40 / 25%);
+    --sf-tag-color: #fff;
+    --sf-tag-padding: var(--sp-1) 10px;
+    --sf-tag-font-size: var(--fs-sm);
+  }
 }
