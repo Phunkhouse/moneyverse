@@ -1,0 +1,10 @@
+@use 'field';
+
+// Subfloor's DateField in the kit's field look (_field.scss).
+.field {
+  @include field.field;
+}
+
+.control {
+  @include field.control;
+}

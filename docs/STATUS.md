@@ -18,18 +18,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Subfloor:** accepted (MON-4, PR #20). Base setup merged (MON-39, PR #21): `0.30.1` installed, its `base.css` loaded, the global reset in a layer before Subfloor's, no component replaced.
 - **Sheet on Subfloor** (MON-40, PR #22, owner checked on a phone): a bottom sheet below 760 px, a centred dialog from it; swipe down to close on touch screens. Subfloor's colours come from ours in `globals.scss`. Focus rings hide after a tap or click and show after a key; text fields and selects keep theirs. Playwright's `iphone` project (WebKit) runs the sheet flows with its own invented user.
 - **Select on Subfloor** (MON-41, PR #23, owner checked on a phone): kept in the TextField's look until MON-43; its open list is Subfloor's where the browser can style it (current Chrome and Safari, on an iPhone too), with Moneyverse's accent. `e2e/accounts.spec.ts` checks the account type.
-- In review (MON-42, branch `feat/subfloor-segmented`): the kit's `Segmented` wraps Subfloor's (insights, quick add, the category sheet, the theme switch); screens unchanged. Its choices are 44 px tall (Subfloor's least touch target) instead of about 31 px, and the chosen one's gradient is 15% deeper so white text keeps 4.5:1 (it was 3.5:1 at the pink end).
+- **Segmented on Subfloor** (MON-42, PR #24, owner checked on a phone): choices 44 px tall; the chosen one's gradient 15% deeper for 4.5:1.
+- In review (MON-43, branch `feat/subfloor-textfield`): the kit's `TextField` wraps Subfloor's; a new kit `DateField` (Subfloor's, Czech words in `messages.ts`) takes the account form's day. The field look lives once in `src/ui/kit/_field.scss` for TextField, DateField and Select. Controlled fields use `onValueChange`. Field text is 16 px (no zoom on an iPhone), and a hint sits under its label. Amounts stay text fields with a decimal keyboard; Subfloor's rule makes them `NumberField`, proposed as its own task.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-42's PR and confirm the listed changes of look on a phone.
+1. Review MON-43's PR and confirm the listed changes of look on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-43 to MON-49, in the order the owner sets.
+**Then:** the remaining Subfloor moves, one PR each, MON-44 to MON-49, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -44,8 +45,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 175 tests and the build.
-  - `pnpm e2e` passed: 49 tests, 40 on `phone` (Chromium, axe on every screen) and 9 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured every segmented control (home, charts, quick add, the category sheet) at 375 and 1280 px, light and dark, on production builds before and after, and took screenshots. Contrast computed from the tokens: white on the deepened gradient at least 4.69:1; the other choices' text 6.7:1 (light) and 8.1:1 (dark).
-- **Revision:** branch `feat/subfloor-segmented` from `main` at `911fdab`, changes uncommitted at the time.
+  - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
+  - A temporary Playwright script (not committed) measured every field of quick add, month values, the category and account sheets and the data page, at 375 and 1280 px, light and dark, on production builds before and after, and took screenshots, also of the open calendar.
+- **Revision:** branch `feat/subfloor-textfield` from `main` at `1efc66e`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.

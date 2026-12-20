@@ -13,6 +13,20 @@
   align-self: flex-start;
 }
 
+// A file to import: Subfloor has no file field, so its label takes the kit's field look.
+.fileField {
+  display: grid;
+  gap: 5px;
+}
+
+.fileLabel {
+  font-size: var(--fs-xs);
+  font-weight: var(--w-head);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
 .file {
   font-size: var(--fs-sm);
 
