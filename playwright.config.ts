@@ -38,7 +38,11 @@ export default defineConfig({
     // with the same ledger, so it does not see what the phone run saved.
     {
       name: 'iphone',
-      testMatch: ['quick-add.spec.ts', 'month-values.spec.ts'],
+      testMatch: [
+        'quick-add.spec.ts',
+        'month-values.spec.ts',
+        'accounts.spec.ts',
+      ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },
   ],
