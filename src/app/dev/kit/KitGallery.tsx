@@ -11,6 +11,7 @@ import {
 import { formatDate, formatMoney } from '@/ui/format.ts'
 import {
   ActionChip,
+  AmountField,
   Banner,
   Button,
   Card,
@@ -215,11 +216,11 @@ export function KitGallery() {
           <Card title="Textové pole">
             <div className={styles.stack}>
               <TextField label="Poznámka" placeholder="Např. oběd s kolegy" />
-              <TextField
-                label="Částka"
-                inputMode="decimal"
-                defaultValue="12,5,0"
-                error="Zadejte částku jako 1 234,50."
+              <AmountField label="Částka" defaultValue={1234.5} />
+              <AmountField
+                label="Částka s chybou"
+                defaultValue={-50}
+                error="Dluh zadejte jako kladné číslo."
               />
               <TextField
                 label="Nedostupné"

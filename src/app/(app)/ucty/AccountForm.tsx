@@ -2,7 +2,16 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { Banner, Button, DateField, Select, TextField } from '@/ui/kit/index.ts'
+import {
+  AmountField,
+  amountFromText,
+  settleAmounts,
+  Banner,
+  Button,
+  DateField,
+  Select,
+  TextField,
+} from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './accounts.module.scss'
 
@@ -65,7 +74,12 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         : cs.accounts.fields.openingHint
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form
+      action={formAction}
+      onSubmit={settleAmounts}
+      className={styles.form}
+      noValidate
+    >
       {account && <input type="hidden" name="id" value={account.id} />}
       <TextField
         label={cs.accounts.fields.name}
@@ -110,11 +124,10 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         </div>
       )}
       <div className={styles.pair}>
-        <TextField
+        <AmountField
           label={openingLabel}
           name="opening"
-          inputMode="decimal"
-          defaultValue={values?.opening ?? account?.opening ?? ''}
+          defaultValue={amountFromText(values?.opening ?? account?.opening)}
           placeholder="0"
           autoComplete="off"
           error={fields?.opening}

@@ -61,6 +61,7 @@ export const cs = {
     failed: 'Uložení se nepovedlo. Zkuste to znovu.',
     nameRequired: 'Vyplňte název (nejvýš 80 znaků).',
     amountInvalid: 'Zadejte částku jako 1\u00a0234,50.',
+    amountRange: 'Zadejte částku od {min} do {max}.',
     dateInvalid: 'Zadejte platné datum.',
     debtPositive: 'Dluh zadejte jako kladné číslo.',
   },

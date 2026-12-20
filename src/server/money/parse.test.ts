@@ -16,6 +16,36 @@ describe('parseAmount', () => {
     expect(parseAmount(text)).toBe(minor)
   })
 
+  // What the amount field (Subfloor's NumberField, locale cs) sends: a form sends its text as shown,
+  // with a non-breaking or narrow non-breaking space between thousands and a real minus sign; the
+  // quick add and month values sheets send its number as plain text (String(1234.5)).
+  it.each([
+    ['1\u00a0234,5', 123_450],
+    ['1\u202f234,5', 123_450],
+    ['\u22121\u00a0234,56', -123_456],
+    ['999\u00a0999\u00a0999\u00a0999,99', 99_999_999_999_999],
+    ['1234.5', 123_450],
+    ['0.01', 1],
+    ['-50', -5_000],
+  ])("reads the field's %j as %i minor units", (text, minor) => {
+    expect(parseAmount(text)).toBe(minor)
+  })
+
+  // The field rounds to two decimals when it is left; text sent before that (or crafted) with more
+  // is refused, never rounded here, so a saved amount is always the one shown.
+  it.each([
+    '1234.567',
+    '0,005',
+    '1\u00a0234,567',
+    '12%',
+    '1,000.5',
+    '8 kg',
+    'NaN',
+    '1e-7',
+  ])('refuses %j rather than rounding or guessing', (text) =>
+    expect(() => parseAmount(text)).toThrow(),
+  )
+
   it('treats empty input as no amount', () => {
     expect(parseAmount('')).toBeNull()
     expect(parseAmount('   ')).toBeNull()

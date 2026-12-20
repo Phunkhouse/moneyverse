@@ -25,18 +25,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Banner and EmptyState on Subfloor** (MON-46, PR #28, owner checked on a phone): tones use Subfloor's words; a new kit `Note` takes the "nothing yet" lines and the charts' footnotes.
 - **Tag on Subfloor** (MON-47, PRs #29 and #30, owner checked on a phone): the kit's `Pill` is now `Tag`; the net worth card's change badge is a `Tag` with a dark tint (5.4:1 on the light gradient).
 - **Chips on Subfloor** (MON-48, PR #31, owner checked on a phone): a choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"`; "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`, and save waits while it is cleared.
-- In review (MON-49, branch `feat/subfloor-theme`): the theme choice is Subfloor's. The top bar's button is its `ThemeMenu` (Podle systému, Světlý, Tmavý) in the kit's round look; Přehled's Vzhled row is a `Segmented` on `setThemeChoice`; the root layout runs its `themeScript`. The storage key stays `mv-theme`, so saved choices hold. No theme storage or early script of our own is left, and AGENTS.md's list of old UI is empty, so its line is gone.
+- **Theme on Subfloor** (MON-49, PR #32, owner checked on a phone): the top bar's button is Subfloor's `ThemeMenu` (Podle systému, Světlý, Tmavý); Přehled's Vzhled row is a `Segmented` on `setThemeChoice`; the layout runs its `themeScript`; the key stays `mv-theme`. No theme storage or early script of our own is left, and AGENTS.md's list of old UI is gone.
+- In review (MON-50, branch `feat/subfloor-number-field`): amounts are the kit's `AmountField`, Subfloor's `NumberField` in Czech form with two decimals (the account form's opening balance, month values, quick add's amount that arrived on a transfer into another currency). A form sends its text; the two sheets send the number as plain text, and NaN while the text cannot be read, so they never save an amount other than the one shown. The server's `parseAmount` still parses and checks every amount into minor units, with tests for what the field sends. A third invented e2e user has a EUR account (`e2e/amounts.spec.ts`).
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-49's PR and confirm the listed changes on a phone.
+1. Review MON-50's PR and confirm the listed changes on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-50 and MON-51, in the order the owner sets.
+**Then:** the last Subfloor task, MON-51 (the final audit).
 
 ## Blockers and open questions
 
@@ -50,9 +51,9 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:**
-  - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
-  - `pnpm e2e` passed: 54 tests, 43 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured the top bar's theme button and Přehled's Vzhled row at 375 px light and dark, and opened the button, on production builds of `main` and of this branch, with screenshots.
-- **Revision:** branch `feat/subfloor-theme` from `main` at `31419d3`, changes uncommitted at the time.
+  - `pnpm verify` passed: format:check, lint, typecheck, 194 tests and the build.
+  - `pnpm e2e` passed: 56 tests, 45 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
+  - A temporary Playwright script (not committed) measured the three amount fields at 375 px, light and dark, typed and left, on production builds of `main` and of this branch, with screenshots.
+- **Revision:** branch `feat/subfloor-number-field` from `main` at `bfa85f4`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
