@@ -1,9 +1,8 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { Banner, Card, EmptyState, Money } from '@/ui/kit/index.ts'
+import { Banner, ButtonLink, Card, EmptyState, Money } from '@/ui/kit/index.ts'
 import { HomeIcon, ListIcon } from '@/ui/kit/icons.tsx'
-import iconButton from '@/ui/kit/IconButton.module.scss'
 import { formatDayLong, formatMonthName, todayInPrague } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
 import {
@@ -26,14 +25,9 @@ export default function OverviewPage() {
     <Screen
       title={cs.overview.title}
       actions={
-        <Link
-          href="/transakce"
-          className={iconButton.iconButton}
-          aria-label={cs.transactions.all}
-          title={cs.transactions.all}
-        >
+        <ButtonLink href="/transakce" label={cs.transactions.all}>
           <ListIcon />
-        </Link>
+        </ButtonLink>
       }
       subtitle={
         <Suspense fallback={<span>&nbsp;</span>}>

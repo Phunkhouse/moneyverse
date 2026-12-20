@@ -1,0 +1,60 @@
+// Moneyverse's look on Subfloor's Button and ButtonLink, through its tokens (consumer-rules.md):
+// never `background`, `border-color` or `transform` on `.sf-button`, or it loses its states.
+
+// On a button or link with words.
+@mixin look {
+  // Primary: the brand violet, white on it 4.9:1 in both themes (the gradient fell to 3.5:1).
+  --sf-button-primary-bg: var(--v);
+  --sf-button-primary-color: #fff;
+  // Hover and press darken it, so white stays above 4.5:1 (5.8:1, 6.7:1); Subfloor's default
+  // steps lighten it to 4.3:1 and 3.8:1.
+  --sf-button-primary-hover-bg: color-mix(in srgb, var(--v), #000 10%);
+  --sf-button-primary-pressed-bg: color-mix(in srgb, var(--v), #000 18%);
+  // Ghost (Subfloor's secondary).
+  --sf-button-bg: var(--glass);
+  --sf-button-color: var(--ink);
+  --sf-button-border-color: var(--line);
+  --sf-radius-button: var(--r-control);
+  --sf-button-pressed-scale: 0.97;
+  --sf-button-weight: var(--w-head);
+
+  font-size: var(--fs-sm);
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  &[data-variant='primary'] {
+    box-shadow: 0 8px 18px -10px rgb(91 91 247 / 80%);
+  }
+
+  // Danger: red words on a pale red ground, no edge, as before.
+  &[data-variant='danger'] {
+    --sf-button-bg: var(--neg-soft);
+    --sf-button-danger-border-color: var(--neg-soft);
+  }
+}
+
+// Full width, with the larger words full-width buttons always had.
+@mixin block {
+  width: 100%;
+  font-size: var(--fs-md);
+}
+
+// On an icon-only button or link: round and glassy.
+@mixin icon-look {
+  --sf-button-bg: var(--glass);
+  --sf-button-color: var(--ink);
+  --sf-button-border-color: var(--glass-line);
+  --sf-radius-button: 50%;
+  --sf-button-pressed-scale: 0.97;
+
+  box-shadow: var(--shadow);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}

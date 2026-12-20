@@ -163,7 +163,7 @@ function AddForm({
       {state.status === 'error' && !state.fields && (
         <Banner tone="error">{state.message}</Banner>
       )}
-      <Button type="submit" size="large" block busy={pending}>
+      <Button type="submit" block busy={pending}>
         {cs.common.save}
       </Button>
     </form>
@@ -205,7 +205,7 @@ function EditForm({
         <Banner tone="error">{state.message}</Banner>
       )}
       {archiveError && <Banner tone="error">{archiveError}</Banner>}
-      <Button type="submit" size="large" block busy={pending}>
+      <Button type="submit" block busy={pending}>
         {cs.common.save}
       </Button>
       <Button

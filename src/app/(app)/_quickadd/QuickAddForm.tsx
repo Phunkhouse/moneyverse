@@ -432,13 +432,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
             {cs.quickAdd.delete}
           </Button>
         )}
-        <Button
-          size="large"
-          block
-          onClick={save}
-          disabled={!valid}
-          busy={pending}
-        >
+        <Button block onClick={save} disabled={!valid} busy={pending}>
           {verb}
           {minor > 0 && ` · ${formatMoney(minor, currency)}`}
         </Button>

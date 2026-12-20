@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import buttonStyles from '@/ui/kit/Button.module.scss'
-import { Card } from '@/ui/kit/index.ts'
+import { ButtonLink, Card } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import styles from './data.module.scss'
@@ -18,13 +17,14 @@ export default function DataPage() {
       <Card title={cs.data.exportTitle}>
         <div className={styles.stack}>
           <p className={styles.muted}>{cs.data.exportBody}</p>
-          <a
+          <ButtonLink
             href="/api/export"
             download
-            className={`${buttonStyles.button} ${buttonStyles.primary} ${styles.start}`}
+            external
+            className={styles.start}
           >
             {cs.data.exportButton}
-          </a>
+          </ButtonLink>
         </div>
       </Card>
       <Card title={cs.data.importTitle}>

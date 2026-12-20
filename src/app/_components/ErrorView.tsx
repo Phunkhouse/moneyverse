@@ -28,7 +28,7 @@ export function ErrorView({
       lead={cs.error.body}
       foot={digest ? cs.error.code(digest) : undefined}
     >
-      <Button size="large" block onClick={retry}>
+      <Button block onClick={retry}>
         {cs.error.retry}
       </Button>
       <Link href="/">{cs.error.home}</Link>

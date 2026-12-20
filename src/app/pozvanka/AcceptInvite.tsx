@@ -47,7 +47,7 @@ export function AcceptInvite() {
   if (!token) return <Banner tone="error">{cs.auth.inviteIncomplete}</Banner>
   return (
     <>
-      <Button size="large" block busy={busy} onClick={accept}>
+      <Button block busy={busy} onClick={accept}>
         {cs.auth.inviteButton}
       </Button>
       {error && <Banner tone="error">{error}</Banner>}

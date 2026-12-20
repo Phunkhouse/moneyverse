@@ -134,14 +134,14 @@ export function KitGallery() {
               <Button disabled>Nedostupné</Button>
               <Button
                 busy={busy}
+                busyLabel="Ukládám…"
                 onClick={() => {
                   setBusy(true)
                   setTimeout(() => setBusy(false), 1500)
                 }}
               >
-                {busy ? 'Ukládám…' : 'Vyzkoušet načítání'}
+                Vyzkoušet načítání
               </Button>
-              <Button size="large">Velké</Button>
             </div>
           </Card>
           <Card title="Ikonová tlačítka">
