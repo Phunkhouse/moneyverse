@@ -66,16 +66,16 @@ There is no raw `<select>`, `<dialog>` or `<textarea>` left. These raw controls 
 
 ### Rule breaks left
 
-These break a rule and become follow-up tasks:
+These break a rule. They are follow-up tasks in Backlog, captured on the owner's word (2026-12-20):
 
-1. **Hints, a warning and "nothing yet" lines drawn as our own paragraphs** instead of `Note`:
+1. **Hints, a warning and "nothing yet" lines drawn as our own paragraphs** instead of `Note` (MON-52):
    - quick add's "same account" warning (`.warn`);
    - the account form's two hints;
    - the category form's "kind is fixed" line;
    - the account page's archived line and "no transactions yet";
    - the category lists' "no categories yet".
-2. **The archived accounts and archived categories** fold in a bare, styled `<details>` instead of `Disclosure`.
-3. **Loading fallbacks** are the words "Načítání…" instead of a `Skeleton` laid out like the content: Přehled ×2, Účty, an account's page, Kategorie and Transakce.
+2. **The archived accounts and archived categories** fold in a bare, styled `<details>` instead of `Disclosure` (MON-53).
+3. **Loading fallbacks** are the words "Načítání…" instead of a `Skeleton` laid out like the content: Účty, an account's page, Kategorie and Transakce (MON-54), and Přehled ×2, which MON-24 (the Přehled redesign) covers.
 
 ### Checked and following the rules
 
