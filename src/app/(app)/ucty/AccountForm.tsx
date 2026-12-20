@@ -9,6 +9,7 @@ import {
   Banner,
   Button,
   DateField,
+  Note,
   Select,
   TextField,
 } from '@/ui/kit/index.ts'
@@ -93,12 +94,10 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         error={fields?.name}
       />
       {account ? (
-        <>
-          <p className={styles.note}>
-            {cs.accounts.types[account.type]} · {account.currency}.{' '}
-            {cs.accounts.fields.fixedAfterCreate}
-          </p>
-        </>
+        <Note>
+          {cs.accounts.types[account.type]} · {account.currency}.{' '}
+          {cs.accounts.fields.fixedAfterCreate}
+        </Note>
       ) : (
         <div className={styles.pair}>
           <Select
@@ -140,7 +139,7 @@ export function AccountForm({ action, account, today, onDone }: Props) {
           error={fields?.openedOn}
         />
       </div>
-      <p className={styles.note}>{openingHint}</p>
+      <Note>{openingHint}</Note>
       {state.status === 'error' && !fields && (
         <Banner tone="problem">{state.message}</Banner>
       )}

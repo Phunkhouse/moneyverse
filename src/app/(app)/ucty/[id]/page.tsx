@@ -11,7 +11,7 @@ import {
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { formatMonthName } from '@/ui/format.ts'
-import { Card, Money, Tag } from '@/ui/kit/index.ts'
+import { Card, Money, Note, Tag } from '@/ui/kit/index.ts'
 import { BackIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { TransactionList } from '../../_quickadd/TransactionList.tsx'
@@ -98,9 +98,7 @@ async function AccountDetail({ params }: { params: Promise<{ id: string }> }) {
               </>
             )}
           </p>
-          {account.archived && (
-            <p className={styles.muted}>{cs.accounts.archivedNote}</p>
-          )}
+          {account.archived && <Note>{cs.accounts.archivedNote}</Note>}
           <AccountActions
             today={todayInPrague()}
             account={{
@@ -142,7 +140,7 @@ async function AccountDetail({ params }: { params: Promise<{ id: string }> }) {
       ) : (
         <Card title={cs.accounts.transactionsTitle}>
           {items.length === 0 ? (
-            <p className={styles.muted}>{cs.accounts.noTransactions}</p>
+            <Note>{cs.accounts.noTransactions}</Note>
           ) : (
             <TransactionList
               items={items}

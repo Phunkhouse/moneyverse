@@ -6,7 +6,7 @@ Updated: 2026-12-20 by Claude Code
 
 ## Goal
 
-The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit moves onto Subfloor first ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-51), then the redesign, which starts with MON-18 (owner decisions).
+The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit is on Subfloor ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-51); three audit findings are cleaned up (MON-52 to MON-54), and the redesign starts with MON-18 (owner decisions).
 
 ## State
 
@@ -27,18 +27,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Chips on Subfloor** (MON-48, PR #31, owner checked on a phone): a choice among chips is the kit's `ChoiceChips`, Subfloor's `RadioGroup` with `look="chips"`; "Další…" and "+ Nová" are the kit's own `ActionChip`; quick add's date picker is the kit `DateField`, and save waits while it is cleared.
 - **Theme on Subfloor** (MON-49, PR #32, owner checked on a phone): the top bar's button is Subfloor's `ThemeMenu` (Podle systému, Světlý, Tmavý); Přehled's Vzhled row is a `Segmented` on `setThemeChoice`; the layout runs its `themeScript`; the key stays `mv-theme`. No theme storage or early script of our own is left, and AGENTS.md's list of old UI is gone.
 - **Amounts on Subfloor** (MON-50, PR #33, owner checked on a phone): the kit's `AmountField` (Subfloor's `NumberField`, Czech form, two decimals) for the opening balance, month values and a transfer's arrived amount; the server's `parseAmount` still parses and checks every amount, with tests for what the field sends.
-- In review (MON-51, branch `docs/subfloor-audit`): the finishing audit, recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md). The raw controls that stay, and why: the navigation's add button (until the redesign), the file picker, hidden fields, the keypad's keys, a whole-row button, action chips and the navigation links. Three rule breaks are left as Backlog tasks: our own hint and "nothing yet" lines (→ `Note`, MON-52), the archived sections (→ `Disclosure`, MON-53), and the loading words (→ `Skeleton`, MON-54).
+- **Finishing audit** (MON-51, PR #34): recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md), with the raw controls that stay and why. Its three rule breaks are Backlog tasks MON-52 (`Note`), MON-53 (`Disclosure`) and MON-54 (`Skeleton`).
+- In review (MON-52, branch `feat/notes`): quick add's same-account warning, the account and category forms' hints, the account page's archived and "no transactions yet" lines, and the category lists' "no categories yet" are the kit's `Note`. The warning is `tone="problem"` with Subfloor's mark and is read out as an alert; the other lines are one step darker (Subfloor's muted colour). `.warn` and the accounts `.note` class are gone.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-51's PR (documentation only).
+1. Review MON-52's PR and check the listed changes on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the move to Subfloor is complete; the redesign starts with MON-18 (owner decisions).
+**Then:** MON-53 and MON-54, the other two audit findings; the redesign starts with MON-18 (owner decisions).
 
 ## Blockers and open questions
 
@@ -53,8 +54,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 194 tests and the build.
-  - `pnpm e2e` passed: 56 tests, 45 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
-  - The audit: `git grep` for raw controls, own notices, folding sections, sideways rows and focus rings in `src/`, read against `consumer-rules.md` for `0.30.1`.
-- **Revision:** branch `docs/subfloor-audit` from `main` at `af077cc`; documentation changes only, uncommitted at the time.
+  - `pnpm e2e` passed: 58 tests, 46 on `phone` (Chromium, axe on every screen) and 12 on `iphone` (WebKit), including the new "a transfer to the same account is refused".
+  - A temporary Playwright measurement (not committed) of the seven lines before and after, light and dark at 375 px: same size and place; colour and the warning's mark changed as listed in the PR.
+- **Revision:** branch `feat/notes` from `main` at `8157eeb`; uncommitted at the time.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
