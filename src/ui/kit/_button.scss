@@ -19,6 +19,8 @@
   --sf-button-weight: var(--w-head);
 
   font-size: var(--fs-sm);
+  // On one line, as the kit's buttons always were (Subfloor's wrap).
+  white-space: nowrap;
 
   svg {
     flex: none;
