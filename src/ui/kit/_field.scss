@@ -1,0 +1,53 @@
+// The look of the kit's form fields (TextField, DateField, Select) on Subfloor's field parts:
+// through its tokens and part classes, never its behaviour (consumer-rules.md).
+
+// On the field's wrapper (`fieldClassName`).
+@mixin field {
+  --sf-field-gap: 5px;
+  --sf-field-padding: 12px;
+  --sf-field-border-color: var(--line);
+  --sf-field-font-size: var(--fs-md);
+  --sf-radius-control: var(--r-control);
+
+  :global(.sf-field__label) {
+    font-size: var(--fs-xs);
+    font-weight: var(--w-head);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  :global(.sf-field__hint),
+  :global(.sf-field__error) {
+    font-size: var(--fs-sm);
+  }
+
+  :global(.sf-field__hint) {
+    color: var(--ink-3);
+  }
+}
+
+// On the control itself (`className`).
+@mixin control {
+  padding-block: 9px;
+  background-color: var(--surface-2);
+  line-height: inherit;
+
+  &::placeholder {
+    color: var(--ink-3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--neg);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}

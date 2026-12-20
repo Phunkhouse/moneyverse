@@ -2,7 +2,6 @@
 
 import { useActionState, useId } from 'react'
 import { Banner, Button } from '@/ui/kit/index.ts'
-import fieldStyles from '@/ui/kit/TextField.module.scss'
 import { cs } from '@/ui/messages.ts'
 import { importAction, type ImportState } from './actions.ts'
 import styles from './data.module.scss'
@@ -15,8 +14,8 @@ export function ImportForm() {
   return (
     <form action={action} className={styles.stack}>
       <p className={styles.muted}>{cs.data.importBody}</p>
-      <div className={fieldStyles.field}>
-        <label htmlFor={id} className={fieldStyles.label}>
+      <div className={styles.fileField}>
+        <label htmlFor={id} className={styles.fileLabel}>
           {cs.data.fileLabel}
         </label>
         <input

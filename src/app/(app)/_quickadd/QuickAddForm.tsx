@@ -311,9 +311,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
               hint={cs.quickAdd.toAmountHint}
               inputMode="decimal"
               value={toAmount}
-              onChange={(event) =>
-                setToAmount(event.target.value.replace('.', ','))
-              }
+              onValueChange={(next) => setToAmount(next.replace('.', ','))}
               autoComplete="off"
             />
           )}
@@ -350,7 +348,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
                 <TextField
                   label={cs.quickAdd.newCategoryName}
                   value={newCategory}
-                  onChange={(event) => setNewCategory(event.target.value)}
+                  onValueChange={setNewCategory}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') {
                       event.preventDefault()
@@ -413,7 +411,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         label={cs.quickAdd.what}
         placeholder={cs.quickAdd.whatPlaceholder}
         value={what}
-        onChange={(event) => setWhat(event.target.value)}
+        onValueChange={setWhat}
         maxLength={500}
         autoComplete="off"
       />
@@ -421,7 +419,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         label={cs.quickAdd.note}
         placeholder={cs.quickAdd.notePlaceholder}
         value={note}
-        onChange={(event) => setNote(event.target.value)}
+        onValueChange={setNote}
         maxLength={500}
         autoComplete="off"
       />

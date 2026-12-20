@@ -177,6 +177,10 @@
   --sf-color-danger: var(--neg);
   --sf-color-current: color-mix(in srgb, var(--accent) 14%, transparent);
   --sf-color-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  // The chosen day in a date field's calendar: the brand violet, white on it 4.9:1 in both themes
+  // (the dark theme's accent gives only 2.7:1). Until Button moves (MON-45) sets the primary pair.
+  --sf-calendar-selected-bg: var(--v);
+  --sf-calendar-selected-color: #fff;
   --sf-color-backdrop: rgba(5, 10, 20, 0.42);
 
   // Subfloor keeps Tab and in-page links clear of the phone's bottom bar (consumer-rules.md).

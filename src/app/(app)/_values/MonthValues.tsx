@@ -142,10 +142,10 @@ function MonthValuesForm({
             autoComplete="off"
             placeholder={formatAmount(value.shown)}
             value={valueOf(account.id)}
-            onChange={(event) =>
+            onValueChange={(next) =>
               setTyped((all) => ({
                 ...all,
-                [month]: { ...all[month], [account.id]: event.target.value },
+                [month]: { ...all[month], [account.id]: next },
               }))
             }
             data-autofocus={index === 0 ? '' : undefined}

@@ -1,41 +1,31 @@
 'use client'
 
-import { useId, type InputHTMLAttributes } from 'react'
+import {
+  TextField as SubfloorTextField,
+  type TextFieldProps,
+} from '@subfloor/react'
 import styles from './TextField.module.scss'
 
-type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
+type Props = Omit<
+  TextFieldProps,
+  'label' | 'hint' | 'error' | 'fieldClassName' | 'clearLabel'
+> & {
   label: string
   hint?: string
   error?: string
 }
 
-export function TextField({ label, hint, error, className, ...rest }: Props) {
-  const id = useId()
-  const hintId = hint ? `${id}-hint` : undefined
-  const errorId = error ? `${id}-error` : undefined
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+/**
+ * A text field on Subfloor's TextField (ADR 0007), with its label, hint and error. `className`
+ * places the whole field. A date is a DateField; for a controlled field, `onValueChange` also
+ * gets text typed before hydration, which `onChange` misses.
+ */
+export function TextField({ className, ...rest }: Props) {
   return (
-    <div className={[styles.field, className].filter(Boolean).join(' ')}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
-        id={id}
-        className={styles.input}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...rest}
-      />
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error}
-        </p>
-      )}
-    </div>
+    <SubfloorTextField
+      {...rest}
+      fieldClassName={[styles.field, className].filter(Boolean).join(' ')}
+      className={styles.control}
+    />
   )
 }

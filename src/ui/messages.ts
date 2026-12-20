@@ -30,6 +30,16 @@ export const cs = {
     toLight: 'Přepnout na světlý vzhled',
     toDark: 'Přepnout na tmavý vzhled',
   },
+  // Subfloor's DateField (its own words, in Czech).
+  dateField: {
+    open: 'Vybrat datum',
+    close: 'Zavřít',
+    previous: 'Předchozí měsíc',
+    next: 'Další měsíc',
+    today: 'Dnes',
+    clear: 'Vymazat',
+    invalid: 'Zadejte datum, například {example}.',
+  },
   common: {
     loading: 'Načítání…',
     comingLater: 'Připravujeme',

@@ -1,49 +1,14 @@
-// Subfloor's Select in the look of the kit's TextField, which has not moved yet (MON-43): through
-// its field tokens and part classes, never its behaviour (consumer-rules.md).
+@use 'field';
+
+// Subfloor's Select in the kit's field look (_field.scss), with a lighter caret.
 .field {
-  --sf-field-gap: 5px;
-  --sf-field-padding: 12px;
-  --sf-field-border-color: var(--line);
-  --sf-field-font-size: var(--fs-md);
-  --sf-radius-control: var(--r-control);
+  @include field.field;
+
   --sf-caret-size: 18px;
   --sf-caret-gap: 6px;
   --sf-caret-color: var(--ink-3);
-
-  :global(.sf-field__label) {
-    font-size: var(--fs-xs);
-    font-weight: var(--w-head);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-
-  :global(.sf-field__hint),
-  :global(.sf-field__error) {
-    font-size: var(--fs-sm);
-  }
-
-  :global(.sf-field__hint) {
-    color: var(--ink-3);
-  }
 }
 
 .control {
-  padding-block: 9px;
-  background-color: var(--surface-2);
-  line-height: inherit;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 0;
-    border-color: transparent;
-  }
-
-  &[aria-invalid='true'] {
-    border-color: var(--neg);
-  }
-
-  &:disabled {
-    opacity: 0.45;
-  }
+  @include field.control;
 }

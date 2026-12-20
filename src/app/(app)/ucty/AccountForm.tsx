@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { Banner, Button, Select, TextField } from '@/ui/kit/index.ts'
+import { Banner, Button, DateField, Select, TextField } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './accounts.module.scss'
 
@@ -119,10 +119,9 @@ export function AccountForm({ action, account, today, onDone }: Props) {
           autoComplete="off"
           error={fields?.opening}
         />
-        <TextField
+        <DateField
           label={cs.accounts.fields.openedOn}
           name="openedOn"
-          type="date"
           defaultValue={values?.openedOn ?? account?.openedOn ?? today}
           required
           error={fields?.openedOn}
