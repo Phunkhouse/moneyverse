@@ -36,6 +36,8 @@ test('last month’s values are entered on one screen, and the current month car
   await expect(
     sheet.getByRole('button', { name: previous, exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
+  // The first field takes focus as the sheet opens (data-autofocus), so a phone's keyboard opens.
+  await expect(sheet.getByLabel('Fond (CZK)')).toBeFocused()
   await sheet.getByLabel('Fond (CZK)').fill('12 500')
   await sheet
     .getByRole('button', {

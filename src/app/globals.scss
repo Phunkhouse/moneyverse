@@ -272,8 +272,9 @@ body::before {
 
 // After a tap or click, no focus ring on our own controls either, as on Subfloor's: iOS Safari
 // shows one wherever a script moves focus after a tap. After a key, every ring shows; text entry
-// keeps its ring (consumer-rules.md). Unlayered, so it beats the rings in the kit's modules.
-:root[data-sf-input='pointer'] :focus-visible:not(input, textarea) {
+// keeps its ring (consumer-rules.md), and so does a native select, as in the kit's Select.
+// Unlayered, so it beats the rings in the kit's modules.
+:root[data-sf-input='pointer'] :focus-visible:not(input, textarea, select) {
   outline: none;
 }
 
