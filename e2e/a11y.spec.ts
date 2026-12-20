@@ -3,6 +3,13 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
 
+// Opening animations have ended. Scroll-driven ones, such as the fades at the ends of a
+// segmented row (Subfloor), follow scrolling and never end, so they are left out.
+const settled = () =>
+  document
+    .getAnimations()
+    .every((a) => a.timeline !== document.timeline || a.playState !== 'running')
+
 async function expectNoViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -42,9 +49,7 @@ for (const width of [375, 1280]) {
       await page.goto('/ucty')
       await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      await page.waitForFunction(() =>
-        document.getAnimations().every((a) => a.playState !== 'running'),
-      )
+      await page.waitForFunction(settled)
       await expectNoViolations(page)
     })
 
@@ -55,9 +60,7 @@ for (const width of [375, 1280]) {
       await add.click()
       await expect(page.getByRole('dialog')).toBeVisible()
       // Contrast is measured on the settled sheet, not halfway through its opening animation.
-      await page.waitForFunction(() =>
-        document.getAnimations().every((a) => a.playState !== 'running'),
-      )
+      await page.waitForFunction(settled)
       await expectNoViolations(page)
     })
   })

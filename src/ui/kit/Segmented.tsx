@@ -1,6 +1,6 @@
 'use client'
 
-import { useId } from 'react'
+import { Segmented as SubfloorSegmented } from '@subfloor/react'
 import styles from './Segmented.module.scss'
 
 type Option<T extends string> = { value: T; label: string }
@@ -14,30 +14,16 @@ type Props<T extends string> = {
   disabled?: boolean
 }
 
-/** A segmented control built on native radio buttons, so arrow keys move the choice. */
-export function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  disabled,
-}: Props<T>) {
-  const name = useId()
+/**
+ * A short row of choices on Subfloor's Segmented (ADR 0007): native radio buttons, so arrow keys
+ * move the choice, and a row that scrolls rather than overflow a narrow screen.
+ */
+export function Segmented<T extends string>({ onChange, ...rest }: Props<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className={styles.group}>
-      {options.map((option) => (
-        <label key={option.value} className={styles.option}>
-          <input
-            type="radio"
-            name={name}
-            value={option.value}
-            checked={option.value === value}
-            disabled={disabled}
-            onChange={() => onChange(option.value)}
-          />
-          <span>{option.label}</span>
-        </label>
-      ))}
-    </div>
+    <SubfloorSegmented<T>
+      {...rest}
+      className={styles.group}
+      onValueChange={onChange}
+    />
   )
 }
