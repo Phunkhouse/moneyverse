@@ -18,6 +18,7 @@ import {
   Chip,
   Chips,
   Keypad,
+  Note,
   Segmented,
   TextField,
 } from '@/ui/kit/index.ts'
@@ -341,7 +342,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
               )}
             </Chips>
             {categories.length === 0 && newCategory === null && (
-              <p className={styles.muted}>{cs.quickAdd.noCategories}</p>
+              <Note>{cs.quickAdd.noCategories}</Note>
             )}
             {newCategory !== null && (
               <div className={styles.inline}>
@@ -424,7 +425,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         autoComplete="off"
       />
 
-      {error && <Banner tone="error">{error}</Banner>}
+      {error && <Banner tone="problem">{error}</Banner>}
 
       <div className={styles.foot}>
         {edit && (

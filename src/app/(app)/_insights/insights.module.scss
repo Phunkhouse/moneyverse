@@ -32,10 +32,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+// Space above a chart's footnote (a Note).
 .note {
   margin-top: var(--sp-2);
-  font-size: var(--fs-sm);
-  color: var(--ink-3);
 }
 
 .muted {

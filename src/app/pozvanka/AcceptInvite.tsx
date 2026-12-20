@@ -44,13 +44,18 @@ export function AcceptInvite() {
   }
 
   if (!ready) return null
-  if (!token) return <Banner tone="error">{cs.auth.inviteIncomplete}</Banner>
+  if (!token)
+    return (
+      <Banner tone="problem" alert={false}>
+        {cs.auth.inviteIncomplete}
+      </Banner>
+    )
   return (
     <>
       <Button block busy={busy} onClick={accept}>
         {cs.auth.inviteButton}
       </Button>
-      {error && <Banner tone="error">{error}</Banner>}
+      {error && <Banner tone="problem">{error}</Banner>}
     </>
   )
 }

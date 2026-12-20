@@ -1,7 +1,14 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { Banner, ButtonLink, Card, EmptyState, Money } from '@/ui/kit/index.ts'
+import {
+  Banner,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Money,
+  Note,
+} from '@/ui/kit/index.ts'
 import { HomeIcon, ListIcon } from '@/ui/kit/icons.tsx'
 import { formatDayLong, formatMonthName, todayInPrague } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
@@ -120,7 +127,7 @@ async function Dashboard() {
           )}
         </div>
         {spending.categories.length === 0 ? (
-          <p className={styles.muted}>{cs.charts.noSpending}</p>
+          <Note>{cs.charts.noSpending}</Note>
         ) : (
           <PairedBars
             currency="CZK"

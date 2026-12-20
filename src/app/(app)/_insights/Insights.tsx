@@ -14,7 +14,7 @@ import {
   formatMonthName,
   formatMonthShort,
 } from '@/ui/format.ts'
-import { Banner, Card, Chip, Chips, Segmented } from '@/ui/kit/index.ts'
+import { Banner, Card, Chip, Chips, Note, Segmented } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './insights.module.scss'
 
@@ -67,7 +67,7 @@ export function Insights({ data }: { data: InsightsData }) {
       </div>
 
       {(nw.some((m) => m.missingRate) || flows.some((f) => f.missingRate)) && (
-        <Banner tone="warn">{cs.charts.missingNote}</Banner>
+        <Banner tone="attention">{cs.charts.missingNote}</Banner>
       )}
 
       <div className={styles.grid}>
@@ -117,10 +117,10 @@ export function Insights({ data }: { data: InsightsData }) {
               { name: cs.charts.netWorthAfterDebt, dash: true },
             ]}
           />
-          <p className={styles.note}>
+          <Note className={styles.note}>
             {cs.charts.compositionNote}
             {nw.some((m) => m.estimated) && ` ${cs.charts.estimatedNote}`}
-          </p>
+          </Note>
         </Card>
 
         <Card title={cs.charts.spendingByMonth}>
@@ -140,12 +140,12 @@ export function Insights({ data }: { data: InsightsData }) {
                 : undefined
             }
           />
-          <p className={styles.note}>{cs.charts.currentMonthNote}</p>
+          <Note className={styles.note}>{cs.charts.currentMonthNote}</Note>
         </Card>
 
         <Card title={cs.charts.vsAverage(current, comparison.monthsInAverage)}>
           {comparison.categories.length === 0 ? (
-            <p className={styles.muted}>{cs.charts.noSpending}</p>
+            <Note>{cs.charts.noSpending}</Note>
           ) : (
             <>
               <Legend
@@ -173,7 +173,7 @@ export function Insights({ data }: { data: InsightsData }) {
                 }))}
               />
               {comparison.monthsInAverage === 0 && (
-                <p className={styles.note}>{cs.charts.noHistory}</p>
+                <Note className={styles.note}>{cs.charts.noHistory}</Note>
               )}
             </>
           )}

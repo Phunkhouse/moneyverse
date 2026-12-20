@@ -28,9 +28,9 @@ export function ImportForm() {
         />
       </div>
       {state.status === 'error' && (
-        <Banner tone="error">{state.message}</Banner>
+        <Banner tone="problem">{state.message}</Banner>
       )}
-      {state.status === 'ok' && <Banner>{state.message}</Banner>}
+      {state.status === 'ok' && <Banner tone="done">{state.message}</Banner>}
       <Button
         type="submit"
         variant="ghost"

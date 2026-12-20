@@ -51,7 +51,7 @@ export function AccountActions({ today, account }: Props) {
         {account.archived ? cs.common.unarchive : cs.common.archive}
       </Button>
       {result?.status === 'error' && (
-        <Banner tone="error">{result.message}</Banner>
+        <Banner tone="problem">{result.message}</Banner>
       )}
       <Sheet
         open={editing}

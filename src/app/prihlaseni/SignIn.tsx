@@ -30,7 +30,7 @@ export function SignIn() {
       <Button block busy={busy} onClick={signIn}>
         {cs.auth.signInButton}
       </Button>
-      {error && <Banner tone="error">{error}</Banner>}
+      {error && <Banner tone="problem">{error}</Banner>}
     </>
   )
 }

@@ -8,6 +8,7 @@ import {
   Button,
   Chip,
   Chips,
+  Note,
   Sheet,
   TextField,
 } from '@/ui/kit/index.ts'
@@ -81,8 +82,7 @@ function MonthValuesForm({
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
-  if (data.accounts.length === 0)
-    return <p className={styles.muted}>{cs.values.none}</p>
+  if (data.accounts.length === 0) return <Note>{cs.values.none}</Note>
 
   const monthName = formatMonthName(month)
   const accounts = data.accounts.filter((a) => a.values[month] !== undefined)
@@ -152,7 +152,7 @@ function MonthValuesForm({
           />
         )
       })}
-      {message && <Banner tone="error">{message}</Banner>}
+      {message && <Banner tone="problem">{message}</Banner>}
       <div className={styles.foot}>
         <Button type="submit" block busy={pending}>
           {cs.values.save(monthName)}

@@ -1,28 +1,24 @@
+// The kit's look through Subfloor's tokens: no box inside the card, the title at 19 px.
 .empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-6) var(--sp-4);
-  text-align: center;
-
-  h2 {
-    font-size: var(--fs-lg);
-    font-weight: var(--w-key);
-  }
+  --sf-empty-state-border-width: 0;
+  --sf-empty-state-padding: var(--sp-6) var(--sp-4);
+  --sf-empty-state-gap: var(--sp-4);
+  --sf-empty-state-text-gap: var(--sp-2);
+  --sf-empty-state-title-font-size: var(--fs-lg);
+  --sf-empty-state-max-width: 42ch;
+  --sf-title-weight: var(--w-key);
 
   p {
-    max-width: 42ch;
     font-size: var(--fs-sm);
-    color: var(--ink-2);
   }
 }
 
+// The icon on a soft tile, the picture Subfloor leaves to the project.
 .icon {
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
-  margin-bottom: var(--sp-2);
   border-radius: 18px;
   background: var(--accent-soft);
   color: var(--accent);
