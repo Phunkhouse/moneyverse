@@ -193,6 +193,8 @@
   --sf-chip-checked-color: #fff;
   // A Note's words at the kit's small size.
   --sf-note-font-size: var(--fs-sm);
+  // A folded section's row (Disclosure) in the muted colour the old archived rows had.
+  --sf-disclosure-title-color: var(--ink-2);
 
   // Subfloor keeps Tab and in-page links clear of the phone's bottom bar (consumer-rules.md).
   --sf-fixed-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));

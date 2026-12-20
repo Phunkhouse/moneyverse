@@ -9,6 +9,7 @@ import { requireUser } from '@/app/_lib/session.ts'
 import {
   Banner,
   Card,
+  Disclosure,
   EmptyState,
   Money,
   Row,
@@ -139,12 +140,9 @@ async function Accounts() {
       )}
       {archived.length > 0 && (
         <Card>
-          <details className={styles.archived}>
-            <summary>
-              {cs.common.archived} ({archived.length})
-            </summary>
+          <Disclosure title={cs.common.archived} count={archived.length}>
             <AccountRows items={archived} />
-          </details>
+          </Disclosure>
         </Card>
       )}
     </>

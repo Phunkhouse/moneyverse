@@ -78,18 +78,6 @@
   color: var(--warn);
 }
 
-.archived {
-  summary {
-    cursor: pointer;
-    font-weight: var(--w-head);
-    color: var(--ink-2);
-  }
-
-  &[open] summary {
-    margin-bottom: var(--sp-2);
-  }
-}
-
 .back {
   display: inline-flex;
   align-items: center;
