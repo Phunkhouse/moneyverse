@@ -29,7 +29,7 @@
   }
 
   &[data-variant='primary'] {
-    box-shadow: 0 8px 18px -10px rgb(91 91 247 / 80%);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--v) 80%, transparent);
   }
 
   // Danger: red words on a pale red ground, no edge, as before.

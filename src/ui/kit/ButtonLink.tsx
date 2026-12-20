@@ -8,14 +8,22 @@ import styles from './ButtonLink.module.scss'
 type Props = Omit<ComponentPropsWithRef<'a'>, 'href' | 'aria-label'> & {
   href: string
   children: ReactNode
-  /** As Button's: `primary`, `ghost` or `danger`. An icon-only link is always ghost. */
-  variant?: 'primary' | 'ghost' | 'danger'
-  block?: boolean
-  /** Round, with only an icon: `label` is its name. */
-  label?: string
   /** A plain `<a>` instead of the router's link, for a download or another site. */
   external?: boolean
-}
+} & (
+    | {
+        /** As Button's: `primary`, `ghost` or `danger`. */
+        variant?: 'primary' | 'ghost' | 'danger'
+        block?: boolean
+        label?: undefined
+      }
+    | {
+        /** Round and ghost, with only an icon: `label` is its name. */
+        label: string
+        variant?: undefined
+        block?: undefined
+      }
+  )
 
 const VARIANT = {
   primary: 'primary',
