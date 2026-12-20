@@ -27,10 +27,10 @@ import {
   Sheet,
   Tag,
   TextField,
+  ThemeMenu,
 } from '@/ui/kit/index.ts'
 import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
 import { ThemeSwitch } from '../../(app)/_shell/ThemeSwitch.tsx'
-import { ThemeToggle } from '../../(app)/_shell/ThemeToggle.tsx'
 import styles from './KitGallery.module.scss'
 
 // Invented sample values only (public repository).
@@ -72,7 +72,7 @@ export function KitGallery() {
         <Brand />
         <div className={styles.row}>
           <ThemeSwitch />
-          <ThemeToggle />
+          <ThemeMenu />
         </div>
       </div>
 

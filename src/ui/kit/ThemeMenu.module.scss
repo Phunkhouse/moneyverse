@@ -1,0 +1,8 @@
+@use 'button';
+
+// Subfloor draws the theme button as its quiet button, which reads its own fill token and keeps
+// its edge transparent; the rest is the kit's round icon look, as its neighbours in the top bar.
+.trigger {
+  @include button.icon-look;
+  --sf-button-quiet-bg: var(--glass);
+}

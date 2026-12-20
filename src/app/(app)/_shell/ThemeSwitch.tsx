@@ -1,25 +1,23 @@
 'use client'
 
+import {
+  getThemeChoice,
+  setThemeChoice,
+  syncTheme,
+  type ThemeChoice,
+} from '@subfloor/core'
 import { useSyncExternalStore } from 'react'
 import { Segmented } from '@/ui/kit/Segmented.tsx'
 import { cs } from '@/ui/messages.ts'
-import {
-  applyThemeChoice,
-  readThemeChoice,
-  THEME_CHANGE_EVENT,
-  THEME_STORAGE_KEY,
-  type ThemeChoice,
-} from '@/ui/theme.ts'
+import { THEME_STORAGE_KEY } from '@/ui/theme.ts'
 
+// Follows the choice made here, in the top bar's menu or in another tab (Subfloor's event).
 function subscribe(onChange: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === THEME_STORAGE_KEY) onChange()
-  }
-  window.addEventListener(THEME_CHANGE_EVENT, onChange)
-  window.addEventListener('storage', onStorage)
+  const stopSync = syncTheme(THEME_STORAGE_KEY)
+  document.addEventListener('sf:theme-change', onChange)
   return () => {
-    window.removeEventListener(THEME_CHANGE_EVENT, onChange)
-    window.removeEventListener('storage', onStorage)
+    stopSync()
+    document.removeEventListener('sf:theme-change', onChange)
   }
 }
 
@@ -33,7 +31,7 @@ const options = [
 export function ThemeSwitch() {
   const choice = useSyncExternalStore<ThemeChoice>(
     subscribe,
-    readThemeChoice,
+    getThemeChoice,
     () => 'system',
   )
   return (
@@ -41,7 +39,7 @@ export function ThemeSwitch() {
       label={cs.theme.label}
       options={options}
       value={choice}
-      onChange={applyThemeChoice}
+      onChange={(value) => setThemeChoice(value, THEME_STORAGE_KEY)}
     />
   )
 }
