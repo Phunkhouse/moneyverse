@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Glyph,
+  Note,
   Row,
   RowList,
   Segmented,
@@ -52,11 +53,11 @@ export function Categories({ categories }: { categories: Category[] }) {
               }
             >
               {list.length === 0 ? (
-                <p className={styles.muted}>
+                <Note>
                   {kind === 'expense'
                     ? cs.categories.emptyExpense
                     : cs.categories.emptyIncome}
-                </p>
+                </Note>
               ) : (
                 <RowList>
                   {list.map((category) => (
@@ -195,12 +196,12 @@ function EditForm({
         autoComplete="off"
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
-      <p className={styles.muted}>
+      <Note>
         {category.kind === 'expense'
           ? cs.categories.expense
           : cs.categories.income}
         . {cs.categories.kindFixed}
-      </p>
+      </Note>
       {state.status === 'error' && !state.fields && (
         <Banner tone="problem">{state.message}</Banner>
       )}

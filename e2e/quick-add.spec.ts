@@ -76,6 +76,26 @@ test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
   await expect(save).toBeEnabled()
 })
 
+// A transfer needs two different accounts: the same one twice is an error read out at once
+// (Subfloor's Note as an alert), and nothing can be saved until another account is chosen.
+test('a transfer to the same account is refused', async ({ page }) => {
+  const sheet = await openQuickAdd(page)
+  await typeAmount(sheet, '42')
+  await sheet.getByRole('radio', { name: 'Převod' }).click()
+  const from = sheet.getByRole('radiogroup', { name: 'Z účtu' })
+  const to = sheet.getByRole('radiogroup', { name: 'Na účet' })
+  await from.getByRole('radio', { name: 'Karta' }).click()
+  await to.getByRole('radio', { name: 'Karta' }).click()
+
+  await expect(sheet.getByRole('alert')).toHaveText('Vyberte dva různé účty.')
+  const save = sheet.getByRole('button', { name: /Uložit převod/ })
+  await expect(save).toBeDisabled()
+
+  await to.getByRole('radio', { name: 'Fond' }).click()
+  await expect(sheet.getByRole('alert')).toBeHidden()
+  await expect(save).toBeEnabled()
+})
+
 test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '777')

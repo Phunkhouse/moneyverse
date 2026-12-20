@@ -288,7 +288,9 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
               onValueChange={setToAccountId}
             />
             {toAccountId === accountId && (
-              <p className={styles.warn}>{cs.quickAdd.sameAccount}</p>
+              <Note tone="problem" role="alert">
+                {cs.quickAdd.sameAccount}
+              </Note>
             )}
           </div>
           {crossCurrency && toAccount && (
