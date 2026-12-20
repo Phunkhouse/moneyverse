@@ -5,6 +5,7 @@ import type { FormState } from '@/app/_lib/forms.ts'
 import {
   AmountField,
   amountFromText,
+  settleAmounts,
   Banner,
   Button,
   DateField,
@@ -73,7 +74,12 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         : cs.accounts.fields.openingHint
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form
+      action={formAction}
+      onSubmit={settleAmounts}
+      className={styles.form}
+      noValidate
+    >
       {account && <input type="hidden" name="id" value={account.id} />}
       <TextField
         label={cs.accounts.fields.name}

@@ -5,6 +5,7 @@ import {
   NumberField as SubfloorNumberField,
   type NumberFieldProps,
 } from '@subfloor/react'
+import type { FormEvent } from 'react'
 import { cs } from '../messages.ts'
 import styles from './TextField.module.scss'
 
@@ -43,6 +44,7 @@ export function AmountField({
   className,
   min = -AMOUNT_LIMIT,
   max = AMOUNT_LIMIT,
+  value,
   onValueChange,
   onChange,
   ...rest
@@ -50,7 +52,11 @@ export function AmountField({
   return (
     <SubfloorNumberField
       {...rest}
+      // Subfloor writes any number it is given into the field, NaN too ("NaN"); undefined leaves
+      // the text being typed as it is.
+      value={value !== undefined && Number.isNaN(value) ? undefined : value}
       onValueChange={onValueChange}
+      // Subfloor reports only numbers it can read; this also reports NaN, on every edit.
       onChange={(event) => {
         onChange?.(event)
         onValueChange?.(parseNumber(event.currentTarget.value))
@@ -65,6 +71,27 @@ export function AmountField({
       className={styles.control}
     />
   )
+}
+
+/**
+ * For a form's `onSubmit` with amount fields that sends their text: an amount still being typed
+ * in is left first, so it is sent rounded as shown; one that cannot be read stops the submit and
+ * the browser says why there, so the text is kept (a form action would empty the field).
+ */
+export function settleAmounts(event: FormEvent<HTMLFormElement>) {
+  const form = event.currentTarget
+  const active = document.activeElement
+  if (active instanceof HTMLInputElement && active.closest('.sf-number'))
+    active.blur()
+  for (const input of form.querySelectorAll<HTMLInputElement>(
+    '.sf-number input',
+  )) {
+    if (input.checkValidity()) continue
+    event.preventDefault()
+    input.focus()
+    input.reportValidity()
+    return
+  }
 }
 
 /** Text from the server or a form (Czech or plain) as the field's number; null when unreadable. */

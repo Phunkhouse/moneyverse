@@ -15,18 +15,21 @@ test('an opening balance is checked as typed and saved as shown', async ({
   await sheet.getByLabel('Název').fill('Spoření')
   const opening = sheet.getByLabel('Počáteční zůstatek')
 
-  // Text that is not a number: the field is marked at once, and the server says why on saving.
+  // Text that is not a number: the field is marked at once, and saving stops there with the
+  // reason, keeping the text.
   await opening.fill('12,5,0')
   await opening.blur()
   await expect(opening).toHaveAttribute('aria-invalid', 'true')
   await sheet.getByRole('button', { name: 'Uložit' }).click()
-  await expect(sheet.getByText('Zadejte částku jako 1 234,50.')).toBeVisible()
+  await expect(opening).toBeFocused()
+  await expect(opening).toHaveValue('12,5,0')
+  expect(
+    await opening.evaluate((el: HTMLInputElement) => el.validationMessage),
+  ).toBe('Zadejte částku jako 1\u00a0234,50.')
 
-  // Left, the field writes the number in Czech form, rounded to two decimals.
+  // Saved with Enter while still typing: the field is left first and rounds to two decimals.
   await opening.fill('25000,505')
-  await opening.blur()
-  await expect(opening).toHaveValue(/^25\s000,51$/)
-  await sheet.getByRole('button', { name: 'Uložit' }).click()
+  await opening.press('Enter')
   await expect(sheet).toBeHidden()
   // Saving opens the new account's page.
   await expect(page.getByRole('heading', { name: 'Spoření' })).toBeVisible()
@@ -53,8 +56,10 @@ test('a transfer into another currency saves the amount that arrived', async ({
   // A number first, then text that is not one: saving waits instead of keeping the number.
   await arrived.fill('4,0')
   await expect(save).toBeEnabled()
-  await arrived.fill('4,0,5')
+  await arrived.pressSequentially(',5')
   await expect(save).toBeDisabled()
+  // The text being typed stays as it is.
+  await expect(arrived).toHaveValue('4,0,5')
   await arrived.fill('4,05')
   await expect(save).toBeEnabled()
   await save.click()
