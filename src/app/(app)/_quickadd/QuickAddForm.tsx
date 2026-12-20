@@ -6,6 +6,7 @@ import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import { currencySymbol, formatMoney, type Currency } from '@/ui/format.ts'
 import {
   ActionChip,
+  AmountField,
   applyKey,
   Banner,
   Button,
@@ -79,8 +80,9 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         ?.id ??
       '',
   )
-  const [toAmount, setToAmount] = useState(
-    edit?.toAmountMinor ? minorToText(edit.toAmountMinor) : '',
+  // The number shown in the field; the server gets it as text and parses it into minor units.
+  const [toAmount, setToAmount] = useState<number | null>(
+    edit?.toAmountMinor ? edit.toAmountMinor / 100 : null,
   )
   const [date, setDate] = useState(edit?.date ?? data.today)
   const [what, setWhat] = useState(edit?.what ?? '')
@@ -119,7 +121,8 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
     (kind === 'transfer'
       ? !!toAccount &&
         toAccount.id !== account.id &&
-        (!crossCurrency || textToMinor(toAmount) > 0)
+        // NaN while the field's text cannot be read: nothing is saved then.
+        (!crossCurrency || (toAmount ?? 0) > 0)
       : !!selected)
 
   const verb = edit
@@ -141,7 +144,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
       amount,
       categoryId: kind === 'transfer' ? null : categoryId,
       toAccountId: kind === 'transfer' ? toAccountId : null,
-      toAmount: crossCurrency ? toAmount : null,
+      toAmount: crossCurrency && toAmount !== null ? String(toAmount) : null,
       what,
       note,
     }
@@ -289,12 +292,12 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
             )}
           </div>
           {crossCurrency && toAccount && (
-            <TextField
+            <AmountField
               label={cs.quickAdd.toAmount(toAccount.currency)}
               hint={cs.quickAdd.toAmountHint}
-              inputMode="decimal"
+              min={0.01}
               value={toAmount}
-              onValueChange={(next) => setToAmount(next.replace('.', ','))}
+              onValueChange={setToAmount}
               autoComplete="off"
             />
           )}

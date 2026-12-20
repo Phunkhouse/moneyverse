@@ -15,6 +15,7 @@ import {
   E2E_DB_FILE,
   E2E_ENV,
   E2E_STATE,
+  E2E_STATE_CURRENCY,
   E2E_STATE_EMPTY,
   E2E_STATE_IPHONE,
   E2E_URL,
@@ -60,6 +61,31 @@ export default async function globalSetup() {
   // The same invented ledger twice: each Playwright project changes its own (playwright.config.ts).
   await seededUser('e2e@example.test', E2E_STATE)
   await seededUser('e2e-iphone@example.test', E2E_STATE_IPHONE)
+
+  // Amounts typed in the amount field (opening balance, a transfer into another currency), on a
+  // ledger of their own so the shared one's totals stay as the other tests expect.
+  const currencyUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-currency@example.test',
+      name: 'Uživatel s eury',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, currencyUser.id, {
+    name: 'Běžný účet',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 5_000_000,
+    openedOn: '2026-01-01',
+  })
+  await createAccount(db, currencyUser.id, {
+    name: 'Cesty',
+    type: 'checking',
+    currency: 'EUR',
+    openedOn: '2026-01-01',
+  })
+  await writeState(E2E_STATE_CURRENCY, await signedSession(currencyUser.id))
 
   async function seededUser(email: string, statePath: string) {
     const user = await internalAdapter.createUser(

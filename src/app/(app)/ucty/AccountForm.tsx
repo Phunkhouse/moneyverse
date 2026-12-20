@@ -2,7 +2,15 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { Banner, Button, DateField, Select, TextField } from '@/ui/kit/index.ts'
+import {
+  AmountField,
+  amountFromText,
+  Banner,
+  Button,
+  DateField,
+  Select,
+  TextField,
+} from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './accounts.module.scss'
 
@@ -110,11 +118,10 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         </div>
       )}
       <div className={styles.pair}>
-        <TextField
+        <AmountField
           label={openingLabel}
           name="opening"
-          inputMode="decimal"
-          defaultValue={values?.opening ?? account?.opening ?? ''}
+          defaultValue={amountFromText(values?.opening ?? account?.opening)}
           placeholder="0"
           autoComplete="off"
           error={fields?.opening}

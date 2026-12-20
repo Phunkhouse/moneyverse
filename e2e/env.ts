@@ -8,6 +8,8 @@ export const E2E_STATE = '.data/e2e-state.json'
 export const E2E_STATE_EMPTY = '.data/e2e-state-empty.json'
 /** The same invented ledger as E2E_STATE, for the iPhone project, so the two runs never meet. */
 export const E2E_STATE_IPHONE = '.data/e2e-state-iphone.json'
+/** A third invented user with a CZK and a EUR account, for amounts typed in the amount field. */
+export const E2E_STATE_CURRENCY = '.data/e2e-state-currency.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

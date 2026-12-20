@@ -4,12 +4,12 @@ import { useState, useTransition } from 'react'
 import type { MonthValuesData } from '@/app/_lib/money.ts'
 import { formatAmount, formatMoney, formatMonthName } from '@/ui/format.ts'
 import {
+  AmountField,
   Banner,
   Button,
   ChoiceChips,
   Note,
   Sheet,
-  TextField,
 } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import {
@@ -76,7 +76,9 @@ function MonthValuesForm({
   onSaved: (notice: { message: string; undo?: ValuesUndo }) => void
 }) {
   const [month, setMonth] = useState(initialMonth)
-  const [typed, setTyped] = useState<Record<string, Record<string, string>>>({})
+  const [typed, setTyped] = useState<
+    Record<string, Record<string, number | null>>
+  >({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -85,12 +87,13 @@ function MonthValuesForm({
 
   const monthName = formatMonthName(month)
   const accounts = data.accounts.filter((a) => a.values[month] !== undefined)
-  const valueOf = (accountId: string) => typed[month]?.[accountId] ?? ''
+  const valueOf = (accountId: string) => typed[month]?.[accountId] ?? null
 
   function save() {
     const entries = accounts.map((a) => ({
       accountId: a.id,
-      value: valueOf(a.id),
+      // As plain text: the server parses and checks it into minor units.
+      value: String(valueOf(a.id) ?? ''),
     }))
     setMessage(null)
     startTransition(async () => {
@@ -131,7 +134,7 @@ function MonthValuesForm({
         const value = account.values[month]
         const shown = formatMoney(value.shown, account.currency)
         return (
-          <TextField
+          <AmountField
             key={`${month}-${account.id}`}
             label={`${account.name} (${account.currency})`}
             hint={
@@ -140,7 +143,6 @@ function MonthValuesForm({
                 : cs.values.carried(shown)
             }
             error={errors[account.id]}
-            inputMode="decimal"
             autoComplete="off"
             placeholder={formatAmount(value.shown)}
             value={valueOf(account.id)}
