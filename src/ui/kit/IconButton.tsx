@@ -1,27 +1,23 @@
-import type { ButtonHTMLAttributes } from 'react'
+'use client'
+
+import { Button as SubfloorButton } from '@subfloor/react'
+import type { ComponentPropsWithRef } from 'react'
 import styles from './IconButton.module.scss'
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+type Props = Omit<ComponentPropsWithRef<'button'>, 'aria-label'> & {
   /** The accessible name; icon buttons have no visible text. */
   label: string
 }
 
-export function IconButton({
-  label,
-  type = 'button',
-  className,
-  children,
-  ...rest
-}: Props) {
+/** A round button with only an icon, on Subfloor's icon-only Button (ADR 0007). */
+export function IconButton({ label, className, ...rest }: Props) {
   return (
-    <button
-      type={type}
+    <SubfloorButton
+      {...rest}
+      iconOnly
       aria-label={label}
       title={label}
       className={[styles.iconButton, className].filter(Boolean).join(' ')}
-      {...rest}
-    >
-      {children}
-    </button>
+    />
   )
 }

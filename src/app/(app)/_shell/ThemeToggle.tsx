@@ -1,7 +1,6 @@
 'use client'
 
 import { MoonIcon, SunIcon } from '@/ui/kit/icons.tsx'
-import iconButton from '@/ui/kit/IconButton.module.scss'
 import { cs } from '@/ui/messages.ts'
 import { applyThemeChoice, isDarkNow } from '@/ui/theme.ts'
 import styles from './ThemeToggle.module.scss'
@@ -11,7 +10,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className={iconButton.iconButton}
+      className={styles.button}
       onClick={() => applyThemeChoice(isDarkNow() ? 'light' : 'dark')}
     >
       <span className={styles.toDark}>

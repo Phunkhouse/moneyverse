@@ -4,11 +4,17 @@ import { expect, test, type Page } from '@playwright/test'
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
 
 // Opening animations have ended. Scroll-driven ones, such as the fades at the ends of a
-// segmented row (Subfloor), follow scrolling and never end, so they are left out.
+// segmented row (Subfloor), follow scrolling and never end, and so does the spinner every
+// Subfloor button keeps hidden for when it is busy: both are left out.
 const settled = () =>
   document
     .getAnimations()
-    .every((a) => a.timeline !== document.timeline || a.playState !== 'running')
+    .every(
+      (a) =>
+        a.timeline !== document.timeline ||
+        a.effect?.getTiming().iterations === Infinity ||
+        a.playState !== 'running',
+    )
 
 async function expectNoViolations(page: Page) {
   const results = await new AxeBuilder({ page })

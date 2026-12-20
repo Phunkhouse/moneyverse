@@ -1,0 +1,13 @@
+@use 'button';
+
+.link {
+  @include button.look;
+}
+
+.block {
+  @include button.block;
+}
+
+.icon {
+  @include button.icon-look;
+}

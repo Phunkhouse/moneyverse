@@ -131,7 +131,7 @@ export function AccountForm({ action, account, today, onDone }: Props) {
       {state.status === 'error' && !fields && (
         <Banner tone="error">{state.message}</Banner>
       )}
-      <Button type="submit" size="large" block busy={pending}>
+      <Button type="submit" block busy={pending}>
         {cs.common.save}
       </Button>
     </form>

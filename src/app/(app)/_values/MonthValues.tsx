@@ -154,7 +154,7 @@ function MonthValuesForm({
       })}
       {message && <Banner tone="error">{message}</Banner>}
       <div className={styles.foot}>
-        <Button type="submit" size="large" block busy={pending}>
+        <Button type="submit" block busy={pending}>
           {cs.values.save(monthName)}
         </Button>
       </div>

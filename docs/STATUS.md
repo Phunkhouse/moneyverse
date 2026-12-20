@@ -20,18 +20,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Select on Subfloor** (MON-41, PR #23, owner checked on a phone): kept in the TextField's look until MON-43; its open list is Subfloor's where the browser can style it (current Chrome and Safari, on an iPhone too), with Moneyverse's accent. `e2e/accounts.spec.ts` checks the account type.
 - **Segmented on Subfloor** (MON-42, PR #24, owner checked on a phone): choices 44 px tall; the chosen one's gradient 15% deeper for 4.5:1.
 - **TextField on Subfloor** (MON-43, PR #25, owner checked on a phone): a new kit `DateField` (Czech words in `messages.ts`) takes the account form's day; the field look lives once in `src/ui/kit/_field.scss` for TextField, DateField and Select; field text is 16 px. Amounts as `NumberField` is MON-50; quick add's date picker goes with its chips (MON-48).
-- In review (MON-44, branch `feat/subfloor-toast`): the kit's `Toast` is Subfloor's `Snackbar`, styled in `globals.scss` (it is added to `<body>`), same place and dark ground as before. Undo keeps the same snackbar and says "Vráceno zpět" in it, with focus on its close button; a failed undo is a new `problem` snackbar (an alert that stays). It gains a close button and a green tone edge.
+- **Toast on Subfloor** (MON-44, PR #26, owner checked on a phone): Subfloor's `Snackbar`, styled in `globals.scss`; Undo says "Vráceno zpět" in the same snackbar.
+- In review (MON-45, branch `feat/subfloor-button`): the kit's `Button` and `IconButton` wrap Subfloor's, and a new kit `ButtonLink` takes the two links that looked like buttons (the export download, the overview's "Všechny transakce"). Primary buttons are solid brand violet instead of the gradient (owner, 2026-12-20: Subfloor's Button takes a plain colour), white on it 4.9:1, darker on hover and press. Buttons have no sizes: 44 px tall, 15 px words when full width, 13 px otherwise. The theme toggle keeps the old round look in its own stylesheet until MON-49. The final audit and the migration line's removal are MON-51, after MON-49.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-44's PR and confirm the listed changes of look on a phone.
+1. Review MON-45's PR and confirm the listed changes of look on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-45 to MON-50, in the order the owner sets.
+**Then:** the remaining Subfloor moves, one PR each, MON-46 to MON-51, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -47,7 +48,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
   - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured the toast after saving and after Undo, at 375 and 1280 px, light and dark, on production builds of `main` and of this branch, with screenshots and the accessibility tree.
-- **Revision:** branch `feat/subfloor-toast` from `main` at `faea8a5`, changes uncommitted at the time.
+  - A temporary Playwright script (not committed) measured every kit button on the seven screens, an account's page, three sheets and the sign-in page, at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch, with screenshots; another read the primary and ghost buttons' hover and pressed colours.
+- **Revision:** branch `feat/subfloor-button` from `main` at `b57800c`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, and a failed undo end to end (no test can make the server refuse one; `notice.test.ts` covers what the toast does then).
+- **Not run:** a real phone, and Firefox.

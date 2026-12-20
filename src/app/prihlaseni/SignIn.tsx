@@ -27,7 +27,7 @@ export function SignIn() {
 
   return (
     <>
-      <Button size="large" block busy={busy} onClick={signIn}>
+      <Button block busy={busy} onClick={signIn}>
         {cs.auth.signInButton}
       </Button>
       {error && <Banner tone="error">{error}</Banner>}
