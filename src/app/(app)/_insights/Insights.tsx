@@ -14,7 +14,7 @@ import {
   formatMonthName,
   formatMonthShort,
 } from '@/ui/format.ts'
-import { Banner, Card, Chip, Chips, Note, Segmented } from '@/ui/kit/index.ts'
+import { Banner, Card, ChoiceChips, Note, Segmented } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './insights.module.scss'
 
@@ -181,17 +181,16 @@ export function Insights({ data }: { data: InsightsData }) {
 
         {account && (
           <Card title={cs.charts.balances}>
-            <Chips label={cs.charts.balances}>
-              {data.accounts.map((a) => (
-                <Chip
-                  key={a.id}
-                  pressed={a.id === account.id}
-                  onClick={() => setAccountId(a.id)}
-                >
-                  {a.name}
-                </Chip>
-              ))}
-            </Chips>
+            <ChoiceChips
+              label={cs.charts.balances}
+              hideLabel
+              options={data.accounts.map((a) => ({
+                value: a.id,
+                label: a.name,
+              }))}
+              value={account.id}
+              onValueChange={setAccountId}
+            />
             <div className={styles.gap} />
             <LineChart
               key={account.id}

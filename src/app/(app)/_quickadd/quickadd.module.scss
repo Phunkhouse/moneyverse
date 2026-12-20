@@ -44,21 +44,23 @@
   gap: 6px;
 }
 
-.label {
-  font-size: var(--fs-xs);
-  font-weight: var(--w-head);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+// The date: Dnes and Včera chips, and a field for any other day, side by side where they fit.
+.dateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
 }
 
 .date {
-  min-height: 36px;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  background: var(--glass);
-  font-size: var(--fs-sm);
+  flex: 1 1 10rem;
+}
+
+// "Další…" and "+ Nová" under the category chips.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-chip-gap);
 }
 
 .inline {

@@ -34,8 +34,8 @@ test('last month’s values are entered on one screen, and the current month car
 
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
   await expect(
-    sheet.getByRole('button', { name: previous, exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
+    sheet.getByRole('radio', { name: previous, exact: true }),
+  ).toBeChecked()
   // The first field takes focus as the sheet opens (data-autofocus), so a phone's keyboard opens.
   await expect(sheet.getByLabel('Fond (CZK)')).toBeFocused()
   await sheet.getByLabel('Fond (CZK)').fill('12 500')
@@ -68,7 +68,7 @@ test('Undo puts the month back as it was', async ({ page }) => {
   await page.goto('/ucty')
   await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
-  await sheet.getByRole('button', { name: current, exact: true }).click()
+  await sheet.getByRole('radio', { name: current, exact: true }).click()
   await sheet.getByLabel('Fond (CZK)').fill('13 000')
   await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
   await expect(page.getByRole('status')).toContainText('Uloženo 1 hodnota')

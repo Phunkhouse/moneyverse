@@ -182,6 +182,15 @@
   --sf-calendar-selected-bg: var(--v);
   --sf-calendar-selected-color: #fff;
   --sf-color-backdrop: rgba(5, 10, 20, 0.42);
+  // Chips (ChoiceChips, ActionChip): glass with a hairline, the chosen one brand violet with
+  // white words, 4.9:1 in both themes, as primary buttons.
+  --sf-chip-gap: var(--sp-2);
+  --sf-chip-padding: 12px;
+  --sf-chip-bg: var(--glass);
+  --sf-chip-color: var(--ink);
+  --sf-chip-border-color: var(--line);
+  --sf-chip-checked-bg: var(--v);
+  --sf-chip-checked-color: #fff;
   // A Note's words at the kit's small size.
   --sf-note-font-size: var(--fs-sm);
 

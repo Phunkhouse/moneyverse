@@ -28,16 +28,10 @@ test('saves an expense in two taps after the amount, with account and date pre-f
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '129')
   // Pre-filled: the account used last and today.
-  await expect(sheet.getByRole('button', { name: 'Karta' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await expect(sheet.getByRole('button', { name: 'Dnes' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(sheet.getByRole('radio', { name: 'Karta' })).toBeChecked()
+  await expect(sheet.getByRole('radio', { name: 'Dnes' })).toBeChecked()
   // Tap 1: the category. Tap 2: save.
-  await sheet.getByRole('button', { name: 'Jídlo' }).click()
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
   await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
 
   await expect(page.getByRole('status')).toContainText('Uloženo 129 Kč · Jídlo')
@@ -50,10 +44,42 @@ test('saves an expense in two taps after the amount, with account and date pre-f
   ).toBeVisible()
 })
 
+// Another day comes from the date field's calendar: neither Dnes nor Včera is chosen then, and a
+// cleared field saves nothing until a day is chosen again.
+test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
+  const sheet = await openQuickAdd(page)
+  await typeAmount(sheet, '42')
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+
+  await sheet.getByRole('button', { name: 'Vybrat datum' }).click()
+  const calendar = page.getByRole('dialog', { name: 'Jiný den' })
+  // The 1st of last month: always in the past, and never yesterday.
+  await calendar.getByRole('button', { name: 'Předchozí měsíc' }).click()
+  await calendar
+    .getByRole('gridcell')
+    .filter({ hasText: /^1$/ })
+    .first()
+    .click()
+  await expect(calendar).toBeHidden()
+
+  await expect(sheet.getByRole('textbox', { name: 'Jiný den' })).toHaveValue(
+    /^1\./,
+  )
+  await expect(sheet.getByRole('radio', { name: 'Dnes' })).not.toBeChecked()
+  await expect(sheet.getByRole('radio', { name: 'Včera' })).not.toBeChecked()
+
+  const save = sheet.getByRole('button', { name: /Uložit výdaj/ })
+  await sheet.getByRole('textbox', { name: 'Jiný den' }).fill('')
+  await sheet.getByRole('textbox', { name: 'Jiný den' }).blur()
+  await expect(save).toBeDisabled()
+  await sheet.getByRole('radio', { name: 'Dnes' }).click()
+  await expect(save).toBeEnabled()
+})
+
 test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '777')
-  await sheet.getByRole('button', { name: 'Doprava' }).click()
+  await sheet.getByRole('radio', { name: 'Doprava' }).click()
   await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
   const recent = page.locator('section', {
     has: page.getByRole('heading', { name: 'Poslední transakce' }),
@@ -111,10 +137,7 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
   await sheet.getByRole('button', { name: '+ Nová' }).click()
   await sheet.getByLabel('Název nové kategorie').fill('Káva')
   await sheet.getByRole('button', { name: 'Přidat', exact: true }).click()
-  await expect(sheet.getByRole('button', { name: 'Káva' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(sheet.getByRole('radio', { name: 'Káva' })).toBeChecked()
   await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
   await expect(page.getByRole('status')).toContainText('Uloženo 45 Kč · Káva')
 })
@@ -123,7 +146,7 @@ test('typing digits and Enter save on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const sheet = await openQuickAdd(page)
   await page.keyboard.type('12,5')
-  await sheet.getByRole('button', { name: 'Jídlo' }).click()
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status')).toContainText(
     'Uloženo 12,50 Kč · Jídlo',

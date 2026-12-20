@@ -1,0 +1,16 @@
+@use 'states';
+
+// The same box as Subfloor's chips, from its tokens, without the tick or the chosen fill.
+.chip {
+  @include states.control-states;
+  display: inline-flex;
+  align-items: center;
+  min-height: max(var(--sf-chip-height), var(--sf-touch-target));
+  padding: var(--sf-space-1) var(--sf-chip-padding);
+  border: var(--sf-chip-border-width) solid var(--sf-chip-border-color);
+  border-radius: var(--sf-radius-chip);
+  background: var(--sf-chip-bg);
+  color: var(--sf-chip-color);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
+}

@@ -49,7 +49,7 @@ test('Grafy shows composition, spending and balances, with exact values on hover
   await expect(
     page.getByRole('group', { name: 'Výdaje po měsících' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Karta' }).click()
+  await page.getByRole('radio', { name: 'Karta' }).click()
   await expect(
     page.getByRole('group', { name: 'Zůstatek účtu Karta' }),
   ).toBeVisible()
