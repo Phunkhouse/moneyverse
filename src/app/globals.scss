@@ -277,6 +277,46 @@ body::before {
   }
 }
 
+// The kit's Toast is Subfloor's snackbar, added to <body>, so it is styled here through its
+// tokens and part classes (consumer-rules.md). The same dark ground in both themes, as before.
+.sf-snackbar {
+  --sf-snackbar-bg: rgb(20 16 40 / 92%);
+  --sf-snackbar-color: #fff;
+  --sf-radius-snackbar: var(--r-control);
+  // The ground is always dark: the dark theme's green and red mark the tone (with the words).
+  --sf-color-success: #3fcf6e;
+  --sf-color-danger: #f27272;
+  --sf-color-focus: #c4b5fd;
+  // Above the bottom bar, whose height already holds the home indicator's space that Subfloor
+  // adds again.
+  --sf-fixed-bottom: var(--bottom-bar);
+  --sf-snackbar-offset: 20px;
+  --sf-snackbar-max-width: calc(100vw - 32px);
+
+  font-size: var(--fs-sm);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 50%);
+  backdrop-filter: blur(8px);
+
+  @include bp.wide {
+    --sf-fixed-bottom: 0px;
+    --sf-snackbar-offset: 28px;
+    --sf-snackbar-max-width: calc(100vw - var(--sidebar) - 32px);
+
+    // Centred in the content beside the sidebar.
+    inset-inline-start: var(--sidebar);
+  }
+}
+
+.sf-snackbar__action {
+  color: #c4b5fd;
+}
+
+.sf-snackbar__message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 // After a tap or click, no focus ring on our own controls either, as on Subfloor's: iOS Safari
 // shows one wherever a script moves focus after a tap. After a key, every ring shows; text entry
 // keeps its ring (consumer-rules.md), and so does a native select, as in the kit's Select.

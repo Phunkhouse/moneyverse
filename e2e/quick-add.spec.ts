@@ -61,7 +61,11 @@ test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   await expect(recent.getByText(/777\sKč/)).toBeVisible()
 
   await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
+  // The same toast says what Undo did; focus stays in it, on its close button.
   await expect(page.getByRole('status')).toContainText('Vráceno zpět')
+  await expect(
+    page.getByRole('status').getByRole('button', { name: 'Zavřít' }),
+  ).toBeFocused()
   await expect(recent.getByText(/777\sKč/)).toHaveCount(0)
 })
 
