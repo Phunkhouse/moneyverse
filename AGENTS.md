@@ -48,7 +48,7 @@ Node 26 (`.nvmrc`, `engines`) and pnpm (pinned in `packageManager`); run `nvm us
 - `pnpm format:check` (Prettier check; `pnpm format` writes), `pnpm lint` (ESLint, including the `src/server/` import boundary), `pnpm typecheck` (`next typegen && tsc --noEmit`).
 - `pnpm test`: Vitest. Database tests run on a fresh, migrated libSQL file each, so they need no services.
 - `pnpm verify`: runs `format:check`, `lint`, `typecheck`, `test` and `build` in order and changes no files.
-- `pnpm e2e`: Playwright with axe (`e2e/`) against a production build on port 3100 and the separate database `.data/e2e.db`, with an invented user and session from `e2e/global-setup.ts`. Needs Chromium once: `pnpm exec playwright install chromium`. CI runs it in the `e2e` job.
+- `pnpm e2e`: Playwright with axe (`e2e/`) against a production build on port 3100 and the separate database `.data/e2e.db`, with invented users and sessions from `e2e/global-setup.ts`; projects `phone` (Chromium, every spec) and `iphone` (WebKit, the flows that open sheets). Needs the browsers once: `pnpm exec playwright install chromium webkit`. CI runs it in the `e2e` job.
 - `pnpm db:generate`: writes a migration in `drizzle/` after a schema change (`src/server/db/schema.ts`). Never `drizzle-kit push` on real data.
 - `pnpm db:migrate`: applies the migrations to the local file (`DATABASE_URL`, default `file:.data/dev.db`; a remote URL is refused) and checks the tables.
 - `pnpm db:migrate:prod`: applies them to Turso and checks every table exists. Uses `DATABASE_URL` and `DATABASE_AUTH_TOKEN` if both are set in the terminal; otherwise asks the logged-in Turso CLI for the URL and a token valid for one day. Owner only.
@@ -92,7 +92,7 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 
 - Before building or changing UI, read `node_modules/@subfloor/core/consumer-rules.md`, the rules for the installed Subfloor version, and follow them.
 - When upgrading Subfloor, read the new `consumer-rules.md` against the old one and check the screens, not only the components, against any new rule; record what breaks a rule as a follow-up task.
-- Old UI not moved yet (Vikunja MON-40 to MON-45 and the tasks after them): in `src/ui/kit/`, `Sheet`, `Select`, `Segmented`, `TextField`, `Toast`, `Button` and `IconButton`, `Banner`, `EmptyState`, `Pill` (a `Tag`) and `Chip` (chips of a `RadioGroup` or `CheckboxGroup`); the theme choice in `src/ui/theme.ts` and `src/app/(app)/_shell/ThemeSwitch.tsx` and `ThemeToggle.tsx` (`ThemeMenu`, or `setThemeChoice` and `themeScript`); focus rings in `src/app/globals.scss`, which should follow `data-sf-input`. Do not extend them or add new uses; each type moves to Subfloor in its own PR. Remove this line when the list is empty.
+- Old UI not moved yet (Vikunja MON-41 to MON-49): in `src/ui/kit/`, `Select`, `Segmented`, `TextField`, `Toast`, `Button` and `IconButton`, `Banner`, `EmptyState`, `Pill` (a `Tag`) and `Chip` (chips of a `RadioGroup` or `CheckboxGroup`); the theme choice in `src/ui/theme.ts` and `src/app/(app)/_shell/ThemeSwitch.tsx` and `ThemeToggle.tsx` (`ThemeMenu`, or `setThemeChoice` and `themeScript`). Do not extend them or add new uses; each type moves to Subfloor in its own PR. Remove this line when the list is empty.
 
 ## Risk triggers
 

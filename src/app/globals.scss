@@ -168,6 +168,14 @@
   // Layout
   --sidebar: 220px;
   --bottom-bar: 72px;
+  // Subfloor's colours from ours, so its components follow both themes (ADR 0007).
+  --sf-color-surface: var(--surface);
+  --sf-color-text: var(--ink);
+  --sf-color-muted: var(--ink-2);
+  --sf-color-border: var(--line);
+  --sf-color-focus: var(--accent);
+  --sf-color-backdrop: rgba(5, 10, 20, 0.42);
+
   // Subfloor keeps Tab and in-page links clear of the phone's bottom bar (consumer-rules.md).
   --sf-fixed-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));
 
@@ -260,6 +268,14 @@ body::before {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+// After a tap or click, no focus ring on our own controls either, as on Subfloor's: iOS Safari
+// shows one wherever a script moves focus after a tap. After a key, every ring shows; text entry
+// keeps its ring (consumer-rules.md), and so does a native select, as in the kit's Select.
+// Unlayered, so it beats the rings in the kit's modules.
+:root[data-sf-input='pointer'] :focus-visible:not(input, textarea, select) {
+  outline: none;
 }
 
 // Visually hidden but read by screen readers.

@@ -16,6 +16,7 @@ import {
   E2E_ENV,
   E2E_STATE,
   E2E_STATE_EMPTY,
+  E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
 
@@ -32,15 +33,6 @@ export default async function globalSetup() {
     rateLimit: false,
   })
   const { internalAdapter } = await auth.$context
-  const user = await internalAdapter.createUser(
-    {
-      email: 'e2e@example.test',
-      name: 'Testovací uživatel',
-      emailVerified: false,
-    },
-    { method: 'e2e-setup' },
-  )
-  const cookie = await signedSession(user.id)
   const emptyUser = await internalAdapter.createUser(
     {
       email: 'e2e-empty@example.test',
@@ -65,55 +57,68 @@ export default async function globalSetup() {
     return value
   }
 
-  const today = todayInPrague()
-  const bank = await createAccount(db, user.id, {
-    name: 'Běžný účet',
-    type: 'checking',
-    currency: 'CZK',
-    openingBalanceMinor: 5_000_000,
-    openedOn: '2026-01-01',
-  })
-  const card = await createAccount(db, user.id, {
-    name: 'Karta',
-    type: 'credit_card',
-    currency: 'CZK',
-    openedOn: '2026-01-01',
-  })
-  await createAccount(db, user.id, {
-    name: 'Fond',
-    type: 'managed_fund',
-    currency: 'CZK',
-    openingBalanceMinor: 1_000_000,
-    openedOn: '2026-01-01',
-  })
-  const food = await createCategory(db, user.id, {
-    kind: 'expense',
-    name: 'Jídlo',
-  })
-  await createCategory(db, user.id, { kind: 'expense', name: 'Doprava' })
-  await createCategory(db, user.id, { kind: 'income', name: 'Mzda' })
-  // The card was used last, so quick add pre-fills it (AC-1).
-  await createTransaction(db, user.id, crypto.randomUUID(), {
-    kind: 'expense',
-    date: today,
-    accountId: bank.id,
-    amountMinor: 5_000,
-    categoryId: food.id,
-    what: 'Pečivo',
-  })
-  // Deliberate: created_at has millisecond precision, so the pause keeps the card's entry the
-  // newest and makes it the last used account that quick add pre-fills.
-  await new Promise((resolve) => setTimeout(resolve, 5))
-  await createTransaction(db, user.id, crypto.randomUUID(), {
-    kind: 'expense',
-    date: today,
-    accountId: card.id,
-    amountMinor: 25_000,
-    categoryId: food.id,
-    what: 'Oběd',
-  })
+  // The same invented ledger twice: each Playwright project changes its own (playwright.config.ts).
+  await seededUser('e2e@example.test', E2E_STATE)
+  await seededUser('e2e-iphone@example.test', E2E_STATE_IPHONE)
 
-  await writeState(E2E_STATE, cookie)
+  async function seededUser(email: string, statePath: string) {
+    const user = await internalAdapter.createUser(
+      { email, name: 'Testovací uživatel', emailVerified: false },
+      { method: 'e2e-setup' },
+    )
+    await seedLedger(user.id)
+    await writeState(statePath, await signedSession(user.id))
+  }
+
+  async function seedLedger(userId: string) {
+    const today = todayInPrague()
+    const bank = await createAccount(db, userId, {
+      name: 'Běžný účet',
+      type: 'checking',
+      currency: 'CZK',
+      openingBalanceMinor: 5_000_000,
+      openedOn: '2026-01-01',
+    })
+    const card = await createAccount(db, userId, {
+      name: 'Karta',
+      type: 'credit_card',
+      currency: 'CZK',
+      openedOn: '2026-01-01',
+    })
+    await createAccount(db, userId, {
+      name: 'Fond',
+      type: 'managed_fund',
+      currency: 'CZK',
+      openingBalanceMinor: 1_000_000,
+      openedOn: '2026-01-01',
+    })
+    const food = await createCategory(db, userId, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    await createCategory(db, userId, { kind: 'expense', name: 'Doprava' })
+    await createCategory(db, userId, { kind: 'income', name: 'Mzda' })
+    // The card was used last, so quick add pre-fills it (AC-1).
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: today,
+      accountId: bank.id,
+      amountMinor: 5_000,
+      categoryId: food.id,
+      what: 'Pečivo',
+    })
+    // Deliberate: created_at has millisecond precision, so the pause keeps the card's entry the
+    // newest and makes it the last used account that quick add pre-fills.
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: today,
+      accountId: card.id,
+      amountMinor: 25_000,
+      categoryId: food.id,
+      what: 'Oběd',
+    })
+  }
 }
 
 async function writeState(path: string, cookie: string) {

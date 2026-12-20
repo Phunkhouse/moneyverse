@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans, Sora } from 'next/font/google'
 import { cs } from '@/ui/messages.ts'
 import { themeScript } from '@/ui/theme.ts'
+import { TrackInput } from '@/ui/TrackInput.tsx'
 import './globals.scss'
 // After globals.scss, which names the layer order (ADR 0007).
 import '@subfloor/core/base.css'
@@ -49,7 +50,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* Applies the saved theme before the first paint; see src/ui/theme.ts. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <TrackInput />
+        {children}
+      </body>
     </html>
   )
 }
