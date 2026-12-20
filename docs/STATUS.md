@@ -50,7 +50,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
-  - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
+  - `pnpm e2e` passed: 53 tests, 42 on `phone` (Chromium, axe on every screen) and 11 on `iphone` (WebKit).
   - A temporary Playwright script (not committed) measured every chip and the date field in quick add (expense and transfer), month values and the charts, at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch, with screenshots.
 - **Revision:** branch `feat/subfloor-chips` from `main` at `f3effdc`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.

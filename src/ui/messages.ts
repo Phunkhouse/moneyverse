@@ -92,7 +92,7 @@ export const cs = {
     date: 'Datum',
     today: 'Dnes',
     yesterday: 'Včera',
-    pickDate: 'Vybrat datum',
+    pickDate: 'Jiný den',
     what: 'Co (nepovinné)',
     whatPlaceholder: 'např. Káva s Janou',
     note: 'Poznámka (nepovinné)',

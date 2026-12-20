@@ -44,6 +44,38 @@ test('saves an expense in two taps after the amount, with account and date pre-f
   ).toBeVisible()
 })
 
+// Another day comes from the date field's calendar: neither Dnes nor Včera is chosen then, and a
+// cleared field saves nothing until a day is chosen again.
+test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
+  const sheet = await openQuickAdd(page)
+  await typeAmount(sheet, '42')
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+
+  await sheet.getByRole('button', { name: 'Vybrat datum' }).click()
+  const calendar = page.getByRole('dialog', { name: 'Jiný den' })
+  // The 1st of last month: always in the past, and never yesterday.
+  await calendar.getByRole('button', { name: 'Předchozí měsíc' }).click()
+  await calendar
+    .getByRole('gridcell')
+    .filter({ hasText: /^1$/ })
+    .first()
+    .click()
+  await expect(calendar).toBeHidden()
+
+  await expect(sheet.getByRole('textbox', { name: 'Jiný den' })).toHaveValue(
+    /^1\./,
+  )
+  await expect(sheet.getByRole('radio', { name: 'Dnes' })).not.toBeChecked()
+  await expect(sheet.getByRole('radio', { name: 'Včera' })).not.toBeChecked()
+
+  const save = sheet.getByRole('button', { name: /Uložit výdaj/ })
+  await sheet.getByRole('textbox', { name: 'Jiný den' }).fill('')
+  await sheet.getByRole('textbox', { name: 'Jiný den' }).blur()
+  await expect(save).toBeDisabled()
+  await sheet.getByRole('radio', { name: 'Dnes' }).click()
+  await expect(save).toBeEnabled()
+})
+
 test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '777')

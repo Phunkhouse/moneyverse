@@ -114,6 +114,8 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
   const valid =
     minor > 0 &&
     !!account &&
+    // Empty while the date field is cleared: nothing is saved until a day is chosen again.
+    date !== '' &&
     (kind === 'transfer'
       ? !!toAccount &&
         toAccount.id !== account.id &&
@@ -380,7 +382,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
           className={styles.date}
           value={date}
           max={data.today}
-          onValueChange={(day) => day && setDate(day)}
+          onValueChange={setDate}
         />
       </div>
 
