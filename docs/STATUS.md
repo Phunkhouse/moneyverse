@@ -22,18 +22,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **TextField on Subfloor** (MON-43, PR #25, owner checked on a phone): a new kit `DateField` (Czech words in `messages.ts`) takes the account form's day; the field look lives once in `src/ui/kit/_field.scss` for TextField, DateField and Select; field text is 16 px. Amounts as `NumberField` is MON-50; quick add's date picker goes with its chips (MON-48).
 - **Toast on Subfloor** (MON-44, PR #26, owner checked on a phone): Subfloor's `Snackbar`, styled in `globals.scss`; Undo says "Vráceno zpět" in the same snackbar.
 - **Button on Subfloor** (MON-45, PR #27, owner checked on a phone): `Button`, `IconButton` and a new kit `ButtonLink` wrap Subfloor's; primary buttons are solid brand violet (owner, 2026-12-20); every button is 44 px tall. The theme toggle keeps its old look until MON-49; the final audit is MON-51.
-- In review (MON-46, branch `feat/subfloor-banner`): the kit's `Banner` and `EmptyState` wrap Subfloor's, and a new kit `Note` takes the "nothing yet" lines and the charts' footnotes. Banner tones are Subfloor's words (`neutral`, `attention`, `problem`, `done`), each pair at 4.5:1 or more in both themes; a problem is an alert unless it is there on load (the invite link).
+- **Banner and EmptyState on Subfloor** (MON-46, PR #28, owner checked on a phone): tones use Subfloor's words; a new kit `Note` takes the "nothing yet" lines and the charts' footnotes.
+- In review (MON-47, branch `feat/subfloor-tag`): the kit's `Pill` is now `Tag`, wrapping Subfloor's, with the same colour pairs (all at 4.5:1 or more in both themes); tones `neutral`, `accent` (our own), `done`, `attention`, `problem`.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-46's PR and confirm the listed changes of look on a phone.
+1. Review MON-47's PR and confirm the listed changes of look on a phone.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the remaining Subfloor moves, one PR each, MON-47 to MON-51, in the order the owner sets.
+**Then:** the remaining Subfloor moves, one PR each, MON-48 to MON-51, in the order the owner sets.
 
 ## Blockers and open questions
 
@@ -49,7 +50,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Commands:**
   - `pnpm verify` passed: format:check, lint, typecheck, 179 tests and the build.
   - `pnpm e2e` passed: 51 tests, 41 on `phone` (Chromium, axe on every screen) and 10 on `iphone` (WebKit).
-  - A temporary Playwright script (not committed) measured every banner, empty state and muted line on the overview, accounts, charts, plan, data, a missing page and the invite page, and the empty user's screens, at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch, with screenshots.
-- **Revision:** branch `feat/subfloor-banner` from `main` at `ef2f8c7`, changes uncommitted at the time.
+  - A temporary Playwright script (not committed) measured the plan page's tag at 375 px light and dark and 1280 px light, on production builds of `main` and of this branch; each tone's contrast computed from the theme colours.
+- **Revision:** branch `feat/subfloor-tag` from `main` at `a6405f2`, changes uncommitted at the time.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, and Firefox.
+- **Not run:** a real phone, Firefox, and the archived account's tag in a browser (no test data has an archived account).

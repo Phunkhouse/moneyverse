@@ -1,0 +1,34 @@
+// The kit's look through Subfloor's tokens (consumer-rules.md: never `background` or `color` on
+// `.sf-tag`): each tone is the pair the kit's Pill had, checked at 4.5:1 in both themes.
+.tag {
+  --sf-radius-tag: var(--r-pill);
+  --sf-tag-padding: 1px 8px;
+  --sf-tag-font-size: var(--fs-xs);
+  --sf-tag-font-weight: var(--w-head);
+
+  &[data-tone='neutral'] {
+    --sf-tag-bg: var(--surface-2);
+    --sf-tag-color: var(--ink-3);
+  }
+
+  &[data-tone='accent'] {
+    --sf-tag-bg: var(--accent-soft);
+    // Slightly stronger than --accent so the small words keep 4.5:1 on the soft ground.
+    --sf-tag-color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  }
+
+  &[data-tone='done'] {
+    --sf-tag-bg: color-mix(in srgb, var(--pos) 12%, transparent);
+    --sf-tag-color: var(--pos);
+  }
+
+  &[data-tone='attention'] {
+    --sf-tag-bg: var(--warn-soft);
+    --sf-tag-color: var(--warn);
+  }
+
+  &[data-tone='problem'] {
+    --sf-tag-bg: var(--neg-soft);
+    --sf-tag-color: var(--neg);
+  }
+}

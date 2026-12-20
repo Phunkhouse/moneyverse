@@ -11,7 +11,7 @@ import {
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { formatMonthName } from '@/ui/format.ts'
-import { Card, Money, Pill } from '@/ui/kit/index.ts'
+import { Card, Money, Tag } from '@/ui/kit/index.ts'
 import { BackIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { TransactionList } from '../../_quickadd/TransactionList.tsx'
@@ -72,7 +72,7 @@ async function AccountDetail({ params }: { params: Promise<{ id: string }> }) {
             {account.archived && (
               <>
                 {' '}
-                <Pill>{cs.common.archived}</Pill>
+                <Tag>{cs.common.archived}</Tag>
               </>
             )}
           </div>
