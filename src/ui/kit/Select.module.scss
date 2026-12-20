@@ -1,8 +1,49 @@
-.select {
-  appearance: none;
-  padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f8aa8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 18px;
+// Subfloor's Select in the look of the kit's TextField, which has not moved yet (MON-43): through
+// its field tokens and part classes, never its behaviour (consumer-rules.md).
+.field {
+  --sf-field-gap: 5px;
+  --sf-field-padding: 12px;
+  --sf-field-border-color: var(--line);
+  --sf-field-font-size: var(--fs-md);
+  --sf-radius-control: var(--r-control);
+  --sf-caret-size: 18px;
+  --sf-caret-gap: 6px;
+  --sf-caret-color: var(--ink-3);
+
+  :global(.sf-field__label) {
+    font-size: var(--fs-xs);
+    font-weight: var(--w-head);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  :global(.sf-field__hint),
+  :global(.sf-field__error) {
+    font-size: var(--fs-sm);
+  }
+
+  :global(.sf-field__hint) {
+    color: var(--ink-3);
+  }
+}
+
+.control {
+  padding-block: 9px;
+  background-color: var(--surface-2);
+  line-height: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--neg);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
 }

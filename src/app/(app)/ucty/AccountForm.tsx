@@ -91,7 +91,7 @@ export function AccountForm({ action, account, today, onDone }: Props) {
             label={cs.accounts.fields.type}
             name="type"
             value={type}
-            onChange={(event) => setType(event.target.value as AccountType)}
+            onValueChange={(value) => setType(value as AccountType)}
             options={TYPES.map((value) => ({
               value,
               label: cs.accounts.types[value],
