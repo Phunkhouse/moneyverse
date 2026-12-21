@@ -30,25 +30,26 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Finishing audit** (MON-51, PR #34): recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md), with the raw controls that stay and why. Its three rule breaks are Backlog tasks MON-52 (`Note`), MON-53 (`Disclosure`) and MON-54 (`Skeleton`).
 - **Notes on Subfloor** (MON-52, PR #35, owner checked on a phone): hints, quick add's same-account warning (an alert with Subfloor's mark) and "nothing yet" lines are the kit's `Note`.
 - **Archived sections on Subfloor** (MON-53, PR #36, owner checked on a phone): archived accounts and categories fold in the kit's `Disclosure`; `e2e/archived.spec.ts` opens both.
-- **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Přehled's loading words are MON-24's, Grafy's are noted on MON-31.
+- **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Grafy's loading words are noted on MON-31.
 - **Redesign decided** (MON-18, PR #38): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
-- **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
+- **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with six invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
 - **Two bugs found with the seed** (PR #40): no false "missing ČNB rate" note for an account opening in a later month (MON-55), and no sign on transfers in the lists of all accounts (MON-56).
 - **Design in the repository** (MON-19, PR #41): the redesign's 18 mockups and prototype are in `docs/design`, and its README describes the new look. The former design is in Git at `46dcde7`.
 - **Redesign's colours, type, kit and charts** (MON-20, PR #42, owner checked on a phone): light and dark, DM Sans, no gradients, glass or shadows.
 - **New logo** (MON-21, PR #43, owner checked the icon on a phone): "mv" in the app, icons and favicon, and cream launch colours.
 - **New navigation** (MON-22, PR #44): a bar of icons on phones, a header at the top from 760 px, content up to 1120 px wide, and Přehled's phone top bar. Settings, theme and sign-out stay on Přehled until Nastavení and its gear (MON-35).
-- In review (branch `feat/spot-icons`, MON-23): spot icons in category, transaction and account rows, and an icon for each category (R-26), kept in the export. It adds migration `0003_category_icon`.
+- **Spot icons** (MON-23, PR #45): in category, transaction and account rows, with an icon for each category (R-26), kept in the export. Production has its migration `0003_category_icon` (owner, 2026-12-21).
+- In review (branch `feat/overview-layout`, MON-24): Přehled's layout with the net worth range (6 or 12 months, or all), an accounts preview, the first steps and loading shapes. Recent transactions are gone from it; the list button in its top bar opens them.
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-23. **Before merging:** `pnpm db:backup` on `main`, then `pnpm db:migrate:prod` on the PR's branch ([runbook](runbook.md#deploy)).
+1. Review the PR for MON-24, on a phone and a computer. No migration.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the next redesign task the owner picks; MON-24 brings Přehled's layout.
+**Then:** the next redesign task the owner picks.
 
 ## Blockers and open questions
 
@@ -61,7 +62,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 216 tests and the build; `pnpm e2e` passed (81 tests). The changed screens and forms looked at in Chromium at 375 and 1280 px, light and dark, with axe.
-- **Revision:** branch `feat/spot-icons`, from `main` at `4c40fae`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 221 tests and the build; `pnpm e2e` passed (83 tests). Přehled looked at in Chromium for every seeded person from 320 to 1440 px, light and dark, with axe.
+- **Revision:** branch `feat/overview-layout`, from `main` at `72e3abf`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

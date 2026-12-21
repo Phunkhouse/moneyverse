@@ -25,6 +25,12 @@ export const PERSONAS = [
     shows: 'Prázdná aplikace a první kroky',
   },
   {
+    id: 'usr-no-entries',
+    name: 'Jana Čerstvá',
+    email: 'no-entries@example.test',
+    shows: 'První účet založený dnes, zatím bez transakcí',
+  },
+  {
     id: 'usr-first-days',
     name: 'Petr Začátečník',
     email: 'first-days@example.test',

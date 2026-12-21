@@ -193,6 +193,11 @@ export function formatMonthShort(month: string): string {
   return monthShortFormat.format(parseIsoDate(`${month}-01` as IsoDate))
 }
 
+/** `2026-11` → "11/26", for the axis of a chart longer than a year. */
+export function formatMonthNumeric(month: string): string {
+  return `${Number(month.slice(5))}/${month.slice(2, 4)}`
+}
+
 /** `2026-11` → "Listopad 2026", for chart tooltips. */
 export function formatMonthLong(month: string): string {
   const text = monthYear.format(parseIsoDate(`${month}-01` as IsoDate))

@@ -1,7 +1,8 @@
 // Moneyverse's pills on Subfloor's Segmented: a flat panel, the chosen one ink.
 // Through its tokens and part classes, never its behaviour (consumer-rules.md).
 .group {
-  --sf-segmented-bg: var(--surface-2);
+  // A panel under it sets --segmented-ground, or the row would vanish into it.
+  --sf-segmented-bg: var(--segmented-ground, var(--surface-2));
   --sf-segmented-gap: 4px;
   --sf-segmented-padding: 14px;
   --sf-radius-segmented: var(--r-pill);

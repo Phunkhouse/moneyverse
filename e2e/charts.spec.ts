@@ -26,6 +26,23 @@ test('Přehled shows net worth, and its chart gives the same exact value for thi
   await expect(chart.getByRole('status')).toContainText(figure)
 })
 
+test('the net worth chart covers 6 or 12 months on a wide screen, and 12 on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  const chart = page.getByRole('group', { name: 'Čisté jmění' })
+  const range = page.getByRole('radiogroup', { name: 'Období' })
+  const months = chart.locator('tbody tr')
+  const all = await months.count()
+  await range.getByRole('radio', { name: '6 měsíců' }).check()
+  await expect(months).toHaveCount(6)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(range).toBeHidden()
+  await page.reload()
+  await expect(months).toHaveCount(all)
+})
+
 test('Grafy shows composition, spending and balances, with exact values on hover (AC-7)', async ({
   page,
 }) => {

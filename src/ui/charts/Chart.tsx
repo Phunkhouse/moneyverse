@@ -198,7 +198,11 @@ function Axes({
   height: number
   currency: Currency
 }) {
-  const every = labels.length > 8 ? 2 : 1
+  // Every other month past eight, and fewer where a long range would run together.
+  const every = Math.max(
+    labels.length > 8 ? 2 : 1,
+    Math.ceil((labels.length * 36) / (width - PAD.left - PAD.right)),
+  )
   const last = labels.length - 1
   return (
     <>
@@ -495,7 +499,14 @@ export function PairedBars({
   currency,
   names,
 }: {
-  rows: { id: string; label: string; a: number; b: number | null }[]
+  rows: {
+    id: string
+    label: string
+    /** Stands before the bars, with the label above them. */
+    icon?: ReactNode
+    a: number
+    b: number | null
+  }[]
   currency: Currency
   names: [string, string]
 }) {
@@ -503,7 +514,8 @@ export function PairedBars({
   return (
     <div className={styles.bars}>
       {rows.map((row) => (
-        <div key={row.id} className={styles.bar}>
+        <div key={row.id} className={row.icon ? styles.iconBar : styles.bar}>
+          {row.icon}
           <span className={styles.barLabel}>{row.label}</span>
           <span className={styles.tracks} aria-hidden="true">
             <i

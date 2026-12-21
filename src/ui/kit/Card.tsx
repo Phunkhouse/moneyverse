@@ -6,6 +6,8 @@ export type Tint = 'terra' | 'sage' | 'ochre' | 'plum' | 'slate'
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   title?: ReactNode
+  /** A line icon before the title, as the sections on Přehled have. */
+  icon?: ReactNode
   /** A link or button shown at the right of the title, such as "Vše". */
   action?: ReactNode
   /** The flat panel for the key figure on a screen. */
@@ -16,6 +18,7 @@ type Props = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
 
 export function Card({
   title,
+  icon,
   action,
   hero = false,
   tint,
@@ -44,7 +47,12 @@ export function Card({
     >
       {(title || action) && (
         <header className={styles.head}>
-          {title && <h2>{title}</h2>}
+          {title && (
+            <h2>
+              {icon}
+              {title}
+            </h2>
+          )}
           {action && <span className={styles.action}>{action}</span>}
         </header>
       )}

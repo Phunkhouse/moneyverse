@@ -1,27 +1,13 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import {
-  Banner,
-  ButtonLink,
-  Card,
-  EmptyState,
-  Money,
-  Note,
-} from '@/ui/kit/index.ts'
-import { HomeIcon, ListIcon } from '@/ui/kit/icons.tsx'
-import { formatDayLong, formatMonthName, todayInPrague } from '@/ui/format.ts'
+import { ButtonLink, Card } from '@/ui/kit/index.ts'
+import { ListIcon } from '@/ui/kit/icons.tsx'
+import { formatDayLong, todayInPrague } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
-import {
-  insightsData,
-  monthValuesData,
-  transactionItems,
-} from '../_lib/money.ts'
-import { PairedBars } from '@/ui/charts/Chart.tsx'
-import { NetWorthHero } from './_insights/NetWorthHero.tsx'
-import { MonthValuesButton } from './_values/MonthValues.tsx'
 import { requireUser } from '../_lib/session.ts'
-import { TransactionList } from './_quickadd/TransactionList.tsx'
+import { Overview } from './_overview/Overview.tsx'
+import { OverviewSkeleton } from './_overview/OverviewSkeleton.tsx'
 import { Screen } from './_shell/Screen.tsx'
 import { SignOutButton } from './_shell/SignOutButton.tsx'
 import { ThemeSwitch } from './_shell/ThemeSwitch.tsx'
@@ -43,14 +29,8 @@ export default function OverviewPage() {
         </Suspense>
       }
     >
-      <Suspense fallback={null}>
-        <ValuesReminder />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Dashboard />
-      </Suspense>
-      <Suspense fallback={<p className={styles.muted}>{cs.common.loading}</p>}>
-        <Recent />
+      <Suspense fallback={<OverviewSkeleton />}>
+        <Overview />
       </Suspense>
       {/* Temporary home for the settings until the Nastavení screen exists. */}
       <Card
@@ -79,96 +59,6 @@ async function Today() {
   // The date is per request, not baked into the static shell.
   await connection()
   return <>{formatDayLong(todayInPrague())}</>
-}
-
-/** W-5: once the month has turned, last month's investment values are due. */
-async function ValuesReminder() {
-  const user = await requireUser()
-  const data = await monthValuesData(user.id)
-  if (data.dueCount === 0) return null
-  return (
-    <Banner
-      action={
-        <MonthValuesButton
-          data={data}
-          label={cs.values.enterShort}
-          variant="primary"
-          month={data.months[0]}
-        />
-      }
-    >
-      {cs.values.due(formatMonthName(data.months[0]), data.dueCount)}
-    </Banner>
-  )
-}
-
-/** Net worth and this month's spending (W-6); nothing until the first account exists. */
-async function Dashboard() {
-  const user = await requireUser()
-  const data = await insightsData(user.id)
-  if (data.accounts.length === 0) return null
-  const month = data.months.at(-1)!
-  const spending = data.comparison[6]
-  const spent = data.flows.at(-1)?.spent ?? 0
-  return (
-    <>
-      <NetWorthHero data={data} />
-      <Card
-        title={cs.charts.spentIn(formatMonthName(month))}
-        action={<Link href="/grafy">{cs.charts.seeCharts}</Link>}
-      >
-        <div className={styles.spent}>
-          <span className={styles.figure}>
-            <Money minor={spent} currency="CZK" />
-          </span>
-          {spending.monthsInAverage > 0 && (
-            <span className={styles.muted}>
-              {cs.charts.average(spending.monthsInAverage)}
-            </span>
-          )}
-        </div>
-        {spending.categories.length === 0 ? (
-          <Note>{cs.charts.noSpending}</Note>
-        ) : (
-          <PairedBars
-            currency="CZK"
-            names={[
-              formatMonthName(month),
-              cs.charts.average(spending.monthsInAverage),
-            ]}
-            rows={spending.categories.slice(0, 4).map((c) => ({
-              id: c.id,
-              label: c.name,
-              a: c.total,
-              b: c.average,
-            }))}
-          />
-        )}
-      </Card>
-    </>
-  )
-}
-
-async function Recent() {
-  const user = await requireUser()
-  const items = await transactionItems(user.id)
-  if (items.length === 0) {
-    return (
-      <Card>
-        <EmptyState icon={<HomeIcon />} title={cs.overview.emptyTitle}>
-          {cs.overview.emptyBody}
-        </EmptyState>
-      </Card>
-    )
-  }
-  return (
-    <Card
-      title={cs.transactions.recent}
-      action={<Link href="/transakce">{cs.transactions.all}</Link>}
-    >
-      <TransactionList items={items.slice(0, 8)} today={todayInPrague()} />
-    </Card>
-  )
 }
 
 async function Account() {

@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import type { Tint } from './Card.tsx'
 import styles from './Row.module.scss'
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
   trail?: ReactNode
   /** A smaller line under `trail`, such as the CZK value of a EUR balance. */
   trailSub?: ReactNode
+  /** A ground in one of the named colours; put such rows in a tinted RowList. */
+  tint?: Tint
   href?: string
   onClick?: () => void
 }
@@ -20,12 +23,16 @@ export function Row({
   meta,
   trail,
   trailSub,
+  tint,
   href,
   onClick,
 }: Props) {
-  const className = [styles.row, !lead && styles.noLead]
+  const className = [styles.row, !lead && styles.noLead, tint && styles.tinted]
     .filter(Boolean)
     .join(' ')
+  const style = tint
+    ? ({ '--tint': `var(--${tint})` } as CSSProperties)
+    : undefined
   const content = (
     <>
       {lead}
@@ -43,22 +50,39 @@ export function Row({
   )
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link href={href} className={className} style={style}>
         {content}
       </Link>
     )
   }
   if (onClick) {
     return (
-      <button type="button" className={className} onClick={onClick}>
+      <button
+        type="button"
+        className={className}
+        style={style}
+        onClick={onClick}
+      >
         {content}
       </button>
     )
   }
-  return <div className={className}>{content}</div>
+  return (
+    <div className={className} style={style}>
+      {content}
+    </div>
+  )
 }
 
-/** A list of rows separated by lines. */
-export function RowList({ children }: { children: ReactNode }) {
-  return <ul className={styles.list}>{children}</ul>
+/** A list of rows separated by lines, or by gaps when they are tinted. */
+export function RowList({
+  tinted = false,
+  children,
+}: {
+  tinted?: boolean
+  children: ReactNode
+}) {
+  return (
+    <ul className={tinted ? styles.tintedList : styles.list}>{children}</ul>
+  )
 }

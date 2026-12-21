@@ -24,6 +24,7 @@ With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, a
 | --- | --- | --- |
 | Klára Ukázková | `usr-full` | A household with 25 months of history, all account types and currencies. |
 | Nový Uživatel | `usr-new` | Empty states and first steps; an empty ledger to import an export into. |
+| Jana Čerstvá | `usr-no-entries` | One account opened today, no transactions or categories. |
 | Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history. |
 | Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder. |
 | Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates. |
@@ -47,6 +48,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Category never used | `cat-unused` | Klára → + → Další… | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
+| The first account without any transactions, one of two first steps done | `fresh-acc-checking` | Jana → Přehled | present |
 | Only a few days of data | `first-acc-checking` | Petr → Grafy | present |
 | Overdrawn current account | `debt-acc-checking` | Dana → Účty | present |
 | Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Účty → Kryptopeněženka | present |

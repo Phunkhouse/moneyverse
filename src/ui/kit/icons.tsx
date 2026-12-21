@@ -82,3 +82,15 @@ export const TagIcon = () => (
     <circle cx="8" cy="8" r="1.5" />
   </svg>
 )
+
+export const ForwardIcon = () => (
+  <svg {...base}>
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+)
+
+export const CheckIcon = () => (
+  <svg {...base} strokeWidth={2}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+)

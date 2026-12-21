@@ -119,7 +119,6 @@ export const cs = {
     today: 'Dnes',
     yesterday: 'Včera',
     transfer: 'Převod',
-    recent: 'Poslední transakce',
   },
   values: {
     title: 'Hodnoty investic',
@@ -191,7 +190,27 @@ export const cs = {
     title: 'Přehled',
     emptyTitle: 'Zatím tu nic není',
     emptyBody:
-      'Až přidáte účty a první transakce, uvidíte tu čisté jmění, poslední pohyby a hodnoty investic.',
+      'Až přidáte účty a první transakce, uvidíte tu čisté jmění, účty a výdaje za měsíc.',
+    accountsSoFar: (n: number) =>
+      `Zatím ${n === 1 ? '1 účet' : n <= 4 ? `${n} účty` : `${n} účtů`}`,
+    chartSoon: 'Graf se začne plnit příští měsíc.',
+    allAccounts: (n: number) => `Všechny (${n})`,
+    noEntries:
+      'Zatím žádné transakce. První přidáte tlačítkem +, zabere to asi pět vteřin.',
+    setup: {
+      title: 'První kroky',
+      lead: (done: number, all: number) =>
+        `Hotovo ${done} z ${all}. Pár minut teď vám později ušetří psaní.`,
+      done: 'Hotovo',
+      accounts: {
+        title: 'Přidejte účty',
+        hint: 'Běžný účet, spoření, karty',
+      },
+      investments: {
+        title: 'Přidejte investice',
+        hint: 'Portfolio, fondy, krypto, penze',
+      },
+    },
     settings: 'Nastavení',
     signedInAs: (name: string) => `Přihlášeno: ${name}`,
   },
@@ -296,6 +315,7 @@ export const cs = {
     emptyBody:
       'Grafy čistého jmění, zůstatků a kategorií se objeví, až v Účtech přidáte první účet.',
     range: 'Období',
+    all: 'Vše',
     months: (n: number) =>
       n === 1 ? '1 měsíc' : n <= 4 ? `${n} měsíce` : `${n} měsíců`,
     covers: (n: number) =>

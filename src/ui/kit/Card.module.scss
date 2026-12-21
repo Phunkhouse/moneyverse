@@ -16,6 +16,13 @@
     font-size: var(--fs-sm);
     font-weight: var(--w-head);
     color: var(--ink);
+
+    > svg {
+      width: 18px;
+      height: 18px;
+      margin: -4px var(--sp-2) -4px 0;
+      color: var(--accent);
+    }
   }
 }
 
