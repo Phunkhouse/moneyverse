@@ -15,7 +15,13 @@ import {
   type NewAccount,
   type TransactionInput,
 } from '../src/server/money/ledger.ts'
-import type { CategoryKind, Day, Month } from '../src/server/money/types.ts'
+import {
+  DEFAULT_CATEGORY_ICON,
+  type CategoryIcon,
+  type CategoryKind,
+  type Day,
+  type Month,
+} from '../src/server/money/types.ts'
 
 /** The app needs UUIDs, the seed readable names: the same name always gives the same UUID. */
 export function uid(scenario: string): string {
@@ -48,6 +54,8 @@ export type SeedCategory = {
   key: string
   kind: CategoryKind
   name: string
+  /** Left out: the default of the kind, as when none is chosen. */
+  icon?: CategoryIcon
   archived?: boolean
 }
 export type SeedTransaction = { key: string; input: TransactionInput }
@@ -83,6 +91,7 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         kind: c.kind,
         name: c.name,
         nameKey: nameKey(c.name),
+        icon: c.icon ?? DEFAULT_CATEGORY_ICON[c.kind],
       })),
     )
   }

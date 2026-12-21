@@ -1,6 +1,7 @@
+import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Db } from '../db/client.ts'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { category, moneyTransaction } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
@@ -11,13 +12,14 @@ import {
   deleteTransaction,
   findAccount,
   openingFromForm,
+  listCategories,
   listTransactions,
   setMonthValue,
   updateCategory,
   updateAccount,
   updateTransaction,
 } from './ledger.ts'
-import { ACCOUNT_TYPES } from './types.ts'
+import { ACCOUNT_TYPES, type CategoryIcon } from './types.ts'
 
 // Invented names and amounts only (public repository).
 let db: Db
@@ -413,6 +415,61 @@ describe('categories and monthly values', () => {
     // The same name is fine for income and for another user.
     await createCategory(db, me, { kind: 'income', name: 'Jídlo' })
     await createCategory(db, other, { kind: 'expense', name: 'Jídlo' })
+  })
+
+  it('keeps a category’s icon, one of the set, with a default for each kind (R-26)', async () => {
+    const food = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Jídlo',
+      icon: 'cart',
+    })
+    expect(food.icon).toBe('cart')
+    const plain = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Jiné',
+    })
+    const pay = await createCategory(db, me, { kind: 'income', name: 'Mzda' })
+    expect([plain.icon, pay.icon]).toEqual(['tag', 'cash'])
+
+    const changed = await updateCategory(db, me, food.id, { icon: 'cup' })
+    expect(changed).toMatchObject({ name: 'Jídlo', icon: 'cup' })
+    // A rename alone leaves the icon.
+    expect(
+      (await updateCategory(db, me, food.id, { name: 'Kavárny' })).icon,
+    ).toBe('cup')
+
+    const unknown = 'dragon' as CategoryIcon
+    await expect(
+      createCategory(db, me, { kind: 'expense', name: 'X', icon: unknown }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateCategory(db, me, food.id, { icon: unknown }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateCategory(db, other, food.id, { icon: 'bag' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('gives categories from before icons a fitting one in the migration', async () => {
+    const names = ['Potraviny', 'Restaurace a kavárny', 'Bydlení', 'Školka']
+    for (const name of names)
+      await createCategory(db, me, { kind: 'expense', name })
+    await createCategory(db, me, { kind: 'income', name: 'Mzda' })
+    // The state right after the migration's first statement: every row has the column's default.
+    await db.run(sql`update category set icon = 'tag'`)
+    const file = await readFile('drizzle/0003_category_icon.sql', 'utf8')
+    await db.run(sql.raw(file.split('--> statement-breakpoint')[1]))
+    expect(
+      Object.fromEntries(
+        (await listCategories(db, me)).map((c) => [c.name, c.icon]),
+      ),
+    ).toEqual({
+      Potraviny: 'cart',
+      'Restaurace a kavárny': 'cup',
+      Bydlení: 'home',
+      Školka: 'tag',
+      Mzda: 'cash',
+    })
   })
 
   it('takes monthly values only for investment accounts, one per month', async () => {

@@ -44,6 +44,30 @@ export const VALUE_TRACKED: ReadonlySet<AccountType> = new Set([
 export type TransactionKind = 'expense' | 'income' | 'transfer'
 export type CategoryKind = 'expense' | 'income'
 
+/** The icons a category can have (R-26); src/ui/kit/SpotIcon.tsx draws them. */
+export const CATEGORY_ICONS = [
+  'tag',
+  'cart',
+  'cup',
+  'bag',
+  'home',
+  'bolt',
+  'train',
+  'globe',
+  'ticket',
+  'heart',
+  'repeat',
+  'shield',
+  'cash',
+] as const
+export type CategoryIcon = (typeof CATEGORY_ICONS)[number]
+
+/** A category's icon until its owner chooses one. */
+export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, CategoryIcon> = {
+  expense: 'tag',
+  income: 'cash',
+}
+
 /** A calendar day, `YYYY-MM-DD`. */
 export type Day = string
 /** A calendar month, `YYYY-MM`. */

@@ -2,6 +2,7 @@
 
 import { refresh } from 'next/cache'
 import { createCategory, updateCategory } from '@/server/money/ledger.ts'
+import { CATEGORY_ICONS, type CategoryIcon } from '@/server/money/types.ts'
 import { cs } from '@/ui/messages.ts'
 import { getDb } from '../../_lib/db.ts'
 import {
@@ -24,6 +25,12 @@ function readName(formData: FormData): string | FormState {
   return name
 }
 
+/** The chosen icon; anything else in the form means the default, or no change. */
+function readIcon(formData: FormData): CategoryIcon | undefined {
+  const icon = text(formData, 'icon')
+  return CATEGORY_ICONS.find((known) => known === icon)
+}
+
 export async function createCategoryAction(
   previous: FormState,
   formData: FormData,
@@ -43,7 +50,11 @@ async function createCategory_(
   const name = readName(formData)
   if (typeof name !== 'string') return name
   try {
-    await createCategory(getDb(), user.id, { kind, name })
+    await createCategory(getDb(), user.id, {
+      kind,
+      name,
+      icon: readIcon(formData),
+    })
   } catch (error) {
     return formError(error, cs.categories.duplicate)
   }
@@ -51,14 +62,14 @@ async function createCategory_(
   return { status: 'ok' }
 }
 
-export async function renameCategoryAction(
+export async function editCategoryAction(
   previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return withValues(await renameCategory_(previous, formData), formData)
+  return withValues(await editCategory_(previous, formData), formData)
 }
 
-async function renameCategory_(
+async function editCategory_(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
@@ -66,7 +77,10 @@ async function renameCategory_(
   const name = readName(formData)
   if (typeof name !== 'string') return name
   try {
-    await updateCategory(getDb(), user.id, text(formData, 'id'), { name })
+    await updateCategory(getDb(), user.id, text(formData, 'id'), {
+      name,
+      icon: readIcon(formData),
+    })
   } catch (error) {
     return formError(error, cs.categories.duplicate)
   }

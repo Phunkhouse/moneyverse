@@ -37,13 +37,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Design in the repository** (MON-19, PR #41): the redesign's 18 mockups and prototype are in `docs/design`, and its README describes the new look. The former design is in Git at `46dcde7`.
 - **Redesign's colours, type, kit and charts** (MON-20, PR #42, owner checked on a phone): light and dark, DM Sans, no gradients, glass or shadows.
 - **New logo** (MON-21, PR #43, owner checked the icon on a phone): "mv" in the app, icons and favicon, and cream launch colours.
-- In review (branch `feat/new-navigation`, MON-22): a bar of icons on phones, a header at the top from 760 px, content up to 1120 px wide, and Přehled's phone top bar. Settings, theme and sign-out stay on Přehled until Nastavení and its gear (MON-35).
+- **New navigation** (MON-22, PR #44): a bar of icons on phones, a header at the top from 760 px, content up to 1120 px wide, and Přehled's phone top bar. Settings, theme and sign-out stay on Přehled until Nastavení and its gear (MON-35).
+- In review (branch `feat/spot-icons`, MON-23): spot icons in category, transaction and account rows, and an icon for each category (R-26), kept in the export. It adds migration `0003_category_icon`.
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-22, on a phone and a computer.
+1. Review the PR for MON-23. **Before merging:** `pnpm db:backup`, then `pnpm db:migrate:prod`.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -60,7 +61,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 213 tests and the build; `pnpm e2e` passed (80 tests). Every screen looked at in Chromium at 375, 900 and 1440 px, light and dark.
-- **Revision:** branch `feat/new-navigation`, from `main` at `4c41cb7`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 216 tests and the build; `pnpm e2e` passed (81 tests). The changed screens and forms looked at in Chromium at 375 and 1280 px, light and dark, with axe.
+- **Revision:** branch `feat/spot-icons`, from `main` at `4c40fae`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

@@ -14,6 +14,8 @@ import {
   Money,
   Row,
   RowList,
+  SpotIcon,
+  accountIcon,
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
@@ -148,6 +150,9 @@ function AccountRows({ items }: { items: Item[] }) {
         <li key={account.id}>
           <Row
             href={`/ucty/${account.id}`}
+            lead={
+              <SpotIcon name={accountIcon(account.type, account.currency)} />
+            }
             title={
               <>
                 {account.name}

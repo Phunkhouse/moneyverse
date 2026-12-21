@@ -25,7 +25,13 @@ async function CategoriesData() {
   return (
     <Categories
       categories={categories
-        .map(({ id, kind, name, archived }) => ({ id, kind, name, archived }))
+        .map(({ id, kind, name, icon, archived }) => ({
+          id,
+          kind,
+          name,
+          icon,
+          archived,
+        }))
         .sort((a, b) => a.name.localeCompare(b.name, 'cs'))}
     />
   )

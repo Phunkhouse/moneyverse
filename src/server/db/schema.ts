@@ -14,6 +14,7 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { CATEGORY_ICONS } from '../money/types.ts'
 
 const createdAt = () =>
   integer('created_at', { mode: 'timestamp_ms' })
@@ -180,6 +181,9 @@ export const category = sqliteTable(
     // rename must set it through nameKey() in src/server/money/ledger.ts (seeds and imports too);
     // the '' default exists only for the migration.
     nameKey: text('name_key').notNull().default(''),
+    // One of the set in types.ts, checked by the ledger. No check in the database: adding one
+    // would rebuild the table, and again for every new icon.
+    icon: text('icon', { enum: CATEGORY_ICONS }).notNull().default('tag'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

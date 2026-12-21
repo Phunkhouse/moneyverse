@@ -156,12 +156,24 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
 }) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '45')
+  // With a category already chosen, so the entry itself could be saved.
+  await sheet.getByRole('radio', { name: 'Doprava' }).click()
   await sheet.getByRole('button', { name: '+ Nová' }).click()
   await sheet.getByLabel('Název nové kategorie').fill('Káva')
-  await sheet.getByRole('button', { name: 'Přidat', exact: true }).click()
+  const icons = sheet.getByRole('radiogroup', { name: 'Ikona' })
+  await expect(icons.getByRole('radio', { name: 'Štítek' })).toBeChecked()
+  // Enter on an icon adds the category; it does not save the entry.
+  await icons.getByRole('radio', { name: 'Hrnek' }).check()
+  await page.keyboard.press('Enter')
   await expect(sheet.getByRole('radio', { name: 'Káva' })).toBeChecked()
   await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
   await expect(page.getByRole('status')).toContainText('Uloženo 45 Kč · Káva')
+
+  await page.goto('/kategorie')
+  await page.getByRole('button', { name: 'Káva' }).click()
+  await expect(
+    page.getByRole('dialog').getByRole('radio', { name: 'Hrnek' }),
+  ).toBeChecked()
 })
 
 test('typing digits and Enter save on a computer', async ({ page }) => {

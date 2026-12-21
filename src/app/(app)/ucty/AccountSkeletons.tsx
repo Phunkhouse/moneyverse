@@ -34,7 +34,7 @@ export function AccountsSkeleton() {
       <div className={styles.groups}>
         {[2, 1].map((rows, index) => (
           <Card key={index} title={<SkeletonLine width={96} />}>
-            <SkeletonRows count={rows} meta trail />
+            <SkeletonRows count={rows} lead meta trail />
           </Card>
         ))}
       </div>

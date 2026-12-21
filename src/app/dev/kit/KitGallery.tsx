@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { CategoryIcon } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
 import {
   ColumnChart,
@@ -18,12 +19,13 @@ import {
   ChoiceChips,
   Disclosure,
   EmptyState,
-  Glyph,
   IconButton,
   Money,
   Note,
   Row,
   RowList,
+  SpotIcon,
+  IconPicker,
   Segmented,
   Select,
   Sheet,
@@ -76,6 +78,7 @@ export function KitGallery() {
   const [period, setPeriod] = useState<'month' | 'quarter' | 'year'>('month')
   const [busy, setBusy] = useState(false)
   const [chip, setChip] = useState('karta')
+  const [icon, setIcon] = useState<CategoryIcon>('cart')
   const [sheet, setSheet] = useState(false)
   return (
     <main className={styles.page}>
@@ -210,6 +213,9 @@ export function KitGallery() {
               </div>
             </div>
           </Card>
+          <Card title="Ikona kategorie">
+            <IconPicker value={icon} onValueChange={setIcon} />
+          </Card>
 
           <Card title="Štítky">
             <div className={styles.row}>
@@ -247,7 +253,7 @@ export function KitGallery() {
             <RowList>
               <li>
                 <Row
-                  lead={<Glyph name="Potraviny" seed="a" />}
+                  lead={<SpotIcon name="cart" />}
                   title="Potraviny"
                   meta="Běžný účet · 26. 11. 2026"
                   trail={<Money minor={-45_650} currency="CZK" tone="signed" />}
@@ -255,7 +261,7 @@ export function KitGallery() {
               </li>
               <li>
                 <Row
-                  lead={<Glyph name="Mzda a odměny" seed="b" />}
+                  lead={<SpotIcon name="cash" />}
                   title="Mzda a odměny"
                   meta="Příjem"
                   trail={

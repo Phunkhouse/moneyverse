@@ -11,7 +11,7 @@ import {
   type TransactionInput,
 } from '@/server/money/ledger.ts'
 import { parseAmount } from '@/server/money/parse.ts'
-import { MoneyError } from '@/server/money/types.ts'
+import { MoneyError, type CategoryIcon } from '@/server/money/types.ts'
 import { toInput } from '@/server/money/usage.ts'
 import { formatMoney } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
@@ -164,6 +164,7 @@ export async function undoAction(
 export async function createCategoryInlineAction(
   kind: 'expense' | 'income',
   name: string,
+  icon: CategoryIcon,
 ): Promise<
   | {
       status: 'ok'
@@ -173,7 +174,7 @@ export async function createCategoryInlineAction(
 > {
   const user = await requireUser()
   try {
-    const created = await createCategory(getDb(), user.id, { kind, name })
+    const created = await createCategory(getDb(), user.id, { kind, name, icon })
     refresh()
     return {
       status: 'ok',

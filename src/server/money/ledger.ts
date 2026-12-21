@@ -13,10 +13,13 @@ import { assertMinor } from './arithmetic.ts'
 import { assertDay, assertMonth } from './calendar.ts'
 import {
   ACCOUNT_TYPES,
+  CATEGORY_ICONS,
   CURRENCIES,
+  DEFAULT_CATEGORY_ICON,
   MoneyError,
   VALUE_TRACKED,
   type AccountType,
+  type CategoryIcon,
   type CategoryKind,
   type Currency,
   type Day,
@@ -190,10 +193,15 @@ export function openingFromForm(type: AccountType, typedMinor: number): number {
 export async function createCategory(
   db: Db,
   userId: string,
-  input: { kind: CategoryKind; name: string },
+  input: { kind: CategoryKind; name: string; icon?: CategoryIcon },
 ) {
   const kind = assertOneOf(input.kind, ['expense', 'income'] as const, 'kind')
   const name = assertName(input.name, 'name')
+  const icon = assertOneOf(
+    input.icon ?? DEFAULT_CATEGORY_ICON[kind],
+    CATEGORY_ICONS,
+    'icon',
+  )
   try {
     const [created] = await db
       .insert(category)
@@ -203,6 +211,7 @@ export async function createCategory(
         kind,
         name,
         nameKey: nameKey(name),
+        icon,
       })
       .returning()
     return created
@@ -211,17 +220,20 @@ export async function createCategory(
   }
 }
 
-/** Renames or archives a category; its kind cannot change (transactions depend on it). */
+/** Renames a category, changes its icon or archives it; its kind cannot change (transactions depend on it). */
 export async function updateCategory(
   db: Db,
   userId: string,
   categoryId: string,
-  changes: { name?: string; archived?: boolean },
+  changes: { name?: string; icon?: CategoryIcon; archived?: boolean },
 ) {
   const set: Partial<typeof category.$inferInsert> = {}
   if (changes.name !== undefined) {
     set.name = assertName(changes.name, 'name')
     set.nameKey = nameKey(set.name)
+  }
+  if (changes.icon !== undefined) {
+    set.icon = assertOneOf(changes.icon, CATEGORY_ICONS, 'icon')
   }
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0) {

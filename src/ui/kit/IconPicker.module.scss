@@ -1,0 +1,12 @@
+// The chosen tile has Subfloor's ring, in ink as everything chosen.
+.picker {
+  --sf-radio-tile-size: 48px;
+  --sf-radio-tile-ring-color: var(--ink);
+
+  > legend {
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-text);
+    color: var(--ink-2);
+  }
+}
