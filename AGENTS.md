@@ -54,7 +54,7 @@ Node 26 (`.nvmrc`, `engines`) and pnpm (pinned in `packageManager`); run `nvm us
 - `pnpm db:migrate`: applies the migrations to the local file (`DATABASE_URL`, default `file:.data/dev.db`; a remote URL is refused) and checks the tables.
 - `pnpm db:migrate:prod`: applies them to Turso and checks every table exists. Uses `DATABASE_URL` and `DATABASE_AUTH_TOKEN` if both are set in the terminal; otherwise asks the logged-in Turso CLI for the URL and a token valid for one day. Owner only.
 - `pnpm invite:create --email <email> --name <name>` (or `--existing`): creates a single-use invite and prints its link once (`.env.local` or the shell's environment).
-- `pnpm icons:render`: re-renders the app icons (`public/icons/`, `src/app/apple-icon.png`, `src/app/favicon.ico`) from the brand mark (`scripts/render-icons.ts`); run after a logo change and commit them.
+- `pnpm icons:render`: re-renders the app icons (`public/icons/`, `src/app/icon.svg`, `src/app/apple-icon.png`, `src/app/favicon.ico`) and `docs/design/brand/logo/` from the mark in `src/ui/brand/mark.ts`; run after a logo change and commit them.
 - `pnpm db:backup`: dumps production through the logged-in Turso CLI to a dated SQL file outside the repository (no sessions), then restore-checks it. Owner only.
 - `pnpm db:restore-check <file.sql>`: restores a backup into a throwaway local database and checks tables, migrations and row counts.
 - `pnpm db:restore-drill <file.sql>`: restores a backup into a temporary Turso database through the shell, compares every table's rows with the file, and destroys it. Owner only.

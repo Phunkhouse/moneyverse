@@ -31,6 +31,7 @@
   --s3: #93ad93;
   --s4: #a98bac;
   --bar: #4d443b;
+  --spot-opacity: 0.75;
   --on-ink-pos: #3f6e4c;
   --on-ink-neg: #a33a2a;
   --on-ink-accent: #93492f;
@@ -73,6 +74,9 @@
   --s3: #6e8a6f;
   --s4: #7d6280;
   --bar: #e3d3c0;
+
+  // The logo's spot (src/ui/brand/mark.ts)
+  --spot-opacity: 0.5;
 
   // Marks on an ink ground (the toast), which is dark in the light theme and light in the dark one
   --on-ink-pos: #93c29a;

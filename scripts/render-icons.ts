@@ -1,28 +1,49 @@
-// Renders the PNG app icons in public/icons/, src/app/apple-icon.png and src/app/favicon.ico from the brand mark. Run
-// after changing the logo: pnpm icons:render. The files are committed; this is not part of the build.
-import { readFile, writeFile } from 'node:fs/promises'
+// Renders the app icons (public/icons/, src/app/icon.svg, apple-icon.png and favicon.ico) and the
+// logo files in docs/design/brand/logo/ from the mark in src/ui/brand/mark.ts. Run after changing it: pnpm icons:render. The files are committed; this is not part of the build.
+import { mkdir, writeFile } from 'node:fs/promises'
 import { createElement } from 'react'
 import { ImageResponse } from 'next/og.js'
+import { markSvg } from '../src/ui/brand/mark.ts'
 
-// Full-bleed light tile with the former logo, until MON-21. No rounded corners: the phone
-// applies its own mask. `scale` is the mark's share of the tile; 0.6 keeps
-// it inside the maskable safe zone (a centred circle of 80 %).
-function iconSvg(scale: number): string {
-  const size = 120 * scale
-  const offset = (120 - size) / 2
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e4ff"/></linearGradient><radialGradient id="hl" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#22d3ee" stop-opacity=".10"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient><clipPath id="ta"><circle cx="37" cy="39" r="24"/></clipPath><clipPath id="tb"><circle cx="63" cy="39" r="24"/></clipPath></defs>
-<rect width="120" height="120" fill="url(#bg)"/><rect width="120" height="120" fill="url(#hl)"/>
-<svg x="${offset}" y="${offset}" width="${size}" height="${size}" viewBox="0 0 100 100">
-<circle cx="37" cy="39" r="24" fill="#5b5bf7"/><circle cx="63" cy="39" r="24" fill="#ec4899"/><circle cx="50" cy="62" r="24" fill="#22d3ee"/>
-<circle cx="63" cy="39" r="24" fill="#f389fc" clip-path="url(#ta)"/><circle cx="50" cy="62" r="24" fill="#71e3fe" clip-path="url(#ta)"/><circle cx="50" cy="62" r="24" fill="#eedff8" clip-path="url(#tb)"/><g clip-path="url(#ta)"><circle cx="50" cy="62" r="24" fill="#fbf5ff" clip-path="url(#tb)"/></g>
-</svg></svg>`
+// The mark's share of the tile, as on the logo board (56 of 72 px). The letters and the spot stay
+// inside the maskable safe zone, a centred circle of 80 %.
+const SCALE = 0.78
+const BG = '#f6f1ea'
+const LINE = '#e3d9cc'
+
+function placed(size: number, scale: number): string {
+  const inner = size * scale
+  const offset = (size - inner) / 2
+  return `<svg x="${offset}" y="${offset}" width="${inner}" height="${inner}" viewBox="0 0 100 100">${markSvg('light')}</svg>`
+}
+
+// Full-bleed light tile for phones, without rounded corners: the phone applies its own mask.
+const fullBleed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect width="120" height="120" fill="${BG}"/>${placed(120, SCALE)}</svg>`
+
+// Rounded tile with a line for browser tabs. The mark is larger, to be read at 16 px.
+const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>moneyverse</title><rect x="1" y="1" width="118" height="118" rx="29" fill="${BG}" stroke="${LINE}" stroke-width="2"/>${placed(120, 1.1)}</svg>\n`
+
+const mark = (theme: 'light' | 'dark') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><title>moneyverse</title>${markSvg(theme)}</svg>\n`
+
+const svgs = {
+  'src/app/icon.svg': tile,
+  'docs/design/brand/logo/mark.svg': mark('light'),
+  'docs/design/brand/logo/mark-dark.svg': mark('dark'),
+  'docs/design/brand/logo/app-icon.svg': `${fullBleed}\n`,
+}
+await mkdir(new URL('../docs/design/brand/logo/', import.meta.url), {
+  recursive: true,
+})
+for (const [file, svg] of Object.entries(svgs)) {
+  await writeFile(new URL(`../${file}`, import.meta.url), svg)
+  console.log(file)
 }
 
 const icons = [
-  { file: 'icon-192.png', size: 192, scale: 0.66 },
-  { file: 'icon-512.png', size: 512, scale: 0.66 },
-  { file: 'maskable-512.png', size: 512, scale: 0.6 },
+  { file: 'icon-192.png', size: 192 },
+  { file: 'icon-512.png', size: 512 },
+  { file: 'maskable-512.png', size: 512 },
 ]
 
 async function renderPng(svg: string, size: number): Promise<Buffer> {
@@ -34,10 +55,10 @@ async function renderPng(svg: string, size: number): Promise<Buffer> {
   return Buffer.from(await image.arrayBuffer())
 }
 
-for (const { file, size, scale } of icons) {
+for (const { file, size } of icons) {
   await writeFile(
     new URL(`../public/icons/${file}`, import.meta.url),
-    await renderPng(iconSvg(scale), size),
+    await renderPng(fullBleed, size),
   )
   console.log(`public/icons/${file}`)
 }
@@ -45,15 +66,12 @@ for (const { file, size, scale } of icons) {
 // Next links app/apple-icon.png itself; setting metadata.icons would hide the file icons.
 await writeFile(
   new URL('../src/app/apple-icon.png', import.meta.url),
-  await renderPng(iconSvg(0.66), 180),
+  await renderPng(fullBleed, 180),
 )
 console.log('src/app/apple-icon.png')
 
-// favicon.ico: the rounded light tile (src/app/icon.svg) at 16, 32 and 48 px, stored as PNGs
+// favicon.ico: the rounded tile of src/app/icon.svg at 16, 32 and 48 px, stored as PNGs
 // inside the ICO container, which every current browser reads.
-const tile = (
-  await readFile(new URL('../src/app/icon.svg', import.meta.url), 'utf8')
-).replace(/<metadata>[\s\S]*<\/metadata>/, '')
 const sizes = [16, 32, 48]
 const pngs = await Promise.all(sizes.map((size) => renderPng(tile, size)))
 const header = Buffer.alloc(6)

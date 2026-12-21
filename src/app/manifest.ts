@@ -16,8 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#f3f1fb',
-    theme_color: '#f3f1fb',
+    // --bg of the light theme in globals.scss: a manifest cannot follow the system theme.
+    background_color: '#f6f1ea',
+    theme_color: '#f6f1ea',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

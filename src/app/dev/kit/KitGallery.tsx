@@ -90,9 +90,9 @@ export function KitGallery() {
       <section className={styles.section}>
         <h2>Značka</h2>
         <div className={styles.row}>
-          <Mark size={48} />
-          <Brand size={40} />
-          <Brand size={28} fontSize="var(--fs-md)" />
+          <Mark size={96} />
+          <Brand />
+          <Brand size={38} fontSize="27px" />
         </div>
       </section>
 
