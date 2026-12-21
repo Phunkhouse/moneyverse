@@ -15,6 +15,7 @@ import {
   formatMoney,
   formatMonth,
   todayInPrague,
+  type IsoDate,
 } from './format.ts'
 
 // cs-CZ separates thousands and the currency with non-breaking spaces; compare with plain ones.
@@ -100,10 +101,17 @@ describe('dates', () => {
   it('formats long days and months in Czech', () => {
     expect(formatDayLong('2026-11-26')).toBe('Čtvrtek 26. listopadu')
     expect(formatMonth('2026-11-26')).toBe('listopad 2026')
-    expect(plain(formatDayShort('2026-11-26'))).toBe('čt 26. listopadu')
     expect(formatMonthName('2026-10')).toBe('Říjen')
     expect(formatMonthShort('2026-11')).toBe('lis')
     expect(formatMonthLong('2026-11')).toBe('Listopad 2026')
+  })
+
+  it('gives a day in a list its year only when it is not this one', () => {
+    const day = (iso: IsoDate) => plain(formatDayShort(iso, '2026-12-21'))
+    expect(day('2026-11-26')).toBe('čt 26. listopadu')
+    expect(day('2026-01-01')).toBe('čt 1. ledna')
+    expect(day('2025-12-31')).toBe('st 31. prosince 2025')
+    expect(day('2027-01-01')).toBe('pá 1. ledna 2027')
   })
 
   it('rejects days that do not exist', () => {

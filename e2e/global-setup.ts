@@ -20,6 +20,7 @@ import {
   E2E_STATE_CURRENCY,
   E2E_STATE_EMPTY,
   E2E_STATE_FIRST,
+  E2E_STATE_LIST,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -119,6 +120,96 @@ export default async function globalSetup() {
   })
   await updateCategory(db, currencyUser.id, cinema.id, { archived: true })
   await writeState(E2E_STATE_CURRENCY, await signedSession(currencyUser.id))
+
+  // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
+  // an older day in euros, and one in both currencies.
+  const listUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-list@example.test',
+      name: 'Uživatel se seznamem',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await seedList(listUser.id)
+  await writeState(E2E_STATE_LIST, await signedSession(listUser.id))
+
+  async function seedList(userId: string) {
+    const [bank, card, euro] = await Promise.all(
+      (
+        [
+          ['Běžný účet', 'checking', 'CZK'],
+          ['Karta', 'credit_card', 'CZK'],
+          ['Cesty', 'checking', 'EUR'],
+        ] as const
+      ).map(([name, type, currency]) =>
+        createAccount(db, userId, {
+          name,
+          type,
+          currency,
+          openedOn: '2026-01-01',
+        }),
+      ),
+    )
+    const food = await createCategory(db, userId, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    const pay = await createCategory(db, userId, {
+      kind: 'income',
+      name: 'Mzda',
+    })
+    const today = todayInPrague()
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'income',
+      date: today,
+      accountId: bank.id,
+      amountMinor: 200_000,
+      categoryId: pay.id,
+      what: 'Výplata',
+    })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: today,
+      accountId: card.id,
+      amountMinor: 50_000,
+      categoryId: food.id,
+      what: 'Nákup',
+    })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'transfer',
+      date: today,
+      accountId: bank.id,
+      toAccountId: card.id,
+      amountMinor: 30_000,
+      what: 'Splátka',
+    })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-03-10',
+      accountId: euro.id,
+      amountMinor: 1_200,
+      categoryId: food.id,
+      what: 'Oběd ve Vídni',
+    })
+    // Crowns and euros on one day, which has no total without a rate.
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-02-10',
+      accountId: bank.id,
+      amountMinor: 10_000,
+      categoryId: food.id,
+      what: 'Svačina',
+    })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-02-10',
+      accountId: euro.id,
+      amountMinor: 500,
+      categoryId: food.id,
+      what: 'Káva na letišti',
+    })
+  }
 
   async function seededUser(email: string, statePath: string) {
     const user = await internalAdapter.createUser(

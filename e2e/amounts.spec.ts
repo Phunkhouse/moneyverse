@@ -75,7 +75,10 @@ test('a transfer into another currency saves the amount that arrived', async ({
   await expect(page.getByText(/zatím chybí kurz ČNB/)).toBeVisible()
 
   // Only an account's own page gives the transfer a direction (MON-56).
-  const row = page.getByRole('main').getByRole('button', { name: /Cesty/ })
+  const row = page
+    .getByRole('main')
+    .getByRole('row')
+    .filter({ hasText: /→ Cesty/ })
   await travel.click()
   await expect(row).toContainText(/\+4,05\s€/)
   await page.goto('/transakce')

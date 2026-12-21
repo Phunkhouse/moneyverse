@@ -1,18 +1,22 @@
 'use client'
 
 import type { TransactionItem } from '@/app/_lib/money.ts'
+import type { DayTotal } from '@/server/money/entries.ts'
 import { formatDayShort, type IsoDate } from '@/ui/format.ts'
-import { Money, Row, RowList, SpotIcon } from '@/ui/kit/index.ts'
+import { Money, SpotIcon } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import { useQuickAdd } from './QuickAddProvider.tsx'
 import styles from './transactions.module.scss'
 
 type Props = {
+  /** The table's name for screen readers. */
+  label: string
+  /** Newest first. */
   items: TransactionItem[]
+  /** Each day's total, summed on the server. */
+  totals: Record<string, DayTotal>
   today: string
-  /** Group by day with a heading and the day's spending (the full list). */
-  grouped?: boolean
-  /** On an account's page: a transfer shows as money in or out of this account. */
+  /** Only one account's entries: a transfer shows as money in or out of this account. */
   accountId?: string
 }
 
@@ -22,92 +26,114 @@ function dayLabel(day: string, today: string) {
   yesterday.setUTCDate(yesterday.getUTCDate() - 1)
   if (day === yesterday.toISOString().slice(0, 10))
     return cs.transactions.yesterday
-  return formatDayShort(day as IsoDate)
+  return formatDayShort(day as IsoDate, today as IsoDate)
 }
 
-/** Transactions, newest first; a tap opens the edit sheet (AC-3). */
+/**
+ * Transactions by day; a tap opens the edit sheet (AC-3). One table for both looks: where it is
+ * narrow, rows under a heading for each day; where there is room, columns with the day in each
+ * row. The roles are written out because the layout is a grid, not the browser's table.
+ */
 export function TransactionList({
+  label,
   items,
+  totals,
   today,
-  grouped = false,
   accountId,
 }: Props) {
-  if (!grouped) {
-    return (
-      <RowList>
-        {items.map((item) => (
-          <li key={item.id}>
-            <TransactionRow
-              item={item}
-              today={today}
-              accountId={accountId}
-              withDay
-            />
-          </li>
-        ))}
-      </RowList>
-    )
-  }
-  const days: { day: string; items: TransactionItem[]; spent: number }[] = []
+  const days: { day: string; items: TransactionItem[] }[] = []
   for (const item of items) {
     let group = days.at(-1)
     if (!group || group.day !== item.date) {
-      group = { day: item.date, items: [], spent: 0 }
+      group = { day: item.date, items: [] }
       days.push(group)
     }
     group.items.push(item)
-    if (item.kind === 'expense') group.spent += item.czk ?? 0
   }
+  const { columns } = cs.transactions
   return (
-    <div className={styles.days}>
-      {days.map((group) => (
-        <section key={group.day} aria-label={dayLabel(group.day, today)}>
-          <h2 className={styles.dayhead}>
-            <span>{dayLabel(group.day, today)}</span>
-            {group.spent > 0 && <Money minor={-group.spent} currency="CZK" />}
-          </h2>
-          <RowList>
-            {group.items.map((item) => (
-              <li key={item.id}>
-                <TransactionRow
-                  item={item}
-                  today={today}
-                  accountId={accountId}
-                />
-              </li>
-            ))}
-          </RowList>
-        </section>
+    <div className={styles.list} role="table" aria-label={label}>
+      <div role="rowgroup" className={styles.columns}>
+        <div role="row" className={styles.row}>
+          <span role="columnheader">{columns.date}</span>
+          <span role="columnheader">{columns.name}</span>
+          <span role="columnheader">{columns.category}</span>
+          <span role="columnheader">{columns.account}</span>
+          <span role="columnheader" className={styles.amount}>
+            {columns.amount}
+          </span>
+        </div>
+      </div>
+      {days.map(({ day, items }) => (
+        <div role="rowgroup" key={day} className={styles.day}>
+          <div role="row" className={styles.dayhead}>
+            <span role="rowheader">{dayLabel(day, today)}</span>
+            <span role="cell">
+              {totals[day] && <Total total={totals[day]} />}
+            </span>
+          </div>
+          {items.map((item) => (
+            <TransactionRow
+              key={item.id}
+              item={item}
+              day={dayLabel(day, today)}
+              accountId={accountId}
+            />
+          ))}
+        </div>
       ))}
     </div>
   )
 }
 
+function Total({
+  total: { czk, foreign, converted, estimated },
+}: {
+  total: DayTotal
+}) {
+  return (
+    <>
+      {foreign && (
+        <Money
+          minor={foreign.minor}
+          currency={foreign.currency}
+          signed={foreign.minor > 0}
+        />
+      )}
+      {foreign && czk !== null && ' · '}
+      {!foreign && czk === null && cs.transactions.noRate}
+      {czk !== null && (
+        <span className={styles.czk}>
+          {converted && '≈ '}
+          <Money
+            minor={czk}
+            currency="CZK"
+            signed={czk > 0}
+            estimated={estimated}
+          />
+        </span>
+      )}
+    </>
+  )
+}
+
 function TransactionRow({
   item,
-  today,
+  day,
   accountId,
-  withDay = false,
 }: {
   item: TransactionItem
-  today: string
+  day: string
   accountId?: string
-  withDay?: boolean
 }) {
   const { data, open } = useQuickAdd()
   const isTransfer = item.kind === 'transfer'
-  const title =
-    item.what ||
-    (isTransfer ? cs.transactions.transfer : (item.categoryName ?? ''))
-  const meta = [
-    isTransfer
-      ? `${item.accountName} → ${item.toAccountName}`
-      : `${item.categoryName} · ${item.accountName}`,
-    item.note,
-    withDay ? dayLabel(item.date, today) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const category = isTransfer
+    ? cs.transactions.transfer
+    : (item.categoryName ?? '')
+  const account = isTransfer
+    ? `${item.accountName} → ${item.toAccountName}`
+    : item.accountName
   // On the target account's page, an incoming transfer shows what arrived there.
   const incoming =
     isTransfer && accountId !== undefined && item.toAccountId === accountId
@@ -123,16 +149,50 @@ function TransactionRow({
         : minor
   // In a list of all accounts a transfer is neither spending nor income: no sign, no colour.
   const gain = signed > 0 && (!isTransfer || incoming)
+  const id = (part: string) => `${item.id}-${part}`
   return (
-    <Row
-      lead={
+    // A click anywhere in the row opens it, the button's own too: it is there for the keyboard and
+    // screen readers, named by the whole row.
+    <div
+      role="row"
+      className={`${styles.row} ${styles.entry}`}
+      onClick={data ? () => open(item) : undefined}
+    >
+      <span role="cell" className={styles.wide}>
+        {day}
+      </span>
+      <div role="cell" className={styles.name}>
         <SpotIcon
           name={isTransfer ? 'transfer' : (item.categoryIcon ?? 'tag')}
         />
-      }
-      title={title}
-      meta={meta}
-      trail={
+        <div className={styles.text}>
+          {data ? (
+            <button
+              type="button"
+              className={styles.title}
+              aria-labelledby={`${id('title')} ${id('meta')} ${id('amount')}`}
+            >
+              <span id={id('title')}>{item.what || category}</span>
+            </button>
+          ) : (
+            <span className={styles.title}>{item.what || category}</span>
+          )}
+          <span className={styles.meta} id={id('meta')}>
+            <span className={styles.narrow}>
+              {isTransfer ? account : `${category} · ${account}`}
+              {item.note && ' · '}
+            </span>
+            {item.note}
+          </span>
+        </div>
+      </div>
+      <span role="cell" className={styles.wide}>
+        {category}
+      </span>
+      <span role="cell" className={`${styles.wide} ${styles.account}`}>
+        {account}
+      </span>
+      <span role="cell" className={styles.amount} id={id('amount')}>
         <Money
           minor={signed}
           currency={currency}
@@ -140,16 +200,13 @@ function TransactionRow({
           tone={gain ? 'signed' : 'plain'}
           signed={gain}
         />
-      }
-      trailSub={
-        item.currency !== 'CZK' && !isTransfer && item.czk !== null ? (
-          <>
+        {item.currency !== 'CZK' && !isTransfer && item.czk !== null && (
+          <span className={styles.converted}>
             ≈{' '}
             <Money minor={item.czk} currency="CZK" estimated={item.estimated} />
-          </>
-        ) : undefined
-      }
-      onClick={data ? () => open(item) : undefined}
-    />
+          </span>
+        )}
+      </span>
+    </div>
   )
 }

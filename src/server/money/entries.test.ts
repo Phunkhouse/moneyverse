@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest'
+import { dayTotals, monthInNumbers, type Entry } from './entries.ts'
+
+const entry = (part: Partial<Entry>): Entry => ({
+  kind: 'expense',
+  date: '2026-12-05',
+  accountId: 'bank',
+  amountMinor: 10_000,
+  currency: 'CZK',
+  czk: part.amountMinor ?? 10_000,
+  estimated: false,
+  ...part,
+})
+const euro = (part: Partial<Entry>) =>
+  entry({
+    accountId: 'travel',
+    currency: 'EUR',
+    amountMinor: 1_200,
+    czk: 29_700,
+    ...part,
+  })
+
+describe('dayTotals', () => {
+  it('takes expenses from income and leaves transfers out', () => {
+    const totals = dayTotals([
+      entry({ kind: 'income', amountMinor: 50_000 }),
+      entry({ amountMinor: 12_345 }),
+      entry({ kind: 'transfer', amountMinor: 999_900 }),
+      entry({ kind: 'transfer', date: '2026-12-04' }),
+    ])
+    expect(totals).toEqual({
+      '2026-12-05': {
+        czk: 37_655,
+        foreign: null,
+        converted: false,
+        estimated: false,
+      },
+    })
+  })
+
+  it('keeps a foreign day in its own currency beside the CZK value', () => {
+    expect(
+      dayTotals([
+        euro({}),
+        euro({ kind: 'income', amountMinor: 200, czk: 4_950 }),
+      ])['2026-12-05'],
+    ).toEqual({
+      czk: -24_750,
+      foreign: { minor: -1_000, currency: 'EUR' },
+      converted: true,
+      estimated: false,
+    })
+  })
+
+  it('adds different currencies in CZK only, and marks an estimated rate', () => {
+    expect(
+      dayTotals([entry({}), euro({ estimated: true })])['2026-12-05'],
+    ).toEqual({
+      czk: -39_700,
+      foreign: null,
+      converted: true,
+      estimated: true,
+    })
+  })
+
+  it('gives no CZK total when a rate is missing', () => {
+    const totals = dayTotals([euro({ czk: null }), euro({})])
+    expect(totals['2026-12-05']).toMatchObject({
+      czk: null,
+      foreign: { minor: -2_400 },
+    })
+  })
+
+  it('counts one account alone when asked', () => {
+    const totals = dayTotals([entry({}), euro({})], 'travel')
+    expect(totals['2026-12-05']).toMatchObject({
+      czk: -29_700,
+      foreign: { minor: -1_200, currency: 'EUR' },
+    })
+  })
+})
+
+describe('monthInNumbers', () => {
+  it('sums the month, counts transfers as entries only and can be negative', () => {
+    expect(
+      monthInNumbers(
+        [
+          entry({ kind: 'income', amountMinor: 20_000 }),
+          entry({ amountMinor: 5_000, date: '2026-12-31' }),
+          euro({}),
+          entry({ kind: 'transfer', amountMinor: 999_900 }),
+          entry({ date: '2026-11-30' }),
+          entry({ date: '2027-01-01' }),
+        ],
+        '2026-12',
+      ),
+    ).toEqual({
+      month: '2026-12',
+      incomeCzk: 20_000,
+      spentCzk: 34_700,
+      savedCzk: -14_700,
+      entries: 4,
+      estimated: false,
+      missingRate: false,
+    })
+  })
+
+  it('says when an entry has no rate', () => {
+    expect(monthInNumbers([euro({ czk: null })], '2026-12')).toMatchObject({
+      spentCzk: 0,
+      entries: 1,
+      missingRate: true,
+    })
+  })
+})

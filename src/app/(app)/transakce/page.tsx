@@ -1,36 +1,63 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Suspense } from 'react'
-import { todayInPrague, transactionItems } from '@/app/_lib/money.ts'
+import { transactionsOverview } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { Card, EmptyState, SkeletonLine } from '@/ui/kit/index.ts'
-import { BackIcon, ListIcon } from '@/ui/kit/icons.tsx'
+import type { MonthInNumbers } from '@/server/money/entries.ts'
+import { formatMonthName } from '@/ui/format.ts'
+import {
+  Banner,
+  Card,
+  EmptyState,
+  Money,
+  Note,
+  Skeleton,
+  SkeletonLine,
+} from '@/ui/kit/index.ts'
+import { ListIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
-import { TransactionList } from '../_quickadd/TransactionList.tsx'
 import { TransactionListSkeleton } from '../_quickadd/TransactionListSkeleton.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
-import styles from '../ucty/accounts.module.scss'
+import { FilteredTransactions } from './FilteredTransactions.tsx'
+import styles from './transakce.module.scss'
 
 export const metadata: Metadata = { title: cs.transactions.title }
 
 export default function TransactionsPage() {
   return (
     <Screen
+      back={{ href: '/', label: cs.transactions.back, phoneOnly: true }}
       title={cs.transactions.title}
       subtitle={
-        <Link href="/" className={styles.back}>
-          <BackIcon />
-          {cs.overview.title}
-        </Link>
+        <Suspense
+          fallback={
+            <Skeleton announce={false}>
+              <SkeletonLine width={80} />
+            </Skeleton>
+          }
+        >
+          <Count />
+        </Suspense>
       }
     >
       <Suspense
         fallback={
           <ScreenSkeleton>
-            <Card title={<SkeletonLine width={96} />}>
+            <div className={styles.month}>
+              {(['sage', 'terra', 'slate', 'plum'] as const).map((tint) => (
+                <Card key={tint} tint={tint}>
+                  <div className={styles.label}>
+                    <SkeletonLine width={112} />
+                  </div>
+                  <div className={styles.number}>
+                    <SkeletonLine width={128} />
+                  </div>
+                </Card>
+              ))}
+            </div>
+            <div className={styles.panel}>
               <TransactionListSkeleton days={[2, 3, 2]} />
-            </Card>
+            </div>
           </ScreenSkeleton>
         }
       >
@@ -40,9 +67,17 @@ export default function TransactionsPage() {
   )
 }
 
+async function Count() {
+  const user = await requireUser()
+  const { items } = await transactionsOverview(user.id)
+  return cs.transactions.count(items.length)
+}
+
 async function Transactions() {
   const user = await requireUser()
-  const items = await transactionItems(user.id)
+  const { items, totals, accounts, month, today } = await transactionsOverview(
+    user.id,
+  )
   if (items.length === 0) {
     return (
       <Card>
@@ -53,8 +88,57 @@ async function Transactions() {
     )
   }
   return (
-    <Card title={cs.transactions.count(items.length)}>
-      <TransactionList items={items} today={todayInPrague()} grouped />
-    </Card>
+    <>
+      <Month month={month} />
+      <FilteredTransactions
+        items={items}
+        totals={totals}
+        accounts={accounts}
+        today={today}
+      />
+      <Note>{cs.transactions.transfersNote}</Note>
+    </>
+  )
+}
+
+/** This month in numbers, over all accounts; on a computer only, as on the board. */
+function Month({ month }: { month: MonthInNumbers }) {
+  const name = formatMonthName(month.month)
+  const label = (what: string) => cs.transactions.inMonth(what, name)
+  const money = (minor: number, income = false) => (
+    <Money
+      minor={minor}
+      currency="CZK"
+      decimals="never"
+      estimated={month.estimated}
+      tone={income ? 'signed' : 'plain'}
+      signed={income && minor > 0}
+    />
+  )
+  const { income, spent, saved, entries, monthTitle } = cs.transactions
+  return (
+    <section className={styles.month} aria-label={monthTitle(name)}>
+      <Card tint="sage">
+        <div className={styles.label}>{label(income)}</div>
+        <div className={styles.number}>{money(month.incomeCzk, true)}</div>
+      </Card>
+      <Card tint="terra">
+        <div className={styles.label}>{label(spent)}</div>
+        <div className={styles.number}>{money(month.spentCzk)}</div>
+      </Card>
+      <Card tint="slate">
+        <div className={styles.label}>{label(saved)}</div>
+        <div className={styles.number}>{money(month.savedCzk)}</div>
+      </Card>
+      <Card tint="plum">
+        <div className={styles.label}>{label(entries)}</div>
+        <div className={styles.number}>
+          {month.entries.toLocaleString('cs-CZ')}
+        </div>
+      </Card>
+      {month.missingRate && (
+        <Banner tone="attention">{cs.money.missingRate}</Banner>
+      )}
+    </section>
   )
 }

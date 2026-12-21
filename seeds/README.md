@@ -38,6 +38,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Credit card in debt, paid off by a transfer every month | `acc-card` | Klára → Účty → Kreditní karta | present |
 | Account in euros, with purchases in euros | `acc-eur`, `tx-eur-recent` | Klára → Účty → Cestovní účet | present |
 | Entry today at the last known rate (no list yet) | `tx-eur-today` | Klára → Transakce | present |
+| Days with a total in crowns and euros together, in euros only, and with a transfer only | `tx-eur-today`, `tx-eur-recent`, `edge-tx-usd-to-eur` | Klára and Okrajové → Transakce | present |
 | Investment in dollars, topped up by transfers from crowns | `acc-brokerage` | Klára → Účty → Akciové portfolio | present |
 | Values due: last month entered for two accounts, missing for two | `acc-fund`, `acc-pension` | Klára → Přehled, the reminder | present |
 | A month without any values, carried forward | `acc-crypto` | Klára → Účty → Bitcoin, seven months ago | present |
@@ -62,7 +63,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Investment never given a value | `edge-acc-never-valued` | Okrajové → Účty | present |
 | The same name for an expense and an income category | `edge-cat-same-name`, `edge-cat-same-name-income` | Okrajové → Kategorie | present |
 | Text without spaces and a long note | `edge-tx-long-text` | Okrajové → Transakce | present |
-| No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled | by command |
+| No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled; Transakce, today says "chybí kurz" | by command |
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
 | Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |

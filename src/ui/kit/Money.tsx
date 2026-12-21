@@ -10,6 +10,8 @@ type Props = {
   signed?: boolean
   /** Converted at the last known rate (AC-15): underlined, with an explanation on hover. */
   estimated?: boolean
+  /** 'never' rounds to whole units, for a large figure. */
+  decimals?: 'auto' | 'never'
   className?: string
 }
 
@@ -20,6 +22,7 @@ export function Money({
   tone = 'plain',
   signed = false,
   estimated = false,
+  decimals,
   className,
 }: Props) {
   const classes = [
@@ -36,7 +39,7 @@ export function Money({
       className={classes}
       title={estimated ? cs.money.estimated : undefined}
     >
-      {formatMoney(minor, currency, { signed })}
+      {formatMoney(minor, currency, { signed, decimals })}
     </span>
   )
 }
