@@ -20,6 +20,7 @@ import {
   Keypad,
   Note,
   Segmented,
+  SpotIcon,
   TextField,
 } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
@@ -331,7 +332,11 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
           <div className={styles.field}>
             <ChoiceChips
               label={cs.quickAdd.category}
-              options={shown.map((c) => ({ value: c.id, label: c.name }))}
+              options={shown.map((c) => ({
+                value: c.id,
+                label: c.name,
+                icon: <SpotIcon name={c.icon} />,
+              }))}
               value={categoryId ?? ''}
               onValueChange={setCategoryId}
             />

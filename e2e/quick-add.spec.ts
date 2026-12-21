@@ -44,6 +44,39 @@ test('saves an expense in two taps after the amount, with account and date pre-f
   ).toBeVisible()
 })
 
+// Entry speed (RK-3): the keypad, the first categories and saving need no scrolling on a phone, and
+// choosing a category moves nothing under the finger.
+test('the keypad, categories and save button are in view on opening', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const sheet = await openQuickAdd(page)
+  const food = sheet.getByRole('radio', { name: 'Jídlo' })
+  const save = sheet.getByRole('button', { name: /Uložit výdaj/ })
+  await expect(
+    sheet.getByRole('button', { name: '0', exact: true }),
+  ).toBeInViewport({ ratio: 1 })
+  await expect(food).toBeInViewport({ ratio: 1 })
+  await expect(save).toBeInViewport({ ratio: 1 })
+
+  // Places inside the sheet, which its opening slide does not change.
+  const places = () =>
+    sheet
+      .getByRole('radiogroup', { name: 'Kategorie' })
+      .getByRole('radio')
+      .evaluateAll((radios) =>
+        radios.map(({ parentElement: chip }) => [
+          chip!.offsetLeft,
+          chip!.offsetTop,
+          chip!.offsetWidth,
+        ]),
+      )
+  const before = await places()
+  await food.click()
+  await expect(food).toBeChecked()
+  expect(await places()).toEqual(before)
+})
+
 // Another day comes from the date field's calendar: neither Dnes nor Včera is chosen then, and a
 // cleared field saves nothing until a day is chosen again.
 test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
