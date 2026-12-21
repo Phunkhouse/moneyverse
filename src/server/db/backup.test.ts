@@ -96,7 +96,7 @@ describe('checkDump', () => {
   it('refuses a dump that is missing a table or is behind the code', async () => {
     const full = await dump(db)
     await expect(checkDump(full, (await migrationCount()) + 1)).rejects.toThrow(
-      'migrations',
+      'switch to `main`',
     )
     await db.run(sql`drop table month_value`)
     await expect(

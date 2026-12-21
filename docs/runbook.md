@@ -46,7 +46,12 @@ Done once by the owner; kept here for a rebuild or a move. Steps 2, 3, 5 and 7 w
 
 ## Deploy
 
-Merging to `main` deploys to production automatically. If the PR adds a file in `drizzle/`, run `pnpm db:migrate:prod` **before** merging (any terminal with the Turso CLI logged in) and check that it ends with all tables present; the PR says so in an `IMPORTANT` block. Check a deploy by opening the site and signing in.
+Merging to `main` deploys to production automatically. If the PR adds a file in `drizzle/`, migrate production **before** merging; the PR says so in an `IMPORTANT` block. In a terminal with the Turso CLI logged in, one at a time, stopping if one fails:
+
+1. `git switch main && git pull`, then `pnpm db:backup`. The backup must be made from `main`: its check compares the file with the code's migrations, and the PR's branch already has one more than production.
+2. `git switch <the PR's branch>`, then `pnpm db:migrate:prod`. Check that it ends with all tables present.
+
+Check a deploy by opening the site and signing in.
 
 ## Exchange rates
 
@@ -91,7 +96,7 @@ pnpm db:backup
 - It dumps the production database with `turso db shell moneyverse .dump` and leaves out live sessions, WebAuthn challenges and rate-limit counters (`TRANSIENT_TABLES` in `src/server/db/backup.ts`). The file holds no sign-in tokens, but it holds all financial data.
 - It saves `moneyverse-YYYY-MM-DDTHH-MM.sql` (readable by you only) to `$MONEYVERSE_BACKUP_DIR` or `~/Documents/moneyverse-backups`, and refuses a folder inside the repository.
 - It then **restores the file into a throwaway local database** and checks that every table exists and the migrations match the code. Only a file that passes counts as a backup; it prints row counts, never contents.
-- **When:** weekly while the app is in use, and before every `pnpm db:migrate:prod`.
+- **When:** weekly while the app is in use, and before every `pnpm db:migrate:prod`. Always on `main` (see [Deploy](#deploy)).
 - **Where:** keep the folder on the Mac's encrypted disk (FileVault on), and a second copy somewhere off the Mac that is encrypted, such as an encrypted disk image on an external drive or in your own cloud storage. Keep at least the last 4 weekly files. (Proposal; the owner chooses the second place.)
 
 **Cloud backups** ([ADR 0006](decisions/0006-cloud-backups.md)): the owner's Raspberry Pi backs up production every day at 02:30 UTC to the private R2 bucket `moneyverse-backups`, encrypted with your public key; R2 deletes them after 30 days. A systemd timer runs `scripts/backup-run.ts`, which needs only Node. The manual `pnpm db:backup` above stays as a fallback.

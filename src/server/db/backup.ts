@@ -79,8 +79,13 @@ export async function checkDump(
         .rows[0].n,
     )
     if (migrations !== expectedMigrations) {
+      // Fewer is usual on a branch whose migration production does not have yet.
+      const hint =
+        migrations < expectedMigrations
+          ? ' If production is waiting for a migration, switch to `main` and run this again.'
+          : ''
       throw new Error(
-        `The dump has ${migrations} migrations applied; this code expects ${expectedMigrations}.`,
+        `The dump has ${migrations} migrations applied; this code expects ${expectedMigrations}.${hint}`,
       )
     }
     return { rows, migrations }

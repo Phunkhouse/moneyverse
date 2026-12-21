@@ -44,7 +44,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review the PR for MON-23. **Before merging:** `pnpm db:backup`, then `pnpm db:migrate:prod`.
+1. Review the PR for MON-23. **Before merging:** `pnpm db:backup` on `main`, then `pnpm db:migrate:prod` on the PR's branch ([runbook](runbook.md#deploy)).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
