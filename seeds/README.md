@@ -63,7 +63,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Investment never given a value | `edge-acc-never-valued` | Okrajové → Účty | present |
 | The same name for an expense and an income category | `edge-cat-same-name`, `edge-cat-same-name-income` | Okrajové → Kategorie | present |
 | Text without spaces and a long note | `edge-tx-long-text` | Okrajové → Transakce | present |
-| No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled | by command |
+| No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled; Transakce, today says "chybí kurz" | by command |
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
 | Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |

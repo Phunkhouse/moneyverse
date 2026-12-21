@@ -101,6 +101,7 @@ function Total({
         />
       )}
       {foreign && czk !== null && ' · '}
+      {!foreign && czk === null && cs.transactions.noRate}
       {czk !== null && (
         <span className={styles.czk}>
           {converted && '≈ '}

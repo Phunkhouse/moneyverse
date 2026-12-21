@@ -17,6 +17,8 @@ test('each day has its total, and a filter counts one account', async ({
   // The tests' database has no ČNB rates, so the day in euros stays in euros.
   const march = day('út 10. března')
   await expect(march).toHaveText(/března( 2026)?[−-]12,00\s€$/)
+  // Euros and crowns together cannot be added up without a rate, and the day says so.
+  await expect(day('út 10. února')).toHaveText(/února( 2026)?chybí kurz$/)
   await expect(main).toContainText(
     'Převody mezi vlastními účty se nepočítají jako výdaje.',
   )

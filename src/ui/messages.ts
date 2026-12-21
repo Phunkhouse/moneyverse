@@ -131,6 +131,8 @@ export const cs = {
       account: 'Účet',
       amount: 'Částka',
     },
+    /** In place of a day's total that cannot be converted to CZK. */
+    noRate: 'chybí kurz',
     transfersNote: 'Převody mezi vlastními účty se nepočítají jako výdaje.',
     monthTitle: (month: string) => `${month} v číslech`,
     income: 'Příjmy',

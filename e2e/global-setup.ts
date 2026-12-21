@@ -122,7 +122,7 @@ export default async function globalSetup() {
   await writeState(E2E_STATE_CURRENCY, await signedSession(currencyUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
-  // and one older day in euros.
+  // an older day in euros, and one in both currencies.
   const listUser = await internalAdapter.createUser(
     {
       email: 'e2e-list@example.test',
@@ -191,6 +191,23 @@ export default async function globalSetup() {
       amountMinor: 1_200,
       categoryId: food.id,
       what: 'Oběd ve Vídni',
+    })
+    // Crowns and euros on one day, which has no total without a rate.
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-02-10',
+      accountId: bank.id,
+      amountMinor: 10_000,
+      categoryId: food.id,
+      what: 'Svačina',
+    })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-02-10',
+      accountId: euro.id,
+      amountMinor: 500,
+      categoryId: food.id,
+      what: 'Káva na letišti',
     })
   }
 
