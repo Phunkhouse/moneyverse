@@ -4,29 +4,17 @@ import { previewAccounts } from './preview.ts'
 import { setupSteps } from './setup.ts'
 
 describe('setupSteps', () => {
-  const today = '2026-12-21'
-
-  it('lists both steps before the first account, however old the entries', () => {
-    const none = { accounts: false, investments: false }
-    expect(setupSteps([], null, today)).toEqual(none)
-    expect(setupSteps([], '2020-01-01', today)).toEqual(none)
-  })
-
-  it('marks what is there, and goes away when both are', () => {
-    expect(setupSteps(['checking'], null, today)).toEqual({
+  it('marks what is there, and goes away only when both are', () => {
+    expect(setupSteps([])).toEqual({ accounts: false, investments: false })
+    expect(setupSteps(['checking', 'savings'])).toEqual({
       accounts: true,
       investments: false,
     })
-    expect(setupSteps(['crypto'], null, today)).toEqual({
+    expect(setupSteps(['crypto'])).toEqual({
       accounts: false,
       investments: true,
     })
-    expect(setupSteps(['savings', 'retirement'], null, today)).toBeNull()
-  })
-
-  it('goes away 30 days after the first entry with a step still open', () => {
-    expect(setupSteps(['checking'], '2026-11-21', today)).not.toBeNull()
-    expect(setupSteps(['checking'], '2026-11-20', today)).toBeNull()
+    expect(setupSteps(['savings', 'retirement'])).toBeNull()
   })
 })
 

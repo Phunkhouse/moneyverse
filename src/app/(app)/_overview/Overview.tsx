@@ -43,11 +43,7 @@ export async function Overview() {
     monthValuesData(user.id),
   ])
   const active = items.filter((i) => !i.account.archived)
-  const steps = setupSteps(
-    active.map((i) => i.account.type),
-    data.firstEntry,
-    data.today,
-  )
+  const steps = setupSteps(active.map((i) => i.account.type))
   if (active.length === 0) {
     return (
       <>

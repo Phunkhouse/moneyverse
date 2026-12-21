@@ -62,7 +62,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 221 tests and the build; `pnpm e2e` passed (83 tests). Přehled looked at in Chromium for every seeded person from 320 to 1440 px, light and dark, with axe.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 219 tests and the build; `pnpm e2e` passed (83 tests). Přehled looked at in Chromium for every seeded person from 320 to 1440 px, light and dark, with axe.
 - **Revision:** branch `feat/overview-layout`, from `main` at `72e3abf`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.
