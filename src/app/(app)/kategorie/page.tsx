@@ -5,14 +5,14 @@ import { requireUser } from '@/app/_lib/session.ts'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import { Categories } from './Categories.tsx'
-import styles from './categories.module.scss'
+import { CategoriesSkeleton } from './CategoriesSkeleton.tsx'
 
 export const metadata: Metadata = { title: cs.categories.title }
 
 export default function CategoriesPage() {
   return (
     <Screen title={cs.categories.title} subtitle={cs.categories.subtitle}>
-      <Suspense fallback={<p className={styles.muted}>{cs.common.loading}</p>}>
+      <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesData />
       </Suspense>
     </Screen>

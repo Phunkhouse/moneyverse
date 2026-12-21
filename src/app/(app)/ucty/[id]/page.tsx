@@ -19,6 +19,7 @@ import { Screen } from '../../_shell/Screen.tsx'
 import { MonthValuesButton } from '../../_values/MonthValues.tsx'
 import valueStyles from '../../_values/values.module.scss'
 import styles from '../accounts.module.scss'
+import { AccountSkeleton } from '../AccountSkeletons.tsx'
 import { openingForForm } from '../view.ts'
 import { AccountActions } from './AccountActions.tsx'
 
@@ -42,7 +43,7 @@ export default function AccountPage({ params }: PageProps<'/ucty/[id]'>) {
         </Link>
       }
     >
-      <Suspense fallback={<p className={styles.muted}>{cs.common.loading}</p>}>
+      <Suspense fallback={<AccountSkeleton />}>
         <AccountDetail params={params} />
       </Suspense>
     </Screen>

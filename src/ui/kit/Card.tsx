@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import styles from './Card.module.scss'
 
-type Props = HTMLAttributes<HTMLElement> & {
+type Props = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   title?: ReactNode
   /** A link or button shown at the right of the title, such as "Vše". */
   action?: ReactNode

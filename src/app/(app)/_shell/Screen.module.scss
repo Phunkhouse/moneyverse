@@ -35,15 +35,23 @@
   gap: var(--sp-2);
 }
 
-.body {
+// A screen's skeleton (ScreenSkeleton) stands in for the body's children, with their spacing.
+.body,
+.loading {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+
+  @include bp.wide {
+    gap: var(--sp-5);
+  }
+}
+
+.body {
   padding: var(--sp-2) max(var(--sp-4), env(safe-area-inset-right, 0px))
     var(--sp-6) max(var(--sp-4), env(safe-area-inset-left, 0px));
 
   @include bp.wide {
-    gap: var(--sp-5);
     padding: var(--sp-2) var(--sp-6) var(--sp-6);
   }
 }

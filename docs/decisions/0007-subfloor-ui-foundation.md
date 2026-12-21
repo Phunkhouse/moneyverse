@@ -75,7 +75,7 @@ These break a rule. They are follow-up tasks in Backlog, captured on the owner's
    - the account page's archived line and "no transactions yet";
    - the category lists' "no categories yet".
 2. **The archived accounts and archived categories** fold in a bare, styled `<details>` instead of `Disclosure` (MON-53).
-3. **Loading fallbacks** are the words "Načítání…" instead of a `Skeleton` laid out like the content: Účty, an account's page, Kategorie and Transakce (MON-54), and Přehled ×2, which MON-24 (the Přehled redesign) covers.
+3. **Loading fallbacks** are the words "Načítání…" instead of a `Skeleton` laid out like the content: Účty, an account's page, Kategorie and Transakce (MON-54), and Přehled ×2, which MON-24 (the Přehled redesign) covers. Grafy has one too; the audit missed it, and it was found during MON-54 (2026-12-21).
 
 ### Checked and following the rules
 
