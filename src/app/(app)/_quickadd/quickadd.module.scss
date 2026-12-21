@@ -24,7 +24,8 @@
   color: var(--pos);
 }
 
-// Many digits stay on one line on a narrow phone.
+// Many digits stay on one line on a narrow phone; QuickAddForm sets it from the length, which
+// depends on the size above.
 .long {
   font-size: 36px;
 }

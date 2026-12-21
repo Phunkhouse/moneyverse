@@ -14,7 +14,7 @@ import {
   type RefObject,
 } from 'react'
 import { formatCompact, formatMoney, type Currency } from '../format.ts'
-import { nearestIndex, niceTicks } from './scale.ts'
+import { axisRange, nearestIndex, niceTicks } from './scale.ts'
 import styles from './Chart.module.scss'
 
 export type Series = {
@@ -23,7 +23,10 @@ export type Series = {
   color: string
   /** Minor units per label; null where there is no value (before an account opened). */
   values: (number | null)[]
-  /** Fills under the line in this CSS colour, and marks the last value with a spot. */
+  /**
+   * Fills under the line in this CSS colour. Such a line is the chart's main one, so it is also
+   * drawn thinner, with a spot on its last value.
+   */
   area?: string
   dash?: boolean
   /** Stacked series are drawn as areas on top of each other, in order. */
@@ -40,6 +43,9 @@ type Common = {
   label: string
   height?: number
 }
+
+/** The radius of the spot behind an area line's last value. */
+const SPOT = 16
 
 const PAD = { left: 56, right: 12, top: 14, bottom: 26 }
 
@@ -263,12 +269,10 @@ export function LineChart({
     ...cumulative.flat(),
     ...lines.flatMap((s) => s.values.filter((v): v is number => v !== null)),
   ]
-  let min = all.length ? Math.min(...all) : 0
-  let max = all.length ? Math.max(...all) : 0
-  if (zero || stacked.length || lines.some((s) => s.area))
-    min = Math.min(0, min)
-  else min -= (max - min) * 0.15 || 100
-  max = Math.max(max, min + 1)
+  const [min, max] = axisRange(
+    all,
+    zero || stacked.length > 0 || lines.some((s) => s.area),
+  )
   const ticks = niceTicks(min, max, 4)
   const y0 = ticks[0]
   const y1 = ticks.at(-1)!
@@ -362,8 +366,9 @@ export function LineChart({
               {s.area && (
                 <circle
                   cx={x(n - 1) - 5}
-                  cy={y(last) + 5}
-                  r={16}
+                  // Never below the plot, where a value near zero would put it on the month labels.
+                  cy={Math.min(y(last) + 5, height - PAD.bottom - SPOT)}
+                  r={SPOT}
                   fill="var(--s2)"
                   fillOpacity={0.45}
                 />

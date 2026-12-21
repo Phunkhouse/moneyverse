@@ -259,6 +259,8 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         className={[
           styles.amount,
           kind === 'income' && styles.income,
+          // Characters as typed, without gaps between thousands: more than 8 at .amount's 56 px do
+          // not fit a narrow phone beside the currency.
           amount.length > 8 && styles.long,
         ]
           .filter(Boolean)

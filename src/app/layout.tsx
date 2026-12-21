@@ -29,6 +29,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  // --bg of each theme in globals.scss: metadata cannot read a CSS variable, so change both.
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f6f1ea' },
     { media: '(prefers-color-scheme: dark)', color: '#1c1815' },

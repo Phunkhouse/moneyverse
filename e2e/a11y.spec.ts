@@ -91,14 +91,20 @@ test.describe('dark theme', () => {
   sheetTests()
 })
 
-test('Grafy does not scroll sideways on a phone', async ({ page }) => {
-  await page.goto('/grafy')
-  await page.waitForLoadState('networkidle')
-  // The charts' hidden tables once made the page wider than the screen.
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  )
-  expect(extra).toBeLessThanOrEqual(0)
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+
+  test('Grafy does not scroll sideways', async ({ page }) => {
+    await page.goto('/grafy')
+    await expect(
+      page.getByRole('group', { name: 'Příjmy a výdaje' }),
+    ).toBeVisible()
+    // The charts' hidden tables once made the page wider than the screen.
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(extra).toBeLessThanOrEqual(0)
+  })
 })
 
 test.describe('signed out', () => {

@@ -58,7 +58,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 209 tests and the build; `pnpm e2e` passed (71 tests). Every screen looked at with the seed data at 390 and 1280 px, light and dark, with axe clean.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 213 tests and the build; `pnpm e2e` passed (71 tests). Every screen looked at with the seed data at 390 and 1280 px, light and dark, with axe clean.
 - **Revision:** branch `feat/redesign-tokens-kit`, from `main` at `cc2a87d`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
