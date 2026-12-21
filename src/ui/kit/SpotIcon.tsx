@@ -1,15 +1,13 @@
 // The design's spot icons (docs/design/README.md): a line icon over an offset, half-transparent
 // circle in a named colour. The drawings and most colours come from the mockups.
 import type { CSSProperties, ReactNode } from 'react'
-import type { AccountType, CategoryIcon } from '@/server/money/types.ts'
+import type { AccountIcon, CategoryIcon } from '@/server/money/types.ts'
 import type { Tint } from './Card.tsx'
 import styles from './SpotIcon.module.scss'
 
-type AccountIcon =
-  'wallet' | 'card' | 'euro' | 'piggy' | 'trend' | 'pie' | 'coin' | 'umbrella'
 export type SpotIconName = CategoryIcon | AccountIcon | 'transfer'
 
-const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
+const ICONS: Record<SpotIconName, { tint?: Tint; drawing: ReactNode }> = {
   // Categories
   tag: {
     tint: 'sage',
@@ -107,9 +105,8 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     tint: 'slate',
     drawing: <path d="M4 8h15l-4-4M20 16H5l4 4" />,
   },
-  // Accounts
+  // Accounts, whose colour is chosen with the icon
   wallet: {
-    tint: 'ochre',
     drawing: (
       <>
         <rect x="3" y="6" width="18" height="13" rx="3" />
@@ -118,7 +115,6 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     ),
   },
   card: {
-    tint: 'terra',
     drawing: (
       <>
         <rect x="3" y="6" width="18" height="13" rx="2.5" />
@@ -127,11 +123,9 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     ),
   },
   euro: {
-    tint: 'plum',
     drawing: <path d="M17 6.5A7 7 0 1 0 17 17.5M4 10.5h9M4 13.5h9" />,
   },
   piggy: {
-    tint: 'sage',
     drawing: (
       <>
         <path d="M5 11a6 5 0 0 1 11-2.5h2l1 2.5v3l-2 .5-1 3h-2v-1.5H9V18H7l-1-3.2A5 5 0 0 1 5 11z" />
@@ -140,11 +134,9 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     ),
   },
   trend: {
-    tint: 'slate',
     drawing: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
   },
   pie: {
-    tint: 'sage',
     drawing: (
       <>
         <path d="M12 3v9h9A9 9 0 1 1 12 3z" />
@@ -153,7 +145,6 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     ),
   },
   coin: {
-    tint: 'ochre',
     drawing: (
       <>
         <circle cx="12" cy="12" r="8.5" />
@@ -162,39 +153,25 @@ const ICONS: Record<SpotIconName, { tint: Tint; drawing: ReactNode }> = {
     ),
   },
   umbrella: {
-    tint: 'plum',
     drawing: <path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0" />,
   },
 }
 
-const ACCOUNT_ICON: Record<AccountType, AccountIcon> = {
-  checking: 'wallet',
-  credit_card: 'card',
-  savings: 'piggy',
-  brokerage: 'trend',
-  crypto: 'coin',
-  managed_fund: 'pie',
-  retirement: 'umbrella',
-}
-
-/** An account's icon by its type; everyday money in euros has the euro sign. */
-export function accountIcon(type: AccountType, currency: string): AccountIcon {
-  return type === 'checking' && currency === 'EUR' ? 'euro' : ACCOUNT_ICON[type]
-}
-
-/** The named colour of an account, for its icon and the ground of its row. */
-export function accountTint(type: AccountType, currency: string): Tint {
-  return ICONS[accountIcon(type, currency)].tint
-}
+type Props =
+  | { name: CategoryIcon | 'transfer'; tint?: Tint }
+  // An account's icon has no colour of its own, so leaving it out is a type error.
+  | { name: AccountIcon; tint: Tint }
 
 /** The icon of a category, account or transfer in a row. Decorative: the row names it. */
-export function SpotIcon({ name }: { name: SpotIconName }) {
+export function SpotIcon({ name, tint }: Props) {
   // A name this version does not know (written by a newer one) shows as the tag.
-  const { tint, drawing } = ICONS[name] ?? ICONS.tag
+  const icon = ICONS[name] ?? ICONS.tag
   return (
     <span
       className={styles.spot}
-      style={{ '--tint': `var(--${tint})` } as CSSProperties}
+      style={
+        { '--tint': `var(--${tint ?? icon.tint ?? 'sage'})` } as CSSProperties
+      }
       aria-hidden="true"
     >
       <svg
@@ -206,7 +183,7 @@ export function SpotIcon({ name }: { name: SpotIconName }) {
         strokeLinejoin="round"
         focusable={false}
       >
-        {drawing}
+        {icon.drawing}
       </svg>
     </span>
   )

@@ -5,6 +5,7 @@ import { eq, sql } from 'drizzle-orm'
 import { category, moneyTransaction } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
+  listAccounts,
   createAccount,
   createCategory,
   createTransaction,
@@ -19,7 +20,13 @@ import {
   updateAccount,
   updateTransaction,
 } from './ledger.ts'
-import { ACCOUNT_TYPES, type CategoryIcon } from './types.ts'
+import {
+  ACCOUNT_TYPES,
+  CURRENCIES,
+  type AccountColor,
+  type AccountIcon,
+  type CategoryIcon,
+} from './types.ts'
 
 // Invented names and amounts only (public repository).
 let db: Db
@@ -470,6 +477,57 @@ describe('categories and monthly values', () => {
       Školka: 'tag',
       Mzda: 'cash',
     })
+  })
+
+  it('keeps an account’s icon and colour, each from its set (R-27)', async () => {
+    const chosen = await createAccount(db, me, {
+      name: 'Chata',
+      type: 'savings',
+      currency: 'CZK',
+      openedOn: '2026-01-01',
+      icon: 'home',
+    })
+    // The colour was not chosen, so it is the type's.
+    expect(chosen).toMatchObject({ icon: 'home', color: 'sage' })
+
+    const changed = await updateAccount(db, me, chosen.id, { color: 'clay' })
+    expect(changed).toMatchObject({ icon: 'home', color: 'clay' })
+    expect(
+      await updateAccount(db, me, chosen.id, { name: 'Chalupa' }),
+    ).toMatchObject({ icon: 'home', color: 'clay' })
+
+    await expect(
+      updateAccount(db, me, chosen.id, { icon: 'dragon' as AccountIcon }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateAccount(db, me, chosen.id, { color: 'red' as AccountColor }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateAccount(db, other, chosen.id, { color: 'plum' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('gives accounts from before R-27 the default look in the migration', async () => {
+    for (const type of ACCOUNT_TYPES)
+      for (const currency of CURRENCIES)
+        await createAccount(db, me, {
+          name: `${type} ${currency}`,
+          type,
+          currency,
+          openedOn: '2026-01-01',
+        })
+    const look = async () =>
+      Object.fromEntries(
+        (await listAccounts(db, me)).map((a) => [a.name, [a.icon, a.color]]),
+      )
+    const defaults = await look()
+    expect(defaults['checking CZK']).toEqual(['wallet', 'ochre'])
+    expect(defaults['checking EUR']).toEqual(['euro', 'plum'])
+    // The state right after the columns are added: every row has their defaults.
+    await db.run(sql`update money_account set icon = 'wallet', color = 'ochre'`)
+    const file = await readFile('drizzle/0004_account_look.sql', 'utf8')
+    await db.run(sql.raw(file.split('--> statement-breakpoint')[2]))
+    expect(await look()).toEqual(defaults)
   })
 
   it('takes monthly values only for investment accounts, one per month', async () => {

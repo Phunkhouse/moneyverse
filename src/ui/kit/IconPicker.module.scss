@@ -10,3 +10,32 @@
     color: var(--ink-2);
   }
 }
+
+// Six icons in a row, as on the account icon board (five at 320 px).
+.compact {
+  max-width: 320px;
+  --sf-radio-tile-size: 44px;
+}
+
+// Colours are plain circles: seven touch targets side by side, with no box around them.
+.colors {
+  --sf-radius-radio-tile: 50%;
+  --sf-radio-tile-size: 44px;
+  --sf-radio-tile-gap: 0px;
+  --sf-radio-tile-bg: transparent;
+  --sf-radio-tile-ring-width: 0px;
+  --sf-radio-tile-ring-gap: 0px;
+  --sf-radio-card-border-color: transparent;
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint);
+
+  :has(> :checked) > * > & {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}

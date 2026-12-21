@@ -25,7 +25,6 @@ import {
   SkeletonBox,
   SkeletonLine,
   Tag,
-  accountTint,
 } from '@/ui/kit/index.ts'
 import { ClockIcon, ListIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
@@ -133,6 +132,8 @@ async function Edit(props: Params) {
         currency: account.currency,
         opening: openingForForm(account.type, account.openingBalanceMinor),
         openedOn: account.openedOn,
+        icon: account.icon,
+        color: account.color,
         archived: account.archived,
       }}
     />
@@ -232,7 +233,7 @@ function Trend({ detail: { account, months } }: { detail: Detail }) {
               name: tracked ? cs.accounts.valueName : cs.accounts.balanceName,
               color: 'var(--ink)',
               values: months.map((m) => m.minor),
-              area: `var(--${accountTint(account.type, account.currency)})`,
+              area: `var(--${account.color})`,
             },
           ]}
         />

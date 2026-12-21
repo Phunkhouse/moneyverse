@@ -417,7 +417,18 @@ export function fullLedger(today: Day): SeedLedger {
         38_000 * CZK,
         start,
       ),
-      account('acc-cash', 'Hotovost', 'checking', 'CZK', 2_000 * CZK, start),
+      {
+        ...account(
+          'acc-cash',
+          'Hotovost',
+          'checking',
+          'CZK',
+          2_000 * CZK,
+          start,
+        ),
+        icon: 'heart',
+        color: 'clay',
+      },
       account(
         'acc-card',
         'Kreditní karta',
@@ -461,14 +472,18 @@ export function fullLedger(today: Day): SeedLedger {
         start,
       ),
       // Opened this month: no earlier months in any chart.
-      account(
-        'acc-new',
-        'Rezerva na auto',
-        'savings',
-        'CZK',
-        10_000 * CZK,
-        `${current}-01`,
-      ),
+      {
+        ...account(
+          'acc-new',
+          'Rezerva na auto',
+          'savings',
+          'CZK',
+          10_000 * CZK,
+          `${current}-01`,
+        ),
+        icon: 'shield',
+        color: 'slate',
+      },
       {
         ...account(
           'acc-old',
@@ -478,6 +493,8 @@ export function fullLedger(today: Day): SeedLedger {
           8_000 * CZK,
           start,
         ),
+        icon: 'home',
+        color: 'stone',
         archived: true,
       },
       {
@@ -489,6 +506,7 @@ export function fullLedger(today: Day): SeedLedger {
           12_000 * CZK,
           start,
         ),
+        icon: 'bolt',
         archived: true,
       },
     ],

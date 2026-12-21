@@ -24,7 +24,6 @@ import {
   SkeletonButton,
   SkeletonLine,
   SpotIcon,
-  accountIcon,
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
@@ -280,7 +279,7 @@ function AccountRow({
       <Row
         href={`/ucty/${account.id}`}
         raised={raised}
-        lead={<SpotIcon name={accountIcon(account.type, account.currency)} />}
+        lead={<SpotIcon name={account.icon} tint={account.color} />}
         title={account.name}
         meta={
           balance.carriedFrom ? (

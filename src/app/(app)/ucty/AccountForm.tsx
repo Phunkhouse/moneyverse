@@ -2,7 +2,9 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
+import { defaultAccountLook, type AccountLook } from '@/server/money/types.ts'
 import {
+  AccountLookPicker,
   AmountField,
   amountFromText,
   settleAmounts,
@@ -45,7 +47,7 @@ type Props = {
     currency: string
     opening: string
     openedOn: string
-  }
+  } & AccountLook
   today: string
   onDone?: () => void
 }
@@ -54,6 +56,12 @@ type Props = {
 export function AccountForm({ action, account, today, onDone }: Props) {
   const [state, formAction, pending] = useActionState(action, idle)
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
+  const [currency, setCurrency] = useState(account?.currency ?? 'CZK')
+  // Each follows the type and currency until one is chosen.
+  const [chosen, setChosen] = useState<Partial<AccountLook>>(
+    account ? { icon: account.icon, color: account.color } : {},
+  )
+  const look = { ...defaultAccountLook(type, currency), ...chosen }
   const fields = state.status === 'error' ? state.fields : undefined
   const values = state.status === 'error' ? state.values : undefined
 
@@ -99,11 +107,14 @@ export function AccountForm({ action, account, today, onDone }: Props) {
           {cs.accounts.fields.fixedAfterCreate}
         </Note>
       ) : (
+        // React resets the form after a failed save, and a select on screen would go back to its first
+        // option. The key puts in a new one whose default is what was sent.
         <div className={styles.pair}>
           <Select
+            key={`type-${values?.type}`}
             label={cs.accounts.fields.type}
             name="type"
-            value={type}
+            defaultValue={values?.type ?? 'checking'}
             onValueChange={(value) => setType(value as AccountType)}
             options={TYPES.map((value) => ({
               value,
@@ -111,9 +122,11 @@ export function AccountForm({ action, account, today, onDone }: Props) {
             }))}
           />
           <Select
+            key={`currency-${values?.currency}`}
             label={cs.accounts.fields.currency}
             name="currency"
             defaultValue={values?.currency ?? 'CZK'}
+            onValueChange={setCurrency}
             options={[
               { value: 'CZK', label: 'CZK' },
               { value: 'EUR', label: 'EUR' },
@@ -140,6 +153,13 @@ export function AccountForm({ action, account, today, onDone }: Props) {
         />
       </div>
       <Note>{openingHint}</Note>
+      <input type="hidden" name="icon" value={look.icon} />
+      <input type="hidden" name="color" value={look.color} />
+      <AccountLookPicker
+        value={look}
+        onIconChange={(icon) => setChosen((c) => ({ ...c, icon }))}
+        onColorChange={(color) => setChosen((c) => ({ ...c, color }))}
+      />
       {state.status === 'error' && !fields && (
         <Banner tone="problem">{state.message}</Banner>
       )}

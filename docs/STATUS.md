@@ -41,13 +41,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Spot icons** (MON-23, PR #45): in category, transaction and account rows, with an icon for each category (R-26), kept in the export. Production has its migration `0003_category_icon` (owner, 2026-12-21).
 - **Přehled's layout** (MON-24, PR #46, owner checked on a phone): the net worth range, an accounts preview, first steps until there is both an account and an investment, and loading shapes. Recent transactions are gone from it.
 - **Účty's layout** (MON-25, PR #47, owner checked on a phone): a ring of the four groups, a card with a 12-month trend per group, and each account's change this year (R-28); money added or taken out counts (owner).
-- In review (branch `feat/account-detail`, MON-26): an account's page with its change this year, a 12-month chart, a reminder for a missing value and the monthly values; editing and archiving are behind the pencil in its top bar.
+- **An account's page** (MON-26, PR #48, owner checked on a phone): its change this year, a 12-month chart, a reminder for a missing value and the monthly values; editing and archiving are behind the pencil in its top bar.
+- In review (branch `feat/account-icons`, MON-27): an icon and a colour for each account (R-27), kept in the export, with the migration `0004_account_look`.
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-26, on a phone and a computer. No migration.
+1. Back up on `main`, run the migration `0004_account_look` from the PR's branch (runbook), then review and merge the PR for MON-27.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -64,7 +65,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 231 tests and the build; `pnpm e2e` passed (86 tests). The account pages of two seeded people looked at in Chromium from 320 to 1440 px, light and dark, with axe.
-- **Revision:** branch `feat/account-detail`, from `main` at `19b4edc`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 234 tests and the build; `pnpm e2e` passed (87 tests). Přehled, Účty, the account form and an account's page of one seeded person looked at in Chromium from 320 to 1440 px, light and dark, with axe.
+- **Revision:** branch `feat/account-icons`, from `main` at `ad86991`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

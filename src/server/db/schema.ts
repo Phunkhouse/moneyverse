@@ -14,7 +14,11 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
-import { CATEGORY_ICONS } from '../money/types.ts'
+import {
+  ACCOUNT_COLORS,
+  ACCOUNT_ICONS,
+  CATEGORY_ICONS,
+} from '../money/types.ts'
 
 const createdAt = () =>
   integer('created_at', { mode: 'timestamp_ms' })
@@ -157,6 +161,9 @@ export const moneyAccount = sqliteTable(
     // monthly value.
     openingBalanceMinor: integer('opening_balance_minor').notNull().default(0),
     openedOn: text('opened_on').notNull(),
+    // Both from the sets in types.ts, checked by the ledger and not here, as a category's icon.
+    icon: text('icon', { enum: ACCOUNT_ICONS }).notNull().default('wallet'),
+    color: text('color', { enum: ACCOUNT_COLORS }).notNull().default('ochre'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

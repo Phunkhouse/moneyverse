@@ -9,7 +9,7 @@ Open the files in a browser. They load DM Sans from Google Fonts, so they look r
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
-**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21), the navigation (MON-22), the spot icons (MON-23), Přehled's layout (MON-24), Účty's (MON-25) and an account's page (MON-26); the other screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
+**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21), the navigation (MON-22), the spot icons (MON-23), Přehled's layout (MON-24), Účty's (MON-25) and an account's page (MON-26), account icons and colours (MON-27); the other screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
 
 ## Boards
 
@@ -56,7 +56,7 @@ The prototype's last block of styles, marked "2026-12 redesign", holds the final
 | Negative, soft | `#a33a2a`, `#f4ddd6` | `#f0937f`, `#43261f` |
 | Warning, soft | `#80612a`, `#f3ead6` | `#e0c07e`, `#3a3122` |
 
-Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochre `#c09a4f`, plum `#7d6280`, slate `#5b7894`. Chart series 1 to 4 are slate, terra, sage and plum (dark: `#86a3bf`, `#d38a6c`, `#93ad93`, `#a98bac`). The account groups keep one colour everywhere: Každodenní ochre, Spoření sage, Investice slate, Penze plum.
+Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochre `#c09a4f`, plum `#7d6280`, slate `#5b7894`; for accounts also clay `#a07e68` and stone `#8c8279`. Chart series 1 to 4 are slate, terra, sage and plum (dark: `#86a3bf`, `#d38a6c`, `#93ad93`, `#a98bac`). The account groups keep one colour everywhere: Každodenní ochre, Spoření sage, Investice slate, Penze plum.
 
 ### Contrast
 
@@ -95,6 +95,7 @@ Large figures have tight letter spacing (-0.045em).
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
 - **Change this year** (R-28): today against the end of last year, or against the opening balance of an account opened this year, in the account's own currency. Money added or taken out counts (owner, 2026-12-21). Hidden for debts, a zero start, no change and tenfold growth or more. Foreign accounts show it under their ≈ Kč line (the boards leave it out; R-28 asks for each account).
 - **Účty's groups:** a group's share is of all assets, archived accounts included. On a wide screen the cards fill two columns of even height in reading order.
+- **An account's icon and colour** (R-27): chosen in the account's form, not in a sheet of their own as on the board, until uploads and websites (R-29) need one. Until chosen, both follow the type and currency. The colour is also the row's on Přehled and the chart's on the account's page; the groups on Účty keep theirs. The board's "Icon set" gives each icon a colour; the app shows all in the chosen one.
 - **An account's page:** archiving is in the edit sheet (the board has no place for it). A month whose value can still be entered (this one and the last) reads "Zatím nezadáno" and "—"; an older skipped month keeps the carried value, marked "převzato" (AC-6). There is no desktop board: from 1000 px the list stands beside the figure and its chart.
 - **States:** the [states board](mockups/03-states.html) has saved, carried over, loading and offline.
 

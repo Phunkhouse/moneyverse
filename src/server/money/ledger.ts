@@ -12,12 +12,17 @@ import {
 import { assertMinor } from './arithmetic.ts'
 import { assertDay, assertMonth } from './calendar.ts'
 import {
+  ACCOUNT_COLORS,
+  ACCOUNT_ICONS,
   ACCOUNT_TYPES,
   CATEGORY_ICONS,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
   VALUE_TRACKED,
+  defaultAccountLook,
+  type AccountColor,
+  type AccountIcon,
   type AccountType,
   type CategoryIcon,
   type CategoryKind,
@@ -93,34 +98,45 @@ export type NewAccount = {
   currency: Currency
   openingBalanceMinor?: number
   openedOn: Day
+  /** Left out: the look of the type and currency. */
+  icon?: AccountIcon
+  color?: AccountColor
 }
 
 export async function createAccount(db: Db, userId: string, input: NewAccount) {
+  const type = assertOneOf(input.type, ACCOUNT_TYPES, 'type')
+  const currency = assertOneOf(input.currency, CURRENCIES, 'currency')
+  const look = defaultAccountLook(type, currency)
   const [account] = await db
     .insert(moneyAccount)
     .values({
       id: crypto.randomUUID(),
       userId,
       name: assertName(input.name, 'name'),
-      type: assertOneOf(input.type, ACCOUNT_TYPES, 'type'),
-      currency: assertOneOf(input.currency, CURRENCIES, 'currency'),
+      type,
+      currency,
       openingBalanceMinor: assertMinor(
         input.openingBalanceMinor ?? 0,
         'openingBalanceMinor',
       ),
       openedOn: assertDay(input.openedOn, 'openedOn'),
+      icon: assertOneOf(input.icon ?? look.icon, ACCOUNT_ICONS, 'icon'),
+      color: assertOneOf(input.color ?? look.color, ACCOUNT_COLORS, 'color'),
     })
     .returning()
   return account
 }
 
-/** Name, opening balance, opening day and archiving can change; type and currency cannot. */
+/** Name, opening balance, opening day, look and archiving can change; type and currency cannot. */
 export async function updateAccount(
   db: Db,
   userId: string,
   accountId: string,
   changes: Partial<
-    Pick<NewAccount, 'name' | 'openingBalanceMinor' | 'openedOn'>
+    Pick<
+      NewAccount,
+      'name' | 'openingBalanceMinor' | 'openedOn' | 'icon' | 'color'
+    >
   > & {
     archived?: boolean
   },
@@ -135,6 +151,10 @@ export async function updateAccount(
   }
   if (changes.openedOn !== undefined)
     set.openedOn = assertDay(changes.openedOn, 'openedOn')
+  if (changes.icon !== undefined)
+    set.icon = assertOneOf(changes.icon, ACCOUNT_ICONS, 'icon')
+  if (changes.color !== undefined)
+    set.color = assertOneOf(changes.color, ACCOUNT_COLORS, 'color')
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0) {
     throw new MoneyError('INVALID', 'Nothing to change')

@@ -68,6 +68,57 @@ export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, CategoryIcon> = {
   income: 'cash',
 }
 
+/** The icons an account can have (R-27); src/ui/kit/SpotIcon.tsx draws them. */
+export const ACCOUNT_ICONS = [
+  'wallet',
+  'piggy',
+  'card',
+  'trend',
+  'pie',
+  'coin',
+  'umbrella',
+  'home',
+  'euro',
+  'shield',
+  'heart',
+  'bolt',
+] as const
+export type AccountIcon = (typeof ACCOUNT_ICONS)[number]
+
+/** The colours an account can have (R-27): names of the tokens in src/app/globals.scss. */
+export const ACCOUNT_COLORS = [
+  'terra',
+  'sage',
+  'ochre',
+  'plum',
+  'slate',
+  'clay',
+  'stone',
+] as const
+export type AccountColor = (typeof ACCOUNT_COLORS)[number]
+
+export type AccountLook = { icon: AccountIcon; color: AccountColor }
+
+const DEFAULT_LOOK: Record<AccountType, AccountLook> = {
+  checking: { icon: 'wallet', color: 'ochre' },
+  credit_card: { icon: 'card', color: 'terra' },
+  savings: { icon: 'piggy', color: 'sage' },
+  brokerage: { icon: 'trend', color: 'slate' },
+  crypto: { icon: 'coin', color: 'ochre' },
+  managed_fund: { icon: 'pie', color: 'sage' },
+  retirement: { icon: 'umbrella', color: 'plum' },
+}
+
+/** An account's look until its owner chooses one; everyday money in euros has the euro sign. */
+export function defaultAccountLook(
+  type: AccountType,
+  currency: string,
+): AccountLook {
+  return type === 'checking' && currency === 'EUR'
+    ? { icon: 'euro', color: 'plum' }
+    : DEFAULT_LOOK[type]
+}
+
 /** A calendar day, `YYYY-MM-DD`. */
 export type Day = string
 /** A calendar month, `YYYY-MM`. */

@@ -53,6 +53,8 @@ async function seed(userId: string) {
     name: 'Fond',
     type: 'managed_fund',
     currency: 'CZK',
+    icon: 'heart',
+    color: 'stone',
     openingBalanceMinor: 1_000_000,
     openedOn: '2026-01-01',
   })
@@ -167,6 +169,16 @@ describe('export and re-import (AC-13)', () => {
       ),
     ).toEqual({ Jídlo: 'cart', Mzda: 'cash', Kouření: 'tag' })
     expect(
+      Object.fromEntries(
+        (await listAccounts(db, other)).map((a) => [a.name, [a.icon, a.color]]),
+      ),
+    ).toEqual({
+      'Běžný účet': ['wallet', 'ochre'],
+      'Účet v EUR': ['piggy', 'sage'],
+      Fond: ['heart', 'stone'],
+      'Starý účet': ['wallet', 'ochre'],
+    })
+    expect(
       (await listAccounts(db, other))
         .filter((a) => a.archived)
         .map((a) => a.name),
@@ -186,6 +198,23 @@ describe('export and re-import (AC-13)', () => {
 
     old.categories[0].icon = 'dragon'
     expect(() => parseExportFile(JSON.stringify(old))).toThrow('icon')
+  })
+
+  it('imports a file from before account icons and colours, with the type’s look', async () => {
+    await seed(me)
+    const old = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    for (const a of old.accounts) {
+      delete a.icon
+      delete a.color
+    }
+    await importLedger(db, other, parseExportFile(JSON.stringify(old)))
+    const fund = (await listAccounts(db, other)).find((a) => a.name === 'Fond')
+    expect(fund).toMatchObject({ icon: 'pie', color: 'sage' })
+
+    const file = (change: object) =>
+      JSON.stringify({ ...old, accounts: [{ ...old.accounts[0], ...change }] })
+    expect(() => parseExportFile(file({ icon: 'dragon' }))).toThrow('icon')
+    expect(() => parseExportFile(file({ color: 'red' }))).toThrow('color')
   })
 
   it('refuses to import into a ledger that already has data', async () => {

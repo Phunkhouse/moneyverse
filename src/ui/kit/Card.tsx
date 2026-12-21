@@ -1,8 +1,9 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
+import type { AccountColor } from '@/server/money/types.ts'
 import styles from './Card.module.scss'
 
 /** The design's named colours (docs/design/README.md). */
-export type Tint = 'terra' | 'sage' | 'ochre' | 'plum' | 'slate'
+export type Tint = AccountColor
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   title?: ReactNode

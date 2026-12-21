@@ -65,5 +65,6 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled | by command |
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
 | Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
-| Account icon and colour (R-27), value reminder frequency (R-9) | none | | comes with MON-27, MON-15 |
+| A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |
+| Value reminder frequency (R-9) | none | | comes with MON-15 |
 | Budgets (R-14) and recurring payments (R-15, R-16) | none | | comes with MON-33, MON-34 |

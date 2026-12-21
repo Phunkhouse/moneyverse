@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { CategoryIcon } from '@/server/money/types.ts'
+import { defaultAccountLook } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
 import {
   ColumnChart,
@@ -26,6 +27,7 @@ import {
   RowList,
   SpotIcon,
   IconPicker,
+  AccountLookPicker,
   Segmented,
   Select,
   Sheet,
@@ -62,6 +64,8 @@ const colours = [
   'ochre',
   'plum',
   'slate',
+  'clay',
+  'stone',
   's1',
   's2',
   's3',
@@ -79,6 +83,7 @@ export function KitGallery() {
   const [busy, setBusy] = useState(false)
   const [chip, setChip] = useState('karta')
   const [icon, setIcon] = useState<CategoryIcon>('cart')
+  const [look, setLook] = useState(defaultAccountLook('brokerage', 'USD'))
   const [sheet, setSheet] = useState(false)
   return (
     <main className={styles.page}>
@@ -215,6 +220,13 @@ export function KitGallery() {
           </Card>
           <Card title="Ikona kategorie">
             <IconPicker value={icon} onValueChange={setIcon} />
+          </Card>
+          <Card title="Ikona a barva účtu">
+            <AccountLookPicker
+              value={look}
+              onIconChange={(icon) => setLook((l) => ({ ...l, icon }))}
+              onColorChange={(color) => setLook((l) => ({ ...l, color }))}
+            />
           </Card>
 
           <Card title="Štítky">

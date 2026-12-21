@@ -21,20 +21,25 @@ import {
   optionalText,
 } from './ledger.ts'
 import {
+  ACCOUNT_COLORS,
+  ACCOUNT_ICONS,
   ACCOUNT_TYPES,
   CATEGORY_ICONS,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
   VALUE_TRACKED,
+  defaultAccountLook,
+  type AccountColor,
+  type AccountIcon,
   type AccountType,
   type CategoryIcon,
   type Currency,
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Category icons came later without a new version: a file without them still imports, and an app
-// that does not know them ignores them.
+// Icons and account colours came later without a new version: a file without them still imports,
+// and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -48,6 +53,8 @@ export type ExportFile = {
     currency: Currency
     openingBalanceMinor: number
     openedOn: string
+    icon: AccountIcon
+    color: AccountColor
     archived: boolean
   }[]
   categories: {
@@ -97,6 +104,8 @@ export async function exportLedger(
       currency: a.currency,
       openingBalanceMinor: a.openingBalanceMinor,
       openedOn: a.openedOn,
+      icon: a.icon,
+      color: a.color,
       archived: a.archived,
     })),
     categories: categories.sort(byDate).map((c) => ({
@@ -191,16 +200,27 @@ export function parseExportFile(text: string): ExportFile {
     const a = object(raw, `accounts[${i}]`)
     const openedOn = str(a.openedOn, `accounts[${i}].openedOn`)
     if (!isDay(openedOn)) throw invalid(`accounts[${i}].openedOn`)
+    const type = oneOf(a.type, ACCOUNT_TYPES, `accounts[${i}].type`)
+    const currency = oneOf(a.currency, CURRENCIES, `accounts[${i}].currency`)
+    const look = defaultAccountLook(type, currency)
     return {
       id: str(a.id, `accounts[${i}].id`),
       name: str(a.name, `accounts[${i}].name`),
-      type: oneOf(a.type, ACCOUNT_TYPES, `accounts[${i}].type`),
-      currency: oneOf(a.currency, CURRENCIES, `accounts[${i}].currency`),
+      type,
+      currency,
       openingBalanceMinor: int(
         a.openingBalanceMinor,
         `accounts[${i}].openingBalanceMinor`,
       ),
       openedOn,
+      icon:
+        a.icon === undefined
+          ? look.icon
+          : oneOf(a.icon, ACCOUNT_ICONS, `accounts[${i}].icon`),
+      color:
+        a.color === undefined
+          ? look.color
+          : oneOf(a.color, ACCOUNT_COLORS, `accounts[${i}].color`),
       archived: bool(a.archived, `accounts[${i}].archived`),
     }
   })
@@ -353,6 +373,8 @@ export async function importLedger(
         currency: a.currency,
         openingBalanceMinor: a.openingBalanceMinor,
         openedOn: a.openedOn,
+        icon: a.icon,
+        color: a.color,
       })
       accountMap.set(a.id, {
         id: created.id,
