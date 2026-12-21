@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_STATE_CURRENCY } from './env.ts'
 
 // One account's page, with the invented ledger from global-setup.ts. Nothing is changed for good.
 
@@ -62,4 +63,25 @@ test('the account is edited and archived from its top bar, and the arrow leads b
   await expect(
     page.getByRole('heading', { level: 1, name: 'Účty' }),
   ).toBeVisible()
+})
+
+test.describe('an archived investment', () => {
+  test.use({ storageState: E2E_STATE_CURRENCY })
+
+  test('keeps its carried values and offers no way to enter new ones', async ({
+    page,
+  }) => {
+    await page.goto('/ucty')
+    const main = page.getByRole('main')
+    await main.getByText('Archivované').click()
+    await main.getByRole('link', { name: /^Starý fond/ }).click()
+
+    // The newest month is carried, so it would read "Zatím nezadáno" if it could be entered.
+    await expect(main.getByRole('listitem').first()).toHaveText(
+      /převzato\s*12\s000\sKč$/,
+    )
+    await expect(main.getByText('Zatím nezadáno')).toHaveCount(0)
+    await expect(main.getByText(/^Chybí hodnota/)).toHaveCount(0)
+    await expect(main.getByRole('button', { name: /^Zadat/ })).toHaveCount(0)
+  })
 })

@@ -142,10 +142,10 @@ export type YearChange = {
 }
 
 /**
- * How much an account's balance changed this year (R-28). It compares today with the end of last year, or with the opening balance of an account
- * opened this year, in the account's own currency, so exchange rates never move it. Money added or
- * taken out counts as change. Null when a percentage would mislead: no money at the start, a debt
- * at either end, or tenfold growth and more.
+ * How much an account's balance changed this year (R-28). It compares today with the end of last
+ * year, or with the opening balance of an account opened this year, in the account's own currency,
+ * so exchange rates never move it. Money added or taken out counts as change. Null when a
+ * percentage would mislead: no money at the start, a debt at either end, or tenfold growth and more.
  */
 export function changeThisYear(
   { account, months }: AccountSeries,

@@ -96,7 +96,7 @@ export default async function globalSetup() {
     currency: 'EUR',
     openedOn: '2026-01-01',
   })
-  // One archived account and category, for the folded "Archivované" sections.
+  // Archived accounts and a category, for the folded "Archivované" sections.
   const oldCard = await createAccount(db, currencyUser.id, {
     name: 'Stará karta',
     type: 'checking',
@@ -104,6 +104,15 @@ export default async function globalSetup() {
     openedOn: '2026-01-01',
   })
   await updateAccount(db, currencyUser.id, oldCard.id, { archived: true })
+  // An archived investment, which takes no new monthly values.
+  const oldFund = await createAccount(db, currencyUser.id, {
+    name: 'Starý fond',
+    type: 'managed_fund',
+    currency: 'CZK',
+    openingBalanceMinor: 1_200_000,
+    openedOn: '2026-01-01',
+  })
+  await updateAccount(db, currencyUser.id, oldFund.id, { archived: true })
   const cinema = await createCategory(db, currencyUser.id, {
     kind: 'expense',
     name: 'Kino',

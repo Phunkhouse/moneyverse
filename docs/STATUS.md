@@ -64,7 +64,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 231 tests and the build; `pnpm e2e` passed (85 tests). The account pages of two seeded people looked at in Chromium from 320 to 1440 px, light and dark, with axe.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 231 tests and the build; `pnpm e2e` passed (86 tests). The account pages of two seeded people looked at in Chromium from 320 to 1440 px, light and dark, with axe.
 - **Revision:** branch `feat/account-detail`, from `main` at `19b4edc`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

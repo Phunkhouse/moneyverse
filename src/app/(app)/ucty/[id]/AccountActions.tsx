@@ -34,6 +34,11 @@ export function AccountActions({ today, account }: Props) {
   const [editing, setEditing] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [result, setResult] = useState<FormState | null>(null)
+  const open = () => {
+    // A failed archiving from last time says nothing about this one.
+    setResult(null)
+    setEditing(true)
+  }
   const archive = () =>
     startArchiving(async () => {
       const next = await setAccountArchivedAction(account.id, !account.archived)
@@ -42,10 +47,7 @@ export function AccountActions({ today, account }: Props) {
     })
   return (
     <>
-      <IconButton
-        label={cs.accounts.editTitle}
-        onClick={() => setEditing(true)}
-      >
+      <IconButton label={cs.accounts.editTitle} onClick={open}>
         <EditIcon />
       </IconButton>
       <Sheet
