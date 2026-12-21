@@ -21,14 +21,13 @@ import {
 import {
   AccountsIcon,
   CheckIcon,
-  ClockIcon,
   ForwardIcon,
   HomeIcon,
   ListIcon,
   TagIcon,
 } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
-import { MonthValuesButton } from '../_values/MonthValues.tsx'
+import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import { NetWorth } from './NetWorth.tsx'
 import styles from './overview.module.scss'
 import { previewAccounts } from './preview.ts'
@@ -62,7 +61,7 @@ export async function Overview() {
       <div className={due ? styles.two : styles.all}>
         <NetWorth history={data.history} accountCount={active.length} />
       </div>
-      {due && <ValuesReminder data={values} />}
+      {due && <ValuesReminder data={values} beside />}
       {steps && (
         <div className={styles.all}>
           <Setup steps={steps} />
@@ -73,29 +72,6 @@ export async function Overview() {
         {data.firstEntry === null ? <NoEntries /> : <Spending data={data} />}
       </div>
     </div>
-  )
-}
-
-/** W-5: once the month has turned, last month's investment values are due. */
-function ValuesReminder({
-  data,
-}: {
-  data: Awaited<ReturnType<typeof monthValuesData>>
-}) {
-  return (
-    <section className={styles.reminder}>
-      <span className={styles.accent}>
-        <ClockIcon />
-      </span>
-      <p>{cs.values.due(formatMonthName(data.months[0]), data.dueCount)}</p>
-      <p className={styles.reminderMore}>{cs.values.cardBody}</p>
-      <MonthValuesButton
-        data={data}
-        label={cs.values.enterShort}
-        variant="primary"
-        month={data.months[0]}
-      />
-    </section>
   )
 }
 

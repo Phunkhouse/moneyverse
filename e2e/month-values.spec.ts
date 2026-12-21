@@ -66,7 +66,7 @@ test('last month’s values are entered on one screen, and the current month car
 test('Undo puts the month back as it was', async ({ page }) => {
   const { current } = months()
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
+  await page.getByRole('button', { name: /^Zadat/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
   await sheet.getByRole('radio', { name: current, exact: true }).click()
   await sheet.getByLabel('Fond (CZK)').fill('13 000')
@@ -88,7 +88,7 @@ test('a value that is not an amount is refused next to its field', async ({
   page,
 }) => {
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
+  await page.getByRole('button', { name: /^Zadat/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
   await sheet.getByLabel('Fond (CZK)').fill('12x')
   await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()

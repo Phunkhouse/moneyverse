@@ -1,0 +1,59 @@
+.reminder {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 14px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  font-size: var(--fs-base);
+
+  > p {
+    flex: 1;
+  }
+
+  > button {
+    flex: none;
+  }
+
+  > .more {
+    display: none;
+  }
+}
+
+// From where Přehled has its three columns (overview.module.scss).
+.beside {
+  @media (min-width: 1000px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: var(--sp-5);
+    border-radius: var(--r-card);
+    font-size: 20px;
+    line-height: 1.3;
+
+    > p {
+      flex: none;
+    }
+
+    > .more {
+      display: block;
+      font-size: var(--fs-sm);
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    > button {
+      margin-top: auto;
+    }
+  }
+}
+
+.icon {
+  display: flex;
+  color: var(--accent);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}

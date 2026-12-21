@@ -9,7 +9,7 @@ Open the files in a browser. They load DM Sans from Google Fonts, so they look r
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
-**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21), the navigation (MON-22), the spot icons (MON-23) and Přehled's layout (MON-24); the other screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
+**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21), the navigation (MON-22), the spot icons (MON-23), Přehled's layout (MON-24) and Účty's (MON-25); the other screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
 
 ## Boards
 
@@ -93,6 +93,8 @@ Large figures have tight letter spacing (-0.045em).
 - **Rows:** on Přehled, accounts are rows tinted by their colour (13 % over the surface, the most that keeps the small text at 4.5:1); on Účty, light rows inside a tinted group card.
 - **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
+- **Change this year** (R-28): today against the end of last year, or against the opening balance of an account opened this year, in the account's own currency. Money added or taken out counts (owner, 2026-12-21). Hidden for debts, a zero start, no change and tenfold growth or more. Foreign accounts show it under their ≈ Kč line (the boards leave it out; R-28 asks for each account).
+- **Účty's groups:** a group's share is of all assets, archived accounts included. On a wide screen the cards fill two columns of even height in reading order.
 - **States:** the [states board](mockups/03-states.html) has saved, carried over, loading and offline.
 
 ### Brand

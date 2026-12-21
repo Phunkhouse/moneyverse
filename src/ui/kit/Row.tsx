@@ -12,6 +12,8 @@ type Props = {
   trailSub?: ReactNode
   /** A ground in one of the named colours; put such rows in a tinted RowList. */
   tint?: Tint
+  /** A ground of its own inside a tinted card, such as an account group's. */
+  raised?: boolean
   href?: string
   onClick?: () => void
 }
@@ -24,10 +26,16 @@ export function Row({
   trail,
   trailSub,
   tint,
+  raised = false,
   href,
   onClick,
 }: Props) {
-  const className = [styles.row, !lead && styles.noLead, tint && styles.tinted]
+  const className = [
+    styles.row,
+    !lead && styles.noLead,
+    tint && styles.tinted,
+    raised && styles.raised,
+  ]
     .filter(Boolean)
     .join(' ')
   const style = tint
@@ -74,7 +82,7 @@ export function Row({
   )
 }
 
-/** A list of rows separated by lines, or by gaps when they are tinted. */
+/** A list of rows separated by lines, or by gaps when each has its own ground. */
 export function RowList({
   tinted = false,
   children,

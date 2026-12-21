@@ -12,22 +12,154 @@
   gap: var(--sp-3);
 }
 
-.toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-
+// In the top bar: a pill with its words, or on a phone a round button with only the plus.
+.headerAdd {
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
+  }
+
+  @include bp.narrow {
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+
+    > span:not(:has(svg)),
+    span > span {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
 
-.summary {
+// One under another on a phone; from 760 px two columns of even height, read down then across.
+.columns {
+  > * + * {
+    margin-top: var(--sp-4);
+  }
+
+  @include bp.wide {
+    columns: 2;
+    column-gap: 20px;
+
+    > * {
+      break-inside: avoid;
+      margin: 0 0 20px;
+    }
+  }
+}
+
+.worth {
+  font-size: clamp(32px, 10.5vw, 40px);
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
+  line-height: 1.1;
+}
+
+.sides {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--sp-1) 18px;
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+
+  > div {
+    display: flex;
+    gap: 6px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--w-head);
+  }
+}
+
+.composition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin-top: 14px;
+
+  ul {
+    flex: 1 1 130px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 5px 0;
+    font-size: var(--fs-sm);
+  }
+
+  b {
+    margin-left: auto;
+    font-weight: var(--w-head);
+  }
+}
+
+.ring {
+  border-radius: 50%;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+section.group {
+  padding: 22px 20px 20px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-4) var(--sp-5);
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-head);
+  }
+}
+
+.groupTotal {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xl);
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
+}
+
+.trend {
+  margin: var(--sp-3) -4px 14px;
+}
+
+.line {
+  display: block;
+}
+
+.up {
+  color: var(--pos);
+}
+
+.down {
+  color: var(--neg);
 }
 
 .eyebrow {
@@ -41,34 +173,6 @@
   font-weight: var(--w-text);
   letter-spacing: var(--ls-figure);
   word-spacing: var(--ws-figure);
-}
-
-.figure {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-lg);
-}
-
-.groups {
-  display: grid;
-  gap: var(--sp-4);
-
-  @include bp.wide {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--sp-5);
-  }
-}
-
-.ccy {
-  margin-left: 6px;
-  padding: 0 4px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: var(--w-head);
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-  vertical-align: 1px;
 }
 
 .carried {

@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import {
   addMonths,
   monthOf,
@@ -13,6 +14,7 @@ import {
 } from '@/server/money/ledger.ts'
 import { loadRateBook } from '@/server/money/rates.ts'
 import {
+  changeThisYear,
   computeMonthEndBalances,
   computeMonthlyFlows,
   computeNetWorth,
@@ -48,10 +50,44 @@ export async function accountsWithBalances(userId: string) {
       minor: account.openingBalanceMinor,
       czk: null,
       carried: false,
+      carriedFrom: null,
       estimated: false,
     },
   }))
 }
+
+/**
+ * Účty: every account with today's balance, its change this year (R-28) and its last 12 months.
+ * Cached for one request, because the screen's header and its content load apart.
+ */
+export const accountsOverview = cache(async (userId: string) => {
+  const today = todayInPrague()
+  const current = monthOf(today)
+  const yearAgo = addMonths(current, -11)
+  const lastDecember = `${Number(today.slice(0, 4)) - 1}-12`
+  const series = await monthEndBalances(getDb(), userId, {
+    from: lastDecember < yearAgo ? lastDecember : yearAgo,
+    to: current,
+    today,
+  })
+  return {
+    today,
+    items: series.map((one) => ({
+      account: one.account,
+      // Accounts opened later than today have no balance yet; show their opening balance.
+      balance: one.months.find((m) => m.month === current) ?? {
+        month: current,
+        minor: one.account.openingBalanceMinor,
+        czk: null,
+        carried: false,
+        carriedFrom: null,
+        estimated: false,
+      },
+      changeThisYear: changeThisYear(one, today),
+      months: one.months.filter((m) => m.month >= yearAgo),
+    })),
+  }
+})
 
 export async function categoriesOf(userId: string) {
   return listCategories(getDb(), userId)

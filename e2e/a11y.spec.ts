@@ -43,7 +43,7 @@ const screens = [
 function sheetTests() {
   test('the monthly values sheet has no axe violations', async ({ page }) => {
     await page.goto('/ucty')
-    await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
+    await page.getByRole('button', { name: /^Zadat/ }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForFunction(settled)
     await expectNoViolations(page)
