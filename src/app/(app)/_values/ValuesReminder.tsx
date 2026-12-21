@@ -9,10 +9,13 @@ import styles from './reminder.module.scss'
 export function ValuesReminder({
   data,
   beside = false,
+  text = cs.values.due(formatMonthName(data.months[0]), data.dueCount),
 }: {
   data: MonthValuesData
   /** Přehled: on a wide screen, a card beside net worth instead of a banner. */
   beside?: boolean
+  /** Other words, on the page of a single account. */
+  text?: string
 }) {
   return (
     <section
@@ -23,7 +26,7 @@ export function ValuesReminder({
       <span className={styles.icon}>
         <ClockIcon />
       </span>
-      <p>{cs.values.due(formatMonthName(data.months[0]), data.dueCount)}</p>
+      <p>{text}</p>
       {beside && <p className={styles.more}>{cs.values.cardBody}</p>}
       <MonthValuesButton
         data={data}

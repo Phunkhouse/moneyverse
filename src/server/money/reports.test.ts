@@ -450,7 +450,7 @@ describe('change this year (R-28)', () => {
       to: '2026-11',
       today,
     })
-    return series.map((one) => changeThisYear(one, today))
+    return series.map((one) => changeThisYear(one, today)?.tenths ?? null)
   }
   const income = async (accountId: string, date: string, amount: number) => {
     const pay = await createCategory(db, me, {
@@ -516,6 +516,17 @@ describe('change this year (R-28)', () => {
       valueMinor: 94_000,
     })
     expect(await changes()).toEqual([-60])
+  })
+
+  it('gives the amount in the account’s currency', async () => {
+    const euro = await account('checking', 100_000, 'EUR', '2025-06-01')
+    await income(euro.id, '2026-05-01', 29_900)
+    const [one] = await monthEndBalances(db, me, {
+      from: '2025-12',
+      to: '2026-11',
+      today,
+    })
+    expect(changeThisYear(one, today)).toEqual({ minor: 29_900, tenths: 299 })
   })
 
   it('stays silent where a percentage would mislead', async () => {

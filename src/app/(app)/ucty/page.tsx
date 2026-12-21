@@ -297,7 +297,7 @@ function AccountRow({
           />
         }
         trailSub={
-          converted || changeThisYear ? (
+          converted || changeThisYear?.tenths ? (
             <>
               {converted && (
                 <span className={styles.line}>
@@ -309,12 +309,14 @@ function AccountRow({
                   />
                 </span>
               )}
-              {!!changeThisYear && (
+              {!!changeThisYear?.tenths && (
                 <span
-                  className={`${styles.line} ${changeThisYear > 0 ? styles.up : styles.down}`}
+                  className={`${styles.line} ${changeThisYear.tenths > 0 ? styles.up : styles.down}`}
                 >
                   {cs.accounts.thisYear(
-                    formatPercent(changeThisYear / 1000, { signed: true }),
+                    formatPercent(changeThisYear.tenths / 1000, {
+                      signed: true,
+                    }),
                   )}
                 </span>
               )}
