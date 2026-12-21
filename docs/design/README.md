@@ -9,7 +9,7 @@ Open the files in a browser. They load DM Sans from Google Fonts, so they look r
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
-**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20); the logo and icons (MON-21), the navigation (MON-22) and the screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
+**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21); the navigation (MON-22) and the screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
 
 ## Boards
 
@@ -96,7 +96,7 @@ Large figures have tight letter spacing (-0.045em).
 
 ### Brand
 
-Lowercase "mv" in DM Sans 500 over a terra spot (half-transparent on light, 75 % on dark), with the wordmark "moneyverse" in weight 500. MON-21 adds the logo files here and puts them in the app.
+Lowercase "mv" in DM Sans 500 over a terra spot (half-transparent on light, 75 % on dark), with the wordmark "moneyverse" in weight 500. Beside a 20 px wordmark the mark's box is 48 px. The letters are outlines in `src/ui/brand/mark.ts`, the one source for the app, the icons and the files in [`brand/logo/`](brand/logo/): the [mark](brand/logo/mark.svg), [on dark](brand/logo/mark-dark.svg) and the [app icon](brand/logo/app-icon.svg). `pnpm icons:render` writes them all.
 
 ## Open design questions
 

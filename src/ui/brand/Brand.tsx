@@ -1,53 +1,35 @@
-import { useId } from 'react'
 import styles from './Brand.module.scss'
+import { LETTERS, SPOT } from './mark.ts'
 
-/** The former logo, "Glass trio"; MON-21 replaces it with the new "mv" (docs/design/README.md). */
-export function Mark({ size = 22 }: { size?: number }) {
-  // Unique clip ids: the mark can appear more than once on a page.
-  const id = useId()
-  const a = `${id}a`
-  const b = `${id}b`
+/** The logo: "mv" in the text's colour over a terra spot (docs/design/README.md). */
+export function Mark({ size = 48 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="12 14 76 73"
+      viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <clipPath id={a}>
-          <circle cx="37" cy="39" r="24" />
-        </clipPath>
-        <clipPath id={b}>
-          <circle cx="63" cy="39" r="24" />
-        </clipPath>
-      </defs>
-      <circle cx="37" cy="39" r="24" fill="#5b5bf7" />
-      <circle cx="63" cy="39" r="24" fill="#ec4899" />
-      <circle cx="50" cy="62" r="24" fill="#22d3ee" />
-      <circle cx="63" cy="39" r="24" fill="#f389fc" clipPath={`url(#${a})`} />
-      <circle cx="50" cy="62" r="24" fill="#71e3fe" clipPath={`url(#${a})`} />
-      <circle cx="50" cy="62" r="24" fill="#eedff8" clipPath={`url(#${b})`} />
-      <g clipPath={`url(#${a})`}>
-        <circle cx="50" cy="62" r="24" fill="#fbf5ff" clipPath={`url(#${b})`} />
-      </g>
+      <circle {...SPOT} className={styles.spot} />
+      <path d={LETTERS} fill="currentColor" />
     </svg>
   )
 }
 
-/** Mark on its tile plus the lowercase wordmark. */
+/** The mark and the lowercase wordmark, by default in the desktop boards' sizes. */
 export function Brand({
-  size = 34,
-  fontSize = 'var(--fs-xl)',
+  size = 48,
+  fontSize = '20px',
 }: {
   size?: number
   fontSize?: string
 }) {
   return (
     <span className={styles.brand} style={{ fontSize }}>
-      <span className={styles.tile} style={{ width: size, height: size }}>
-        <Mark size={Math.round(size * 0.65)} />
+      {/* The box has empty sides: pulled left, so the spot starts where the text below does. */}
+      <span className={styles.mark} style={{ marginLeft: -size * 0.16 }}>
+        <Mark size={size} />
       </span>
       moneyverse
     </span>

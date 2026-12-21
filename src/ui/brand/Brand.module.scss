@@ -1,20 +1,20 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   font-family: var(--font-body);
   font-weight: var(--w-name);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   text-transform: lowercase;
   color: var(--ink);
   text-decoration: none;
 }
 
-.tile {
-  display: grid;
-  place-items: center;
+.mark {
+  display: flex;
   flex: none;
-  border-radius: 28%;
-  border: 1px solid var(--line);
-  background: var(--surface);
+}
+
+.spot {
+  opacity: var(--spot-opacity);
 }

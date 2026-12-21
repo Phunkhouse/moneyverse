@@ -35,17 +35,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
 - **Two bugs found with the seed** (PR #40): no false "missing ČNB rate" note for an account opening in a later month (MON-55), and no sign on transfers in the lists of all accounts (MON-56).
 - **Design in the repository** (MON-19, PR #41): the redesign's 18 mockups and prototype are in `docs/design`, and its README describes the new look. The former design is in Git at `46dcde7`.
-- In review (branch `feat/redesign-tokens-kit`, MON-20): the redesign's colours, DM Sans, kit and charts, light and dark. The logo, the installed app's launch colours and the navigation's layout still have the former look (MON-21, MON-22).
+- **Redesign's colours, type, kit and charts** (MON-20, PR #42, owner checked on a phone): light and dark, DM Sans, no gradients, glass or shadows.
+- In review (branch `feat/new-logo`, MON-21): the "mv" logo in the app, icons and favicon, and cream launch colours. The navigation's layout still has the former look (MON-22).
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-20, on a phone too.
+1. Review the PR for MON-21. After the deploy, install the app again on the phone and check its icon and launch screen.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-21 brings the new logo, icons and launch colours, and MON-22 the navigation.
+**Then:** MON-22 brings the new navigation.
 
 ## Blockers and open questions
 
@@ -58,7 +59,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 213 tests and the build; `pnpm e2e` passed (71 tests). Every screen looked at with the seed data at 390 and 1280 px, light and dark, with axe clean.
-- **Revision:** branch `feat/redesign-tokens-kit`, from `main` at `cc2a87d`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 213 tests and the build; `pnpm e2e` passed (71 tests). The logo and every icon looked at in Chromium, light and dark.
+- **Revision:** branch `feat/new-logo`, from `main` at `596a978`, with this commit's code.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, and Firefox.
+- **Not run:** an installed app on a real phone, and Firefox.
