@@ -15,8 +15,11 @@ Requires Node 26 (see `.nvmrc`) and pnpm (the version in `packageManager`).
 ```sh
 nvm use
 pnpm install --frozen-lockfile
+cp .env.example .env.local   # then set BETTER_AUTH_SECRET, see the file
 pnpm dev
 ```
+
+`pnpm dev` builds a local database with invented data. Sign in as one of its people at <http://localhost:3000/prihlaseni/ukazka>; [seeds/README.md](seeds/README.md) says what each one shows.
 
 `pnpm verify` runs the format check, lint, typecheck and production build, as CI does.
 

@@ -42,6 +42,21 @@ export function migrationTarget(
   return { url, authToken }
 }
 
+/**
+ * The file `pnpm db:reset` may replace: a `.db` file directly in .data/, nothing else. Returns its
+ * path without the `file:` prefix.
+ */
+export function resetTarget(env: Record<string, string | undefined>): string {
+  const { url } = migrationTarget('local', env)
+  const file = url.slice('file:'.length).replace(/^\.\//, '')
+  if (!/^\.data\/[\w-]+\.db$/.test(file)) {
+    throw new Error(
+      'The seed only replaces a database in .data/, such as file:.data/dev.db. Nothing was changed.',
+    )
+  }
+  return file
+}
+
 export const PRODUCTION_DATABASE = 'moneyverse'
 
 /** Runs the Turso CLI and returns its trimmed standard output; throws if it fails. */

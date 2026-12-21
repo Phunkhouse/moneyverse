@@ -1,0 +1,62 @@
+# Seed data
+
+What the development seed shows. Everything is invented; keep it that way (public repository). Rules: [AGENTS.md](../AGENTS.md), "Seed data".
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Rebuilds the local database when the migrations or the seed changed (or it is missing), then starts the app. Otherwise it keeps your local changes. |
+| `pnpm db:reset` | Rebuilds it now, with dates relative to today. Restart `pnpm dev` afterwards. |
+| `pnpm db:reset --no-rates` | The same without exchange rates, to see the "missing rate" notes. |
+
+The database being replaced is kept: as `.data/dev.previous.db` (the last one only), or as `.data/dev.before-seed-<time>.db` if it did not come from the seed. The commands refuse anything but a file in `.data/`.
+
+There is no reference layer (the app needs no rows to run), no staging and no volume layer. The end-to-end tests build their own data in `e2e/global-setup.ts`.
+
+## Personas
+
+With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, also linked from the sign-in page. Open it again to switch person. The page answers 404 in production builds.
+
+| Persona | Id | Shows |
+| --- | --- | --- |
+| Klára Ukázková | `usr-full` | A household with 25 months of history, all account types and currencies. |
+| Nový Uživatel | `usr-new` | Empty states and first steps; an empty ledger to import an export into. |
+| Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history. |
+| Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder. |
+| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates. |
+
+## Inventory
+
+The test checks that every enum value appears; this table lists shapes no enum expresses. `present` records are checked by the test too. Records named with a month or day (`tx-rent:2026-12`) are generated for every month.
+
+| Scenario | Record | How to see it | Status |
+| --- | --- | --- | --- |
+| Credit card in debt, paid off by a transfer every month | `acc-card` | Klára → Účty → Kreditní karta | present |
+| Account in euros, with purchases in euros | `acc-eur`, `tx-eur-recent` | Klára → Účty → Cestovní účet | present |
+| Entry today at the last known rate (no list yet) | `tx-eur-today` | Klára → Transakce | present |
+| Investment in dollars, topped up by transfers from crowns | `acc-brokerage` | Klára → Účty → Akciové portfolio | present |
+| Values due: last month entered for two accounts, missing for two | `acc-fund`, `acc-pension` | Klára → Přehled, the reminder | present |
+| A month without any values, carried forward | `acc-crypto` | Klára → Účty → Bitcoin, seven months ago | present |
+| Account opened this month | `acc-new` | Klára → Účty → Rezerva na auto | present |
+| Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Účty → Archivované | present |
+| Archived investment account | `acc-old-fund` | Klára → Účty → Archivované; not in Hodnoty investic | present |
+| Archived categories with entries | `cat-daycare`, `cat-scholarship`, `tx-scholarship` | Klára → Kategorie → Archivované | present |
+| Category never used | `cat-unused` | Klára → + → Další… | present |
+| Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |
+| The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
+| Only a few days of data | `first-acc-checking` | Petr → Grafy | present |
+| Overdrawn current account | `debt-acc-checking` | Dana → Účty | present |
+| Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Účty → Kryptopeněženka | present |
+| Account name of 80 characters | `edge-acc-long-name` | Okrajové → Účty | present |
+| Billions, and one haléř | `edge-acc-large`, `edge-tx-large`, `edge-tx-smallest` | Okrajové → Přehled, Transakce | present |
+| Account opening next month | `edge-acc-future` | Okrajové → Účty | present |
+| Entry dated in the future | `edge-tx-future` | Okrajové → Transakce | present |
+| Transfer between two foreign currencies | `edge-tx-usd-to-eur` | Okrajové → Transakce | present |
+| Investment never given a value | `edge-acc-never-valued` | Okrajové → Účty | present |
+| The same name for an expense and an income category | `edge-cat-same-name`, `edge-cat-same-name-income` | Okrajové → Kategorie | present |
+| Text without spaces and a long note | `edge-tx-long-text` | Okrajové → Transakce | present |
+| No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled | by command |
+| Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
+| Category icons (R-26), account icon and colour (R-27), value reminder frequency (R-9) | none | | comes with MON-23, MON-27, MON-15 |
+| Budgets (R-14) and recurring payments (R-15, R-16) | none | | comes with MON-33, MON-34 |

@@ -3,6 +3,7 @@ import {
   LOCAL_DEFAULT_URL,
   migrationTarget,
   productionTarget,
+  resetTarget,
 } from './target.ts'
 
 // Invented URLs and tokens only.
@@ -92,5 +93,29 @@ describe('productionTarget', () => {
     expect(() => productionTarget({}, () => 'file:.data/dev.db')).toThrow(
       'unexpected',
     )
+  })
+})
+
+describe('resetTarget', () => {
+  it('replaces only a database file in .data/', () => {
+    expect(resetTarget({})).toBe('.data/dev.db')
+    expect(resetTarget({ DATABASE_URL: 'file:./.data/try.db' })).toBe(
+      '.data/try.db',
+    )
+    for (const url of [
+      'file:/Users/someone/backup.db',
+      'file:.data/../backup.db',
+      'file:other.db',
+    ]) {
+      expect(() => resetTarget({ DATABASE_URL: url }), url).toThrow(
+        'Nothing was changed',
+      )
+    }
+  })
+
+  it('refuses a remote database, whatever its name', () => {
+    expect(() =>
+      resetTarget({ DATABASE_URL: turso, DATABASE_AUTH_TOKEN: 'x' }),
+    ).toThrow('remote database')
   })
 })

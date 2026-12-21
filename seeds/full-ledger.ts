@@ -1,0 +1,579 @@
+// usr-full: two years of an invented household, every account type and currency.
+import {
+  addDays,
+  addMonths,
+  lastDayOf,
+  monthOf,
+  monthsBetween,
+} from '../src/server/money/calendar.ts'
+import type { Day, Month } from '../src/server/money/types.ts'
+import {
+  expense,
+  income,
+  numbers,
+  transfer,
+  type SeedLedger,
+  type SeedTransaction,
+  type SeedValue,
+} from './helpers.ts'
+import { inventedRateMilli } from './rates.ts'
+
+const HISTORY_MONTHS = 25
+
+/** The first day of the full persona's history; the rates start there too. */
+export const historyStart = (today: Day): Day =>
+  `${addMonths(monthOf(today), -HISTORY_MONTHS)}-01`
+
+const CZK = 100
+
+export function fullLedger(today: Day): SeedLedger {
+  const start = historyStart(today)
+  const current = monthOf(today)
+  const months = monthsBetween(monthOf(start), current)
+  const next = numbers(20261221)
+  const between = (low: number, high: number) =>
+    Math.round((low + next() * (high - low)) * CZK)
+  const pick = <T>(options: readonly T[]): T =>
+    options[Math.floor(next() * options.length)]
+
+  const transactions: SeedTransaction[] = []
+  const add = (tx: SeedTransaction) => {
+    if (tx.input.date >= start && tx.input.date <= today) transactions.push(tx)
+  }
+
+  months.forEach((month, index) => {
+    const on = (day: number) => `${month}-${String(day).padStart(2, '0')}`
+    const last = Number(lastDayOf(month).slice(8))
+    const calendarMonth = Number(month.slice(5))
+    const winter = calendarMonth <= 3 || calendarMonth >= 11
+
+    // The card's month, paid off on the 20th of the next one.
+    let card = 0
+    const byCard = (tx: SeedTransaction) => {
+      card += tx.input.amountMinor
+      add(tx)
+    }
+
+    add(
+      expense(
+        `tx-rent:${month}`,
+        on(1),
+        'acc-checking',
+        'cat-housing',
+        19_500 * CZK,
+        {
+          what: 'Nájem',
+        },
+      ),
+    )
+    add(
+      expense(
+        `tx-energy:${month}`,
+        on(3),
+        'acc-checking',
+        'cat-energy',
+        winter ? 3_400 * CZK : 1_900 * CZK,
+        { what: 'Elektřina a plyn' },
+      ),
+    )
+    byCard(
+      expense(
+        `tx-streaming:${month}`,
+        on(5),
+        'acc-card',
+        'cat-subscriptions',
+        239 * CZK,
+        {
+          what: 'Filmy online',
+        },
+      ),
+    )
+    byCard(
+      expense(
+        `tx-music:${month}`,
+        on(6),
+        'acc-card',
+        'cat-subscriptions',
+        169 * CZK,
+        {
+          what: 'Hudba',
+        },
+      ),
+    )
+    add(
+      income(
+        `tx-salary:${month}`,
+        on(10),
+        'acc-checking',
+        'cat-salary',
+        // A raise after a year.
+        (index < 12 ? 52_000 : 55_500) * CZK,
+        { what: 'Výplata' },
+      ),
+    )
+    add(
+      transfer(
+        `tx-to-savings:${month}`,
+        on(11),
+        'acc-checking',
+        'acc-savings',
+        12_000 * CZK,
+      ),
+    )
+    add(
+      transfer(
+        `tx-to-pension:${month}`,
+        on(12),
+        'acc-checking',
+        'acc-pension',
+        1_700 * CZK,
+      ),
+    )
+    add(
+      transfer(
+        `tx-to-brokerage:${month}`,
+        on(12),
+        'acc-checking',
+        'acc-brokerage',
+        4_000 * CZK,
+        {
+          toAmountMinor: Math.round(
+            (4_000 * CZK * 1000) / inventedRateMilli('USD', on(12)),
+          ),
+          what: 'Pravidelná investice',
+        },
+      ),
+    )
+    add(
+      transfer(
+        `tx-to-cash:${month}`,
+        on(13),
+        'acc-checking',
+        'acc-cash',
+        700 * CZK,
+        { what: 'Výběr z bankomatu' },
+      ),
+    )
+    byCard(
+      expense(
+        `tx-transport:${month}`,
+        on(4),
+        'acc-card',
+        'cat-transport',
+        550 * CZK,
+        {
+          what: 'Měsíční jízdenka',
+        },
+      ),
+    )
+    for (let day = 2; day <= last; day += 3 + Math.floor(next() * 2)) {
+      byCard(
+        expense(
+          `tx-groceries:${on(day)}`,
+          on(day),
+          'acc-card',
+          'cat-groceries',
+          between(180, 1_450),
+          next() < 0.6
+            ? {
+                what: pick([
+                  'Velký nákup',
+                  'Pečivo a mléko',
+                  'Ovoce a zelenina',
+                  'Trh',
+                ]),
+              }
+            : {},
+        ),
+      )
+    }
+    for (let day = 4; day <= last; day += 6 + Math.floor(next() * 3)) {
+      const paidFrom = pick(['acc-card', 'acc-cash', 'acc-checking'])
+      const save = paidFrom === 'acc-card' ? byCard : add
+      save(
+        expense(
+          `tx-restaurant:${on(day)}`,
+          on(day),
+          paidFrom,
+          'cat-restaurants',
+          between(90, 420),
+          { what: pick(['Oběd', 'Káva', 'Večeře s přáteli', 'Zmrzlina']) },
+        ),
+      )
+    }
+    if (index % 2 === 0) {
+      byCard(
+        expense(
+          `tx-clothes:${month}`,
+          on(17),
+          'acc-card',
+          'cat-clothes',
+          between(600, 2_900),
+        ),
+      )
+    }
+    if (index % 3 === 1) {
+      add(
+        expense(
+          `tx-health:${month}`,
+          on(16),
+          'acc-checking',
+          'cat-health',
+          between(150, 1_200),
+          {
+            what: pick(['Lékárna', 'Zubař', 'Brýle']),
+          },
+        ),
+      )
+      add(
+        income(
+          `tx-side-job:${month}`,
+          on(22),
+          'acc-checking',
+          'cat-side-job',
+          between(3_000, 9_000),
+          {
+            what: 'Přednáška',
+          },
+        ),
+      )
+    }
+    if (index % 3 === 2) {
+      add(
+        income(
+          `tx-interest:${month}`,
+          on(last),
+          'acc-savings',
+          'cat-interest',
+          between(700, 1_400),
+        ),
+      )
+    }
+    byCard(
+      expense(
+        `tx-fun:${month}`,
+        on(19),
+        'acc-card',
+        'cat-fun',
+        between(250, 1_300),
+        {
+          what: pick(['Kino', 'Koncert', 'Kniha', 'Desková hra']),
+        },
+      ),
+    )
+    if (calendarMonth === 12) {
+      add(
+        expense(
+          `tx-gifts:${month}`,
+          on(14),
+          'acc-checking',
+          'cat-gifts',
+          between(5_500, 7_500),
+          {
+            what: 'Vánoční dárky',
+          },
+        ),
+      )
+    }
+    if (calendarMonth === 7) {
+      // A holiday paid in euros from the euro account.
+      add(
+        transfer(
+          `tx-holiday-exchange:${month}`,
+          on(2),
+          'acc-checking',
+          'acc-eur',
+          20_000 * CZK,
+          {
+            toAmountMinor: Math.round(
+              (20_000 * CZK * 1000) / inventedRateMilli('EUR', on(2)),
+            ),
+            what: 'Eura na dovolenou',
+          },
+        ),
+      )
+      for (const [day, eur, what] of [
+        [8, 420, 'Ubytování'],
+        [9, 38.5, 'Večeře u moře'],
+        [11, 64, 'Půjčení kol'],
+        [13, 52.9, 'Vstupné'],
+      ] as const) {
+        add(
+          expense(
+            `tx-holiday:${on(day)}`,
+            on(day),
+            'acc-eur',
+            'cat-travel',
+            Math.round(eur * 100),
+            {
+              what,
+            },
+          ),
+        )
+      }
+    }
+    // The card is paid off the month after, so it always carries about one month of debt.
+    const payDay = `${addMonths(month, 1)}-20`
+    add(
+      transfer(
+        `tx-card-payment:${addMonths(month, 1)}`,
+        payDay,
+        'acc-checking',
+        'acc-card',
+        card,
+        {
+          what: 'Splátka karty',
+        },
+      ),
+    )
+  })
+
+  // The closed account: used for the first half year, emptied, then archived.
+  for (const month of months.slice(0, 6)) {
+    add(
+      expense(
+        `tx-daycare:${month}`,
+        `${month}-08`,
+        'acc-old',
+        'cat-daycare',
+        1_200 * CZK,
+        { what: 'Školka' },
+      ),
+    )
+  }
+  add(
+    transfer(
+      'tx-close-old-account',
+      `${months[6]}-05`,
+      'acc-old',
+      'acc-checking',
+      800 * CZK,
+      { what: 'Zrušení účtu' },
+    ),
+  )
+  add(
+    income(
+      'tx-scholarship',
+      `${months[1]}-15`,
+      'acc-checking',
+      'cat-scholarship',
+      6_000 * CZK,
+    ),
+  )
+
+  // Hand-written examples near today.
+  const yesterday = addDays(today, -1)
+  add(
+    expense(
+      'tx-eur-recent',
+      addDays(today, -4),
+      'acc-eur',
+      'cat-travel',
+      2_490,
+      { what: 'Jízdenka do Vídně' },
+    ),
+  )
+  add(
+    expense(
+      'tx-with-note',
+      yesterday,
+      'acc-checking',
+      'cat-household',
+      1_249_50,
+      {
+        what: 'Lampa',
+        note: 'Záruka dva roky, účtenka je v šuplíku.',
+      },
+    ),
+  )
+  add(
+    expense(
+      'tx-without-text',
+      yesterday,
+      'acc-cash',
+      'cat-restaurants',
+      65 * CZK,
+    ),
+  )
+  add(
+    expense('tx-eur-today', today, 'acc-eur', 'cat-fun', 1_190, {
+      what: 'E-kniha',
+    }),
+  )
+  // Saved last, so quick add pre-fills the card.
+  add(
+    expense('tx-today', today, 'acc-card', 'cat-restaurants', 89 * CZK, {
+      what: 'Káva s Janou',
+    }),
+  )
+
+  return {
+    accounts: [
+      account(
+        'acc-checking',
+        'Běžný účet',
+        'checking',
+        'CZK',
+        38_000 * CZK,
+        start,
+      ),
+      account('acc-cash', 'Hotovost', 'checking', 'CZK', 2_000 * CZK, start),
+      account(
+        'acc-card',
+        'Kreditní karta',
+        'credit_card',
+        'CZK',
+        -6_200 * CZK,
+        start,
+      ),
+      account(
+        'acc-savings',
+        'Spořicí účet',
+        'savings',
+        'CZK',
+        120_000 * CZK,
+        start,
+      ),
+      account('acc-eur', 'Cestovní účet', 'checking', 'EUR', 450_00, start),
+      account(
+        'acc-brokerage',
+        'Akciové portfolio',
+        'brokerage',
+        'USD',
+        6_800_00,
+        start,
+      ),
+      account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
+      account(
+        'acc-fund',
+        'Podílový fond',
+        'managed_fund',
+        'CZK',
+        85_000 * CZK,
+        start,
+      ),
+      account(
+        'acc-pension',
+        'Penzijní spoření',
+        'retirement',
+        'CZK',
+        140_000 * CZK,
+        start,
+      ),
+      // Opened this month: no earlier months in any chart.
+      account(
+        'acc-new',
+        'Rezerva na auto',
+        'savings',
+        'CZK',
+        10_000 * CZK,
+        `${current}-01`,
+      ),
+      {
+        ...account(
+          'acc-old',
+          'Starý účet',
+          'checking',
+          'CZK',
+          8_000 * CZK,
+          start,
+        ),
+        archived: true,
+      },
+      {
+        ...account(
+          'acc-old-fund',
+          'Starý fond',
+          'managed_fund',
+          'CZK',
+          12_000 * CZK,
+          start,
+        ),
+        archived: true,
+      },
+    ],
+    categories: [
+      cat('cat-groceries', 'Potraviny'),
+      cat('cat-restaurants', 'Restaurace a kavárny'),
+      cat('cat-transport', 'Doprava'),
+      cat('cat-housing', 'Bydlení'),
+      cat('cat-energy', 'Energie'),
+      cat('cat-household', 'Domácnost'),
+      cat('cat-subscriptions', 'Předplatné'),
+      cat('cat-health', 'Zdraví'),
+      cat('cat-clothes', 'Oblečení'),
+      cat('cat-fun', 'Zábava'),
+      cat('cat-gifts', 'Dárky'),
+      cat('cat-travel', 'Cestování'),
+      // Never used: last in quick add's list.
+      cat('cat-unused', 'Vzdělávání'),
+      { ...cat('cat-daycare', 'Školka'), archived: true },
+      { key: 'cat-salary', kind: 'income', name: 'Mzda' },
+      { key: 'cat-side-job', kind: 'income', name: 'Vedlejší příjem' },
+      { key: 'cat-interest', kind: 'income', name: 'Úroky' },
+      {
+        key: 'cat-scholarship',
+        kind: 'income',
+        name: 'Stipendium',
+        archived: true,
+      },
+    ],
+    transactions,
+    values: investmentValues(months, current),
+  }
+}
+
+/**
+ * Values for every month but one skipped (carried forward). Last month lacks the fund and the
+ * pension, so the reminder shows two; this month has only the portfolio.
+ */
+function investmentValues(months: Month[], current: Month): SeedValue[] {
+  const skipped = addMonths(current, -7)
+  const previous = addMonths(current, -1)
+  const grow = (start: number, perMonth: number, swing: number, i: number) =>
+    Math.round(start + perMonth * i + swing * Math.sin(i / 1.7))
+  const values: SeedValue[] = []
+  months.forEach((month, i) => {
+    if (month === skipped) return
+    values.push({
+      account: 'acc-brokerage',
+      month,
+      valueMinor: grow(6_800_00, 230_00, 420_00, i),
+    })
+    if (month === current) return
+    values.push({
+      account: 'acc-crypto',
+      month,
+      valueMinor: grow(1_900_00, 45_00, 610_00, i),
+    })
+    if (month === previous) return
+    values.push({
+      account: 'acc-fund',
+      month,
+      valueMinor: grow(85_000_00, 650_00, 2_100_00, i),
+    })
+    values.push({
+      account: 'acc-pension',
+      month,
+      valueMinor: grow(140_000_00, 2_050_00, 900_00, i),
+    })
+  })
+  return values
+}
+
+function account(
+  key: string,
+  name: string,
+  type: SeedLedger['accounts'][number]['type'],
+  currency: SeedLedger['accounts'][number]['currency'],
+  openingBalanceMinor: number,
+  openedOn: Day,
+) {
+  return { key, name, type, currency, openingBalanceMinor, openedOn }
+}
+
+const cat = (key: string, name: string) => ({
+  key,
+  kind: 'expense' as const,
+  name,
+})
