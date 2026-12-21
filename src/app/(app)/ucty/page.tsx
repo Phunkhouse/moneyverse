@@ -23,6 +23,7 @@ import valueStyles from '../_values/values.module.scss'
 import styles from './accounts.module.scss'
 import { AccountsSkeleton } from './AccountSkeletons.tsx'
 import { AddAccount } from './AddAccount.tsx'
+import { accountTotals } from './totals.ts'
 import { DISPLAY_GROUPS } from './view.ts'
 
 export const metadata: Metadata = { title: cs.accounts.title }
@@ -61,17 +62,7 @@ async function Accounts() {
   }
   const active = items.filter((i) => !i.account.archived)
   const archived = items.filter((i) => i.account.archived)
-  // Net worth counts every account, archived ones too, as the reports do (ADR 0005).
-  let assets = 0
-  let debts = 0
-  let estimated = false
-  let missing = false
-  for (const { balance } of items) {
-    estimated ||= balance.estimated
-    if (balance.czk === null) missing ||= balance.minor !== 0
-    else if (balance.czk >= 0) assets += balance.czk
-    else debts += balance.czk
-  }
+  const { assets, debts, estimated, missingRate } = accountTotals(items, today)
   return (
     <>
       <div className={styles.toolbar}>
@@ -109,7 +100,7 @@ async function Accounts() {
           </div>
         </div>
       </Card>
-      {missing && <Banner tone="attention">{cs.money.missingRate}</Banner>}
+      {missingRate && <Banner tone="attention">{cs.money.missingRate}</Banner>}
       <div className={styles.groups}>
         {DISPLAY_GROUPS.map((group) => {
           const list = active.filter((i) =>
