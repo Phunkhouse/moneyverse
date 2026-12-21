@@ -40,7 +40,10 @@ test('a transfer into another currency saves the amount that arrived', async ({
   page,
 }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Přidat transakci' }).click()
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Přidat transakci' })
+    .click()
   const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
   await sheet.getByRole('radio', { name: 'Převod' }).check()
   for (const digit of ['1', '0', '0'])

@@ -51,7 +51,9 @@ function sheetTests() {
 
   test('the quick add sheet has no axe violations', async ({ page }) => {
     await page.goto('/')
-    const add = page.getByRole('button', { name: 'Přidat transakci' })
+    const add = page
+      .getByRole('navigation')
+      .getByRole('button', { name: 'Přidat transakci' })
     await expect(add).not.toHaveAttribute('aria-disabled', 'true')
     await add.click()
     await expect(page.getByRole('dialog')).toBeVisible()

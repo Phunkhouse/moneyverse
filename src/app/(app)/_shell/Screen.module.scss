@@ -1,5 +1,11 @@
 @use '../../../ui/styles/breakpoints' as bp;
 
+.top,
+.body {
+  // The content's width is limited, and centred under the header.
+  --side: max(var(--gutter), (100% - var(--content)) / 2);
+}
+
 .top {
   display: flex;
   align-items: center;
@@ -10,17 +16,41 @@
     max(var(--sp-4), env(safe-area-inset-left, 0px));
 
   @include bp.wide {
-    padding: 28px var(--sp-6) var(--sp-4);
+    padding: 32px var(--side) var(--sp-4);
   }
 }
 
-.titles {
+.titles,
+.homeTitles {
   min-width: 0;
 
   h1 {
     font-size: var(--fs-title);
     font-weight: var(--w-text);
     letter-spacing: -0.02em;
+  }
+}
+
+// Read, not shown: the logo stands in its place.
+.homeTitles {
+  @include bp.narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+// The mark's box has empty sides: pulled left, so the spot starts where the content does.
+.mark {
+  display: flex;
+  flex: none;
+  margin: -6px 0 -6px -9px;
+
+  @include bp.wide {
+    display: none;
   }
 }
 
@@ -52,6 +82,6 @@
     var(--sp-6) max(var(--sp-4), env(safe-area-inset-left, 0px));
 
   @include bp.wide {
-    padding: var(--sp-2) var(--sp-6) var(--sp-6);
+    padding: var(--sp-2) var(--side) 48px;
   }
 }
