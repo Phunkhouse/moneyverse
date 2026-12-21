@@ -26,7 +26,7 @@ pnpm dev
 ## Documentation
 
 - [Project specification](docs/SPEC.md): scope, acceptance criteria, technical approach, limitations and open questions.
-- [Design source of truth](docs/design/README.md): the clickable prototype, its design system and the logo.
+- [Design source of truth](docs/design/README.md): the mockups, the clickable prototype and the design system.
 - [Decision records](docs/decisions/README.md): reasons for significant technical or product choices.
 - [Assumptions](docs/assumptions.md) and [runbook](docs/runbook.md). The backlog is the Moneyverse project (`MON`) in the owner's Vikunja queue, which is private ([AGENTS.md](AGENTS.md), "Task queue (Vikunja)").
 - [Discovery](docs/discovery/money-tracker/handover.md): what was approved before coding started, and why.

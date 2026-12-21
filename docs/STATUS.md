@@ -33,17 +33,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Přehled's loading words are MON-24's, Grafy's are noted on MON-31.
 - **Redesign decided** (MON-18, PR #38): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
 - **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
-- In review (branch `fix/future-account-and-transfer-sign`), both found with the seed: an account opening in a later month no longer shows the "missing ČNB rate" note on Účty (MON-55), and a transfer has no sign or green in the lists of all accounts (MON-56).
+- **Two bugs found with the seed** (PR #40): no false "missing ČNB rate" note for an account opening in a later month (MON-55), and no sign on transfers in the lists of all accounts (MON-56).
+- In review (branch `docs/new-design-source`, MON-19): the redesign's 18 mockups and new prototype are in `docs/design`, and its README describes the new look. The former design and logo files are in Git at `46dcde7`. The app itself has not changed.
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-55 and MON-56.
+1. Review the PR for MON-19.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-19 makes the new design the source of truth in `docs/design`, then MON-20 restyles the tokens and the kit.
+**Then:** MON-20 restyles the tokens and the kit, then MON-21 brings the new logo and MON-22 the navigation.
 
 ## Blockers and open questions
 
@@ -56,7 +57,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 209 tests and the build (as part of e2e). `pnpm e2e` passed: 68 tests, 56 on `phone` and 12 on `iphone`. In `pnpm dev`, "Okrajové Případy" showed both fixes.
-- **Revision:** branch `fix/future-account-and-transfer-sign`, from `main` at `62a7966`, with this commit's code; only this file changed after the runs.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 209 tests and the build. All 18 boards and the prototype (light and dark) opened from `docs/design` in Chromium without errors.
+- **Revision:** branch `docs/new-design-source`, from `main` at `46dcde7`, with this commit's code (comments only); only documentation changed after the runs. `pnpm e2e` (68 tests) last passed on PR #40's code; CI runs it again.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.

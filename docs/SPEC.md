@@ -139,4 +139,4 @@ The starter pack revision, profile and recipes are recorded in the Governance se
 
 ## Design
 
-The [design source of truth](design/README.md) is the clickable prototype and its design system page. The app follows its layout, tokens and components, rebuilt as SCSS Modules.
+The [design source of truth](design/README.md) is the redesign's mockups and clickable prototype, with the owner's decisions. The app follows their layout, tokens and components, rebuilt as SCSS Modules; until the redesign tasks land, it keeps its former look.

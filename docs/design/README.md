@@ -1,32 +1,102 @@
 # Design source of truth
 
-The owner's clickable prototype is the approved design: [`prototype/moneyverse-prototype.html`](prototype/moneyverse-prototype.html) (also the private claude.ai artifact *Moneyverse Prototype*, `CdXVDGueGw3E69Q9NGXesS`, read 2026-11-26). Open it in a browser; its design system page is at `#design-system`. The prototype's numbers are invented sample data. It loads Google Fonts, so it looks right only when online.
+The approved design is the owner's redesign of 2026-12-16, in two parts:
 
-The app rebuilds the prototype as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)). Where code and prototype differ, the prototype is the intended design; report the difference.
+- **[Mockups](mockups/)**, 18 boards: they decide layout and content.
+- **[Clickable prototype](prototype/moneyverse-prototype.html)**: it decides dark mode, behaviour and whatever the mockups don't show.
+
+Open the files in a browser. They load DM Sans from Google Fonts, so they look right only when online. All numbers are invented sample data, and all copy is English; the app's copy is Czech.
+
+The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
+
+**The app still has its former look** until the redesign tasks land, starting with MON-20 (colours, type and kit), MON-21 (logo and icons) and MON-22 (navigation). The former design is in Git at `46dcde7`, in this folder.
+
+## Boards
+
+| Phone (390 px) | Desktop (1440 px) |
+| --- | --- |
+| [Přehled](mockups/01-overview.html), [first run](mockups/02-overview-first-run.html), [states](mockups/03-states.html) | [Přehled](mockups/d1-overview.html) |
+| [Účty](mockups/04-accounts.html), [account detail](mockups/05-account-detail.html), [account icon](mockups/12-account-icon.html) | [Účty](mockups/d2-accounts.html) |
+| [Transakce](mockups/06-transactions.html), [quick add](mockups/07-add-transaction.html), [investment values](mockups/08-investment-values.html) | [Transakce](mockups/d3-transactions.html) |
+| [Grafy](mockups/11-charts.html) | |
+| Later: [budgets](mockups/09-plan-budgets.html), [calendar](mockups/10-plan-calendar.html), [your month](mockups/13-your-month.html) | Later: [budgets](mockups/d4-budgets.html) |
+
+The [logo](mockups/logo.html) has its own board. Screens without a design (sign-in, invite, categories, export, errors) follow the same system (MON-36).
+
+The boards also show things that are not in the redesign. The decisions below win: no budgets, calendar or custom month yet, and no converted preview while typing.
 
 ## Product and interaction principles
 
-- Mobile first, desktop as well (C-4). Phone: a top bar, the screen, and a bottom bar with five slots (Přehled, Účty, a raised **+** for adding, Plán, Grafy). From 760 px of app width the bottom bar becomes a left sidebar with the logo and a full "Přidat transakci" button, and sheets become centred dialogs.
+- Mobile first, desktop as well (C-4). Phone: a bottom bar with four icons and a round **+** in the middle; the active screen has a dot under its icon. From 760 px: a full-width header with the logo, labelled pills and a round **+** at the right end, content up to 1120 px wide, and sheets as centred dialogs.
 - Entry speed first (W-4, RK-3): the add sheet opens with the amount keypad ready; on desktop, typing digits goes to the amount and Enter saves. Recent categories first; the last account and today are pre-filled. Saving shows a toast with Undo, not a dialog.
 - Exact values on hover or tap in every chart (AC-7), with a crosshair and a tooltip.
-- Light, dark and "Podle systému" themes; the choice is in the top bar and in settings.
-- Keyboard access, visible `:focus-visible` rings, reduced motion respected, Czech labels for every control.
-- Amounts use tabular figures and Czech formats (`1 234,50 Kč`, `26. 11. 2026`). Amounts in another currency show their own currency, with the converted value where totals need it.
+- Light, dark and "Podle systému" themes.
+- Keyboard access, visible `:focus-visible` rings, reduced motion respected, and a Czech label for every control, icon-only ones included. Touch targets are 44 px, also where a board draws a control 38 px tall.
+- Amounts use tabular figures and Czech formats (`1 234,50 Kč`, `26. 11. 2026`). Amounts in another currency show their own currency, with "≈" and the converted value below.
 
 ## Visual system
 
-Defined on the prototype's design system page and in its CSS custom properties; the app copies them into its token files rather than restating them here.
+Warm, flat and quiet: cream background, tinted panels, dark ink for everything that acts. No shadows, transparency or blended colours on surfaces.
 
-- **Brand:** logo 02 "Glass trio" in [`brand/logo/`](brand/logo/) (three overlapping circles: violet `#5b5bf7`, pink `#ec4899`, cyan `#22d3ee`). Wordmark: lowercase Plus Jakarta Sans ExtraBold. The [logo concepts](brand/logo-concepts.html) record the other directions.
-- **Type:** Sora for display, Plus Jakarta Sans for text. Six sizes (11, 13, 15, 19, 24, 34; 40 for the entry amount only) and four weights (400 text, 500 names and controls, 600 headings and amounts, 700 key figures).
-- **Spacing:** 4, 8, 12, 16, 24, 32. Cards have 20 px padding on phones and 24 px on desktop.
-- **Surfaces:** soft mesh background, glass cards, a gradient hero card, gradient primary buttons and selected states.
-- **Colour roles:** ink in three steps, accent, positive, negative and warning with soft backgrounds, four chart series colours. Light and dark values for each.
-- **Components:** button (primary, ghost, danger), segmented control, chip, card, hero card, banner, list rows (transaction, account, budget), progress bar, pill, sheet or dialog, keypad, text field and select, toast, calendar, line and area charts, horizontal bars, tooltip.
+### Colours
 
-## Key screens and flows
+The prototype's last block of styles, marked "2026-12 redesign", holds the final values. The older blocks above it are leftovers that it overrides, and so is the hidden design system page in the file: don't copy from them.
 
-All in the prototype: Přehled (dashboard with net worth hero), Rychlé zadání (quick add sheet), Účty (accounts by group), Hodnoty investic (monthly values), Transakce (by day), Rozpočty and Kalendář under Plán (backlog items R-14, R-15), Grafy (charts), Nastavení.
+| Role | Light | Dark |
+| --- | --- | --- |
+| Background | `#f6f1ea` | `#1c1815` |
+| Panel (hero, segmented control, active pill) | `#efe4d6` | `#2a241f` |
+| Surface (cards, chips, fields) | `#fbf8f3` | `#241f1b` |
+| Line | `#e3d9cc` | `#3a332c` |
+| Ink; also primary buttons, chosen chips and the **+** | `#2a2420` | `#f3ece3` |
+| Secondary ink | `#6f655c` | `#c2b5a6` |
+| Third ink | `#7a6f64` | `#a49686` |
+| Accent (links, section icons), soft | `#93492f`, `#f1e4d6` | `#e3a68a`, `#3a2c24` |
+| Positive | `#3f6e4c` | `#93c29a` |
+| Negative, soft | `#a33a2a`, `#f4ddd6` | `#f0937f`, `#43261f` |
+| Warning, soft | `#80612a`, `#f3ead6` | `#e0c07e`, `#3a3122` |
+
+Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochre `#c09a4f`, plum `#7d6280`, slate `#5b7894`. Chart series 1 to 4 are slate, terra, sage and plum (dark: `#86a3bf`, `#d38a6c`, `#93ad93`, `#a98bac`). The account groups keep one colour everywhere: Každodenní ochre, Spoření sage, Investice slate, Penze plum.
+
+### Contrast
+
+Small text needs 4.5:1, which the axe checks enforce. Measured on the values above:
+
+- **Third ink in light** reaches 4.36:1 on the background and 3.91:1 on a panel. It needs a darker value; the boards use the secondary ink instead.
+- **Secondary ink in light** is 4.47:1 on `#ebe3d8` (the boards' segmented control) and 4.35:1 on `#f4dcd5`. It passes on the background, panels, surfaces and account tints.
+- **The change badge in dark** must use dark's positive colour. When the prototype follows the system's dark theme, it keeps the light one, at about 2.6:1.
+
+### Type
+
+DM Sans only, weights 300 to 600.
+
+| Use | Size and weight |
+| --- | --- |
+| Net worth, entry amount | 52 (56 on desktop and in quick add), 300 |
+| Net worth on Účty | 40 on desktop, 300 |
+| Group totals | 26, 300 |
+| Screen title | 26 (32 on desktop), 400 |
+| Sheet title | 18, 600 |
+| Body, names, amounts | 15, 400 |
+| Banners and buttons | 14; buttons 600 |
+| Section headings, links, chips | 13; headings 600 |
+| Details under a name | 12, 400 |
+
+Large figures have tight letter spacing (-0.045em).
+
+### Shapes and components
+
+- **Corners:** cards 22 px, banners 18, rows 16, buttons, chips and pills fully round. Sheets are square, with a handle.
+- **Spacing:** 28 px at a phone's sides; sections 32 to 52 px apart.
+- **Buttons:** ink with background-coloured text; secondary ones are a surface with a line; destructive ones are negative on its soft colour.
+- **Icons:** thin line icons. In rows, a "spot icon": the line icon over an offset, half-transparent circle in one of the named colours (R-26, R-27).
+- **Rows:** on Přehled, accounts are rows tinted by their colour; on Účty, light rows inside a tinted group card.
+- **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
+- **States:** the [states board](mockups/03-states.html) has saved, carried over, loading and offline.
+
+### Brand
+
+Lowercase "mv" in DM Sans 500 over a terra spot (half-transparent on light, 75 % on dark), with the wordmark "moneyverse" in weight 500. MON-21 adds the logo files here and puts them in the app.
 
 ## Open design questions
 
@@ -34,14 +104,12 @@ None open.
 
 ## Decided
 
-- **Text contrast** (owner, 2026-11-28, PR #7): the tertiary ink is darker in light mode (`#6c6689`, was `#8f8aa8`) and lighter in dark mode (`#928daf`, was `#827ca3`), and accent text on the soft accent background is mixed 20 % towards the ink, so small text meets WCAG AA (4.5:1), which the axe checks enforce.
-- **No currency previews** (owner, 2026-11-28, PR #7; confirmed for the redesign and widened to the monthly values sheet, 2026-12-21): the prototype showed "≈ … Kč" while typing a EUR or USD amount and pre-filled the arriving amount of a cross-currency transfer. Conversions happen only on the server (ADR 0003), so the sheet asks for the arriving amount and the list shows the converted value after saving.
-- **When monthly values are due** (owner, 2026-11-28, PR #10): Přehled asks for **last month's** values once the month has turned (W-5), not the current month's as in the prototype's banner. The sheet can switch to the current month. Kept for the redesign (owner, 2026-12-21); looked at again if "Your month" is built.
-- **Plán tab in the MVP** (owner, 2026-11-27): shown as "coming later". The tab stays in the navigation; it opens a short screen saying budgets and the payment calendar are coming, without sample data or controls. It becomes the real screen when R-14 or R-15 is built. Kept for the redesign (owner, 2026-12-21), in the new look.
+- **No currency previews** (owner, 2026-11-28, PR #7; confirmed for the redesign and widened to the monthly values sheet, 2026-12-21): conversions happen only on the server (ADR 0003), so quick add asks for the arriving amount of a cross-currency transfer, and lists show the converted value after saving. The prototype's preview while typing and the values board's live "Net worth ≈" are not built.
+- **When monthly values are due** (owner, 2026-11-28, PR #10; kept 2026-12-21): Přehled asks for **last month's** values once the month has turned (W-5), not the current month's as the design shows. The sheet can switch to the current month. Looked at again if "Your month" is built.
+- **Plán tab** (owner, 2026-11-27; kept 2026-12-21): it stays in the navigation and opens a short "coming later" screen without sample data or controls, in the new look. It becomes the real screen when R-14 or R-15 is built.
+- **Text contrast** (owner, 2026-11-28, PR #7): small text meets WCAG AA (4.5:1), even where that means changing a colour of the design.
 
 ### Redesign (owner, 2026-12-21, MON-18)
-
-The redesign's sources are the owner's private claude.ai artifacts *Moneyverse mockups* and *Moneyverse Prototype*, both of 2026-12-16. Until MON-19 stores them here and rewrites this page, the sections above describe the current look.
 
 1. **Which source wins:** the mockups, for layout and content. The prototype decides dark mode and whatever the mockups don't show.
 2. **Budgets and the payment calendar** (R-14, R-15, R-16) come after the redesign. Until each is built, Přehled leaves out its part: the spending gauge, "Coming up" and the matching steps of the setup checklist.
@@ -55,4 +123,4 @@ The redesign's sources are the owner's private claude.ai artifacts *Moneyverse m
 10. **Desktop navigation** shows labelled pills at every width from 760 px.
 11. **Payment calendar, when it is built:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
 
-Applied without a decision, because the project's rules already say so: all copy in Czech with `cs-CZ` formats, a decimal comma on the keypad, and 4.5:1 contrast for small text where the new colours fall short.
+Applied without a decision, because the project's rules already say so: all copy in Czech with `cs-CZ` formats, a decimal comma on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).
