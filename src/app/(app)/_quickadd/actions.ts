@@ -16,6 +16,7 @@ import { toInput } from '@/server/money/usage.ts'
 import { formatMoney } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
 import { getDb } from '../../_lib/db.ts'
+import type { QuickAddData } from '../../_lib/money.ts'
 import { formError } from '../../_lib/forms.ts'
 import { requireUser } from '../../_lib/session.ts'
 
@@ -168,7 +169,7 @@ export async function createCategoryInlineAction(
 ): Promise<
   | {
       status: 'ok'
-      category: { id: string; kind: 'expense' | 'income'; name: string }
+      category: QuickAddData['categories'][number]
     }
   | { status: 'error'; message: string }
 > {
@@ -178,7 +179,12 @@ export async function createCategoryInlineAction(
     refresh()
     return {
       status: 'ok',
-      category: { id: created.id, kind: created.kind, name: created.name },
+      category: {
+        id: created.id,
+        kind: created.kind,
+        name: created.name,
+        icon: created.icon,
+      },
     }
   } catch (error) {
     const state = formError(error, cs.categories.duplicate)

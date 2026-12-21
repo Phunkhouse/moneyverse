@@ -107,7 +107,12 @@ export type QuickAddData = {
     valueTracked: boolean
   }[]
   /** Active categories, most used and recent first. */
-  categories: { id: string; kind: 'expense' | 'income'; name: string }[]
+  categories: {
+    id: string
+    kind: 'expense' | 'income'
+    name: string
+    icon: CategoryIcon
+  }[]
   lastAccountId: string | null
 }
 
@@ -144,7 +149,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
           (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
           a.name.localeCompare(b.name, 'cs'),
       )
-      .map((c) => ({ id: c.id, kind: c.kind, name: c.name })),
+      .map((c) => ({ id: c.id, kind: c.kind, name: c.name, icon: c.icon })),
     lastAccountId: lastUsedAccountId(transactions),
   }
 }

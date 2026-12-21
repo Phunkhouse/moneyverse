@@ -12,6 +12,31 @@
   }
 }
 
+// A chip with an icon near its round end. Once chosen, the tick stands in the icon's place, so the
+// chip keeps its width and no chip moves under the finger.
+.chips :global(.sf-choice:has(.sf-choice__media)) {
+  gap: 6px;
+  padding-inline: 4px 14px;
+
+  :global(.sf-choice__media) > span {
+    width: 34px;
+    height: 34px;
+  }
+
+  &:has(:checked) {
+    :global(.sf-choice__media) svg {
+      visibility: hidden;
+    }
+
+    // Centred where the icon is drawn: 4 px in, on 34 px.
+    :global(.sf-choice__label)::before {
+      position: absolute;
+      top: calc(50% - var(--sf-chip-mark-size) / 2);
+      left: calc(21px - var(--sf-chip-mark-size) / 2);
+    }
+  }
+}
+
 .hideLabel > legend {
   position: absolute;
   width: 1px;

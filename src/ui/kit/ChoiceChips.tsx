@@ -7,6 +7,8 @@ export type ChipOption<V extends string> = {
   label: ReactNode
   /** A short tag before the label, such as a currency. */
   tag?: ReactNode
+  /** A spot icon before the label; screen readers skip it. */
+  icon?: ReactNode
 }
 
 type Props<V extends string> = {
@@ -48,6 +50,7 @@ export function ChoiceChips<V extends string>({
         .join(' ')}
       options={options.map((option) => ({
         value: option.value,
+        media: option.icon,
         label: option.tag ? (
           <>
             <span className={styles.tag}>{option.tag}</span>
