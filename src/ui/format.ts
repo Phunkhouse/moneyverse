@@ -178,10 +178,16 @@ const dayMonth = new Intl.DateTimeFormat(LOCALE, {
   timeZone: 'UTC',
 })
 
-/** `2026-11-26` → "čt 26. listopadu", for day headings in lists. */
-export function formatDayShort(day: IsoDate): string {
+/**
+ * `2026-11-26` → "čt 26. listopadu", for day headings in lists; a day outside `today`'s year
+ * ends with its own: "st 26. listopadu 2025".
+ */
+export function formatDayShort(day: IsoDate, today: IsoDate): string {
   const date = parseIsoDate(day)
-  return `${dayShortWeekday.format(date)} ${dayMonth.format(date)}`
+  const year = day.slice(0, 4)
+  return `${dayShortWeekday.format(date)} ${dayMonth.format(date)}${
+    year === today.slice(0, 4) ? '' : ` ${year}`
+  }`
 }
 
 const monthNameFormat = new Intl.DateTimeFormat(LOCALE, {

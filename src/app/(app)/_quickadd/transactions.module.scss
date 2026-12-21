@@ -26,7 +26,7 @@ $columns: 800px;
 
   @container (min-width: #{$columns}) {
     grid-template-columns:
-      108px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr)
+      150px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr)
       150px;
     padding: 10px var(--sp-3);
   }
@@ -69,9 +69,16 @@ $columns: 800px;
   font-size: var(--fs-sm);
   font-weight: var(--w-head);
 
-  :last-child {
+  // The day stays whole; a long total wraps between its two currencies.
+  > :first-child,
+  .czk {
+    white-space: nowrap;
+  }
+
+  > :last-child {
     font-weight: var(--w-name);
     color: var(--ink-3);
+    text-align: right;
   }
 
   @container (min-width: #{$columns}) {

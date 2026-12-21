@@ -26,7 +26,7 @@ function dayLabel(day: string, today: string) {
   yesterday.setUTCDate(yesterday.getUTCDate() - 1)
   if (day === yesterday.toISOString().slice(0, 10))
     return cs.transactions.yesterday
-  return formatDayShort(day as IsoDate)
+  return formatDayShort(day as IsoDate, today as IsoDate)
 }
 
 /**
@@ -101,14 +101,16 @@ function Total({
         />
       )}
       {foreign && czk !== null && ' · '}
-      {converted && czk !== null && '≈ '}
       {czk !== null && (
-        <Money
-          minor={czk}
-          currency="CZK"
-          signed={czk > 0}
-          estimated={estimated}
-        />
+        <span className={styles.czk}>
+          {converted && '≈ '}
+          <Money
+            minor={czk}
+            currency="CZK"
+            signed={czk > 0}
+            estimated={estimated}
+          />
+        </span>
       )}
     </>
   )

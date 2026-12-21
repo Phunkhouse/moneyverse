@@ -16,7 +16,7 @@ test('each day has its total, and a filter counts one account', async ({
   await expect(today).toHaveText(/^Dnes\+1\s500\sKč$/)
   // The tests' database has no ČNB rates, so the day in euros stays in euros.
   const march = day('út 10. března')
-  await expect(march).toHaveText(/března[−-]12,00\s€$/)
+  await expect(march).toHaveText(/března( 2026)?[−-]12,00\s€$/)
   await expect(main).toContainText(
     'Převody mezi vlastními účty se nepočítají jako výdaje.',
   )

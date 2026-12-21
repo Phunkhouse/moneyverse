@@ -66,7 +66,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 241 tests and the build; `pnpm e2e` passed (89 tests). Transakce of two seeded people and an account's page looked at in Chromium from 320 to 1440 px, light and dark, with axe.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 242 tests and the build; `pnpm e2e` passed (89 tests). Transakce of two seeded people and an account's page looked at in Chromium from 320 to 1440 px, light and dark, with axe.
 - **Revision:** branch `feat/transactions-layout`, from `main` at `279f2da`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.
