@@ -4,8 +4,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createElement } from 'react'
 import { ImageResponse } from 'next/og.js'
 
-// Full-bleed light tile (docs/design/brand/logo/moneyverse-icon-light.svg without the rounded
-// corners: the phone applies its own mask). `scale` is the mark's share of the tile; 0.6 keeps
+// Full-bleed light tile with the former logo, until MON-21. No rounded corners: the phone
+// applies its own mask. `scale` is the mark's share of the tile; 0.6 keeps
 // it inside the maskable safe zone (a centred circle of 80 %).
 function iconSvg(scale: number): string {
   const size = 120 * scale

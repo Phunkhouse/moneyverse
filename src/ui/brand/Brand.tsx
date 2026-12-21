@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import styles from './Brand.module.scss'
 
-/** Logo 02 "Glass trio" (docs/design/brand/logo/moneyverse-mark.svg). */
+/** The former logo, "Glass trio"; MON-21 replaces it with the new "mv" (docs/design/README.md). */
 export function Mark({ size = 22 }: { size?: number }) {
   // Unique clip ids: the mark can appear more than once on a page.
   const id = useId()

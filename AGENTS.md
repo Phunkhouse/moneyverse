@@ -95,7 +95,7 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 
 - The interface is Czech only (R-25). Money and dates go through the shared formatters (`cs-CZ`), never hand-built strings.
 - Money is stored as integer minor units with the account's currency; never floats. Totals and conversions are computed on the server.
-- The prototype in `docs/design/prototype/` is the design source of truth (see `docs/design/README.md`). Custom components with SCSS Modules in a small kit like Systerna's; no Tailwind, shadcn or headless component library without a decision record ([ADR 0002](docs/decisions/0002-custom-ui-kit.md)). Subfloor is the accepted exception: the kit's interactive components wrap it ([ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md)).
+- `docs/design/README.md` is the design source of truth: the mockups decide layout and content, the prototype dark mode and the rest. Its decisions win over both. Custom components with SCSS Modules in a small kit like Systerna's; no Tailwind, shadcn or headless component library without a decision record ([ADR 0002](docs/decisions/0002-custom-ui-kit.md)). Subfloor is the accepted exception: the kit's interactive components wrap it ([ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md)).
 - Do not use `use cache`, `cacheLife` or `cacheTag` on anything that depends on a session or a user's financial data.
 
 ## UI foundation: Subfloor
