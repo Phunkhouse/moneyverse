@@ -121,6 +121,8 @@ function TransactionRow({
       : item.kind === 'expense' || (isTransfer && accountId === item.accountId)
         ? -minor
         : minor
+  // In a list of all accounts a transfer is neither spending nor income: no sign, no colour.
+  const gain = signed > 0 && (!isTransfer || incoming)
   return (
     <Row
       lead={
@@ -137,8 +139,8 @@ function TransactionRow({
           minor={signed}
           currency={currency}
           // Expenses in ink with a minus, income in green (prototype); debts are red elsewhere.
-          tone={signed > 0 ? 'signed' : 'plain'}
-          signed={signed > 0}
+          tone={gain ? 'signed' : 'plain'}
+          signed={gain}
         />
       }
       trailSub={
