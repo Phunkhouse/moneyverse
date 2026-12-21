@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { Banner, Button, Sheet } from '@/ui/kit/index.ts'
+import { Banner, Button, IconButton, Sheet } from '@/ui/kit/index.ts'
+import { EditIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
-import styles from '../accounts.module.scss'
+import styles from './account.module.scss'
 import { AccountForm } from '../AccountForm.tsx'
 import { setAccountArchivedAction, updateAccountAction } from '../actions.ts'
 
@@ -28,31 +29,27 @@ type Props = {
   }
 }
 
+/** The pencil in the top bar: the account's form, and archiving below it. */
 export function AccountActions({ today, account }: Props) {
   const [editing, setEditing] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [result, setResult] = useState<FormState | null>(null)
+  const open = () => {
+    // A failed archiving from last time says nothing about this one.
+    setResult(null)
+    setEditing(true)
+  }
+  const archive = () =>
+    startArchiving(async () => {
+      const next = await setAccountArchivedAction(account.id, !account.archived)
+      setResult(next)
+      if (next.status !== 'error') setEditing(false)
+    })
   return (
-    <div className={styles.actions}>
-      <Button variant="ghost" onClick={() => setEditing(true)}>
-        {cs.common.edit}
-      </Button>
-      <Button
-        variant="ghost"
-        busy={archiving}
-        onClick={() =>
-          startArchiving(async () => {
-            setResult(
-              await setAccountArchivedAction(account.id, !account.archived),
-            )
-          })
-        }
-      >
-        {account.archived ? cs.common.unarchive : cs.common.archive}
-      </Button>
-      {result?.status === 'error' && (
-        <Banner tone="problem">{result.message}</Banner>
-      )}
+    <>
+      <IconButton label={cs.accounts.editTitle} onClick={open}>
+        <EditIcon />
+      </IconButton>
       <Sheet
         open={editing}
         onClose={() => setEditing(false)}
@@ -64,7 +61,15 @@ export function AccountActions({ today, account }: Props) {
           today={today}
           onDone={() => setEditing(false)}
         />
+        <div className={styles.archive}>
+          <Button variant="ghost" block busy={archiving} onClick={archive}>
+            {account.archived ? cs.common.unarchive : cs.common.archive}
+          </Button>
+          {result?.status === 'error' && (
+            <Banner tone="problem">{result.message}</Banner>
+          )}
+        </div>
       </Sheet>
-    </div>
+    </>
   )
 }

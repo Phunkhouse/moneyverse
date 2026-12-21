@@ -128,37 +128,6 @@ section.plain {
   border-radius: 18px;
 }
 
-.placeholder {
-  display: block;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-
-  path {
-    stroke: var(--line);
-  }
-
-  circle {
-    fill: var(--bar);
-  }
-
-  .placeholderSpot {
-    fill: var(--s2);
-    fill-opacity: 0.45;
-  }
-
-  .placeholderNow {
-    fill: var(--ink);
-  }
-}
-
-.placeholderText {
-  margin-top: var(--sp-2);
-  font-size: var(--fs-sm);
-  text-align: center;
-  color: var(--ink-2);
-}
-
 // ---- Spending, the checklist and the first entry ----
 
 .spent {

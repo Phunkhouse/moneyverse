@@ -286,18 +286,20 @@ export async function monthValuesData(
   return { months: [previous, current], accounts, dueCount }
 }
 
-/** One investment account's month-end values for the last 12 months, newest first. */
-export async function valueHistory(userId: string, accountId: string) {
-  const today = todayInPrague()
-  const current = monthOf(today)
-  const series = await monthEndBalances(getDb(), userId, {
-    from: addMonths(current, -11),
-    to: current,
-    today,
-  })
-  const found = series.find((s) => s.account.id === accountId)
-  return (found?.months ?? []).slice().reverse()
-}
+/**
+ * One account's page: what Účty knows about it, and the months it has an entered value for. Null
+ * when the user has no such account; another user's id is simply not found.
+ */
+export const accountDetail = cache(async (userId: string, id: string) => {
+  const [{ items, today }, values] = await Promise.all([
+    accountsOverview(userId),
+    listMonthValues(getDb(), userId),
+  ])
+  const item = items.find((i) => i.account.id === id)
+  if (!item) return null
+  const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
+  return { ...item, today, entered }
+})
 
 // ---- Dashboard and charts (AC-7, R-10 to R-12) ----
 

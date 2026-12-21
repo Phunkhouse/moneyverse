@@ -20,24 +20,29 @@
 }
 
 .history {
-  display: grid;
-}
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--fs-sm);
-
-  &:last-child {
-    border-bottom: 0;
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-3) 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-md);
   }
-}
 
-.carried {
-  color: var(--ink-3);
+  span > span {
+    margin-left: 2px;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .open {
+    color: var(--warn);
+  }
 }
 
 .cta {

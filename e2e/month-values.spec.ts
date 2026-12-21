@@ -49,18 +49,20 @@ test('last month’s values are entered on one screen, and the current month car
   )
   await expect(reminder).toHaveCount(0)
 
-  // The account shows last month's value as entered and this month as carried.
+  // The account carries last month's value into this month, which is still open.
   await page.goto('/ucty')
   await page.getByRole('link', { name: /Fond/ }).click()
-  const history = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Měsíční hodnoty' }),
-  })
+  const main = page.getByRole('main')
   await expect(
-    history.getByText(new RegExp(`^${current}`)).locator('..'),
-  ).toContainText(/12\s500\sKč · převzato/)
-  await expect(
-    history.getByText(new RegExp(`^${previous}`)).locator('..'),
-  ).not.toContainText('převzato')
+    main.getByText(new RegExp(`^Hodnota za ${previous.toLowerCase()}`)),
+  ).toBeVisible()
+  const rows = main.getByRole('listitem')
+  await expect(rows.filter({ hasText: current })).toHaveText(
+    /Zatím nezadáno\s*—/,
+  )
+  await expect(rows.filter({ hasText: previous })).toHaveText(
+    /^\S+\s*12\s500\sKč$/,
+  )
 })
 
 test('Undo puts the month back as it was', async ({ page }) => {
@@ -76,12 +78,9 @@ test('Undo puts the month back as it was', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Vráceno zpět')
 
   await page.getByRole('link', { name: /Fond/ }).click()
-  const history = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Měsíční hodnoty' }),
-  })
   await expect(
-    history.getByText(new RegExp(`^${current}`)).locator('..'),
-  ).toContainText('převzato')
+    page.getByRole('listitem').filter({ hasText: current }),
+  ).toContainText('Zatím nezadáno')
 })
 
 test('a value that is not an amount is refused next to its field', async ({

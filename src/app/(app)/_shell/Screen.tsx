@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react'
 import { Mark } from '@/ui/brand/Brand.tsx'
+import { BackIcon } from '@/ui/kit/icons.tsx'
+import { ButtonLink } from '@/ui/kit/index.ts'
 import { ThemeMenu } from '@/ui/kit/ThemeMenu.tsx'
 import { AddPill } from './Nav.tsx'
 import styles from './Screen.module.scss'
 
 type Props = {
-  title: string
+  title: ReactNode
+  /** A link back, before the title, on a screen below another one. */
+  back?: { href: string; label: string }
   subtitle?: ReactNode
   /** Extra top bar buttons, shown after the theme menu. */
   actions?: ReactNode
@@ -15,7 +19,14 @@ type Props = {
 }
 
 /** A screen inside the app shell: the top bar with its title, then the content. */
-export function Screen({ title, subtitle, actions, home, children }: Props) {
+export function Screen({
+  title,
+  back,
+  subtitle,
+  actions,
+  home,
+  children,
+}: Props) {
   return (
     <>
       <header className={styles.top}>
@@ -23,6 +34,15 @@ export function Screen({ title, subtitle, actions, home, children }: Props) {
           <span className={styles.mark}>
             <Mark size={56} />
           </span>
+        )}
+        {back && (
+          <ButtonLink
+            href={back.href}
+            label={back.label}
+            className={styles.back}
+          >
+            <BackIcon />
+          </ButtonLink>
         )}
         <div className={home ? styles.homeTitles : styles.titles}>
           <h1>{title}</h1>

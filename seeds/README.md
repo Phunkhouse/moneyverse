@@ -42,6 +42,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Values due: last month entered for two accounts, missing for two | `acc-fund`, `acc-pension` | Klára → Přehled, the reminder | present |
 | A month without any values, carried forward | `acc-crypto` | Klára → Účty → Bitcoin, seven months ago | present |
 | Change this year (R-28): growth, a fall to nothing, none for a debt | `acc-checking`, `debt-acc-crypto`, `acc-card` | Klára and Dana → Účty | present |
+| A month skipped long ago (carried value) beside two still open | `acc-fund` | Klára → Účty → Podílový fond | present |
 | Account opened this month | `acc-new` | Klára → Účty → Rezerva na auto | present |
 | Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Účty → Archivované | present |
 | Archived investment account | `acc-old-fund` | Klára → Účty → Archivované; not in Hodnoty investic | present |

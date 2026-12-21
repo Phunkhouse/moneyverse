@@ -179,41 +179,7 @@ section.group {
   color: var(--warn);
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-sm);
-  font-weight: var(--w-head);
-  text-decoration: none;
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.detail {
-  display: grid;
-  gap: var(--sp-2);
-}
-
-.big {
-  font-size: var(--fs-2xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
-  line-height: 1.1;
-}
-
 .muted {
   font-size: var(--fs-sm);
   color: var(--ink-3);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
 }

@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 const screens = [
   { path: '/ucty', title: 'Účty', headings: [] },
   // The skeleton shows before the account is looked up, so any id will do.
-  { path: '/ucty/nacitani', title: 'Účty', headings: [] },
+  { path: '/ucty/nacitani', title: 'Účet', headings: [] },
   // Both cards are always there, so their headings are real from the start.
   { path: '/kategorie', title: 'Kategorie', headings: ['Výdaje', 'Příjmy'] },
   { path: '/transakce', title: 'Transakce', headings: [] },

@@ -134,17 +134,23 @@ export function computeMonthEndBalances(
 /** From this change on (tenths of a percent), the start was too small for a percentage to say much. */
 const MAX_CHANGE = 10_000n
 
+export type YearChange = {
+  /** In minor units of the account's own currency. */
+  minor: number
+  /** In tenths of a percent, rounded half away from zero. */
+  tenths: number
+}
+
 /**
- * How much an account's balance changed this year (R-28), in tenths of a percent, rounded half away
- * from zero. It compares today with the end of last year, or with the opening balance of an account
- * opened this year, in the account's own currency, so exchange rates never move it. Money added or
- * taken out counts as change. Null when a percentage would mislead: no money at the start, a debt
- * at either end, or tenfold growth and more.
+ * How much an account's balance changed this year (R-28). It compares today with the end of last
+ * year, or with the opening balance of an account opened this year, in the account's own currency,
+ * so exchange rates never move it. Money added or taken out counts as change. Null when a
+ * percentage would mislead: no money at the start, a debt at either end, or tenfold growth and more.
  */
 export function changeThisYear(
   { account, months }: AccountSeries,
   today: Day,
-): number | null {
+): YearChange | null {
   const year = today.slice(0, 4)
   const now = months.find((m) => m.month === monthOf(today))
   const start =
@@ -152,11 +158,9 @@ export function changeThisYear(
       ? account.openingBalanceMinor
       : months.find((m) => m.month === `${Number(year) - 1}-12`)?.minor
   if (!now || start === undefined || start <= 0 || now.minor < 0) return null
-  const change = divideRounded(
-    (BigInt(now.minor) - BigInt(start)) * 1000n,
-    BigInt(start),
-  )
-  return change < MAX_CHANGE ? toSafeNumber(change) : null
+  const minor = now.minor - start
+  const tenths = divideRounded(BigInt(minor) * 1000n, BigInt(start))
+  return tenths < MAX_CHANGE ? { minor, tenths: toSafeNumber(tenths) } : null
 }
 
 export async function monthEndBalances(db: Db, userId: string, range: Range) {

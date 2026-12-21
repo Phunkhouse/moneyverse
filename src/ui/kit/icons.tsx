@@ -63,6 +63,12 @@ export const BackIcon = () => (
   </svg>
 )
 
+export const EditIcon = () => (
+  <svg {...base} strokeWidth={2}>
+    <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM14 6.5l3.5 3.5" />
+  </svg>
+)
+
 export const ListIcon = () => (
   <svg {...base}>
     <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />

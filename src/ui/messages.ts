@@ -145,6 +145,9 @@ export const cs = {
       'Portfolio, fondy, kryptoměny a penzijní spoření zadáváte ručně jednou za měsíc, každé ve své měně.',
     history: 'Měsíční hodnoty',
     carriedMark: 'převzato',
+    notYet: 'Zatím nezadáno',
+    missing: (month: string) =>
+      `Chybí hodnota za ${month.toLocaleLowerCase('cs-CZ')}.`,
     opening: 'počáteční hodnota',
   },
   data: {
@@ -224,8 +227,12 @@ export const cs = {
     add: 'Přidat účet',
     addTitle: 'Nový účet',
     editTitle: 'Upravit účet',
-    back: 'Účty',
     detailTitle: 'Účet',
+    backToList: 'Zpět na Účty',
+    balanceTrend: 'Vývoj zůstatku',
+    valueTrend: 'Vývoj hodnoty',
+    balanceName: 'Zůstatek',
+    valueName: 'Hodnota',
     netWorth: 'Čisté jmění',
     assets: 'Majetek',
     debts: 'Dluhy',
@@ -262,14 +269,12 @@ export const cs = {
       fixedAfterCreate: 'Typ a měnu po založení změnit nejde.',
     },
     balance: 'Zůstatek dnes',
-    value: 'Hodnota k poslednímu zadání',
     ofAssets: (share: string) => `${share} majetku`,
     lessThan: (share: string) => `< ${share}`,
     thisYear: (change: string) => `${change} letos`,
     /** "Hodnota za říjen": an investment's value carried from an earlier month. */
     valueOf: (month: string) =>
       `Hodnota za ${month.toLocaleLowerCase('cs-CZ')}`,
-    carriedFrom: 'převzato z dřívějšího měsíce',
     transactionsTitle: 'Transakce',
     noTransactions: 'Zatím žádné transakce. Přidejte první tlačítkem +.',
     archivedNote:
