@@ -2,7 +2,7 @@
 
 import type { TransactionItem } from '@/app/_lib/money.ts'
 import { formatDayShort, type IsoDate } from '@/ui/format.ts'
-import { Glyph, Money, Row, RowList } from '@/ui/kit/index.ts'
+import { Money, Row, RowList, SpotIcon } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import { useQuickAdd } from './QuickAddProvider.tsx'
 import styles from './transactions.module.scss'
@@ -126,11 +126,9 @@ function TransactionRow({
   return (
     <Row
       lead={
-        isTransfer ? (
-          <Glyph name="⇄" seed="transfer" />
-        ) : (
-          <Glyph name={item.categoryName ?? '?'} seed={item.categoryId ?? ''} />
-        )
+        <SpotIcon
+          name={isTransfer ? 'transfer' : (item.categoryIcon ?? 'tag')}
+        />
       }
       title={title}
       meta={meta}

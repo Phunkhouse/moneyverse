@@ -32,7 +32,7 @@ export function SkeletonRows({
   trail = false,
 }: {
   count: number
-  /** With an icon, as categories and transactions have. */
+  /** With an icon, as categories, transactions and accounts have. */
   lead?: boolean
   /** With a second line of text. */
   meta?: boolean
@@ -48,11 +48,7 @@ export function SkeletonRows({
             <Row
               lead={
                 lead && (
-                  <SkeletonBox
-                    width={36}
-                    height={36}
-                    className={styles.glyph}
-                  />
+                  <SkeletonBox width={38} height={38} className={styles.icon} />
                 )
               }
               title={<SkeletonLine width={index % 2 ? '45%' : '60%'} />}

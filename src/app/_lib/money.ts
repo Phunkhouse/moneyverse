@@ -25,6 +25,7 @@ import {
   lastUsedAccountId,
   newestFirst,
 } from '@/server/money/usage.ts'
+import type { CategoryIcon } from '@/server/money/types.ts'
 import { getDb } from './db.ts'
 
 /**
@@ -121,6 +122,7 @@ export type TransactionItem = {
   accountName: string
   categoryId: string | null
   categoryName: string | null
+  categoryIcon: CategoryIcon | null
   toAccountId: string | null
   toAccountName: string | null
   toAmountMinor: number | null
@@ -157,6 +159,7 @@ export async function transactionItems(
     .map((tx) => {
       const account = accountById.get(tx.accountId)!
       const to = tx.toAccountId ? accountById.get(tx.toAccountId)! : null
+      const category = tx.categoryId ? categoryById.get(tx.categoryId) : null
       const converted = convertToCzk(
         book,
         tx.amountMinor,
@@ -172,9 +175,8 @@ export async function transactionItems(
         accountId: account.id,
         accountName: account.name,
         categoryId: tx.categoryId,
-        categoryName: tx.categoryId
-          ? (categoryById.get(tx.categoryId)?.name ?? null)
-          : null,
+        categoryName: category?.name ?? null,
+        categoryIcon: category?.icon ?? null,
         toAccountId: to?.id ?? null,
         toAccountName: to?.name ?? null,
         toAmountMinor: tx.toAmountMinor,

@@ -60,14 +60,11 @@
   gap: var(--sf-chip-gap);
 }
 
-.inline {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-2);
-
-  > :first-child {
-    flex: 1;
-  }
+// A new category without leaving the entry: its name, icon and button.
+.newCategory {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
 }
 
 .foot {

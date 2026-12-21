@@ -60,5 +60,6 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Text without spaces and a long note | `edge-tx-long-text` | Okrajové → Transakce | present |
 | No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Přehled | by command |
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
-| Category icons (R-26), account icon and colour (R-27), value reminder frequency (R-9) | none | | comes with MON-23, MON-27, MON-15 |
+| Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
+| Account icon and colour (R-27), value reminder frequency (R-9) | none | | comes with MON-27, MON-15 |
 | Budgets (R-14) and recurring payments (R-15, R-16) | none | | comes with MON-33, MON-34 |

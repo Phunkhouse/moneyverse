@@ -3,6 +3,10 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
+import {
+  DEFAULT_CATEGORY_ICON,
+  type CategoryIcon,
+} from '@/server/money/types.ts'
 import { currencySymbol, formatMoney, type Currency } from '@/ui/format.ts'
 import {
   ActionChip,
@@ -12,6 +16,7 @@ import {
   Button,
   ChoiceChips,
   DateField,
+  IconPicker,
   Keypad,
   Note,
   Segmented,
@@ -89,6 +94,8 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
   const [note, setNote] = useState(edit?.note ?? '')
   const [showAll, setShowAll] = useState(false)
   const [newCategory, setNewCategory] = useState<string | null>(null)
+  // null: the default icon of the entry's kind.
+  const [newIcon, setNewIcon] = useState<CategoryIcon | null>(null)
   const [extraCategories, setExtraCategories] = useState<
     QuickAddData['categories']
   >([])
@@ -180,21 +187,32 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
 
   function addCategory() {
     const name = newCategory?.trim()
-    if (!name || kind === 'transfer') return
+    if (!name || kind === 'transfer' || pending) return
     startTransition(async () => {
-      const result = await createCategoryInlineAction(kind, name)
+      const result = await createCategoryInlineAction(
+        kind,
+        name,
+        newIcon ?? DEFAULT_CATEGORY_ICON[kind],
+      )
       if (result.status === 'error') return setError(result.message)
       setExtraCategories((list) => [...list, result.category])
       setCategoryId(result.category.id)
       setNewCategory(null)
+      setNewIcon(null)
       setError(null)
     })
   }
 
   // On a computer, digits typed anywhere outside a text field go to the amount; Enter saves.
-  const saveRef = useRef(save)
+  // A new category's name that is waiting comes first: Enter adds the category, wherever the focus
+  // is (Safari moves none to a clicked icon), and never saves the entry from its fields.
+  function enter(target: HTMLElement) {
+    if (newCategory?.trim() && kind !== 'transfer') addCategory()
+    else if (!target.closest('[data-new-category]')) save()
+  }
+  const enterRef = useRef(enter)
   useEffect(() => {
-    saveRef.current = save
+    enterRef.current = enter
   })
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -203,13 +221,9 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
       const inField = target.matches('input, textarea, select')
       if (event.key === 'Enter') {
         // Enter on a chip just tapped (a radio) still saves (prototype); buttons keep their own Enter.
-        if (
-          target.matches('button') ||
-          target.dataset.newCategory !== undefined
-        )
-          return
+        if (target.matches('button')) return
         event.preventDefault()
-        saveRef.current()
+        enterRef.current(target)
         return
       }
       if (inField) return
@@ -340,21 +354,23 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
               <Note>{cs.quickAdd.noCategories}</Note>
             )}
             {newCategory !== null && (
-              <div className={styles.inline}>
+              <div className={styles.newCategory} data-new-category="">
                 <TextField
                   label={cs.quickAdd.newCategoryName}
                   value={newCategory}
                   onValueChange={setNewCategory}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault()
-                      addCategory()
-                    }
-                  }}
-                  data-new-category=""
                   maxLength={80}
                   autoComplete="off"
                   autoFocus
+                />
+                <IconPicker
+                  value={
+                    newIcon ??
+                    DEFAULT_CATEGORY_ICON[
+                      kind === 'income' ? 'income' : 'expense'
+                    ]
+                  }
+                  onValueChange={setNewIcon}
                 />
                 <Button variant="ghost" onClick={addCategory} busy={pending}>
                   {cs.quickAdd.addCategory}

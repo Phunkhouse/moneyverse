@@ -22,14 +22,19 @@ import {
 } from './ledger.ts'
 import {
   ACCOUNT_TYPES,
+  CATEGORY_ICONS,
   CURRENCIES,
+  DEFAULT_CATEGORY_ICON,
   MoneyError,
   VALUE_TRACKED,
   type AccountType,
+  type CategoryIcon,
   type Currency,
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
+// Category icons came later without a new version: a file without them still imports, and an app
+// that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -49,6 +54,7 @@ export type ExportFile = {
     id: string
     kind: 'expense' | 'income'
     name: string
+    icon: CategoryIcon
     archived: boolean
   }[]
   transactions: {
@@ -97,6 +103,7 @@ export async function exportLedger(
       id: c.id,
       kind: c.kind,
       name: c.name,
+      icon: c.icon,
       archived: c.archived,
     })),
     transactions: transactions
@@ -199,14 +206,19 @@ export function parseExportFile(text: string): ExportFile {
   })
   const categories = list(root.categories, 'categories').map((raw, i) => {
     const c = object(raw, `categories[${i}]`)
+    const kind = oneOf(
+      c.kind,
+      ['expense', 'income'] as const,
+      `categories[${i}].kind`,
+    )
     return {
       id: str(c.id, `categories[${i}].id`),
-      kind: oneOf(
-        c.kind,
-        ['expense', 'income'] as const,
-        `categories[${i}].kind`,
-      ),
+      kind,
       name: str(c.name, `categories[${i}].name`),
+      icon:
+        c.icon === undefined
+          ? DEFAULT_CATEGORY_ICON[kind]
+          : oneOf(c.icon, CATEGORY_ICONS, `categories[${i}].icon`),
       archived: bool(c.archived, `categories[${i}].archived`),
     }
   })
@@ -357,6 +369,7 @@ export async function importLedger(
         const created = await createCategory(t, userId, {
           kind: c.kind,
           name: c.name,
+          icon: c.icon,
         })
         categoryMap.set(c.id, { id: created.id, kind: created.kind })
       } catch (error) {

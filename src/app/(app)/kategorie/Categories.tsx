@@ -7,25 +7,36 @@ import {
   Button,
   Card,
   Disclosure,
-  Glyph,
+  IconPicker,
   Note,
   Row,
   RowList,
   Segmented,
   Sheet,
+  SpotIcon,
   TextField,
 } from '@/ui/kit/index.ts'
 import { PlusIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import {
+  DEFAULT_CATEGORY_ICON,
+  type CategoryIcon,
+} from '@/server/money/types.ts'
+import {
   createCategoryAction,
-  renameCategoryAction,
+  editCategoryAction,
   setCategoryArchivedAction,
 } from './actions.ts'
 import styles from './categories.module.scss'
 
 type Kind = 'expense' | 'income'
-type Category = { id: string; kind: Kind; name: string; archived: boolean }
+type Category = {
+  id: string
+  kind: Kind
+  name: string
+  icon: CategoryIcon
+  archived: boolean
+}
 
 const idle: FormState = { status: 'idle' }
 
@@ -64,7 +75,7 @@ export function Categories({ categories }: { categories: Category[] }) {
                   {list.map((category) => (
                     <li key={category.id}>
                       <Row
-                        lead={<Glyph name={category.name} seed={category.id} />}
+                        lead={<SpotIcon name={category.icon} />}
                         title={category.name}
                         onClick={() => setEditing(category)}
                       />
@@ -83,7 +94,7 @@ export function Categories({ categories }: { categories: Category[] }) {
               {archived.map((category) => (
                 <li key={category.id}>
                   <Row
-                    lead={<Glyph name={category.name} seed={category.id} />}
+                    lead={<SpotIcon name={category.icon} />}
                     title={category.name}
                     meta={
                       category.kind === 'expense'
@@ -136,10 +147,14 @@ function AddForm({
 }) {
   const [state, action, pending] = useActionState(createCategoryAction, idle)
   const [kind, setKind] = useState<Kind>(initialKind)
+  // Follows the kind until one is chosen.
+  const [chosen, setChosen] = useState<CategoryIcon | null>(null)
+  const icon = chosen ?? DEFAULT_CATEGORY_ICON[kind]
   useDone(state, onDone)
   return (
     <form action={action} className={styles.form} noValidate>
       <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="icon" value={icon} />
       <Segmented
         label={cs.categories.kind}
         value={kind}
@@ -159,6 +174,7 @@ function AddForm({
         data-autofocus
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
+      <IconPicker value={icon} onValueChange={setChosen} />
       {state.status === 'error' && !state.fields && (
         <Banner tone="problem">{state.message}</Banner>
       )}
@@ -176,13 +192,15 @@ function EditForm({
   category: Category
   onDone: () => void
 }) {
-  const [state, action, pending] = useActionState(renameCategoryAction, idle)
+  const [state, action, pending] = useActionState(editCategoryAction, idle)
+  const [icon, setIcon] = useState(category.icon)
   const [archiving, startArchiving] = useTransition()
   const [archiveError, setArchiveError] = useState<string | null>(null)
   useDone(state, onDone)
   return (
     <form action={action} className={styles.form} noValidate>
       <input type="hidden" name="id" value={category.id} />
+      <input type="hidden" name="icon" value={icon} />
       <TextField
         label={cs.categories.name}
         name="name"
@@ -194,6 +212,7 @@ function EditForm({
         autoComplete="off"
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
+      <IconPicker value={icon} onValueChange={setIcon} />
       <Note>
         {category.kind === 'expense'
           ? cs.categories.expense

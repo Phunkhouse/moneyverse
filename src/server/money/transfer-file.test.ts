@@ -65,6 +65,7 @@ async function seed(userId: string) {
   const food = await createCategory(db, userId, {
     kind: 'expense',
     name: 'Jídlo',
+    icon: 'cart',
   })
   const pay = await createCategory(db, userId, { kind: 'income', name: 'Mzda' })
   const gone = await createCategory(db, userId, {
@@ -161,10 +162,30 @@ describe('export and re-import (AC-13)', () => {
         .map((c) => c.name),
     ).toEqual(['Kouření'])
     expect(
+      Object.fromEntries(
+        (await listCategories(db, other)).map((c) => [c.name, c.icon]),
+      ),
+    ).toEqual({ Jídlo: 'cart', Mzda: 'cash', Kouření: 'tag' })
+    expect(
       (await listAccounts(db, other))
         .filter((a) => a.archived)
         .map((a) => a.name),
     ).toEqual(['Starý účet'])
+  })
+
+  it('imports a file from before category icons, with the default ones', async () => {
+    await seed(me)
+    const old = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    for (const c of old.categories) delete c.icon
+    await importLedger(db, other, parseExportFile(JSON.stringify(old)))
+    expect(
+      Object.fromEntries(
+        (await listCategories(db, other)).map((c) => [c.name, c.icon]),
+      ),
+    ).toEqual({ Jídlo: 'tag', Mzda: 'cash', Kouření: 'tag' })
+
+    old.categories[0].icon = 'dragon'
+    expect(() => parseExportFile(JSON.stringify(old))).toThrow('icon')
   })
 
   it('refuses to import into a ledger that already has data', async () => {

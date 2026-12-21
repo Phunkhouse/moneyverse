@@ -6,7 +6,7 @@ import {
   monthOf,
   monthsBetween,
 } from '../src/server/money/calendar.ts'
-import type { Day, Month } from '../src/server/money/types.ts'
+import type { CategoryIcon, Day, Month } from '../src/server/money/types.ts'
 import {
   expense,
   income,
@@ -493,24 +493,24 @@ export function fullLedger(today: Day): SeedLedger {
       },
     ],
     categories: [
-      cat('cat-groceries', 'Potraviny'),
-      cat('cat-restaurants', 'Restaurace a kavárny'),
-      cat('cat-transport', 'Doprava'),
-      cat('cat-housing', 'Bydlení'),
-      cat('cat-energy', 'Energie'),
-      cat('cat-household', 'Domácnost'),
-      cat('cat-subscriptions', 'Předplatné'),
-      cat('cat-health', 'Zdraví'),
-      cat('cat-clothes', 'Oblečení'),
-      cat('cat-fun', 'Zábava'),
+      cat('cat-groceries', 'Potraviny', 'cart'),
+      cat('cat-restaurants', 'Restaurace a kavárny', 'cup'),
+      cat('cat-transport', 'Doprava', 'train'),
+      cat('cat-housing', 'Bydlení', 'home'),
+      cat('cat-energy', 'Energie', 'bolt'),
+      cat('cat-household', 'Domácnost', 'bag'),
+      cat('cat-subscriptions', 'Předplatné', 'repeat'),
+      cat('cat-health', 'Zdraví', 'heart'),
+      cat('cat-clothes', 'Oblečení', 'bag'),
+      cat('cat-fun', 'Zábava', 'ticket'),
       cat('cat-gifts', 'Dárky'),
-      cat('cat-travel', 'Cestování'),
+      cat('cat-travel', 'Cestování', 'globe'),
       // Never used: last in quick add's list.
       cat('cat-unused', 'Vzdělávání'),
       { ...cat('cat-daycare', 'Školka'), archived: true },
       { key: 'cat-salary', kind: 'income', name: 'Mzda' },
       { key: 'cat-side-job', kind: 'income', name: 'Vedlejší příjem' },
-      { key: 'cat-interest', kind: 'income', name: 'Úroky' },
+      { key: 'cat-interest', kind: 'income', name: 'Úroky', icon: 'shield' },
       {
         key: 'cat-scholarship',
         kind: 'income',
@@ -572,8 +572,9 @@ function account(
   return { key, name, type, currency, openingBalanceMinor, openedOn }
 }
 
-const cat = (key: string, name: string) => ({
+const cat = (key: string, name: string, icon?: CategoryIcon) => ({
   key,
   kind: 'expense' as const,
   name,
+  icon,
 })
