@@ -8,7 +8,12 @@ import { fullLedger, historyStart } from './full-ledger.ts'
 import { writeLedger } from './helpers.ts'
 import { PERSONAS } from './personas.ts'
 import { writeRates } from './rates.ts'
-import { edgeLedger, firstDaysLedger, inDebtLedger } from './small-ledgers.ts'
+import {
+  edgeLedger,
+  firstDaysLedger,
+  inDebtLedger,
+  noEntriesLedger,
+} from './small-ledgers.ts'
 
 export async function seedDevelopment(
   db: Db,
@@ -29,6 +34,7 @@ export async function seedDevelopment(
   )
   if (rates) await writeRates(db, historyStart(today), today)
   await writeLedger(db, 'usr-full', fullLedger(today))
+  await writeLedger(db, 'usr-no-entries', noEntriesLedger(today))
   await writeLedger(db, 'usr-first-days', firstDaysLedger(today))
   await writeLedger(db, 'usr-in-debt', inDebtLedger(today))
   await writeLedger(db, 'usr-edge', edgeLedger(today))

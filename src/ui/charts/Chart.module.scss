@@ -130,6 +130,29 @@
   font-size: var(--fs-sm);
 }
 
+// With an icon: the label sits above the bars, which leaves them room on a phone.
+.iconBar {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px var(--sp-3);
+  font-size: var(--fs-base);
+
+  > :first-child,
+  > .barValue {
+    grid-row: 1 / span 2;
+  }
+
+  > .barLabel,
+  > .tracks {
+    grid-column: 2;
+  }
+
+  > .barValue {
+    grid-column: 3;
+  }
+}
+
 .barLabel {
   overflow: hidden;
   color: var(--ink-2);

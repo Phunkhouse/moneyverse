@@ -1,13 +1,18 @@
-.list {
+.list,
+.tintedList {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
+}
 
-  > li + li {
-    border-top: 1px solid var(--line);
-  }
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tintedList {
+  gap: 6px;
 }
 
 .row {
@@ -44,6 +49,13 @@ button.row {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+// The strongest tint on which the small text keeps 4.5:1 in every named colour.
+.row.tinted {
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tint) 13%, var(--surface));
 }
 
 .text {

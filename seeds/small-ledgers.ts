@@ -8,6 +8,25 @@ import {
 import type { Day } from '../src/server/money/types.ts'
 import { expense, income, transfer, type SeedLedger } from './helpers.ts'
 
+/** usr-no-entries: the first account, opened today, and nothing entered yet. */
+export function noEntriesLedger(today: Day): SeedLedger {
+  return {
+    accounts: [
+      {
+        key: 'fresh-acc-checking',
+        name: 'Nový běžný účet',
+        type: 'checking',
+        currency: 'CZK',
+        openingBalanceMinor: 18_500_00,
+        openedOn: today,
+      },
+    ],
+    categories: [],
+    transactions: [],
+    values: [],
+  }
+}
+
 /** usr-first-days: one account opened five days ago, so averages have no history. */
 export function firstDaysLedger(today: Day): SeedLedger {
   return {

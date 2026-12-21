@@ -19,6 +19,7 @@ import {
   E2E_STATE,
   E2E_STATE_CURRENCY,
   E2E_STATE_EMPTY,
+  E2E_STATE_FIRST,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -45,6 +46,15 @@ export default async function globalSetup() {
     { method: 'e2e-setup' },
   )
   await writeState(E2E_STATE_EMPTY, await signedSession(emptyUser.id))
+  const firstUser = await internalAdapter.createUser(
+    {
+      email: 'first@example.test',
+      name: 'První uživatel',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await writeState(E2E_STATE_FIRST, await signedSession(firstUser.id))
 
   async function signedSession(userId: string) {
     const value = await signedSessionValue(

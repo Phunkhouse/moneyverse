@@ -269,6 +269,10 @@ export type InsightsData = {
   today: string
   /** The months the charts cover: the last 12, from the first month any account existed. */
   months: string[]
+  /** Net worth of every month since the first account opened, for "Vše" (R-13). */
+  history: { month: string; total: number }[]
+  /** The day of the earliest transaction; null before the first one. */
+  firstEntry: string | null
   netWorth: {
     month: string
     total: number
@@ -302,6 +306,7 @@ export type InsightsData = {
       categories: {
         id: string
         name: string
+        icon: CategoryIcon
         total: number
         average: number | null
       }[]
@@ -327,10 +332,9 @@ export async function insightsData(userId: string): Promise<InsightsData> {
         : first,
     null,
   )
-  let from = addMonths(current, -11)
-  if (firstOpened && firstOpened > from)
-    from = firstOpened <= current ? firstOpened : current
-  const months = monthsBetween(from, current)
+  const from = firstOpened && firstOpened < current ? firstOpened : current
+  const allMonths = monthsBetween(from, current)
+  const months = allMonths.slice(-12)
   const range = { from, to: current, today }
   const series = computeMonthEndBalances(
     accounts,
@@ -339,7 +343,8 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     book,
     range,
   )
-  const netWorth = computeNetWorth(series, months).map((m) => ({
+  const allNetWorth = computeNetWorth(series, allMonths)
+  const netWorth = allNetWorth.slice(-12).map((m) => ({
     month: m.month,
     total: m.totalCzk,
     cash: m.byGroup.cash,
@@ -358,7 +363,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       missingRate: f.missingRate,
     }),
   )
-  const nameOf = new Map(categories.map((c) => [c.id, c.name]))
+  const categoryById = new Map(categories.map((c) => [c.id, c]))
   const compare = (previousMonths: number) => {
     const report = computeSpending(accounts, transactions, book, {
       month: current,
@@ -368,7 +373,8 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       monthsInAverage: report.monthsInAverage,
       categories: report.categories.map((c) => ({
         id: c.categoryId,
-        name: nameOf.get(c.categoryId) ?? '',
+        name: categoryById.get(c.categoryId)?.name ?? '',
+        icon: categoryById.get(c.categoryId)?.icon ?? 'tag',
         total: c.totalCzk,
         average: c.averageCzk,
       })),
@@ -377,6 +383,11 @@ export async function insightsData(userId: string): Promise<InsightsData> {
   return {
     today,
     months,
+    history: allNetWorth.map((m) => ({ month: m.month, total: m.totalCzk })),
+    firstEntry: transactions.reduce<string | null>(
+      (first, t) => (first === null || t.date < first ? t.date : first),
+      null,
+    ),
     netWorth,
     flows,
     accounts: series

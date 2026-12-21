@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // AC-1, AC-3 and AC-4 on a phone-sized screen, against invented data from global-setup.ts.
 
-async function openQuickAdd(page: Page) {
-  await page.goto('/')
+async function openQuickAdd(page: Page, path = '/') {
+  await page.goto(path)
   const add = page
     .getByRole('navigation')
     .getByRole('button', { name: 'Přidat transakci' })
@@ -27,7 +27,7 @@ async function typeAmount(
 test('saves an expense in two taps after the amount, with account and date pre-filled (AC-1)', async ({
   page,
 }) => {
-  const sheet = await openQuickAdd(page)
+  const sheet = await openQuickAdd(page, '/transakce')
   await typeAmount(sheet, '129')
   // Pre-filled: the account used last and today.
   await expect(sheet.getByRole('radio', { name: 'Karta' })).toBeChecked()
@@ -38,11 +38,9 @@ test('saves an expense in two taps after the amount, with account and date pre-f
 
   await expect(page.getByRole('status')).toContainText('Uloženo 129 Kč · Jídlo')
   await expect(sheet).toBeHidden()
-  const recent = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Poslední transakce' }),
-  })
+  const list = page.getByRole('main')
   await expect(
-    recent.getByRole('button', { name: /Jídlo.*129\sKč/ }).first(),
+    list.getByRole('button', { name: /Jídlo.*129\sKč/ }).first(),
   ).toBeVisible()
 })
 
@@ -99,14 +97,12 @@ test('a transfer to the same account is refused', async ({ page }) => {
 })
 
 test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
-  const sheet = await openQuickAdd(page)
+  const sheet = await openQuickAdd(page, '/transakce')
   await typeAmount(sheet, '777')
   await sheet.getByRole('radio', { name: 'Doprava' }).click()
   await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
-  const recent = page.locator('section', {
-    has: page.getByRole('heading', { name: 'Poslední transakce' }),
-  })
-  await expect(recent.getByText(/777\sKč/)).toBeVisible()
+  const list = page.getByRole('main')
+  await expect(list.getByText(/777\sKč/)).toBeVisible()
 
   await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
   // The same toast says what Undo did; focus stays in it, on its close button.
@@ -114,7 +110,7 @@ test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   await expect(
     page.getByRole('status').getByRole('button', { name: 'Zavřít' }),
   ).toBeFocused()
-  await expect(recent.getByText(/777\sKč/)).toHaveCount(0)
+  await expect(list.getByText(/777\sKč/)).toHaveCount(0)
 })
 
 test('editing and deleting update the list and the balance (AC-3)', async ({

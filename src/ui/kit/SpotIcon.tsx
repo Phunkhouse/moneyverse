@@ -182,6 +182,11 @@ export function accountIcon(type: AccountType, currency: string): AccountIcon {
   return type === 'checking' && currency === 'EUR' ? 'euro' : ACCOUNT_ICON[type]
 }
 
+/** The named colour of an account, for its icon and the ground of its row. */
+export function accountTint(type: AccountType, currency: string): Tint {
+  return ICONS[accountIcon(type, currency)].tint
+}
+
 /** The icon of a category, account or transfer in a row. Decorative: the row names it. */
 export function SpotIcon({ name }: { name: SpotIconName }) {
   // A name this version does not know (written by a newer one) shows as the tag.

@@ -10,6 +10,8 @@ export const E2E_STATE_EMPTY = '.data/e2e-state-empty.json'
 export const E2E_STATE_IPHONE = '.data/e2e-state-iphone.json'
 /** A third invented user with a CZK and a EUR account, for amounts typed in the amount field. */
 export const E2E_STATE_CURRENCY = '.data/e2e-state-currency.json'
+/** A user with nothing yet, for the first steps on Přehled. No other test signs in as them. */
+export const E2E_STATE_FIRST = '.data/e2e-state-first.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',
