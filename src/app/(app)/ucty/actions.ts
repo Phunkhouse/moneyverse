@@ -11,8 +11,11 @@ import {
 } from '@/server/money/ledger.ts'
 import { parseAmount } from '@/server/money/parse.ts'
 import {
+  ACCOUNT_COLORS,
+  ACCOUNT_ICONS,
   ACCOUNT_TYPES,
   CURRENCIES,
+  type AccountLook,
   type AccountType,
 } from '@/server/money/types.ts'
 import { cs } from '@/ui/messages.ts'
@@ -25,7 +28,7 @@ import {
 } from '../../_lib/forms.ts'
 import { requireUser } from '../../_lib/session.ts'
 
-type AccountFields = {
+type AccountFields = Partial<AccountLook> & {
   name: string
   openingBalanceMinor: number
   openedOn: string
@@ -60,7 +63,12 @@ function readFields(
       fields: { opening: cs.forms.debtPositive },
     }
   }
-  return { name, openingBalanceMinor, openedOn }
+  // Anything outside the sets means the default, or no change.
+  const icon = ACCOUNT_ICONS.find((known) => known === text(formData, 'icon'))
+  const color = ACCOUNT_COLORS.find(
+    (known) => known === text(formData, 'color'),
+  )
+  return { name, openingBalanceMinor, openedOn, icon, color }
 }
 
 const isState = (value: AccountFields | FormState): value is FormState =>

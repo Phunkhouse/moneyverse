@@ -10,13 +10,9 @@ export { ButtonLink } from './ButtonLink.tsx'
 export { TextField } from './TextField.tsx'
 export { AmountField, amountFromText, settleAmounts } from './AmountField.tsx'
 export { DateField } from './DateField.tsx'
-export {
-  accountIcon,
-  accountTint,
-  SpotIcon,
-  type SpotIconName,
-} from './SpotIcon.tsx'
+export { SpotIcon, type SpotIconName } from './SpotIcon.tsx'
 export { IconPicker } from './IconPicker.tsx'
+export { AccountLookPicker } from './AccountLookPicker.tsx'
 export { Money } from './Money.tsx'
 export { Row, RowList } from './Row.tsx'
 export { Select } from './Select.tsx'

@@ -15,8 +15,6 @@ import {
   Row,
   RowList,
   SpotIcon,
-  accountIcon,
-  accountTint,
 } from '@/ui/kit/index.ts'
 import {
   AccountsIcon,
@@ -92,10 +90,8 @@ function Accounts({
           <li key={account.id}>
             <Row
               href={`/ucty/${account.id}`}
-              tint={accountTint(account.type, account.currency)}
-              lead={
-                <SpotIcon name={accountIcon(account.type, account.currency)} />
-              }
+              tint={account.color}
+              lead={<SpotIcon name={account.icon} tint={account.color} />}
               title={account.name}
               meta={`${cs.accounts.types[account.type]} · ${account.currency}`}
               trail={

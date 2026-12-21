@@ -65,6 +65,55 @@ test('the account is edited and archived from its top bar, and the arrow leads b
   ).toBeVisible()
 })
 
+test.describe('an account’s icon and colour (R-27)', () => {
+  // Not the main user: the export test counts that one's accounts.
+  test.use({ storageState: E2E_STATE_CURRENCY })
+
+  test('follow the type until chosen, and can be changed', async ({ page }) => {
+    await page.goto('/ucty')
+    await page.getByRole('button', { name: 'Přidat účet' }).click()
+    const add = page.getByRole('dialog', { name: 'Nový účet' })
+    const icon = (name: string) => add.getByRole('radio', { name, exact: true })
+    await expect(icon('Peněženka')).toBeChecked()
+    await add.getByLabel('Měna').selectOption('EUR')
+    await expect(icon('Euro')).toBeChecked()
+    await expect(icon('Švestková')).toBeChecked()
+    await icon('Dům').check()
+    await add.getByLabel('Typ').selectOption('savings')
+    await expect(icon('Dům')).toBeChecked()
+    await expect(icon('Šalvějová')).toBeChecked()
+
+    // A problem with the name keeps every choice.
+    await add.getByRole('button', { name: 'Uložit' }).click()
+    await expect(add.getByLabel('Název')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    await expect(icon('Dům')).toBeChecked()
+    await expect(add.getByLabel('Typ')).toHaveValue('savings')
+    await expect(add.getByLabel('Měna')).toHaveValue('EUR')
+    await add.getByLabel('Název').fill('Chata')
+    await add.getByRole('button', { name: 'Uložit' }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Chata' }),
+    ).toBeVisible()
+    await expect(page.getByText('Spořicí účet · EUR')).toBeVisible()
+
+    const open = page.getByRole('button', { name: 'Upravit účet' })
+    const edit = page.getByRole('dialog', { name: 'Upravit účet' })
+    await open.click()
+    await expect(edit.getByRole('radio', { name: 'Dům' })).toBeChecked()
+    await edit.getByRole('radio', { name: 'Hnědá' }).check()
+    await edit.getByRole('button', { name: 'Uložit' }).click()
+    await expect(edit).toBeHidden()
+
+    await page.reload()
+    await open.click()
+    await expect(edit.getByRole('radio', { name: 'Dům' })).toBeChecked()
+    await expect(edit.getByRole('radio', { name: 'Hnědá' })).toBeChecked()
+  })
+})
+
 test.describe('an archived investment', () => {
   test.use({ storageState: E2E_STATE_CURRENCY })
 

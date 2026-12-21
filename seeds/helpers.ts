@@ -17,6 +17,7 @@ import {
 } from '../src/server/money/ledger.ts'
 import {
   DEFAULT_CATEGORY_ICON,
+  defaultAccountLook,
   type CategoryIcon,
   type CategoryKind,
   type Day,
@@ -46,10 +47,12 @@ export function numbers(seed: number): () => number {
   }
 }
 
-export type SeedAccount = Required<NewAccount> & {
-  key: string
-  archived?: boolean
-}
+/** Without an icon and colour: the defaults of the type, as when none is chosen. */
+export type SeedAccount = Required<Omit<NewAccount, 'icon' | 'color'>> &
+  Pick<NewAccount, 'icon' | 'color'> & {
+    key: string
+    archived?: boolean
+  }
 export type SeedCategory = {
   key: string
   kind: CategoryKind
@@ -80,6 +83,9 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         currency: a.currency,
         openingBalanceMinor: a.openingBalanceMinor,
         openedOn: a.openedOn,
+        ...defaultAccountLook(a.type, a.currency),
+        ...(a.icon && { icon: a.icon }),
+        ...(a.color && { color: a.color }),
       })),
     )
   }
