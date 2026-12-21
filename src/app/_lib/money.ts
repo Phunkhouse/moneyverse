@@ -6,6 +6,7 @@ import {
   monthsBetween,
   todayInPrague,
 } from '@/server/money/calendar.ts'
+import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
   listAccounts,
   listCategories,
@@ -224,6 +225,38 @@ export async function transactionItems(
       }
     })
 }
+
+/**
+ * Transakce: every entry with the day totals for all accounts and for each filter, and the month
+ * in numbers. All sums are made here, so a filter only chooses among them.
+ */
+export const transactionsOverview = cache(async (userId: string) => {
+  const items = await transactionItems(userId)
+  const today = todayInPrague()
+  const used = new Map<string, { id: string; name: string; entries: number }>()
+  const use = (id: string | null, name: string | null) => {
+    if (id === null || name === null) return
+    const account = used.get(id) ?? { id, name, entries: 0 }
+    account.entries += 1
+    used.set(id, account)
+  }
+  for (const item of items) {
+    use(item.accountId, item.accountName)
+    use(item.toAccountId, item.toAccountName)
+  }
+  return {
+    today,
+    items,
+    totals: dayTotals(items),
+    /** Accounts with entries, the most used first. */
+    accounts: [...used.values()]
+      .sort(
+        (a, b) => b.entries - a.entries || a.name.localeCompare(b.name, 'cs'),
+      )
+      .map(({ id, name }) => ({ id, name, totals: dayTotals(items, id) })),
+    month: monthInNumbers(items, monthOf(today)),
+  }
+})
 
 // ---- Monthly investment values (R-8, W-5) ----
 

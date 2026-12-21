@@ -18,6 +18,8 @@ type Props<V extends string> = {
   /** The chosen value; '' when none of the chips is it. */
   value: V | ''
   onValueChange: (value: V) => void
+  /** One row that scrolls sideways when the chips do not fit, instead of wrapping. */
+  scroll?: boolean
   className?: string
 }
 
@@ -31,11 +33,13 @@ export function ChoiceChips<V extends string>({
   options,
   value,
   onValueChange,
+  scroll,
   className,
 }: Props<V>) {
   return (
     <RadioGroup<V>
       look="chips"
+      scroll={scroll}
       label={label}
       value={value}
       onValueChange={onValueChange}

@@ -7,6 +7,7 @@ import {
   transactionItems,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
+import { dayTotals } from '@/server/money/entries.ts'
 import { VALUE_TRACKED } from '@/server/money/types.ts'
 import { LineChart } from '@/ui/charts/Chart.tsx'
 import { ChartPlaceholder } from '@/ui/charts/ChartPlaceholder.tsx'
@@ -327,10 +328,11 @@ async function Transactions({
         <Note>{cs.accounts.noTransactions}</Note>
       ) : (
         <TransactionList
+          label={cs.accounts.transactionsTitle}
           items={items}
+          totals={dayTotals(items, account.id)}
           today={today}
           accountId={account.id}
-          grouped
         />
       )}
     </Card>

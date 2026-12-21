@@ -114,11 +114,31 @@ export const cs = {
     title: 'Transakce',
     all: 'Všechny transakce',
     count: (n: number) =>
-      n === 1 ? '1 záznam' : n >= 2 && n <= 4 ? `${n} záznamy` : `${n} záznamů`,
+      n === 1
+        ? '1 záznam'
+        : `${n.toLocaleString('cs-CZ')} ${n >= 2 && n <= 4 ? 'záznamy' : 'záznamů'}`,
     empty: 'Zatím žádné transakce. Přidejte první tlačítkem +.',
     today: 'Dnes',
     yesterday: 'Včera',
     transfer: 'Převod',
+    back: 'Zpět na Přehled',
+    filter: 'Účet',
+    allAccounts: 'Všechny účty',
+    columns: {
+      date: 'Datum',
+      name: 'Název',
+      category: 'Kategorie',
+      account: 'Účet',
+      amount: 'Částka',
+    },
+    transfersNote: 'Převody mezi vlastními účty se nepočítají jako výdaje.',
+    monthTitle: (month: string) => `${month} v číslech`,
+    income: 'Příjmy',
+    spent: 'Výdaje',
+    saved: 'Ušetřeno',
+    entries: 'Záznamy',
+    inMonth: (what: string, month: string) =>
+      `${what} za ${month.toLocaleLowerCase('cs-CZ')}`,
   },
   values: {
     title: 'Hodnoty investic',

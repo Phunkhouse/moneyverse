@@ -1,0 +1,60 @@
+@use '../../../ui/styles/breakpoints' as bp;
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+
+  // The last item is the banner about a missing rate.
+  > :nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  > section {
+    padding: var(--sp-4) 18px;
+    border-radius: 18px;
+  }
+
+  @include bp.narrow {
+    display: none;
+  }
+
+  @media (min-width: 1000px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// In ink: the secondary colour is 4.2:1 on these tints.
+.label {
+  font-size: var(--fs-sm);
+}
+
+.number {
+  margin-top: 2px;
+  font-size: 24px;
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+}
+
+.filter {
+  min-width: 0;
+}
+
+// On a phone the list stands on the page itself.
+.panel {
+  @include bp.narrow {
+    margin-top: 6px;
+  }
+
+  @include bp.wide {
+    padding: var(--sp-4) 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+
+  // From here the list fits its columns, whose rows have their own padding.
+  @media (min-width: 920px) {
+    padding: 6px 10px;
+  }
+}

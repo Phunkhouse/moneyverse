@@ -1,0 +1,120 @@
+// Sums over a list of entries that are already converted to CZK (ADR 0003): a day's total and the
+// month in numbers on Transakce. Transfers between own accounts are neither spending nor income.
+import { toSafeNumber } from './arithmetic.ts'
+import { monthOf } from './calendar.ts'
+import type { Currency, Day, Month, TransactionKind } from './types.ts'
+
+export type Entry = {
+  kind: TransactionKind
+  date: Day
+  accountId: string
+  amountMinor: number
+  currency: Currency
+  /** Null when no rate is known. */
+  czk: number | null
+  estimated: boolean
+}
+
+export type DayTotal = {
+  /** Income less expenses in CZK; null when a rate is missing. */
+  czk: number | null
+  /** The same in the day's own currency, when all its entries share one and it is not CZK. */
+  foreign: { minor: number; currency: Currency } | null
+  /** Some of it was converted from another currency. */
+  converted: boolean
+  estimated: boolean
+}
+
+/** Each day's total, for all entries or one account's. A day of transfers only has none. */
+export function dayTotals(
+  entries: readonly Entry[],
+  accountId?: string,
+): Record<Day, DayTotal> {
+  const days = new Map<
+    Day,
+    {
+      czk: bigint | null
+      own: bigint
+      currencies: Set<Currency>
+      estimated: boolean
+    }
+  >()
+  for (const entry of entries) {
+    if (entry.kind === 'transfer') continue
+    if (accountId !== undefined && entry.accountId !== accountId) continue
+    let day = days.get(entry.date)
+    if (!day) {
+      day = { czk: 0n, own: 0n, currencies: new Set(), estimated: false }
+      days.set(entry.date, day)
+    }
+    const sign = entry.kind === 'income' ? 1n : -1n
+    day.own += sign * BigInt(entry.amountMinor)
+    day.currencies.add(entry.currency)
+    day.estimated ||= entry.estimated
+    day.czk =
+      day.czk === null || entry.czk === null
+        ? null
+        : day.czk + sign * BigInt(entry.czk)
+  }
+  return Object.fromEntries(
+    [...days].map(([date, { czk, own, currencies, estimated }]) => {
+      const [currency] = currencies
+      return [
+        date,
+        {
+          czk: czk === null ? null : toSafeNumber(czk),
+          foreign:
+            currencies.size === 1 && currency !== 'CZK'
+              ? { minor: toSafeNumber(own), currency }
+              : null,
+          converted: currencies.size > 1 || currency !== 'CZK',
+          estimated,
+        },
+      ]
+    }),
+  )
+}
+
+export type MonthInNumbers = {
+  month: Month
+  incomeCzk: number
+  spentCzk: number
+  /** Income less spending; negative when more was spent. */
+  savedCzk: number
+  /** Every entry of the month, transfers too. */
+  entries: number
+  estimated: boolean
+  missingRate: boolean
+}
+
+export function monthInNumbers(
+  entries: readonly Entry[],
+  month: Month,
+): MonthInNumbers {
+  let income = 0n
+  let spent = 0n
+  let count = 0
+  let estimated = false
+  let missingRate = false
+  for (const entry of entries) {
+    if (monthOf(entry.date) !== month) continue
+    count += 1
+    if (entry.kind === 'transfer') continue
+    if (entry.czk === null) {
+      missingRate = true
+      continue
+    }
+    estimated ||= entry.estimated
+    if (entry.kind === 'income') income += BigInt(entry.czk)
+    else spent += BigInt(entry.czk)
+  }
+  return {
+    month,
+    incomeCzk: toSafeNumber(income),
+    spentCzk: toSafeNumber(spent),
+    savedCzk: toSafeNumber(income - spent),
+    entries: count,
+    estimated,
+    missingRate,
+  }
+}

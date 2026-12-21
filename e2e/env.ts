@@ -12,6 +12,8 @@ export const E2E_STATE_IPHONE = '.data/e2e-state-iphone.json'
 export const E2E_STATE_CURRENCY = '.data/e2e-state-currency.json'
 /** A user with nothing yet, for the first steps on Přehled. No other test signs in as them. */
 export const E2E_STATE_FIRST = '.data/e2e-state-first.json'
+/** A user whose few transactions no test changes, for the sums on Transakce. */
+export const E2E_STATE_LIST = '.data/e2e-state-list.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

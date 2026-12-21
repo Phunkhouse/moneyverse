@@ -9,7 +9,12 @@ import styles from './Screen.module.scss'
 type Props = {
   title: ReactNode
   /** A link back, before the title, on a screen below another one. */
-  back?: { href: string; label: string }
+  back?: {
+    href: string
+    label: string
+    /** Only on phones, where the header has no tabs to go back by. */
+    phoneOnly?: boolean
+  }
   subtitle?: ReactNode
   /** Extra top bar buttons, shown after the theme menu. */
   actions?: ReactNode
@@ -39,7 +44,7 @@ export function Screen({
           <ButtonLink
             href={back.href}
             label={back.label}
-            className={styles.back}
+            className={`${styles.back} ${back.phoneOnly ? styles.phoneOnly : ''}`}
           >
             <BackIcon />
           </ButtonLink>

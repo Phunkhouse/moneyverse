@@ -28,6 +28,12 @@
   margin-left: -12px;
 }
 
+.phoneOnly {
+  @include bp.wide {
+    display: none;
+  }
+}
+
 .titles,
 .homeTitles {
   min-width: 0;
