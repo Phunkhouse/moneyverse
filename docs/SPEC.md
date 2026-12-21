@@ -32,7 +32,20 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-24 | Installable on a phone home screen; layout for phone and desktop |
 | R-25 | Czech interface, with Czech number, date and currency formats |
 
-**Next, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), history import (R-19), trends (R-13), search (R-6), offline entry (R-5), snapshot reminder (R-9), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
+**Next release: the redesign (decided by the owner, 2026-12-21, MON-18).** It restyles every screen ([decisions](design/README.md#redesign-owner-2026-12-21-mon-18)) and adds the requirements below. IDs from R-26 on are new here, not the discovery's.
+
+| ID | Requirement |
+| --- | --- |
+| R-5 | Log entries without a connection and sync them later; built last, after its own decision record |
+| R-6 | Find transactions by text, account and category |
+| R-9 | Remind when monthly values are due, with a frequency per account: monthly, every 3 months, twice a year, yearly or never |
+| R-13 | Show spending trends per category over 6 and 12 months; charts can also show the whole history ("Vše") |
+| R-26 | Each category has an icon from a set |
+| R-27 | Each account has an icon and a colour from a set |
+| R-28 | Each account shows its change this year, computed on the server |
+| R-29 | An account icon can be uploaded or taken from a website; a task of its own after R-27, after a decision record and a security review |
+
+**After the redesign, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), skipping one month of a recurring payment (R-30, approved by the owner on 2026-12-21 for when the calendar is built), a custom month start ("Your month", MON-32), history import (R-19), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
 
 **Out of scope (non-goals):** bank connections (R-22); trading, prices or holdings per security (A-4); public sign-up (C-5); native apps (C-3).
 
@@ -89,7 +102,7 @@ AC-10 (budget overspending, R-14) and AC-11 (recurring payments, R-15, R-16) bel
 | Sign-in | Better Auth with passkeys, invite-only; invites from `pnpm invite:create` | decided, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md) |
 | UI | Own component kit with SCSS Modules; own SVG charts | decided, [ADR 0002](decisions/0002-custom-ui-kit.md) |
 | Language | Czech only: a typed message catalogue plus `Intl` formatters for `cs-CZ`; no i18n library yet | decided by the owner, 2026-11-26 |
-| PWA | Web manifest and icons only; a service worker waits for offline entry (R-5) | decided by the owner, 2026-11-26 |
+| PWA | Web manifest and icons only; a service worker waits for offline entry (R-5), which is in the redesign release | decided by the owner, 2026-11-26 |
 | Exchange rates | ČNB JSON API, fetched daily by Vercel Cron, stored per day | decided, [ADR 0005](decisions/0005-ledger-data-model.md) |
 | Tests | Vitest, with database tests on a migrated libSQL file each; Playwright with axe from the quick-add flow on | Both in use; Playwright and axe since PR #7 (`pnpm e2e`, CI job `e2e`) |
 | Checks | `pnpm verify` locally; the `check` job in CI on every PR | decided, see `AGENTS.md` |
@@ -116,7 +129,7 @@ The starter pack revision, profile and recipes are recorded in the Governance se
 7. Dashboard and charts. AC-7, R-10 to R-12.
 8. Export and re-import; PWA and phone checks. AC-13, AC-14.
 
-**Open questions for the owner (none blocks the start):** Q-9 (what frustrates you about the current tracker), Q-1 (which tracker, can it export), Q-3 (monthly values enough for investments), Q-4 (budgets: limits or envelopes), Q-5 (recurring: automatic or on tap), Q-6 (credit card payoff as a transfer), Q-7 (logging without signal), Q-8 (transactions a month), Q-10 (shared accounts with friends). Working assumptions are in [assumptions.md](assumptions.md).
+**Open questions for the owner (none blocks the start):** Q-9 (what frustrates you about the current tracker), Q-1 (which tracker, can it export), Q-3 (monthly values enough for investments), Q-4 (budgets: limits or envelopes), Q-5 (recurring: automatic or on tap), Q-6 (credit card payoff as a transfer), Q-7 (logging without signal; the owner put offline entry in scope on 2026-12-21, how often it is needed is still open), Q-8 (transactions a month), Q-10 (shared accounts with friends). Working assumptions are in [assumptions.md](assumptions.md).
 
 **Declined or omitted offers (2026-11-26, owner approved the defaults):**
 

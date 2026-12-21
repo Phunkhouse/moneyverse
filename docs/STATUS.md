@@ -6,7 +6,7 @@ Updated: 2026-12-21 by Claude Code
 
 ## Goal
 
-The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit is on Subfloor ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-51); three audit findings are cleaned up (MON-52 to MON-54), and the redesign starts with MON-18 (owner decisions).
+The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja queue (project Moneyverse, `MON`), the only backlog, in the order the owner sets. The kit is on Subfloor ([ADR 0007](decisions/0007-subfloor-ui-foundation.md), MON-40 to MON-51); its audit findings are fixed (MON-52 to MON-54), and the redesign is next, decided in MON-18.
 
 ## State
 
@@ -30,18 +30,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Finishing audit** (MON-51, PR #34): recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md), with the raw controls that stay and why. Its three rule breaks are Backlog tasks MON-52 (`Note`), MON-53 (`Disclosure`) and MON-54 (`Skeleton`).
 - **Notes on Subfloor** (MON-52, PR #35, owner checked on a phone): hints, quick add's same-account warning (an alert with Subfloor's mark) and "nothing yet" lines are the kit's `Note`.
 - **Archived sections on Subfloor** (MON-53, PR #36, owner checked on a phone): archived accounts and categories fold in the kit's `Disclosure`; `e2e/archived.spec.ts` opens both.
-- In review (MON-54, branch `feat/skeletons`): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton` (Subfloor's), laid out with the screens' own classes, in place of "Načítání…"; `e2e/loading.spec.ts` checks them. Přehled's two are MON-24's. **Grafy still shows the words:** the audit missed it, and no task covers it yet.
+- **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Přehled's loading words are MON-24's, Grafy's are noted on MON-31.
+- In review (MON-18, branch `docs/redesign-decisions`): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-54's PR and check the skeletons on a phone; decide where Grafy's loading words go.
+1. Review MON-18's PR: do the recorded decisions match your answers?
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
-3. MON-18: the redesign decisions.
-4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
+3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the audit's findings are done; the redesign starts with MON-18 (owner decisions).
+**Then:** MON-19 makes the new design the source of truth in `docs/design`, then MON-20 restyles the tokens and the kit.
 
 ## Blockers and open questions
 
@@ -54,10 +54,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:**
-  - `pnpm verify`'s steps passed: format:check, lint, typecheck, 194 tests and the build (the build as part of e2e).
-  - `pnpm e2e` passed: 67 tests, 55 on `phone` (Chromium, axe on every screen) and 12 on `iphone` (WebKit). A one-line corner radius fix followed; the loading and axe specs passed again after it.
-  - A temporary Playwright measurement (not committed) of each skeleton beside its loaded screen, light and dark at 375 px and light at 1280 px.
-- **Revision:** branch `feat/skeletons` from `main` at `3c07004`; run on the working tree just before the commit.
+- **Commands:** `pnpm format:check` passed. Nothing else was run locally: only documentation changed since `d01a43e`, where CI's `check` and `e2e` passed on PR #37.
+- **Revision:** branch `docs/redesign-decisions` from `main` at `d01a43e`; run on the working tree just before the commit.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
