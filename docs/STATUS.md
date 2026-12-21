@@ -31,15 +31,15 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Notes on Subfloor** (MON-52, PR #35, owner checked on a phone): hints, quick add's same-account warning (an alert with Subfloor's mark) and "nothing yet" lines are the kit's `Note`.
 - **Archived sections on Subfloor** (MON-53, PR #36, owner checked on a phone): archived accounts and categories fold in the kit's `Disclosure`; `e2e/archived.spec.ts` opens both.
 - **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Přehled's loading words are MON-24's, Grafy's are noted on MON-31.
-- In review (MON-18, branch `docs/redesign-decisions`): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
-- Ready, its PR waits for MON-18's (branch `feat/seed-data`, built on `docs/redesign-decisions`): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
-- **Found with the seed, not fixed:** an account opening in the future shows the "missing ČNB rate" note on Účty; transfers in the transaction lists show a green plus, where the prototype shows no sign.
+- **Redesign decided** (MON-18, PR #38): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
+- In review (branch `feat/seed-data`): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
+- **Found with the seed, not fixed:** (MON-55) an account opening in the future shows the "missing ČNB rate" note on Účty; (MON-56) transfers in the transaction lists show a green plus, where the prototype shows no sign.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-18's PR: do the recorded decisions match your answers? Then the seed data PR.
+1. Review the seed data PR.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -57,6 +57,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 204 tests and the build (as part of e2e). `pnpm e2e` passed: 68 tests, 56 on `phone` and 12 on `iphone`. In `pnpm dev`: the first run kept the old database, a seed change rebuilt it, and all five people signed in.
-- **Revision:** branch `feat/seed-data` on top of `docs/redesign-decisions` at `40c36f5`; run on the working tree just before the commit.
+- **Revision:** `pnpm e2e` and the build ran on `feat/seed-data` just before `cf66ddc`. After merging `main` at `fd29d2c` (documentation only), format:check, lint, typecheck and the unit tests passed again.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
