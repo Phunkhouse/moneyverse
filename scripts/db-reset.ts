@@ -33,6 +33,10 @@ try {
   file = resetTarget(process.env)
 } catch (error) {
   console.error(`✗ ${(error as Error).message}`)
+  if (ifChanged)
+    console.error(
+      '✗ The development server was not started. Set DATABASE_URL=file:.data/dev.db in .env.local.',
+    )
   process.exit(2)
 }
 const base = file.replace(/\.db$/, '')

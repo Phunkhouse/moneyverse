@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { devSignInAllowed } from './dev-sign-in.ts'
+import { devSignInAllowed, isOwnFormPost } from './dev-sign-in.ts'
 
 const local = {
   NODE_ENV: 'development',
@@ -28,5 +28,21 @@ describe('devSignInAllowed', () => {
       expect(devSignInAllowed(env, host), JSON.stringify([env, host])).toBe(
         false,
       )
+  })
+})
+
+describe('isOwnFormPost', () => {
+  const from = (site?: string) =>
+    isOwnFormPost(new Headers(site ? { 'sec-fetch-site': site } : {}))
+
+  it('accepts the page itself and tools that are not browsers', () => {
+    expect(from('same-origin')).toBe(true)
+    expect(from()).toBe(true)
+  })
+
+  it('refuses other websites, also ones on another local port', () => {
+    expect(from('cross-site')).toBe(false)
+    expect(from('same-site')).toBe(false)
+    expect(from('none')).toBe(false)
   })
 })

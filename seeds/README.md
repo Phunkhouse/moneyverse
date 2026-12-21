@@ -10,7 +10,9 @@ What the development seed shows. Everything is invented; keep it that way (publi
 | `pnpm db:reset` | Rebuilds it now, with dates relative to today. Restart `pnpm dev` afterwards. |
 | `pnpm db:reset --no-rates` | The same without exchange rates, to see the "missing rate" notes. |
 
-The database being replaced is kept: as `.data/dev.previous.db` (the last one only), or as `.data/dev.before-seed-<time>.db` if it did not come from the seed. The commands refuse anything but a file in `.data/`.
+The database being replaced is kept: as `.data/dev.previous.db` (the last one only), or as `.data/dev.before-seed-<time>.db` if it did not come from the seed. The commands refuse anything but a file directly in `.data/`; with another `DATABASE_URL`, `pnpm dev` stops before starting the server.
+
+`pnpm dev` notices changes in `drizzle/*.sql` and `seeds/*.ts` only. After changing code the seed uses, such as `src/server/money/` or `scripts/db-reset.ts`, run `pnpm db:reset`.
 
 There is no reference layer (the app needs no rows to run), no staging and no volume layer. The end-to-end tests build their own data in `e2e/global-setup.ts`.
 

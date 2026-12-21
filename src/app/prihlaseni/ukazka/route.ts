@@ -1,5 +1,6 @@
 import {
   devSignInAllowed,
+  isOwnFormPost,
   SESSION_COOKIE,
   signedSessionValue,
 } from '@/server/auth/dev-sign-in.ts'
@@ -37,6 +38,8 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV === 'production') return notFound()
   if (!devSignInAllowed(process.env, request.headers.get('host')))
     return notFound()
+  if (!isOwnFormPost(request.headers))
+    return new Response('Forbidden', { status: 403 })
   const id = (await request.formData()).get('id')
   const person = PERSONAS.find((p) => p.id === id)
   const auth = getAuth()

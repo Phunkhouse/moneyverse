@@ -1,5 +1,8 @@
 // The invented people of the development seed. The local sign-in lists them; seeds/README.md says
 // what each one shows. Never real people (public repository).
+//
+// The app's local sign-in route imports this file, so keep it free of imports: whatever it pulls in
+// would join the production bundle too.
 export type Persona = {
   id: string
   name: string

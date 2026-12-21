@@ -57,6 +57,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 204 tests and the build (as part of e2e). `pnpm e2e` passed: 68 tests, 56 on `phone` and 12 on `iphone`. In `pnpm dev`: the first run kept the old database, a seed change rebuilt it, and all five people signed in.
-- **Revision:** `pnpm e2e` and the build ran on `feat/seed-data` just before `cf66ddc`. After merging `main` at `fd29d2c` (documentation only), format:check, lint, typecheck and the unit tests passed again.
+- **Revision:** `pnpm e2e` and the build ran on `feat/seed-data` just before `cf66ddc`. After merging `main` at `fd29d2c` (documentation only), format:check, lint, typecheck and the unit tests passed again. After the review fixes (this commit), all of those passed again with 206 unit tests, plus the build and the sign-in and axe e2e specs (27); the full e2e run is CI's.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.

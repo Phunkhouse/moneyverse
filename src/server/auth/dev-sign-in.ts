@@ -23,6 +23,16 @@ export function devSignInAllowed(
   )
 }
 
+/**
+ * Whether a form post comes from the app itself, so another website open in the same browser
+ * cannot sign it in. `Origin` cannot tell: the app's no-referrer policy makes browsers send
+ * `Origin: null` even from its own form. Tools such as curl send no Sec-Fetch-Site at all.
+ */
+export function isOwnFormPost(headers: Headers): boolean {
+  const site = headers.get('sec-fetch-site')
+  return site === null || site === 'same-origin'
+}
+
 /** Creates a session and returns the cookie value Better Auth accepts for it. */
 export async function signedSessionValue(
   auth: Auth,
