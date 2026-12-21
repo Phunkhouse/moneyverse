@@ -58,6 +58,12 @@ button.row {
   background: color-mix(in srgb, var(--tint) 13%, var(--surface));
 }
 
+.row.raised {
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
 .text {
   min-width: 0;
 }

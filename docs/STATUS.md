@@ -39,13 +39,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **New logo** (MON-21, PR #43, owner checked the icon on a phone): "mv" in the app, icons and favicon, and cream launch colours.
 - **New navigation** (MON-22, PR #44): a bar of icons on phones, a header at the top from 760 px, content up to 1120 px wide, and Přehled's phone top bar. Settings, theme and sign-out stay on Přehled until Nastavení and its gear (MON-35).
 - **Spot icons** (MON-23, PR #45): in category, transaction and account rows, with an icon for each category (R-26), kept in the export. Production has its migration `0003_category_icon` (owner, 2026-12-21).
-- In review (branch `feat/overview-layout`, MON-24): Přehled's layout with the net worth range (6 or 12 months, or all), an accounts preview, the first steps and loading shapes. Recent transactions are gone from it; the list button in its top bar opens them.
+- **Přehled's layout** (MON-24, PR #46, owner checked on a phone): the net worth range, an accounts preview, first steps until there is both an account and an investment, and loading shapes. Recent transactions are gone from it.
+- In review (branch `feat/accounts-layout`, MON-25): Účty with a ring of the four groups, a card with a 12-month trend per group, and each account's change this year (R-28), computed on the server.
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-24, on a phone and a computer. No migration.
+1. Review the PR for MON-25, on a phone and a computer. No migration.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -62,7 +63,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 219 tests and the build; `pnpm e2e` passed (83 tests). Přehled looked at in Chromium for every seeded person from 320 to 1440 px, light and dark, with axe.
-- **Revision:** branch `feat/overview-layout`, from `main` at `72e3abf`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 230 tests and the build; `pnpm e2e` passed (83 tests). Účty looked at in Chromium for every seeded person from 320 to 1440 px, light and dark, with axe.
+- **Revision:** branch `feat/accounts-layout`, from `main` at `d359af1`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

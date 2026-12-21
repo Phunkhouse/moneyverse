@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import type { AccountType } from '@/server/money/types.ts'
+import { accountGroups } from './groups.ts'
+
+const item = (
+  type: AccountType,
+  czk: number | null,
+  { archived = false, months = [] as (number | null)[] } = {},
+) => ({
+  account: { type, archived },
+  balance: { czk },
+  months: months.map((value, i) => ({
+    month: `2026-0${i + 1}`,
+    minor: value ?? 500,
+    czk: value,
+  })),
+})
+const byKey = (items: ReturnType<typeof item>[]) =>
+  Object.fromEntries(accountGroups(items).map((g) => [g.key, g]))
+
+describe('accountGroups', () => {
+  it('takes shares of the assets, and debts only from the totals', () => {
+    const groups = byKey([
+      item('checking', 300),
+      item('credit_card', -100),
+      item('savings', 100),
+      item('retirement', 600),
+    ])
+    expect(groups.everyday).toMatchObject({ total: 200, share: 0.3 })
+    expect(groups.savings.share).toBe(0.1)
+    expect(groups.investments).toMatchObject({ share: 0, items: [] })
+    expect(groups.retirement.share).toBe(0.6)
+  })
+
+  it('counts an archived account in the share, but does not list it', () => {
+    const { savings } = byKey([
+      item('savings', 100),
+      item('savings', 100, { archived: true }),
+      item('checking', 200),
+    ])
+    expect(savings).toMatchObject({ share: 0.5, total: 100 })
+    expect(savings.items).toHaveLength(1)
+  })
+
+  it('has no shares without assets', () => {
+    expect(byKey([item('credit_card', -100)]).everyday.share).toBe(0)
+  })
+
+  it('starts the trend after the last month with a missing rate', () => {
+    const { everyday } = byKey([
+      item('checking', 3, { months: [1, 2, 3] }),
+      item('checking', 30, { months: [null, 20, 30] }),
+    ])
+    expect(everyday.trend).toEqual([22, 33])
+  })
+})

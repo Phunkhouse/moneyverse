@@ -112,6 +112,18 @@ export function formatCompact(
   return format.format(minorToDecimal(BigInt(minor)))
 }
 
+/** A share or change as a percentage: 0.031 → "3,1 %", or "+3,1 %" when signed. */
+export function formatPercent(
+  ratio: number,
+  { signed = false, digits = 1 }: { signed?: boolean; digits?: 0 | 1 } = {},
+): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'percent',
+    maximumFractionDigits: digits,
+    signDisplay: signed ? 'exceptZero' : 'auto',
+  }).format(ratio)
+}
+
 /** A calendar day as ISO `YYYY-MM-DD`; days carry no time zone. */
 export type IsoDate = `${number}-${number}-${number}`
 

@@ -216,7 +216,8 @@ export const cs = {
   },
   accounts: {
     title: 'Účty',
-    subtitle: 'Zůstatky k dnešku',
+    summary: (n: number, currencies: string[]) =>
+      `${n === 1 ? '1 účet' : n <= 4 ? `${n} účty` : `${n} účtů`} · ${currencies.join(', ')}`,
     emptyTitle: 'Zatím žádné účty',
     emptyBody:
       'Přidejte běžný účet, kartu, spoření i investice. Každý účet může být v CZK, EUR nebo USD.',
@@ -262,6 +263,12 @@ export const cs = {
     },
     balance: 'Zůstatek dnes',
     value: 'Hodnota k poslednímu zadání',
+    ofAssets: (share: string) => `${share} majetku`,
+    lessThan: (share: string) => `< ${share}`,
+    thisYear: (change: string) => `${change} letos`,
+    /** "Hodnota za říjen": an investment's value carried from an earlier month. */
+    valueOf: (month: string) =>
+      `Hodnota za ${month.toLocaleLowerCase('cs-CZ')}`,
     carriedFrom: 'převzato z dřívějšího měsíce',
     transactionsTitle: 'Transakce',
     noTransactions: 'Zatím žádné transakce. Přidejte první tlačítkem +.',

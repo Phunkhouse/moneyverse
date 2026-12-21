@@ -11,6 +11,7 @@ import {
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
 import {
+  changeThisYear,
   computeMonthlyFlows,
   convertFromCzk,
   monthEndBalances,
@@ -438,5 +439,91 @@ describe('monthly flows (R-12)', () => {
       ['2026-10', 35_000, 0],
       ['2026-11', 0, 500_000],
     ])
+  })
+})
+
+describe('change this year (R-28)', () => {
+  const today = '2026-11-20'
+  const changes = async () => {
+    const series = await monthEndBalances(db, me, {
+      from: '2025-12',
+      to: '2026-11',
+      today,
+    })
+    return series.map((one) => changeThisYear(one, today))
+  }
+  const income = async (accountId: string, date: string, amount: number) => {
+    const pay = await createCategory(db, me, {
+      kind: 'income',
+      name: crypto.randomUUID(),
+    })
+    await save({
+      kind: 'income',
+      date,
+      accountId,
+      amountMinor: amount,
+      categoryId: pay.id,
+    })
+  }
+
+  it('compares today with the end of last year, not with the opening', async () => {
+    const bank = await account('checking', 50_000, 'CZK', '2025-06-01')
+    await income(bank.id, '2025-12-31', 50_000)
+    await income(bank.id, '2026-01-01', 3_149)
+    expect(await changes()).toEqual([31])
+  })
+
+  it('rounds half away from zero, in both directions', async () => {
+    const bank = await account('checking', 200_000, 'CZK', '2025-06-01')
+    await income(bank.id, '2026-02-01', 100)
+    expect(await changes()).toEqual([1])
+    const food = await createCategory(db, me, { kind: 'expense', name: 'J' })
+    await save({
+      kind: 'expense',
+      date: '2026-03-01',
+      accountId: bank.id,
+      amountMinor: 200,
+      categoryId: food.id,
+    })
+    expect(await changes()).toEqual([-1])
+  })
+
+  it('takes the opening balance of an account opened this year', async () => {
+    const bank = await account('savings', 100_000, 'CZK', '2026-04-10')
+    await income(bank.id, '2026-05-01', 25_000)
+    expect(await changes()).toEqual([250])
+  })
+
+  it('follows a foreign account in its own currency, whatever the rate does', async () => {
+    await storeEurRate('2025-12-31', 20_000)
+    await storeEurRate('2026-11-20', 30_000)
+    const euro = await account('checking', 100_000, 'EUR', '2025-06-01')
+    expect(await changes()).toEqual([0])
+    await income(euro.id, '2026-05-01', 10_000)
+    expect(await changes()).toEqual([100])
+  })
+
+  it('compares investment values, carried ones included', async () => {
+    const fund = await account('managed_fund', 80_000, 'CZK', '2025-06-01')
+    await setMonthValue(db, me, {
+      accountId: fund.id,
+      month: '2025-10',
+      valueMinor: 100_000,
+    })
+    await setMonthValue(db, me, {
+      accountId: fund.id,
+      month: '2026-09',
+      valueMinor: 94_000,
+    })
+    expect(await changes()).toEqual([-60])
+  })
+
+  it('stays silent where a percentage would mislead', async () => {
+    await account('credit_card', -10_000, 'CZK', '2025-06-01')
+    await account('checking', 0, 'CZK', '2026-02-01')
+    const small = await account('checking', 100, 'CZK', '2025-06-01')
+    await income(small.id, '2026-02-01', 1_000)
+    await account('checking', 5_000, 'CZK', '2027-01-01')
+    expect(await changes()).toEqual([null, null, null, null])
   })
 })

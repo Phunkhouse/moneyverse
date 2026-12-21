@@ -1,0 +1,28 @@
+.donut {
+  flex: none;
+
+  circle {
+    fill: none;
+    stroke-width: 18px;
+  }
+
+  text {
+    text-anchor: middle;
+  }
+}
+
+.donutLabel {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.donutValue {
+  font-size: 15px;
+  fill: var(--ink);
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 44px;
+}

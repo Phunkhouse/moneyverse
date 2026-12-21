@@ -1,11 +1,17 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import {
-  accountsWithBalances,
-  monthValuesData,
-  todayInPrague,
-} from '@/app/_lib/money.ts'
+import { accountsOverview, monthValuesData } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
+import { addMonths, monthOf } from '@/server/money/calendar.ts'
+import { Donut } from '@/ui/charts/Donut.tsx'
+import { Sparkline } from '@/ui/charts/Sparkline.tsx'
+import {
+  formatCompact,
+  formatMoney,
+  formatMonthLong,
+  formatMonthName,
+  formatPercent,
+} from '@/ui/format.ts'
 import {
   Banner,
   Card,
@@ -14,6 +20,9 @@ import {
   Money,
   Row,
   RowList,
+  Skeleton,
+  SkeletonButton,
+  SkeletonLine,
   SpotIcon,
   accountIcon,
 } from '@/ui/kit/index.ts'
@@ -21,18 +30,43 @@ import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import { MonthValuesButton } from '../_values/MonthValues.tsx'
+import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import valueStyles from '../_values/values.module.scss'
 import styles from './accounts.module.scss'
 import { AccountsSkeleton } from './AccountSkeletons.tsx'
 import { AddAccount } from './AddAccount.tsx'
+import { accountGroups } from './groups.ts'
 import { accountTotals } from './totals.ts'
-import { DISPLAY_GROUPS } from './view.ts'
 
 export const metadata: Metadata = { title: cs.accounts.title }
 
 export default function AccountsPage() {
   return (
-    <Screen title={cs.accounts.title} subtitle={cs.accounts.subtitle}>
+    <Screen
+      title={cs.accounts.title}
+      subtitle={
+        <Suspense
+          fallback={
+            <Skeleton announce={false}>
+              <SkeletonLine width={136} />
+            </Skeleton>
+          }
+        >
+          <Summary />
+        </Suspense>
+      }
+      actions={
+        <Suspense
+          fallback={
+            <Skeleton announce={false}>
+              <SkeletonButton width={44} />
+            </Skeleton>
+          }
+        >
+          <HeaderAdd />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<AccountsSkeleton />}>
         <Accounts />
       </Suspense>
@@ -40,15 +74,32 @@ export default function AccountsPage() {
   )
 }
 
-type Item = Awaited<ReturnType<typeof accountsWithBalances>>[number]
+type Item = Awaited<ReturnType<typeof accountsOverview>>['items'][number]
+type Group = ReturnType<typeof accountGroups<Item>>[number]
+
+/** "8 účtů · CZK, EUR, USD", of the active accounts. */
+async function Summary() {
+  const user = await requireUser()
+  const { items } = await accountsOverview(user.id)
+  const active = items.filter((i) => !i.account.archived)
+  if (active.length === 0) return null
+  const currencies = [...new Set(active.map((i) => i.account.currency))].sort()
+  return cs.accounts.summary(active.length, currencies)
+}
+
+/** Without accounts, the empty state has the button instead. */
+async function HeaderAdd() {
+  const user = await requireUser()
+  const { items, today } = await accountsOverview(user.id)
+  return items.length > 0 ? <AddAccount today={today} inHeader /> : null
+}
 
 async function Accounts() {
   const user = await requireUser()
-  const [items, values] = await Promise.all([
-    accountsWithBalances(user.id),
+  const [{ items, today }, values] = await Promise.all([
+    accountsOverview(user.id),
     monthValuesData(user.id),
   ])
-  const today = todayInPrague()
   if (items.length === 0) {
     return (
       <Card>
@@ -62,66 +113,25 @@ async function Accounts() {
       </Card>
     )
   }
-  const active = items.filter((i) => !i.account.archived)
   const archived = items.filter((i) => i.account.archived)
-  const { assets, debts, estimated, missingRate } = accountTotals(items, today)
+  const totals = accountTotals(items, today)
+  const groups = accountGroups(items)
+  const due = values.dueCount > 0
   return (
     <>
-      <div className={styles.toolbar}>
-        <AddAccount today={today} />
+      {totals.missingRate && (
+        <Banner tone="attention">{cs.money.missingRate}</Banner>
+      )}
+      <div className={styles.columns}>
+        <NetWorth totals={totals} groups={groups} />
+        {due && <ValuesReminder data={values} />}
+        {groups
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
+            <GroupCard key={group.key} group={group} today={today} />
+          ))}
       </div>
-      <Card>
-        <div className={styles.summary}>
-          <div>
-            <div className={styles.eyebrow}>{cs.accounts.netWorth}</div>
-            <div className={styles.hero}>
-              <Money
-                minor={assets + debts}
-                currency="CZK"
-                tone="debt"
-                estimated={estimated}
-              />
-            </div>
-          </div>
-          <div>
-            <div className={styles.eyebrow}>{cs.accounts.assets}</div>
-            <div className={styles.figure}>
-              <Money minor={assets} currency="CZK" estimated={estimated} />
-            </div>
-          </div>
-          <div>
-            <div className={styles.eyebrow}>{cs.accounts.debts}</div>
-            <div className={styles.figure}>
-              <Money
-                minor={debts}
-                currency="CZK"
-                tone="debt"
-                estimated={estimated}
-              />
-            </div>
-          </div>
-        </div>
-      </Card>
-      {missingRate && <Banner tone="attention">{cs.money.missingRate}</Banner>}
-      <div className={styles.groups}>
-        {DISPLAY_GROUPS.map((group) => {
-          const list = active.filter((i) =>
-            (group.types as readonly string[]).includes(i.account.type),
-          )
-          if (list.length === 0) return null
-          const total = list.reduce((sum, i) => sum + (i.balance.czk ?? 0), 0)
-          return (
-            <Card
-              key={group.key}
-              title={cs.accounts.groups[group.key]}
-              action={<Money minor={total} currency="CZK" tone="debt" />}
-            >
-              <AccountRows items={list} />
-            </Card>
-          )
-        })}
-      </div>
-      {values.accounts.length > 0 && (
+      {!due && values.accounts.length > 0 && (
         <Card>
           <div className={valueStyles.cta}>
             <div>
@@ -135,7 +145,11 @@ async function Accounts() {
       {archived.length > 0 && (
         <Card>
           <Disclosure title={cs.common.archived} count={archived.length}>
-            <AccountRows items={archived} />
+            <RowList>
+              {archived.map((item) => (
+                <AccountRow key={item.account.id} item={item} today={today} />
+              ))}
+            </RowList>
           </Disclosure>
         </Card>
       )}
@@ -143,59 +157,171 @@ async function Accounts() {
   )
 }
 
-function AccountRows({ items }: { items: Item[] }) {
+/** "11 %"; a share too small to round up to one is "< 1 %", never nothing. */
+function shareText(share: number) {
+  return share > 0 && share < 0.005
+    ? cs.accounts.lessThan(formatPercent(0.01, { digits: 0 }))
+    : formatPercent(share, { digits: 0 })
+}
+
+function NetWorth({
+  totals: { assets, debts, estimated },
+  groups,
+}: {
+  totals: ReturnType<typeof accountTotals>
+  groups: Group[]
+}) {
+  const shares = groups.filter((g) => g.share > 0)
   return (
-    <RowList>
-      {items.map(({ account, balance }) => (
-        <li key={account.id}>
-          <Row
-            href={`/ucty/${account.id}`}
-            lead={
-              <SpotIcon name={accountIcon(account.type, account.currency)} />
-            }
-            title={
-              <>
-                {account.name}
-                {account.currency !== 'CZK' && (
-                  <span className={styles.ccy}>{account.currency}</span>
-                )}
-              </>
-            }
-            meta={
-              <>
-                {cs.accounts.types[account.type]}
-                {balance.carried && (
-                  <>
-                    {' · '}
-                    <span className={styles.carried}>
-                      {cs.accounts.carriedFrom}
-                    </span>
-                  </>
-                )}
-              </>
-            }
-            trail={
-              <Money
-                minor={balance.minor}
-                currency={account.currency}
-                tone="debt"
-              />
-            }
-            trailSub={
-              account.currency !== 'CZK' && balance.czk !== null ? (
-                <>
+    <Card hero>
+      <h2 className={styles.eyebrow}>{cs.accounts.netWorth}</h2>
+      <div
+        className={`${styles.worth} ${assets + debts < 0 ? styles.down : ''}`}
+      >
+        {formatMoney(assets + debts, 'CZK', { decimals: 'never' })}
+      </div>
+      <dl className={styles.sides}>
+        <div>
+          <dt>{cs.accounts.assets}</dt>
+          <dd>
+            <Money minor={assets} currency="CZK" estimated={estimated} />
+          </dd>
+        </div>
+        <div>
+          <dt>{cs.accounts.debts}</dt>
+          <dd>
+            <Money
+              minor={debts}
+              currency="CZK"
+              tone="debt"
+              estimated={estimated}
+            />
+          </dd>
+        </div>
+      </dl>
+      {shares.length > 0 && (
+        <div className={styles.composition}>
+          <Donut
+            parts={shares}
+            label={cs.accounts.assets}
+            value={formatCompact(assets, 'CZK')}
+          />
+          <ul>
+            {shares.map((group) => (
+              <li key={group.key}>
+                <Dot tint={group.tint} />
+                <span>{cs.accounts.groups[group.key]}</span>
+                <b>{shareText(group.share)}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function Dot({ tint }: { tint: Group['tint'] }) {
+  return <i className={styles.dot} style={{ background: `var(--${tint})` }} />
+}
+
+function GroupCard({ group, today }: { group: Group; today: string }) {
+  return (
+    <Card tint={group.tint} className={styles.group}>
+      <div className={styles.groupHead}>
+        <h2>
+          <Dot tint={group.tint} />
+          {cs.accounts.groups[group.key]}
+        </h2>
+        {group.share > 0 && (
+          <span>{cs.accounts.ofAssets(shareText(group.share))}</span>
+        )}
+      </div>
+      <div className={styles.groupTotal}>
+        <Money minor={group.total} currency="CZK" tone="debt" />
+      </div>
+      <div className={styles.trend}>
+        <Sparkline values={group.trend} tint={group.tint} />
+      </div>
+      <RowList tinted>
+        {group.items.map((item) => (
+          <AccountRow key={item.account.id} item={item} today={today} raised />
+        ))}
+      </RowList>
+    </Card>
+  )
+}
+
+/** Where an investment's carried value comes from, marked once it is older than last month's. */
+function CarriedFrom({ month, today }: { month: string; today: string }) {
+  const due = month < addMonths(monthOf(today), -1)
+  const sameYear = month.slice(0, 4) === today.slice(0, 4)
+  return (
+    <span className={due ? styles.carried : undefined}>
+      {cs.accounts.valueOf(
+        sameYear ? formatMonthName(month) : formatMonthLong(month),
+      )}
+    </span>
+  )
+}
+
+function AccountRow({
+  item: { account, balance, changeThisYear },
+  today,
+  raised,
+}: {
+  item: Item
+  today: string
+  raised?: boolean
+}) {
+  const converted = account.currency !== 'CZK' && balance.czk !== null
+  return (
+    <li>
+      <Row
+        href={`/ucty/${account.id}`}
+        raised={raised}
+        lead={<SpotIcon name={accountIcon(account.type, account.currency)} />}
+        title={account.name}
+        meta={
+          balance.carriedFrom ? (
+            <CarriedFrom month={balance.carriedFrom} today={today} />
+          ) : (
+            `${cs.accounts.types[account.type]} · ${account.currency}`
+          )
+        }
+        trail={
+          <Money
+            minor={balance.minor}
+            currency={account.currency}
+            tone="debt"
+          />
+        }
+        trailSub={
+          converted || changeThisYear ? (
+            <>
+              {converted && (
+                <span className={styles.line}>
                   ≈{' '}
                   <Money
-                    minor={balance.czk}
+                    minor={balance.czk!}
                     currency="CZK"
                     estimated={balance.estimated}
                   />
-                </>
-              ) : undefined
-            }
-          />
-        </li>
-      ))}
-    </RowList>
+                </span>
+              )}
+              {!!changeThisYear && (
+                <span
+                  className={`${styles.line} ${changeThisYear > 0 ? styles.up : styles.down}`}
+                >
+                  {cs.accounts.thisYear(
+                    formatPercent(changeThisYear / 1000, { signed: true }),
+                  )}
+                </span>
+              )}
+            </>
+          ) : undefined
+        }
+      />
+    </li>
   )
 }

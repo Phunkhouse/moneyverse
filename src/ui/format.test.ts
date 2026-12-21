@@ -5,6 +5,7 @@ import {
   currencySymbol,
   formatAmount,
   formatCompact,
+  formatPercent,
   formatDate,
   formatDayLong,
   formatDayShort,
@@ -72,6 +73,14 @@ describe('formatAmount', () => {
     expect(plain(formatAmount(140_050))).toBe('1 400,50')
     expect(plain(formatAmount(-5))).toBe('-0,05')
     expect(plain(formatAmount(0))).toBe('0')
+  })
+})
+
+describe('formatPercent', () => {
+  it('writes shares and signed changes the Czech way', () => {
+    expect(plain(formatPercent(0.031, { signed: true }))).toBe('+3,1 %')
+    expect(plain(formatPercent(-0.06, { signed: true }))).toBe('-6 %')
+    expect(plain(formatPercent(0.645, { digits: 0 }))).toBe('65 %')
   })
 })
 

@@ -5,21 +5,27 @@ import { Button, Sheet } from '@/ui/kit/index.ts'
 import { PlusIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { AccountForm } from './AccountForm.tsx'
+import styles from './accounts.module.scss'
 import { createAccountAction } from './actions.ts'
 
 export function AddAccount({
   today,
-  variant = 'primary',
+  inHeader = false,
 }: {
   today: string
-  variant?: 'primary' | 'ghost'
+  /** In the top bar: quiet, and only the plus on a phone. */
+  inHeader?: boolean
 }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant={variant} onClick={() => setOpen(true)}>
+      <Button
+        variant={inHeader ? 'ghost' : 'primary'}
+        className={inHeader ? styles.headerAdd : undefined}
+        onClick={() => setOpen(true)}
+      >
         <PlusIcon />
-        {cs.accounts.add}
+        <span>{cs.accounts.add}</span>
       </Button>
       <Sheet
         open={open}
