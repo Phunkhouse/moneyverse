@@ -30,6 +30,7 @@ import styles from './page.module.scss'
 export default function OverviewPage() {
   return (
     <Screen
+      home
       title={cs.overview.title}
       actions={
         <ButtonLink href="/transakce" label={cs.transactions.all}>

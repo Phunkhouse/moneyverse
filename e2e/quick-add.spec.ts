@@ -4,7 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function openQuickAdd(page: Page) {
   await page.goto('/')
-  const add = page.getByRole('button', { name: 'Přidat transakci' })
+  const add = page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Přidat transakci' })
   // The button waits until the user's accounts and categories have loaded.
   await expect(add).not.toHaveAttribute('aria-disabled', 'true')
   await add.click()

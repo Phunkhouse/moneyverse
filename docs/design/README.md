@@ -9,7 +9,7 @@ Open the files in a browser. They load DM Sans from Google Fonts, so they look r
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
-**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21); the navigation (MON-22) and the screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
+**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20), and so do the logo and icons (MON-21) and the navigation (MON-22); the screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
 
 ## Boards
 

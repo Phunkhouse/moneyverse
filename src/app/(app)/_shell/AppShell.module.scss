@@ -5,8 +5,6 @@
   padding-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));
 
   @include bp.wide {
-    display: grid;
-    grid-template-columns: var(--sidebar) minmax(0, 1fr);
     padding-bottom: 0;
   }
 }

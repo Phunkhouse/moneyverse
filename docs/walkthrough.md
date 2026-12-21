@@ -15,7 +15,7 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 2. **Android (Chrome):** menu → Install app (or Add to Home screen).
 3. Open it from the home screen: it starts without the browser bar, on Přehled, signed in.
 4. Launch screen: with the phone in dark mode it is light (cream, #f6f1ea); a manifest cannot follow the system theme. Note whether that bothers you (from the PR #4 review; MON-6).
-5. On a computer at about 1280 px: the sidebar is on the left with "Přidat transakci"; nothing overlaps or scrolls sideways.
+5. On a computer at about 1280 px: the header at the top has the logo, the four tabs and a round + at the right end; nothing overlaps or scrolls sideways.
 
 ## AC-1 Quick add in 3 taps (R-1)
 

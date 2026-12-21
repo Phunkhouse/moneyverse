@@ -118,8 +118,11 @@
   --r-pill: 999px;
 
   // Layout
-  --sidebar: 220px;
   --bottom-bar: 72px;
+  --header: 77px;
+  --content: 1120px;
+  // From 760 px: the space at a screen's sides.
+  --gutter: 40px;
   // Subfloor's colours from ours, so its components follow both themes (ADR 0007).
   --sf-color-surface: var(--surface);
   --sf-color-text: var(--ink);
@@ -155,7 +158,8 @@
     --card-pad: var(--sp-5);
     --fs-title: 32px;
     --fs-2xl: 56px;
-    // From 760 px the bottom bar is a sidebar.
+    // From 760 px the bottom bar is a header that stays at the top.
+    --sf-fixed-top: var(--header);
     --sf-fixed-bottom: 0px;
   }
 }
@@ -251,10 +255,6 @@ body {
   @include bp.wide {
     --sf-fixed-bottom: 0px;
     --sf-snackbar-offset: 28px;
-    --sf-snackbar-max-width: calc(100vw - var(--sidebar) - 32px);
-
-    // Centred in the content beside the sidebar.
-    inset-inline-start: var(--sidebar);
   }
 }
 

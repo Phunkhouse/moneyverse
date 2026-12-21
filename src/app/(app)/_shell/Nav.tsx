@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Brand } from '@/ui/brand/Brand.tsx'
+import { Button } from '@/ui/kit/Button.tsx'
+import { IconButton } from '@/ui/kit/IconButton.tsx'
 import {
   AccountsIcon,
   ChartsIcon,
@@ -17,11 +19,9 @@ import styles from './Nav.module.scss'
 
 type Item = { href: string; label: string; icon: ReactNode }
 
-const before: Item[] = [
+const items: Item[] = [
   { href: '/', label: cs.nav.overview, icon: <HomeIcon /> },
   { href: '/ucty', label: cs.nav.accounts, icon: <AccountsIcon /> },
-]
-const after: Item[] = [
   { href: '/plan', label: cs.nav.plan, icon: <PlanIcon /> },
   { href: '/grafy', label: cs.nav.charts, icon: <ChartsIcon /> },
 ]
@@ -40,7 +40,7 @@ export function CurrentNav() {
   return <NavBar pathname={usePathname()} />
 }
 
-/** Bottom bar with a raised add button on phones; a sidebar from 760 px. */
+/** Bottom bar of icons around a round + on phones; from 760 px a header with labelled pills. */
 export function NavBar({ pathname }: { pathname: string | null }) {
   const link = (item: Item) => (
     <Link
@@ -52,7 +52,7 @@ export function NavBar({ pathname }: { pathname: string | null }) {
       }
     >
       {item.icon}
-      {item.label}
+      <span className={styles.label}>{item.label}</span>
     </Link>
   )
   return (
@@ -60,25 +60,36 @@ export function NavBar({ pathname }: { pathname: string | null }) {
       <div className={styles.brand}>
         <Brand />
       </div>
-      {before.map(link)}
+      {items.map(link)}
       <AddButton />
-      {after.map(link)}
     </nav>
   )
 }
 
-/** The raised + (phones) or "Přidat transakci" (sidebar); waits until quick add has its data. */
-function AddButton() {
+/** Opens quick add; waits until quick add has its data. */
+function useAdd() {
   const { data, open } = useQuickAdd()
+  return {
+    'aria-disabled': data ? undefined : ('true' as const),
+    onClick: () => data && open(),
+  }
+}
+
+/** The round +: in the middle of the phone's bar, at the header's right end from 760 px. */
+function AddButton() {
   return (
-    <button
-      type="button"
-      className={styles.add}
-      aria-disabled={data ? undefined : 'true'}
-      onClick={() => data && open()}
-    >
+    <IconButton className={styles.add} label={cs.nav.add} {...useAdd()}>
       <PlusIcon />
-      <span className={styles.addLabel}>{cs.nav.add}</span>
-    </button>
+    </IconButton>
+  )
+}
+
+/** "Přidat transakci" in Přehled's top bar, on phones only: the header has its own +. */
+export function AddPill() {
+  return (
+    <Button className={styles.pill} {...useAdd()}>
+      <PlusIcon />
+      <span className={styles.pillLabel}>{cs.nav.add}</span>
+    </Button>
   )
 }
