@@ -1,0 +1,6 @@
+// The row lines up with the card's content below it, so it has no padding and no fill under a
+// mouse (consumer-rules.md: tokens, not a :hover rule). It stays a touch target tall.
+.disclosure {
+  --sf-disclosure-padding: 0;
+  --sf-disclosure-summary-hover-bg: transparent;
+}

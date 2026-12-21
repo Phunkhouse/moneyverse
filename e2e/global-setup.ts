@@ -9,6 +9,8 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  updateAccount,
+  updateCategory,
 } from '../src/server/money/ledger.ts'
 import { todayInPrague } from '../src/server/money/calendar.ts'
 import {
@@ -85,6 +87,19 @@ export default async function globalSetup() {
     currency: 'EUR',
     openedOn: '2026-01-01',
   })
+  // One archived account and category, for the folded "Archivované" sections.
+  const oldCard = await createAccount(db, currencyUser.id, {
+    name: 'Stará karta',
+    type: 'checking',
+    currency: 'CZK',
+    openedOn: '2026-01-01',
+  })
+  await updateAccount(db, currencyUser.id, oldCard.id, { archived: true })
+  const cinema = await createCategory(db, currencyUser.id, {
+    kind: 'expense',
+    name: 'Kino',
+  })
+  await updateCategory(db, currencyUser.id, cinema.id, { archived: true })
   await writeState(E2E_STATE_CURRENCY, await signedSession(currencyUser.id))
 
   async function seededUser(email: string, statePath: string) {

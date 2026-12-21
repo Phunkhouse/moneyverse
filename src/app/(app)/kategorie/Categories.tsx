@@ -6,6 +6,7 @@ import {
   Banner,
   Button,
   Card,
+  Disclosure,
   Glyph,
   Note,
   Row,
@@ -77,10 +78,7 @@ export function Categories({ categories }: { categories: Category[] }) {
       </div>
       {archived.length > 0 && (
         <Card>
-          <details className={styles.archived}>
-            <summary>
-              {cs.common.archived} ({archived.length})
-            </summary>
+          <Disclosure title={cs.common.archived} count={archived.length}>
             <RowList>
               {archived.map((category) => (
                 <li key={category.id}>
@@ -97,7 +95,7 @@ export function Categories({ categories }: { categories: Category[] }) {
                 </li>
               ))}
             </RowList>
-          </details>
+          </Disclosure>
         </Card>
       )}
       <Sheet

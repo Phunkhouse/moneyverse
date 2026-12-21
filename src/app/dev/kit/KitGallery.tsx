@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   ChoiceChips,
+  Disclosure,
   EmptyState,
   Glyph,
   IconButton,
@@ -314,6 +315,18 @@ export function KitGallery() {
             </Button>
           </div>
         </Sheet>
+        <Card>
+          <Disclosure title="Archivované" count={2}>
+            <RowList>
+              <li>
+                <Row title="Stará karta" meta="Běžný účet" />
+              </li>
+              <li>
+                <Row title="Kino" meta="Výdaje" />
+              </li>
+            </RowList>
+          </Disclosure>
+        </Card>
       </section>
 
       <section className={styles.section}>
