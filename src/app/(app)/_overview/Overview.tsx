@@ -167,11 +167,17 @@ function Spending({
 /** The first run's checklist. Budgets and recurring payments join it with R-14 and R-15. */
 function Setup({ steps }: { steps: SetupSteps }) {
   const list = [
-    { ...cs.overview.setup.accounts, done: steps.accounts, icon: 'wallet' },
+    {
+      ...cs.overview.setup.accounts,
+      done: steps.accounts,
+      icon: 'wallet',
+      tint: 'ochre',
+    },
     {
       ...cs.overview.setup.investments,
       done: steps.investments,
       icon: 'trend',
+      tint: 'slate',
     },
   ] as const
   const done = list.filter((step) => step.done).length
@@ -187,7 +193,7 @@ function Setup({ steps }: { steps: SetupSteps }) {
           <li key={step.icon}>
             <Row
               href={step.done ? undefined : '/ucty'}
-              lead={<SpotIcon name={step.icon} />}
+              lead={<SpotIcon name={step.icon} tint={step.tint} />}
               title={step.done ? <s>{step.title}</s> : step.title}
               meta={step.hint}
               trail={

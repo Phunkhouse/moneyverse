@@ -157,11 +157,10 @@ const ICONS: Record<SpotIconName, { tint?: Tint; drawing: ReactNode }> = {
   },
 }
 
-type Props = {
-  name: SpotIconName
-  /** An account's chosen colour; left out, the icon has its own. */
-  tint?: Tint
-}
+type Props =
+  | { name: CategoryIcon | 'transfer'; tint?: Tint }
+  // An account's icon has no colour of its own, so leaving it out is a type error.
+  | { name: AccountIcon; tint: Tint }
 
 /** The icon of a category, account or transfer in a row. Decorative: the row names it. */
 export function SpotIcon({ name, tint }: Props) {
