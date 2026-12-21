@@ -4,7 +4,7 @@ How this project is deployed and operated. Only verified commands; anything not 
 
 ## Environments
 
-- **Local:** `pnpm dev` with `.env.local` (copy `.env.example`; set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`). The database is the file `.data/dev.db`, created by `pnpm db:migrate`. Verified 2026-11-26.
+- **Local:** `pnpm dev` with `.env.local` (copy `.env.example`; set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`). The database is the file `.data/dev.db`, built with invented data by `pnpm dev` or `pnpm db:reset`; sign in at `/prihlaseni/ukazka` ([seeds/README.md](../seeds/README.md)). Verified 2026-12-21.
 - **Production:** https://money.david-krapka.eu on Vercel Hobby (region `fra1`), with the Turso database `moneyverse` on the free plan. First deployed 2026-11-27 by the owner. Vercel deploys only `main` and branches named `preview/…` (`vercel.json`); commits that change only `docs/` or Markdown files skip the build.
 
 ## First deploy (done 2026-11-27)

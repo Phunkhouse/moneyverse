@@ -1,0 +1,114 @@
+// The development seed shows every state (AGENTS.md, "Seed data"): a new enum value, a rejected row
+// or a scenario missing from the inventory fails here.
+import { readFile } from 'node:fs/promises'
+import { sql } from 'drizzle-orm'
+import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core'
+import { describe, expect, it } from 'vitest'
+import * as schema from '../src/server/db/schema.ts'
+import {
+  addMonths,
+  monthOf,
+  todayInPrague,
+} from '../src/server/money/calendar.ts'
+import { listMonthValues } from '../src/server/money/ledger.ts'
+import { loadRateBook } from '../src/server/money/rates.ts'
+import { netWorthByMonth } from '../src/server/money/reports.ts'
+import { createTestDb } from '../src/server/test/database.ts'
+import { seedDevelopment } from './development.ts'
+import { uid } from './helpers.ts'
+import { PERSONAS } from './personas.ts'
+
+async function seeded(now: Date, options: { rates?: boolean } = {}) {
+  const { db, cleanup } = await createTestDb()
+  await seedDevelopment(db, { now, ...options })
+  return { db, cleanup }
+}
+
+// Ordinary, first and last days of a month, a leap day and the turn of a year.
+const DAYS = ['2026-12-21', '2027-01-01', '2027-03-31', '2028-02-29']
+
+// Each test writes the whole seed; a busy machine needs more than the default five seconds.
+describe('development seed', { timeout: 30_000 }, () => {
+  it.each(DAYS)('has every enum value and scenario on %s', async (day) => {
+    const now = new Date(`${day}T10:00:00Z`)
+    const { db, cleanup } = await seeded(now)
+    try {
+      const missing: string[] = []
+      for (const table of Object.values(schema)) {
+        if (!(table instanceof SQLiteTable)) continue
+        const { name, columns } = getTableConfig(table)
+        for (const column of columns) {
+          if (!column.enumValues?.length) continue
+          const rows = await db.all<{ value: string }>(
+            sql`select distinct ${sql.identifier(column.name)} as value from ${sql.identifier(name)}`,
+          )
+          const present = new Set(rows.map((r) => r.value))
+          for (const value of column.enumValues)
+            if (!present.has(value))
+              missing.push(`${name}.${column.name}=${value}`)
+        }
+      }
+      expect(missing).toEqual([])
+
+      // Every record seeds/README.md marks `present` exists.
+      const readme = await readFile('seeds/README.md', 'utf8')
+      const keys = [...readme.matchAll(/^\|.*\| present \|$/gm)].flatMap(
+        ([row]) =>
+          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx)-[a-z-]+)`/g)].map(
+            ([, key]) => key,
+          ),
+      )
+      expect(keys.length).toBeGreaterThan(20)
+      const ids = new Set(
+        (
+          await db.all<{ id: string }>(
+            sql`select id from money_account union all select id from category union all select id from money_transaction`,
+          )
+        ).map((r) => r.id),
+      )
+      expect(keys.filter((key) => !ids.has(uid(key)))).toEqual([])
+      for (const { id } of PERSONAS) expect(readme).toContain(`\`${id}\``)
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it('shows the states that depend on dates, rates and values', async () => {
+    const now = new Date('2026-12-21T10:00:00Z')
+    const today = todayInPrague(now)
+    const current = monthOf(today)
+    const { db, cleanup } = await seeded(now)
+    try {
+      const range = { from: addMonths(current, -11), to: current, today }
+      const full = await netWorthByMonth(db, 'usr-full', range)
+      expect(full).toHaveLength(12)
+      expect(full.every((m) => m.totalCzk > 0 && !m.missingRate)).toBe(true)
+      const skipped = full.find((m) => m.month === addMonths(current, -7))
+      expect(skipped?.carried).toBe(true)
+      expect(full.at(-1)?.estimated).toBe(true)
+      expect(full.at(-2)?.estimated).toBe(false)
+
+      const debt = await netWorthByMonth(db, 'usr-in-debt', range)
+      expect(debt.at(-1)!.totalCzk).toBeLessThan(0)
+
+      const values = await listMonthValues(db, 'usr-full')
+      const entered = (month: string) =>
+        values.filter((v) => v.month === month).length
+      expect(entered(addMonths(current, -1))).toBe(2)
+      expect(entered(current)).toBe(1)
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it('can leave the rates out, for the missing-rate notes', async () => {
+    const { db, cleanup } = await seeded(new Date('2026-12-21T10:00:00Z'), {
+      rates: false,
+    })
+    try {
+      expect((await loadRateBook(db)).lookup('EUR', '2026-12-01')).toBeNull()
+    } finally {
+      await cleanup()
+    }
+  })
+})

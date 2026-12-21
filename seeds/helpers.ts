@@ -1,0 +1,182 @@
+// Building blocks for the development seed: readable ids, repeatable "random" numbers and typed
+// inserts. Transactions go through the app's own createTransaction, so the seed obeys its rules.
+import { createHash } from 'node:crypto'
+import { sql } from 'drizzle-orm'
+import type { Db } from '../src/server/db/client.ts'
+import {
+  category,
+  moneyAccount,
+  moneyTransaction,
+  monthValue,
+} from '../src/server/db/schema.ts'
+import {
+  createTransaction,
+  nameKey,
+  type NewAccount,
+  type TransactionInput,
+} from '../src/server/money/ledger.ts'
+import type { CategoryKind, Day, Month } from '../src/server/money/types.ts'
+
+/** The app needs UUIDs, the seed readable names: the same name always gives the same UUID. */
+export function uid(scenario: string): string {
+  const hex = createHash('sha256').update(`seed:${scenario}`).digest('hex')
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    `8${hex.slice(13, 16)}`,
+    `8${hex.slice(17, 20)}`,
+    hex.slice(20, 32),
+  ].join('-')
+}
+
+/** Repeatable numbers from 0 to 1 (mulberry32), so every reset gives the same amounts. */
+export function numbers(seed: number): () => number {
+  let state = seed
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export type SeedAccount = Required<NewAccount> & {
+  key: string
+  archived?: boolean
+}
+export type SeedCategory = {
+  key: string
+  kind: CategoryKind
+  name: string
+  archived?: boolean
+}
+export type SeedTransaction = { key: string; input: TransactionInput }
+export type SeedValue = { account: string; month: Month; valueMinor: number }
+
+export type SeedLedger = {
+  accounts: SeedAccount[]
+  categories: SeedCategory[]
+  transactions: SeedTransaction[]
+  values: SeedValue[]
+}
+
+/** Writes one persona's ledger. Archiving comes last: archived rows take no new entries. */
+export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
+  if (ledger.accounts.length > 0) {
+    await db.insert(moneyAccount).values(
+      ledger.accounts.map((a) => ({
+        id: uid(a.key),
+        userId,
+        name: a.name,
+        type: a.type,
+        currency: a.currency,
+        openingBalanceMinor: a.openingBalanceMinor,
+        openedOn: a.openedOn,
+      })),
+    )
+  }
+  if (ledger.categories.length > 0) {
+    await db.insert(category).values(
+      ledger.categories.map((c) => ({
+        id: uid(c.key),
+        userId,
+        kind: c.kind,
+        name: c.name,
+        nameKey: nameKey(c.name),
+      })),
+    )
+  }
+  const inOrder = ledger.transactions
+    .slice()
+    .sort((a, b) =>
+      a.input.date < b.input.date ? -1 : a.input.date > b.input.date ? 1 : 0,
+    )
+  for (const { key, input } of inOrder) {
+    await createTransaction(db, userId, uid(key), input)
+  }
+  // As if each entry was saved on its own day, in this order: quick add pre-fills the account
+  // saved last. The row number keeps the order within a day.
+  await db.run(
+    sql`update ${moneyTransaction} set created_at = unixepoch(date) * 1000 + rowid, updated_at = unixepoch(date) * 1000 + rowid where user_id = ${userId}`,
+  )
+  if (ledger.values.length > 0) {
+    await db.insert(monthValue).values(
+      ledger.values.map((v) => ({
+        id: uid(`${v.account}:${v.month}`),
+        userId,
+        accountId: uid(v.account),
+        month: v.month,
+        valueMinor: v.valueMinor,
+      })),
+    )
+  }
+  for (const a of ledger.accounts.filter((x) => x.archived)) {
+    await db.run(
+      sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,
+    )
+  }
+  for (const c of ledger.categories.filter((x) => x.archived)) {
+    await db.run(
+      sql`update ${category} set archived = 1 where id = ${uid(c.key)}`,
+    )
+  }
+}
+
+type Entry = { what?: string; note?: string }
+
+export const expense = (
+  key: string,
+  date: Day,
+  account: string,
+  cat: string,
+  amountMinor: number,
+  extra: Entry = {},
+): SeedTransaction => ({
+  key,
+  input: {
+    kind: 'expense',
+    date,
+    accountId: uid(account),
+    categoryId: uid(cat),
+    amountMinor,
+    ...extra,
+  },
+})
+
+export const income = (
+  key: string,
+  date: Day,
+  account: string,
+  cat: string,
+  amountMinor: number,
+  extra: Entry = {},
+): SeedTransaction => ({
+  key,
+  input: {
+    kind: 'income',
+    date,
+    accountId: uid(account),
+    categoryId: uid(cat),
+    amountMinor,
+    ...extra,
+  },
+})
+
+export const transfer = (
+  key: string,
+  date: Day,
+  from: string,
+  to: string,
+  amountMinor: number,
+  extra: Entry & { toAmountMinor?: number } = {},
+): SeedTransaction => ({
+  key,
+  input: {
+    kind: 'transfer',
+    date,
+    accountId: uid(from),
+    toAccountId: uid(to),
+    amountMinor,
+    ...extra,
+  },
+})

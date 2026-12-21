@@ -12,8 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Governance
 
-- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `0.30.1`, moving component by component) (checked against the pack's `379276d` on 2026-12-19). The profile section below sets how much process this project uses.
-- Offers since setup: `subfloor-ui` accepted by the owner on 2026-12-19 (MON-4). `self-hosted-runner` does not apply, because the repository is public.
+- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `0.30.1`, moving component by component) and `seed-data` (accepted 2026-12-21) (checked against the pack's `1c3b787` on 2026-12-21: same content as `379276d`, so the MVP profile is current). The profile section below sets how much process this project uses.
+- Offers since setup: `subfloor-ui` accepted by the owner on 2026-12-19 (MON-4), `seed-data` on 2026-12-21. `self-hosted-runner` does not apply, because the repository is public.
 - Risk triggers that apply: stores personal data, handles money, has sign-in, is publicly reachable (the app runs on a subdomain behind a login), and has real users from the owner's first real entry (backups with a tested restore must exist before that). Overrides: none.
 - Only the owner changes the profile or an override.
 
@@ -44,12 +44,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Node 26 (`.nvmrc`, `engines`) and pnpm (pinned in `packageManager`); run `nvm use` first.
 
 - `pnpm install --frozen-lockfile`: install exactly what the lockfile says.
-- `pnpm dev`: development server. `pnpm build`: production build. `pnpm start`: serve the build.
+- `pnpm dev`: development server on invented data. First rebuilds the local database if the migrations or the seed changed; the old file is kept. `pnpm build`: production build. `pnpm start`: serve the build.
 - `pnpm format:check` (Prettier check; `pnpm format` writes), `pnpm lint` (ESLint, including the `src/server/` import boundary), `pnpm typecheck` (`next typegen && tsc --noEmit`).
 - `pnpm test`: Vitest. Database tests run on a fresh, migrated libSQL file each, so they need no services.
 - `pnpm verify`: runs `format:check`, `lint`, `typecheck`, `test` and `build` in order and changes no files.
 - `pnpm e2e`: Playwright with axe (`e2e/`) against a production build on port 3100 and the separate database `.data/e2e.db`, with invented users and sessions from `e2e/global-setup.ts`; projects `phone` (Chromium, every spec) and `iphone` (WebKit, the flows that open sheets). Needs the browsers once: `pnpm exec playwright install chromium webkit`. CI runs it in the `e2e` job.
 - `pnpm db:generate`: writes a migration in `drizzle/` after a schema change (`src/server/db/schema.ts`). Never `drizzle-kit push` on real data.
+- `pnpm db:reset`: rebuilds the local database from the migrations and the development seed, dated from today (`--no-rates` leaves out exchange rates). Only a file in `.data/`; the old one is kept ([seeds/README.md](seeds/README.md)).
 - `pnpm db:migrate`: applies the migrations to the local file (`DATABASE_URL`, default `file:.data/dev.db`; a remote URL is refused) and checks the tables.
 - `pnpm db:migrate:prod`: applies them to Turso and checks every table exists. Uses `DATABASE_URL` and `DATABASE_AUTH_TOKEN` if both are set in the terminal; otherwise asks the logged-in Turso CLI for the URL and a token valid for one day. Owner only.
 - `pnpm invite:create --email <email> --name <name>` (or `--existing`): creates a single-use invite and prints its link once (`.env.local` or the shell's environment).
@@ -80,6 +81,15 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 - Only invented data in seeds, fixtures, tests, screenshots and Playwright reports. Never the owner's real transactions, balances or account names, not even to reproduce a bug: describe its shape and add an invented example.
 - Never put database dumps, exports or backups in Actions artifacts, caches or logs.
 - Keep GitHub secret scanning with push protection and Dependabot alerts on.
+
+## Seed data
+
+- The development seed in `seeds/` is local only, never production. There is no reference layer and no staging. Test fixtures live next to the tests, and tests never depend on the development seed: a test that counts rows or expects an id creates its own data.
+- `seeds/README.md` lists the personas and the inventory of seeded scenarios. Read it before adding seed data and keep it true: an entry is `present` only when the seed has it.
+- Every state and feature the app has gets an example in the development seed, added in the same PR as the feature, state or rule, like its tests. A bug that depends on production data gets an invented record with the same shape and a regression test, never a copy of real rows.
+- Write seed records with scenario ids and obviously invented data on reserved domains (`example.test`). Compute date-dependent states from one `now` at seed time. Rebuild with `pnpm db:reset`; never use a skip-on-conflict insert that can hide rejected rows.
+- Signing in as a persona (`/prihlaseni/ukazka`) is for localhost only and must stay out of production builds.
+- Every feature PR description has a seed line: `Seed: added <record ids>` or `Seed: not needed because <reason>`.
 
 ## Product and UI rules
 

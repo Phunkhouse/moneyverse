@@ -1,9 +1,9 @@
 // Prepares the end-to-end run: a fresh migrated database, an invented user with a session (the
 // passkey ceremony itself cannot run headless), and a few invented accounts and categories.
-import { createHmac } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { createAuth } from '../src/server/auth/auth.ts'
+import { signedSessionValue } from '../src/server/auth/dev-sign-in.ts'
 import { createDb } from '../src/server/db/client.ts'
 import {
   createAccount,
@@ -47,12 +47,11 @@ export default async function globalSetup() {
   await writeState(E2E_STATE_EMPTY, await signedSession(emptyUser.id))
 
   async function signedSession(userId: string) {
-    const session = await internalAdapter.createSession(userId)
-    // Better Auth signs the cookie as `${token}.${base64(HMAC-SHA256(secret, token))}`.
-    const signature = createHmac('sha256', E2E_ENV.BETTER_AUTH_SECRET)
-      .update(session.token)
-      .digest('base64')
-    const value = encodeURIComponent(`${session.token}.${signature}`)
+    const value = await signedSessionValue(
+      auth,
+      E2E_ENV.BETTER_AUTH_SECRET,
+      userId,
+    )
     const check = await auth.api.getSession({
       headers: new Headers({ cookie: `better-auth.session_token=${value}` }),
     })
