@@ -21,6 +21,7 @@ import { Screen } from '../_shell/Screen.tsx'
 import { MonthValuesButton } from '../_values/MonthValues.tsx'
 import valueStyles from '../_values/values.module.scss'
 import styles from './accounts.module.scss'
+import { AccountsSkeleton } from './AccountSkeletons.tsx'
 import { AddAccount } from './AddAccount.tsx'
 import { DISPLAY_GROUPS } from './view.ts'
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = { title: cs.accounts.title }
 export default function AccountsPage() {
   return (
     <Screen title={cs.accounts.title} subtitle={cs.accounts.subtitle}>
-      <Suspense fallback={<p className={styles.muted}>{cs.common.loading}</p>}>
+      <Suspense fallback={<AccountsSkeleton />}>
         <Accounts />
       </Suspense>
     </Screen>

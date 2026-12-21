@@ -27,6 +27,8 @@ import {
   Segmented,
   Select,
   Sheet,
+  Skeleton,
+  SkeletonRows,
   Tag,
   TextField,
   ThemeMenu,
@@ -326,6 +328,11 @@ export function KitGallery() {
               </li>
             </RowList>
           </Disclosure>
+        </Card>
+        <Card title="Načítání">
+          <Skeleton>
+            <SkeletonRows count={2} lead meta trail />
+          </Skeleton>
         </Card>
       </section>
 

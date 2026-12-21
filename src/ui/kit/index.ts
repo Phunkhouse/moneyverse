@@ -21,4 +21,11 @@ export { applyKey, Keypad, KEYS, type Key } from './Keypad.tsx'
 export { ThemeMenu } from './ThemeMenu.tsx'
 export { Toast } from './Toast.tsx'
 export { Note } from './Note.tsx'
+export {
+  Skeleton,
+  SkeletonBox,
+  SkeletonButton,
+  SkeletonLine,
+  SkeletonRows,
+} from './Skeleton.tsx'
 export { Disclosure } from './Disclosure.tsx'

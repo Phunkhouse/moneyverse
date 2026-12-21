@@ -193,6 +193,8 @@
   --sf-chip-checked-color: #fff;
   // A Note's words at the kit's small size.
   --sf-note-font-size: var(--fs-sm);
+  // Loading shapes: the line colour alone is too faint on glass, above all in the dark theme.
+  --sf-skeleton-color: color-mix(in srgb, var(--ink) 14%, transparent);
   // A folded section's row (Disclosure) in the muted colour the old archived rows had.
   --sf-disclosure-title-color: var(--ink-2);
 

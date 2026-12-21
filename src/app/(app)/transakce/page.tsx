@@ -3,11 +3,13 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { todayInPrague, transactionItems } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { Card, EmptyState } from '@/ui/kit/index.ts'
+import { Card, EmptyState, SkeletonLine } from '@/ui/kit/index.ts'
 import { BackIcon, ListIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { TransactionList } from '../_quickadd/TransactionList.tsx'
+import { TransactionListSkeleton } from '../_quickadd/TransactionListSkeleton.tsx'
 import { Screen } from '../_shell/Screen.tsx'
+import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
 import styles from '../ucty/accounts.module.scss'
 
 export const metadata: Metadata = { title: cs.transactions.title }
@@ -23,7 +25,15 @@ export default function TransactionsPage() {
         </Link>
       }
     >
-      <Suspense fallback={<p className={styles.muted}>{cs.common.loading}</p>}>
+      <Suspense
+        fallback={
+          <ScreenSkeleton>
+            <Card title={<SkeletonLine width={96} />}>
+              <TransactionListSkeleton days={[2, 3, 2]} />
+            </Card>
+          </ScreenSkeleton>
+        }
+      >
         <Transactions />
       </Suspense>
     </Screen>

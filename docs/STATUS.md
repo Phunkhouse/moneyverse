@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-20 by Claude Code
+Updated: 2026-12-21 by Claude Code
 
 ## Goal
 
@@ -29,18 +29,19 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Amounts on Subfloor** (MON-50, PR #33, owner checked on a phone): the kit's `AmountField` (Subfloor's `NumberField`, Czech form, two decimals) for the opening balance, month values and a transfer's arrived amount; the server's `parseAmount` still parses and checks every amount, with tests for what the field sends.
 - **Finishing audit** (MON-51, PR #34): recorded in [ADR 0007](decisions/0007-subfloor-ui-foundation.md), with the raw controls that stay and why. Its three rule breaks are Backlog tasks MON-52 (`Note`), MON-53 (`Disclosure`) and MON-54 (`Skeleton`).
 - **Notes on Subfloor** (MON-52, PR #35, owner checked on a phone): hints, quick add's same-account warning (an alert with Subfloor's mark) and "nothing yet" lines are the kit's `Note`.
-- In review (MON-53, branch `feat/disclosure`): the archived accounts and categories fold in a new kit `Disclosure` (Subfloor's, on native `<details>`): its row is 44 px tall and lines up with the content below, the count is a small badge after the title, and the old `<details>` styles are gone. The e2e currency user has an invented archived account and category; `e2e/archived.spec.ts` opens both sections.
+- **Archived sections on Subfloor** (MON-53, PR #36, owner checked on a phone): archived accounts and categories fold in the kit's `Disclosure`; `e2e/archived.spec.ts` opens both.
+- In review (MON-54, branch `feat/skeletons`): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton` (Subfloor's), laid out with the screens' own classes, in place of "Načítání…"; `e2e/loading.spec.ts` checks them. Přehled's two are MON-24's. **Grafy still shows the words:** the audit missed it, and no task covers it yet.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-53's PR and check the listed changes on a phone.
+1. Review MON-54's PR and check the skeletons on a phone; decide where Grafy's loading words go.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-18: the redesign decisions.
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-54, the last audit finding; the redesign starts with MON-18 (owner decisions).
+**Then:** the audit's findings are done; the redesign starts with MON-18 (owner decisions).
 
 ## Blockers and open questions
 
@@ -54,9 +55,9 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:**
-  - `pnpm verify` passed: format:check, lint, typecheck, 194 tests and the build.
-  - `pnpm e2e` passed: 60 tests, 48 on `phone` (Chromium, axe on every screen) and 12 on `iphone` (WebKit), including the two new archived-section tests.
-  - A temporary Playwright measurement (not committed) of both archived sections, closed and open, light and dark at 375 px; the changes are listed in the PR.
-- **Revision:** branch `feat/disclosure` from `main` at `8d20cb0`; uncommitted at the time.
+  - `pnpm verify`'s steps passed: format:check, lint, typecheck, 194 tests and the build (the build as part of e2e).
+  - `pnpm e2e` passed: 67 tests, 55 on `phone` (Chromium, axe on every screen) and 12 on `iphone` (WebKit). A one-line corner radius fix followed; the loading and axe specs passed again after it.
+  - A temporary Playwright measurement (not committed) of each skeleton beside its loaded screen, light and dark at 375 px and light at 1280 px.
+- **Revision:** branch `feat/skeletons` from `main` at `3c07004`; run on the working tree just before the commit.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.
