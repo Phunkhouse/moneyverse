@@ -3,22 +3,21 @@
 
 // On a button or link with words.
 @mixin look {
-  // Primary: the brand violet, white on it 4.9:1 in both themes (the gradient fell to 3.5:1).
-  --sf-button-primary-bg: var(--v);
-  --sf-button-primary-color: #fff;
-  // Hover and press darken it, so white stays above 4.5:1 (5.8:1, 6.7:1); Subfloor's default
-  // steps lighten it to 4.3:1 and 3.8:1.
-  --sf-button-primary-hover-bg: color-mix(in srgb, var(--v), #000 10%);
-  --sf-button-primary-pressed-bg: color-mix(in srgb, var(--v), #000 18%);
+  // Primary: ink with the page's colour on it, over 13:1 in both themes. Hover and press step
+  // towards the page, and stay above 6:1.
+  --sf-button-primary-bg: var(--ink);
+  --sf-button-primary-color: var(--bg);
+  --sf-button-primary-hover-bg: color-mix(in srgb, var(--ink), var(--bg) 14%);
+  --sf-button-primary-pressed-bg: color-mix(in srgb, var(--ink), var(--bg) 24%);
   // Ghost (Subfloor's secondary).
-  --sf-button-bg: var(--glass);
+  --sf-button-bg: var(--surface);
   --sf-button-color: var(--ink);
   --sf-button-border-color: var(--line);
-  --sf-radius-button: var(--r-control);
+  --sf-radius-button: var(--r-pill);
   --sf-button-pressed-scale: 0.97;
   --sf-button-weight: var(--w-head);
 
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   // On one line, as the kit's buttons always were (Subfloor's wrap).
   white-space: nowrap;
 
@@ -28,10 +27,6 @@
     height: 16px;
   }
 
-  &[data-variant='primary'] {
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--v) 80%, transparent);
-  }
-
   // Danger: red words on a pale red ground, no edge, as before.
   &[data-variant='danger'] {
     --sf-button-bg: var(--neg-soft);
@@ -39,21 +34,17 @@
   }
 }
 
-// Full width, with the larger words full-width buttons always had.
 @mixin block {
   width: 100%;
-  font-size: var(--fs-md);
 }
 
-// On an icon-only button or link: round and glassy.
+// On an icon-only button or link: round.
 @mixin icon-look {
-  --sf-button-bg: var(--glass);
+  --sf-button-bg: var(--surface);
   --sf-button-color: var(--ink);
-  --sf-button-border-color: var(--glass-line);
+  --sf-button-border-color: var(--line);
   --sf-radius-button: 50%;
   --sf-button-pressed-scale: 0.97;
-
-  box-shadow: var(--shadow);
 
   svg {
     width: 18px;

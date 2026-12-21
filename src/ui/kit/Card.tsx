@@ -1,27 +1,47 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import styles from './Card.module.scss'
+
+/** The design's named colours (docs/design/README.md). */
+export type Tint = 'terra' | 'sage' | 'ochre' | 'plum' | 'slate'
 
 type Props = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   title?: ReactNode
   /** A link or button shown at the right of the title, such as "Vše". */
   action?: ReactNode
-  /** The gradient card for the key figure on a screen. */
+  /** The flat panel for the key figure on a screen. */
   hero?: boolean
+  /** Tints the card in one of the named colours, such as an account group's. */
+  tint?: Tint
 }
 
 export function Card({
   title,
   action,
   hero = false,
+  tint,
   className,
+  style,
   children,
   ...rest
 }: Props) {
-  const classes = [styles.card, hero && styles.hero, className]
+  const classes = [
+    styles.card,
+    hero && styles.hero,
+    tint && styles.tinted,
+    className,
+  ]
     .filter(Boolean)
     .join(' ')
   return (
-    <section className={classes} {...rest}>
+    <section
+      className={classes}
+      style={
+        tint
+          ? ({ '--tint': `var(--${tint})`, ...style } as CSSProperties)
+          : style
+      }
+      {...rest}
+    >
       {(title || action) && (
         <header className={styles.head}>
           {title && <h2>{title}</h2>}

@@ -4,17 +4,15 @@
 // On the field's wrapper (`fieldClassName`).
 @mixin field {
   --sf-field-gap: 5px;
-  --sf-field-padding: 12px;
+  --sf-field-padding: 14px;
   --sf-field-border-color: var(--line);
   --sf-field-font-size: var(--fs-md);
   --sf-radius-control: var(--r-control);
 
   :global(.sf-field__label) {
-    font-size: var(--fs-xs);
-    font-weight: var(--w-head);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-text);
+    color: var(--ink-2);
   }
 
   :global(.sf-field__hint),
@@ -30,7 +28,7 @@
 // On the control itself (`className`).
 @mixin control {
   padding-block: 9px;
-  background-color: var(--surface-2);
+  background-color: var(--surface);
   line-height: inherit;
 
   &::placeholder {

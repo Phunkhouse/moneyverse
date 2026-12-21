@@ -31,24 +31,21 @@
 }
 
 .eyebrow {
-  font-size: var(--fs-xs);
-  font-weight: var(--w-head);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
+  color: var(--ink-2);
 }
 
 .hero {
-  font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: var(--w-key);
-  letter-spacing: -0.02em;
+  font-weight: var(--w-text);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
 }
 
 .figure {
   margin-top: var(--sp-1);
   font-size: var(--fs-lg);
-  font-weight: var(--w-head);
 }
 
 .groups {
@@ -68,7 +65,7 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   font-size: 10px;
-  font-weight: var(--w-key);
+  font-weight: var(--w-head);
   letter-spacing: 0.04em;
   color: var(--ink-3);
   vertical-align: 1px;
@@ -98,10 +95,10 @@
 }
 
 .big {
-  font-family: var(--font-display);
   font-size: var(--fs-2xl);
-  font-weight: var(--w-key);
-  letter-spacing: -0.03em;
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
   line-height: 1.1;
 }
 

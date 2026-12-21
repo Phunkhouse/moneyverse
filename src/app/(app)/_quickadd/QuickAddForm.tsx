@@ -256,11 +256,17 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
 
       {/* Read out as it changes; not a status role, which the toast uses. */}
       <p
-        className={`${styles.amount} ${kind === 'income' ? styles.income : ''}`}
+        className={[
+          styles.amount,
+          kind === 'income' && styles.income,
+          amount.length > 8 && styles.long,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         aria-live="polite"
       >
         <span className="sr-only">{cs.quickAdd.amount}: </span>
-        <span className={`num ${styles.digits}`}>{amount || '0'}</span>
+        <span className="num">{amount || '0'}</span>
         <span className={styles.currency}>{currencySymbol(currency)}</span>
       </p>
 

@@ -1,4 +1,4 @@
-// The kit's look through Subfloor's tokens: no box inside the card, the title at 19 px.
+// The kit's look through Subfloor's tokens: no box inside the card, the title at 18 px.
 .empty {
   --sf-empty-state-border-width: 0;
   --sf-empty-state-padding: var(--sp-6) var(--sp-4);
@@ -6,7 +6,7 @@
   --sf-empty-state-text-gap: var(--sp-2);
   --sf-empty-state-title-font-size: var(--fs-lg);
   --sf-empty-state-max-width: 42ch;
-  --sf-title-weight: var(--w-key);
+  --sf-title-weight: var(--w-head);
 
   p {
     font-size: var(--fs-sm);

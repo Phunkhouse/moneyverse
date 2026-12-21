@@ -202,9 +202,9 @@ export function Insights({ data }: { data: InsightsData }) {
               series={[
                 {
                   name: account.name,
-                  color: 'var(--s1)',
+                  color: 'var(--ink)',
                   values: account.balances.slice(from),
-                  area: true,
+                  area: 'var(--s3)',
                 },
               ]}
             />

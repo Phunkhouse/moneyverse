@@ -3,7 +3,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--font-body);
-  font-weight: 800;
+  font-weight: var(--w-name);
   letter-spacing: -0.04em;
   text-transform: lowercase;
   color: var(--ink);
@@ -15,8 +15,6 @@
   place-items: center;
   flex: none;
   border-radius: 28%;
-  background: var(--mark-tile);
-  box-shadow:
-    0 6px 14px -8px rgba(60, 30, 140, 0.5),
-    inset 0 0 0 1px var(--glass-line);
+  border: 1px solid var(--line);
+  background: var(--surface);
 }

@@ -13,30 +13,26 @@
   justify-content: center;
   align-items: baseline;
   gap: 6px;
-  font-family: var(--font-display);
   font-size: var(--fs-3xl);
-  font-weight: var(--w-key);
-  letter-spacing: -0.02em;
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
   line-height: 1.1;
-
-  .digits {
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 }
 
-.income .digits {
-  background: linear-gradient(90deg, #10b981, #22d3ee);
-  -webkit-background-clip: text;
-  background-clip: text;
+.income {
+  color: var(--pos);
+}
+
+// Many digits stay on one line on a narrow phone.
+.long {
+  font-size: 36px;
 }
 
 .currency {
   font-size: var(--fs-xl);
-  font-weight: var(--w-head);
-  color: var(--ink-3);
+  letter-spacing: 0;
+  color: var(--ink-2);
 }
 
 .field {
@@ -77,9 +73,11 @@
   display: flex;
   gap: var(--sp-2);
   position: sticky;
+  // Above the date field's icon, which Subfloor raises by one.
+  z-index: 2;
   bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
   margin: 0 -20px calc(-20px - env(safe-area-inset-bottom, 0px));
   padding: var(--sp-3) 20px calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--bg);
 }

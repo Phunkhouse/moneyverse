@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
+import type { Tint } from './Card.tsx'
 import styles from './Glyph.module.scss'
 
-// Hues around the brand's violet, pink and cyan (prototype's category hues).
-const HUES = [188, 328, 236, 252, 200, 290, 340, 312, 182, 222, 268, 176]
+const TINTS: Tint[] = ['terra', 'sage', 'ochre', 'plum', 'slate']
 
 function hash(text: string) {
   let h = 0
@@ -20,13 +20,13 @@ export function initials(name: string) {
   return letters.toLocaleUpperCase('cs-CZ')
 }
 
-/** The category or account icon: two letters on a gradient whose hue follows the `seed`. */
+/** The category or account icon: two letters on a named colour picked by the `seed`. */
 export function Glyph({ name, seed }: { name: string; seed: string }) {
-  const hue = HUES[hash(seed) % HUES.length]
+  const tint = TINTS[hash(seed) % TINTS.length]
   return (
     <span
       className={styles.glyph}
-      style={{ '--h': hue } as CSSProperties}
+      style={{ '--tint': `var(--${tint})` } as CSSProperties}
       aria-hidden="true"
     >
       {initials(name)}

@@ -23,8 +23,9 @@
 }
 
 .grid {
-  stroke: var(--line);
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
   stroke-width: 1;
+  stroke-dasharray: 2 4;
 }
 
 .base {
@@ -38,24 +39,6 @@
   stroke-dasharray: 3 3;
 }
 
-.hero {
-  .chart text {
-    fill: rgba(255, 255, 255, 0.85);
-  }
-
-  .grid {
-    stroke: rgba(255, 255, 255, 0.18);
-  }
-
-  .base {
-    stroke: rgba(255, 255, 255, 0.5);
-  }
-
-  .crosshair {
-    stroke: #fff;
-  }
-}
-
 .tip {
   position: absolute;
   top: 0;
@@ -64,13 +47,12 @@
   min-width: 160px;
   max-width: min(280px, 80vw);
   padding: 7px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: rgba(20, 16, 40, 0.94);
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   font-size: var(--fs-sm);
   line-height: 1.35;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
   transform: translateX(12px);
   pointer-events: none;
 
@@ -150,7 +132,6 @@
 
 .barLabel {
   overflow: hidden;
-  font-weight: var(--w-name);
   color: var(--ink-2);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -178,6 +159,5 @@
 
 .barSub {
   font-size: var(--fs-xs);
-  font-weight: var(--w-text);
   color: var(--ink-3);
 }

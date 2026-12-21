@@ -55,7 +55,7 @@ The move ended with PRs #21 to #33 (MON-39 to MON-50). The screens were then che
 
 There is no raw `<select>`, `<dialog>` or `<textarea>` left. These raw controls stay, each for the reason given:
 
-- **The navigation's add button** (`src/app/(app)/_shell/Nav.tsx`): the raised round + on phones, "Přidat transakci" in the sidebar. Its gradient fill and raised size cannot be set through Subfloor's button tokens: buttons there have no sizes, and there is no gradient token, as MON-45 found for primary buttons. It stays until the redesign settles the navigation (MON-18 onward), then becomes a `Button` if its new look allows.
+- **The navigation's add button** (`src/app/(app)/_shell/Nav.tsx`): the raised round + on phones, "Přidat transakci" in the sidebar. Its raised size cannot be set through Subfloor's button tokens, because buttons there have no sizes (its former gradient, gone since MON-20, could not either). It stays until the redesign settles the navigation (MON-18 onward), then becomes a `Button` if its new look allows.
 - **The import form's file picker** (`src/app/(app)/data/ImportForm.tsx`): Subfloor has no file field. It stays a native `<input type="file">` with its own label. If a second project needs one, ask for it in Subfloor.
 - **Hidden fields** in the category and account forms: form data, not controls.
 - **In the kit:**
