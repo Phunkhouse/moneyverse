@@ -9,7 +9,7 @@ Open the files in a browser. They load DM Sans from Google Fonts, so they look r
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
-**The app still has its former look** until the redesign tasks land, starting with MON-20 (colours, type and kit), MON-21 (logo and icons) and MON-22 (navigation). The former design is in Git at `46dcde7`, in this folder.
+**The app is moving to this look step by step.** Colours, type, the kit and the charts have it (MON-20); the logo and icons (MON-21), the navigation (MON-22) and the screens' layouts still have the former one. The former design is in Git at `46dcde7`, in this folder.
 
 ## Boards
 
@@ -50,9 +50,9 @@ The prototype's last block of styles, marked "2026-12 redesign", holds the final
 | Line | `#e3d9cc` | `#3a332c` |
 | Ink; also primary buttons, chosen chips and the **+** | `#2a2420` | `#f3ece3` |
 | Secondary ink | `#6f655c` | `#c2b5a6` |
-| Third ink | `#7a6f64` | `#a49686` |
+| Third ink | `#6f655c` (prototype: `#7a6f64`) | `#a49686` |
 | Accent (links, section icons), soft | `#93492f`, `#f1e4d6` | `#e3a68a`, `#3a2c24` |
-| Positive | `#3f6e4c` | `#93c29a` |
+| Positive, soft | `#3f6e4c`, `#e2eadf` | `#93c29a`, `#2c3a2e` |
 | Negative, soft | `#a33a2a`, `#f4ddd6` | `#f0937f`, `#43261f` |
 | Warning, soft | `#80612a`, `#f3ead6` | `#e0c07e`, `#3a3122` |
 
@@ -60,11 +60,11 @@ Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochr
 
 ### Contrast
 
-Small text needs 4.5:1, which the axe checks enforce. Measured on the values above:
+Small text needs 4.5:1, which the axe checks enforce. Where the design falls short, the app differs (MON-20):
 
-- **Third ink in light** reaches 4.36:1 on the background and 3.91:1 on a panel. It needs a darker value; the boards use the secondary ink instead.
-- **Secondary ink in light** is 4.47:1 on `#ebe3d8` (the boards' segmented control) and 4.35:1 on `#f4dcd5`. It passes on the background, panels, surfaces and account tints.
-- **The change badge in dark** must use dark's positive colour. When the prototype follows the system's dark theme, it keeps the light one, at about 2.6:1.
+- **Third ink in light** reaches 4.36:1 on the background and 3.91:1 on a panel in the prototype. The app uses the secondary ink's value for it, as the boards do: at least 4.53:1 on every ground.
+- **Secondary ink in light** is 4.47:1 on `#ebe3d8` (the boards' segmented control) and 4.35:1 on `#f4dcd5`. It passes on the background, panels, surfaces and account tints. The app's segmented control stands on the panel colour with ink words.
+- **The change badge in dark** uses dark's positive colour (5.9:1). When the prototype follows the system's dark theme, it keeps the light one, at about 2.6:1.
 
 ### Type
 

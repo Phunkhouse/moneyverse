@@ -7,7 +7,7 @@ import { Card, Tag } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './insights.module.scss'
 
-/** Přehled's gradient card: net worth now, the change against last month, and 12 months (R-10). */
+/** Přehled's key figure: net worth now, the change against last month, and 12 months (R-10). */
 export function NetWorthHero({ data }: { data: InsightsData }) {
   // Always present: insightsData covers at least the current month.
   const now = data.netWorth.at(-1)!
@@ -29,7 +29,7 @@ export function NetWorthHero({ data }: { data: InsightsData }) {
           </div>
           {delta !== null && (
             <div className={styles.delta}>
-              <Tag tone="hero">
+              <Tag tone={delta >= 0 ? 'done' : 'problem'}>
                 {delta >= 0 ? '▲' : '▼'}{' '}
                 {formatMoney(Math.abs(delta), 'CZK', { decimals: 'never' })}
                 {percent && ` · ${percent} %`}
@@ -44,13 +44,12 @@ export function NetWorthHero({ data }: { data: InsightsData }) {
           tipLabels={data.months.map(formatMonthLong)}
           currency="CZK"
           height={150}
-          onHero
           series={[
             {
               name: cs.charts.netWorth,
-              color: 'var(--hero-line)',
+              color: 'var(--ink)',
               values: data.netWorth.map((m) => m.total),
-              area: true,
+              area: 'var(--s3)',
             },
           ]}
         />

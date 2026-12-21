@@ -1,16 +1,14 @@
 // Subfloor's chips take their colours from the --sf-chip-* tokens in globals.scss.
 .chips {
   font-size: var(--fs-sm);
-  font-weight: var(--w-name);
+  font-weight: var(--w-text);
 
-  // The group's name: the small uppercase label of a section, as quick add's others.
+  // The group's name: the small label of a section, as quick add's others.
   > legend {
-    margin-bottom: 6px;
-    font-size: var(--fs-xs);
-    font-weight: var(--w-head);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-text);
+    color: var(--ink-2);
   }
 }
 
@@ -25,6 +23,5 @@
 
 .tag {
   font-size: 10px;
-  font-weight: var(--w-key);
-  opacity: 0.7;
+  font-weight: var(--w-head);
 }

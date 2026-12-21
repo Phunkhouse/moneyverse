@@ -34,17 +34,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Redesign decided** (MON-18, PR #38): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
 - **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with five invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
 - **Two bugs found with the seed** (PR #40): no false "missing ČNB rate" note for an account opening in a later month (MON-55), and no sign on transfers in the lists of all accounts (MON-56).
-- In review (branch `docs/new-design-source`, MON-19): the redesign's 18 mockups and new prototype are in `docs/design`, and its README describes the new look. The former design and logo files are in Git at `46dcde7`. The app itself has not changed.
+- **Design in the repository** (MON-19, PR #41): the redesign's 18 mockups and prototype are in `docs/design`, and its README describes the new look. The former design is in Git at `46dcde7`.
+- In review (branch `feat/redesign-tokens-kit`, MON-20): the redesign's colours, DM Sans, kit and charts, light and dark. The logo, the installed app's launch colours and the navigation's layout still have the former look (MON-21, MON-22).
 
 ## Next step
 
 **Owner:**
 
-1. Review the PR for MON-19.
+1. Review the PR for MON-20, on a phone too.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-20 restyles the tokens and the kit, then MON-21 brings the new logo and MON-22 the navigation.
+**Then:** MON-21 brings the new logo, icons and launch colours, and MON-22 the navigation.
 
 ## Blockers and open questions
 
@@ -57,7 +58,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 209 tests and the build. All 18 boards and the prototype (light and dark) opened from `docs/design` in Chromium without errors.
-- **Revision:** branch `docs/new-design-source`, from `main` at `46dcde7`, with this commit's code (comments only); only documentation changed after the runs. `pnpm e2e` (68 tests) last passed on PR #40's code; CI runs it again.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 213 tests and the build; `pnpm e2e` passed (71 tests). Every screen looked at with the seed data at 390 and 1280 px, light and dark, with axe clean.
+- **Revision:** branch `feat/redesign-tokens-kit`, from `main` at `cc2a87d`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, and Firefox.

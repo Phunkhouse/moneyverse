@@ -51,8 +51,9 @@
   display: grid;
   gap: var(--sp-5);
 
-  @include bp.wide {
-    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  // Side by side only where the large figure leaves the chart room.
+  @media (min-width: 1100px) {
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: var(--sp-6);
   }
@@ -61,21 +62,19 @@
 .eyebrow {
   display: block;
   margin-bottom: var(--sp-2);
-  font-size: var(--fs-xs);
-  font-weight: var(--w-head);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
+  color: var(--ink-2);
 }
 
 .heroNumber {
   margin-bottom: var(--sp-3);
-  font-family: var(--font-display);
   font-size: var(--fs-2xl);
-  font-weight: var(--w-key);
-  letter-spacing: -0.03em;
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
   line-height: 1.1;
-  color: #fff;
+  white-space: nowrap;
 }
 
 .delta {
@@ -84,5 +83,5 @@
   align-items: center;
   gap: var(--sp-3);
   font-size: var(--fs-sm);
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--ink-2);
 }

@@ -1,8 +1,8 @@
 // The shapes take the corners of what they stand for (Button, Glyph).
 .button {
-  --sf-radius-skeleton: var(--r-control);
+  --sf-radius-skeleton: var(--r-pill);
 }
 
 .glyph {
-  --sf-radius-skeleton: 12px;
+  --sf-radius-skeleton: 50%;
 }

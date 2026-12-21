@@ -14,7 +14,7 @@ import {
   type RefObject,
 } from 'react'
 import { formatCompact, formatMoney, type Currency } from '../format.ts'
-import { nearestIndex, niceTicks } from './scale.ts'
+import { axisRange, nearestIndex, niceTicks } from './scale.ts'
 import styles from './Chart.module.scss'
 
 export type Series = {
@@ -23,7 +23,11 @@ export type Series = {
   color: string
   /** Minor units per label; null where there is no value (before an account opened). */
   values: (number | null)[]
-  area?: boolean
+  /**
+   * Fills under the line in this CSS colour. Such a line is the chart's main one, so it is also
+   * drawn thinner, with a spot on its last value.
+   */
+  area?: string
   dash?: boolean
   /** Stacked series are drawn as areas on top of each other, in order. */
   stack?: boolean
@@ -38,9 +42,10 @@ type Common = {
   /** The chart's accessible name. */
   label: string
   height?: number
-  /** White lines and text, for the gradient hero card. */
-  onHero?: boolean
 }
+
+/** The radius of the spot behind an area line's last value. */
+const SPOT = 16
 
 const PAD = { left: 56, right: 12, top: 14, bottom: 26 }
 
@@ -113,7 +118,7 @@ function Frame({
   return (
     <div
       ref={frameRef}
-      className={`${styles.frame} ${common.onHero ? styles.hero : ''}`}
+      className={styles.frame}
       tabIndex={0}
       role="group"
       aria-label={common.label}
@@ -145,29 +150,33 @@ function Frame({
           ))}
         </div>
       )}
-      <table id={tableId} className="sr-only">
-        <caption>{common.label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Měsíc</th>
-            {table.map((s) => (
-              <th key={s.name} scope="col">
-                {s.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {common.tipLabels.map((label, i) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
+      {/* The wrapper is hidden, not the table: a table ignores a width of 1px, and a long one made
+          the page scroll sideways on phones. */}
+      <div className="sr-only">
+        <table id={tableId}>
+          <caption>{common.label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Měsíc</th>
               {table.map((s) => (
-                <td key={s.name}>{format(s.values[i])}</td>
+                <th key={s.name} scope="col">
+                  {s.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {common.tipLabels.map((label, i) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {table.map((s) => (
+                  <td key={s.name}>{format(s.values[i])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -247,7 +256,6 @@ export function LineChart({
   zero?: boolean
 }) {
   const { ref, width } = useWidth()
-  const gradient = useId().replace(/:/g, '')
   const height = common.height ?? 170
   const n = common.labels.length
   const stacked = series.filter((s) => s.stack)
@@ -261,12 +269,10 @@ export function LineChart({
     ...cumulative.flat(),
     ...lines.flatMap((s) => s.values.filter((v): v is number => v !== null)),
   ]
-  let min = all.length ? Math.min(...all) : 0
-  let max = all.length ? Math.max(...all) : 0
-  if (zero || stacked.length || lines.some((s) => s.area))
-    min = Math.min(0, min)
-  else min -= (max - min) * 0.15 || 100
-  max = Math.max(max, min + 1)
+  const [min, max] = axisRange(
+    all,
+    zero || stacked.length > 0 || lines.some((s) => s.area),
+  )
   const ticks = niceTicks(min, max, 4)
   const y0 = ticks[0]
   const y1 = ticks.at(-1)!
@@ -306,48 +312,6 @@ export function LineChart({
           event.pointerType === 'mouse' && setActive(null)
         }
       >
-        <defs>
-          {stacked.map((s, i) => (
-            <linearGradient
-              key={i}
-              id={`${gradient}s${i}`}
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1"
-            >
-              <stop
-                offset="0"
-                style={{ stopColor: s.color, stopOpacity: 0.95 }}
-              />
-              <stop
-                offset="1"
-                style={{ stopColor: s.color, stopOpacity: 0.6 }}
-              />
-            </linearGradient>
-          ))}
-          {lines.map((s, i) =>
-            s.area ? (
-              <linearGradient
-                key={i}
-                id={`${gradient}a${i}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="0"
-                  style={{ stopColor: s.color, stopOpacity: 0.42 }}
-                />
-                <stop
-                  offset="1"
-                  style={{ stopColor: s.color, stopOpacity: 0 }}
-                />
-              </linearGradient>
-            ) : null,
-          )}
-        </defs>
         <Axes
           ticks={ticks}
           y={y}
@@ -366,27 +330,28 @@ export function LineChart({
             <polygon
               key={s.name}
               points={[...top, ...bottom].join(' ')}
-              fill={`url(#${gradient}s${i})`}
+              fill={s.color}
               stroke="var(--surface)"
               strokeWidth={1.5}
               strokeLinejoin="round"
             />
           )
         })}
-        {lines.map((s, i) =>
+        {lines.map((s) =>
           points(s.values, x, y).map((run, r) => (
             <g key={`${s.name}-${r}`}>
               {s.area && (
                 <polygon
                   points={`${run[0].split(',')[0]},${baseline} ${run.join(' ')} ${run.at(-1)!.split(',')[0]},${baseline}`}
-                  fill={`url(#${gradient}a${i})`}
+                  fill={s.area}
+                  fillOpacity={0.22}
                 />
               )}
               <polyline
                 points={run.join(' ')}
                 fill="none"
                 stroke={s.color}
-                strokeWidth={2}
+                strokeWidth={s.area ? 1.5 : 2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 strokeDasharray={s.dash ? '5 4' : undefined}
@@ -397,15 +362,19 @@ export function LineChart({
         {lines.map((s) => {
           const last = s.values.at(-1)
           return last === null || last === undefined ? null : (
-            <circle
-              key={s.name}
-              cx={x(n - 1)}
-              cy={y(last)}
-              r={4.5}
-              fill={s.color}
-              stroke="var(--surface)"
-              strokeWidth={2}
-            />
+            <g key={s.name}>
+              {s.area && (
+                <circle
+                  cx={x(n - 1) - 5}
+                  // Never below the plot, where a value near zero would put it on the month labels.
+                  cy={Math.min(y(last) + 5, height - PAD.bottom - SPOT)}
+                  r={SPOT}
+                  fill="var(--s2)"
+                  fillOpacity={0.45}
+                />
+              )}
+              <circle cx={x(n - 1)} cy={y(last)} r={4} fill={s.color} />
+            </g>
           )
         })}
         {active !== null && (
@@ -434,7 +403,6 @@ export function ColumnChart({
   reference?: { value: number; label: string }
 }) {
   const { ref, width } = useWidth()
-  const gradient = useId().replace(/:/g, '')
   const height = common.height ?? 170
   const n = values.length
   const max = Math.max(...values, reference?.value ?? 0, 1)
@@ -458,7 +426,7 @@ export function ColumnChart({
       onKey={onKey}
       onLeave={() => setActive(null)}
       rows={(i) => [
-        { name, color: 'var(--g2)', value: values[i] },
+        { name, color: 'var(--s2)', value: values[i] },
         ...(reference
           ? [{ name: reference.label, value: reference.value }]
           : []),
@@ -475,12 +443,6 @@ export function ColumnChart({
           event.pointerType === 'mouse' && setActive(null)
         }
       >
-        <defs>
-          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style={{ stopColor: 'var(--g2)' }} />
-            <stop offset="1" style={{ stopColor: 'var(--g1)' }} />
-          </linearGradient>
-        </defs>
         <Axes
           ticks={ticks}
           y={y}
@@ -499,8 +461,7 @@ export function ColumnChart({
               width={barWidth}
               height={y(0) - y(v)}
               rx={Math.min(4, (y(0) - y(v)) / 2)}
-              fill={`url(#${gradient})`}
-              fillOpacity={i === n - 1 || i === active ? 1 : 0.5}
+              fill={i === n - 1 || i === active ? 'var(--s2)' : 'var(--bar)'}
             />
           ) : null,
         )}

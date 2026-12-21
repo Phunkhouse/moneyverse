@@ -28,10 +28,10 @@
 }
 
 .figure {
-  font-family: var(--font-display);
   font-size: var(--fs-xl);
-  font-weight: var(--w-key);
-  letter-spacing: -0.02em;
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
 }
 
 .links {

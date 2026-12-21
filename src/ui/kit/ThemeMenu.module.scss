@@ -4,5 +4,7 @@
 // its edge transparent; the rest is the kit's round icon look, as its neighbours in the top bar.
 .trigger {
   @include button.icon-look;
-  --sf-button-quiet-bg: var(--glass);
+  --sf-button-quiet-bg: var(--surface);
+  // The line its neighbours have, which the quiet button leaves out.
+  box-shadow: inset 0 0 0 1px var(--line);
 }

@@ -2,7 +2,7 @@
 // `.sf-tag`): each tone is the pair the kit's Pill had, checked at 4.5:1 in both themes.
 .tag {
   --sf-radius-tag: var(--r-pill);
-  --sf-tag-padding: 1px 8px;
+  --sf-tag-padding: 2px 9px;
   --sf-tag-font-size: var(--fs-xs);
   --sf-tag-font-weight: var(--w-head);
 
@@ -13,12 +13,11 @@
 
   &[data-tone='accent'] {
     --sf-tag-bg: var(--accent-soft);
-    // Slightly stronger than --accent so the small words keep 4.5:1 on the soft ground.
-    --sf-tag-color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+    --sf-tag-color: var(--accent);
   }
 
   &[data-tone='done'] {
-    --sf-tag-bg: color-mix(in srgb, var(--pos) 12%, transparent);
+    --sf-tag-bg: var(--pos-soft);
     --sf-tag-color: var(--pos);
   }
 
@@ -30,14 +29,5 @@
   &[data-tone='problem'] {
     --sf-tag-bg: var(--neg-soft);
     --sf-tag-color: var(--neg);
-  }
-
-  // On the hero card's gradient, at the size of the words around it. A dark tint keeps white at
-  // 5.4:1 or more anywhere on the light theme's gradient (a light one gave 3.4:1), 17:1 in dark.
-  &[data-tone='hero'] {
-    --sf-tag-bg: rgb(20 16 40 / 25%);
-    --sf-tag-color: #fff;
-    --sf-tag-padding: var(--sp-1) 10px;
-    --sf-tag-font-size: var(--fs-sm);
   }
 }

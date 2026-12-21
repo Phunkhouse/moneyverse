@@ -1,23 +1,24 @@
-// Moneyverse's pills on Subfloor's Segmented: a glass well, the chosen one on the gradient.
+// Moneyverse's pills on Subfloor's Segmented: a flat panel, the chosen one ink.
 // Through its tokens and part classes, never its behaviour (consumer-rules.md).
 .group {
-  --sf-segmented-bg: var(--glass);
-  --sf-segmented-gap: 3px;
-  --sf-segmented-padding: 12px;
+  --sf-segmented-bg: var(--surface-2);
+  --sf-segmented-gap: 4px;
+  --sf-segmented-padding: 14px;
   --sf-radius-segmented: var(--r-pill);
-  // The brand gradient a little deeper, so white text keeps 4.5:1 at its pink end (3.5:1 bare).
-  --sf-segmented-current-bg:
-    linear-gradient(rgb(0 0 0 / 15%), rgb(0 0 0 / 15%)), var(--grad);
+  --sf-segmented-current-bg: var(--ink);
   // The chosen one stands apart by its fill and its weight, not by its colour alone.
   --sf-segmented-current-border: transparent;
 
-  border-color: var(--glass-line);
+  border: 0;
   font-size: var(--fs-sm);
-  font-weight: var(--w-name);
+
+  // Ink, not the muted colour, for words on the panel (4.5:1).
+  :global(.sf-segmented__item) {
+    color: var(--ink);
+  }
 
   :global(.sf-segmented__item:has(:checked)) {
-    color: #fff;
+    color: var(--bg);
     font-weight: var(--w-head);
-    box-shadow: 0 6px 14px -8px rgba(124, 58, 237, 0.9);
   }
 }

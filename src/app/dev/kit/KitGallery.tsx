@@ -40,6 +40,7 @@ import styles from './KitGallery.module.scss'
 // Invented sample values only (public repository).
 const colours = [
   'bg',
+  'panel',
   'surface',
   'surface-2',
   'line',
@@ -49,10 +50,16 @@ const colours = [
   'accent',
   'accent-soft',
   'pos',
+  'pos-soft',
   'neg',
   'neg-soft',
   'warn',
   'warn-soft',
+  'terra',
+  'sage',
+  'ochre',
+  'plum',
+  'slate',
   's1',
   's2',
   's3',
@@ -108,13 +115,10 @@ export function KitGallery() {
             <span className={styles.heroNum}>
               {formatMoney(124_356_050, 'CZK')}
             </span>
-            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>
+            <span style={{ fontSize: 'var(--fs-title)' }}>
               Titulek obrazovky
             </span>
-            <span
-              className="num"
-              style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}
-            >
+            <span className="num" style={{ fontSize: 'var(--fs-lg)' }}>
               {formatMoney(1_680_100, 'CZK')} · {formatMoney(-4_250, 'EUR')} ·{' '}
               {formatMoney(129_900, 'USD')}
             </span>
@@ -422,12 +426,40 @@ export function KitGallery() {
             <div className={styles.stack}>
               <span className={styles.heroLabel}>Čisté jmění</span>
               <span className={styles.heroNum}>
-                {formatMoney(124_356_050, 'CZK')}
+                {formatMoney(124_356_050, 'CZK', { decimals: 'never' })}
               </span>
             </div>
           </Card>
           <Card title="Karta s akcí" action={<a href="#">Vše</a>}>
             <p>Obsah karty. Odkaz vpravo nahoře vede na podrobnosti.</p>
+          </Card>
+          {(['ochre', 'sage', 'slate', 'plum', 'terra'] as const).map(
+            (tint) => (
+              <Card key={tint} tint={tint} title={`Tónovaná karta: ${tint}`}>
+                <p>Například skupina účtů.</p>
+              </Card>
+            ),
+          )}
+          <Card title="Čára s plochou">
+            <LineChart
+              label="Ukázková čára s plochou"
+              labels={['srp', 'zář', 'říj', 'lis']}
+              tipLabels={[
+                'Srpen 2026',
+                'Září 2026',
+                'Říjen 2026',
+                'Listopad 2026',
+              ]}
+              currency="CZK"
+              series={[
+                {
+                  name: 'Zůstatek',
+                  color: 'var(--ink)',
+                  values: [27_000_000, 29_000_000, 28_500_000, 30_600_000],
+                  area: 'var(--s3)',
+                },
+              ]}
+            />
           </Card>
           <Card>
             <EmptyState icon={<PlanIcon />} title="Prázdný stav">

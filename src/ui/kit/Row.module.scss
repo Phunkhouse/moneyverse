@@ -58,14 +58,13 @@ button.row {
 .title {
   overflow: hidden;
   font-size: var(--fs-md);
-  font-weight: var(--w-name);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .meta {
   overflow: hidden;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   color: var(--ink-3);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -75,12 +74,10 @@ button.row {
   display: grid;
   justify-items: end;
   font-size: var(--fs-md);
-  font-weight: var(--w-head);
   text-align: right;
 }
 
 .sub {
   font-size: var(--fs-xs);
-  font-weight: var(--w-text);
   color: var(--ink-3);
 }

@@ -39,6 +39,28 @@ const screens = [
   '/data',
 ]
 
+// The two sheets, for every size and theme below.
+function sheetTests() {
+  test('the monthly values sheet has no axe violations', async ({ page }) => {
+    await page.goto('/ucty')
+    await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.waitForFunction(settled)
+    await expectNoViolations(page)
+  })
+
+  test('the quick add sheet has no axe violations', async ({ page }) => {
+    await page.goto('/')
+    const add = page.getByRole('button', { name: 'Přidat transakci' })
+    await expect(add).not.toHaveAttribute('aria-disabled', 'true')
+    await add.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    // Contrast is measured on the settled sheet, not halfway through its opening animation.
+    await page.waitForFunction(settled)
+    await expectNoViolations(page)
+  })
+}
+
 for (const width of [375, 1280]) {
   test.describe(`${width} px`, () => {
     test.use({ viewport: { width, height: 900 } })
@@ -51,24 +73,7 @@ for (const width of [375, 1280]) {
       })
     }
 
-    test('the monthly values sheet has no axe violations', async ({ page }) => {
-      await page.goto('/ucty')
-      await page.getByRole('button', { name: 'Zadat hodnoty' }).click()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      await page.waitForFunction(settled)
-      await expectNoViolations(page)
-    })
-
-    test('the quick add sheet has no axe violations', async ({ page }) => {
-      await page.goto('/')
-      const add = page.getByRole('button', { name: 'Přidat transakci' })
-      await expect(add).not.toHaveAttribute('aria-disabled', 'true')
-      await add.click()
-      await expect(page.getByRole('dialog')).toBeVisible()
-      // Contrast is measured on the settled sheet, not halfway through its opening animation.
-      await page.waitForFunction(settled)
-      await expectNoViolations(page)
-    })
+    sheetTests()
   })
 }
 
@@ -82,6 +87,24 @@ test.describe('dark theme', () => {
       await expectNoViolations(page)
     })
   }
+
+  sheetTests()
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+
+  test('Grafy does not scroll sideways', async ({ page }) => {
+    await page.goto('/grafy')
+    await expect(
+      page.getByRole('group', { name: 'Příjmy a výdaje' }),
+    ).toBeVisible()
+    // The charts' hidden tables once made the page wider than the screen.
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(extra).toBeLessThanOrEqual(0)
+  })
 })
 
 test.describe('signed out', () => {

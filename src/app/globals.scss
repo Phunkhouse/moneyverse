@@ -1,6 +1,5 @@
 // Tokens, resets and document defaults only; components style themselves in SCSS Modules
-// (ADR 0002). Values are the former design's (docs/design at 46dcde7) until MON-20 brings in the
-// redesign's (docs/design/README.md).
+// (ADR 0002). Values are the redesign's (docs/design/README.md): warm, flat, no shadows or glass.
 
 @use '../ui/styles/breakpoints' as bp;
 
@@ -11,145 +10,95 @@
 
 @mixin dark-tokens {
   color-scheme: dark;
-  --bg: #0b0918;
-  --panel: rgba(22, 18, 44, 0.62);
-  --surface: #17142c;
-  --surface-2: #211d3c;
-  --line: #2e2950;
-  --ink: #f1eefc;
-  --ink-2: #b3add0;
-  // #827ca3 in the prototype; lighter for WCAG AA contrast (4.5:1) on the dark surfaces.
-  --ink-3: #928daf;
-  --accent: #a48bff;
-  --accent-ink: #ffffff;
-  --accent-soft: #2a2350;
-  --pos: #3fcf6e;
-  --neg: #f27272;
-  --warn: #e8b04a;
-  --warn-soft: #3a2e14;
-  --neg-soft: #3d1d20;
-  --glass: rgba(28, 24, 54, 0.66);
-  --glass-line: rgba(255, 255, 255, 0.07);
-  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
-  --blob1: rgba(110, 80, 255, 0.3);
-  --blob2: rgba(236, 72, 153, 0.18);
-  --blob3: rgba(34, 211, 238, 0.14);
-  --s1: #7c7dff;
-  --s2: #f0609f;
-  --s3: #22d3ee;
-  --s4: #c4b5fd;
-  --hero-bg: linear-gradient(160deg, #1c1838 0%, #0b0918 100%);
-  --hero-glow:
-    radial-gradient(
-      300px 240px at 95% -10%,
-      rgba(91, 91, 247, 0.55),
-      transparent 70%
-    ),
-    radial-gradient(
-      260px 220px at 105% 105%,
-      rgba(236, 72, 153, 0.38),
-      transparent 70%
-    ),
-    radial-gradient(
-      280px 220px at -5% 115%,
-      rgba(34, 211, 238, 0.3),
-      transparent 70%
-    );
-  --hero-shadow:
-    0 24px 48px -22px rgba(0, 0, 0, 0.8),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --hero-line: #71e3fe;
-  --mark-tile: linear-gradient(160deg, #1c1838, #0b0918);
-  --hero-sheen: 0.18;
+  --bg: #1c1815;
+  --panel: #2a241f;
+  --surface: #241f1b;
+  --surface-2: #2f2923;
+  --line: #3a332c;
+  --ink: #f3ece3;
+  --ink-2: #c2b5a6;
+  --ink-3: #a49686;
+  --accent: #e3a68a;
+  --accent-soft: #3a2c24;
+  --pos: #93c29a;
+  --pos-soft: #2c3a2e;
+  --neg: #f0937f;
+  --neg-soft: #43261f;
+  --warn: #e0c07e;
+  --warn-soft: #3a3122;
+  --s1: #86a3bf;
+  --s2: #d38a6c;
+  --s3: #93ad93;
+  --s4: #a98bac;
+  --bar: #4d443b;
+  --on-ink-pos: #3f6e4c;
+  --on-ink-neg: #a33a2a;
+  --on-ink-accent: #93492f;
 }
 
 :root {
   color-scheme: light;
 
   // Surfaces and ink
-  --bg: #f3f1fb;
-  --panel: rgba(255, 255, 255, 0.62);
-  --surface: #ffffff;
-  --surface-2: #f1effa;
-  --line: #e4e0f3;
-  --ink: #16122b;
-  --ink-2: #5b5675;
-  // #8f8aa8 in the prototype; darker for WCAG AA contrast (4.5:1) on the light surfaces.
-  --ink-3: #6c6689;
+  --bg: #f6f1ea;
+  --panel: #efe4d6;
+  --surface: #fbf8f3;
+  --surface-2: #efe4d6;
+  --line: #e3d9cc;
+  --ink: #2a2420;
+  --ink-2: #6f655c;
+  // #7a6f64 in the prototype, 3.9:1 on a panel; the boards' secondary ink keeps 4.5:1 (WCAG AA).
+  --ink-3: #6f655c;
 
   // Roles
-  --accent: #6d4dff;
-  --accent-ink: #ffffff;
-  --accent-soft: #ece7ff;
-  --pos: #0b7a32;
-  --neg: #c33131;
-  --warn: #9a6200;
-  --warn-soft: #fdf1dc;
-  --neg-soft: #fbe5e5;
+  --accent: #93492f;
+  --accent-soft: #f1e4d6;
+  --pos: #3f6e4c;
+  --pos-soft: #e2eadf;
+  --neg: #a33a2a;
+  --neg-soft: #f4ddd6;
+  --warn: #80612a;
+  --warn-soft: #f3ead6;
 
-  // Brand: Glass trio and the colours its overlaps make
-  --v: #5b5bf7;
-  --p: #ec4899;
-  --c: #22d3ee;
-  --vp: #f389fc;
-  --vc: #71e3fe;
-  --g1: var(--v);
-  --g2: #a24ff0;
-  --g3: var(--p);
-  --g4: var(--c);
-  --grad: linear-gradient(135deg, var(--g1) 0%, var(--g2) 52%, var(--g3) 100%);
-  --grad-cool: linear-gradient(90deg, var(--v), var(--c));
-  --grad-warm: linear-gradient(90deg, #f59e0b, #f97316);
-  --grad-hot: linear-gradient(90deg, #f43f5e, #e11d48);
+  // Named colours, for icons and tints; the same in both themes
+  --terra: #b8694c;
+  --sage: #6e8a6f;
+  --ochre: #c09a4f;
+  --plum: #7d6280;
+  --slate: #5b7894;
 
-  // Glass
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-line: rgba(255, 255, 255, 0.9);
-  --shadow:
-    0 1px 1px rgba(40, 20, 90, 0.04), 0 12px 32px -16px rgba(60, 30, 140, 0.28);
-  --blob1: rgba(124, 92, 255, 0.28);
-  --blob2: rgba(236, 72, 153, 0.2);
-  --blob3: rgba(34, 211, 238, 0.22);
+  // Chart series: slate, terra, sage, plum; and the quiet columns beside the current one
+  --s1: #5b7894;
+  --s2: #b8694c;
+  --s3: #6e8a6f;
+  --s4: #7d6280;
+  --bar: #e3d3c0;
 
-  // Chart series
-  --s1: #5b5bf7;
-  --s2: #ec4899;
-  --s3: #0ab3d0;
-  --s4: #b49cff;
+  // Marks on an ink ground (the toast), which is dark in the light theme and light in the dark one
+  --on-ink-pos: #93c29a;
+  --on-ink-neg: #f0937f;
+  --on-ink-accent: #e3a68a;
 
-  // Hero card
-  --hero-bg: linear-gradient(135deg, #5b5bf7 0%, #a24ff0 55%, #ec4899 100%);
-  --hero-glow:
-    radial-gradient(
-      260px 220px at 100% 100%,
-      rgba(34, 211, 238, 0.55),
-      transparent 70%
-    ),
-    radial-gradient(
-      220px 200px at 0% 0%,
-      rgba(255, 255, 255, 0.18),
-      transparent 70%
-    );
-  --hero-shadow: 0 20px 40px -18px rgba(91, 91, 247, 0.65);
-  --hero-line: #ffffff;
-  --mark-tile: linear-gradient(135deg, #ffffff, #e9e4ff);
-  --hero-sheen: 1;
-
-  // Type: Sora for display, Plus Jakarta Sans for text (fonts set by the root layout)
-  --font-display: var(--font-sora), var(--font-jakarta), system-ui, sans-serif;
+  // Type: DM Sans (set by the root layout)
   --font-body:
-    var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fs-xs: 11px;
+    var(--font-dm-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 12px;
   --fs-sm: 13px;
+  --fs-base: 14px;
   --fs-md: 15px;
-  --fs-lg: 19px;
-  --fs-xl: 24px;
-  --fs-2xl: 34px;
-  --fs-3xl: 40px;
+  --fs-lg: 18px;
+  --fs-xl: 26px;
+  --fs-title: 26px;
+  // The key figure of a screen; a little smaller on narrow phones, so seven digits fit.
+  --fs-2xl: clamp(40px, 12.5vw, 52px);
+  --fs-3xl: 56px;
+  --w-figure: 300;
   --w-text: 400;
   --w-name: 500;
   --w-head: 600;
-  --w-key: 700;
+  --ls-figure: -0.045em;
+  // Gives back what the tight spacing takes from the gaps between thousands.
+  --ws-figure: 0.12em;
 
   // Spacing and radii
   --sp-1: 4px;
@@ -160,9 +109,8 @@
   --sp-6: 32px;
   --card-pad: 20px;
   --r-sm: 8px;
-  --r-control: 12px;
+  --r-control: 14px;
   --r-card: 22px;
-  --r-sheet: 28px;
   --r-pill: 999px;
 
   // Layout
@@ -177,23 +125,21 @@
   --sf-color-danger: var(--neg);
   --sf-color-current: color-mix(in srgb, var(--accent) 14%, transparent);
   --sf-color-hover: color-mix(in srgb, var(--ink) 6%, transparent);
-  // The chosen day in a date field's calendar: the brand violet, white on it 4.9:1 in both themes
-  // (the dark theme's accent gives only 2.7:1). Until Button moves (MON-45) sets the primary pair.
-  --sf-calendar-selected-bg: var(--v);
-  --sf-calendar-selected-color: #fff;
-  --sf-color-backdrop: rgba(5, 10, 20, 0.42);
-  // Chips (ChoiceChips, ActionChip): glass with a hairline, the chosen one brand violet with
-  // white words, 4.9:1 in both themes, as primary buttons.
+  // The chosen day in a date field's calendar: ink, as everything chosen.
+  --sf-calendar-selected-bg: var(--ink);
+  --sf-calendar-selected-color: var(--bg);
+  --sf-color-backdrop: rgba(28, 24, 21, 0.45);
+  // Chips (ChoiceChips, ActionChip): a surface with a line, the chosen one ink, as primary buttons.
   --sf-chip-gap: var(--sp-2);
-  --sf-chip-padding: 12px;
-  --sf-chip-bg: var(--glass);
+  --sf-chip-padding: 14px;
+  --sf-chip-bg: var(--surface);
   --sf-chip-color: var(--ink);
   --sf-chip-border-color: var(--line);
-  --sf-chip-checked-bg: var(--v);
-  --sf-chip-checked-color: #fff;
+  --sf-chip-checked-bg: var(--ink);
+  --sf-chip-checked-color: var(--bg);
   // A Note's words at the kit's small size.
   --sf-note-font-size: var(--fs-sm);
-  // Loading shapes: the line colour alone is too faint on glass, above all in the dark theme.
+  // Loading shapes: the line colour alone is too faint on a card.
   --sf-skeleton-color: color-mix(in srgb, var(--ink) 14%, transparent);
   // A folded section's row (Disclosure) in the muted colour the old archived rows had.
   --sf-disclosure-title-color: var(--ink-2);
@@ -203,6 +149,8 @@
 
   @include bp.wide {
     --card-pad: var(--sp-5);
+    --fs-title: 32px;
+    --fs-2xl: 56px;
     // From 760 px the bottom bar is a sidebar.
     --sf-fixed-bottom: 0px;
   }
@@ -244,25 +192,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-// Soft mesh behind everything; a fixed layer instead of background-attachment, which iOS ignores.
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(420px 320px at 100% 0%, var(--blob1), transparent 70%),
-    radial-gradient(380px 300px at 0% 100%, var(--blob3), transparent 70%),
-    radial-gradient(600px 400px at 60% 60%, var(--blob2), transparent 75%);
-}
-
 @layer reset {
   h1,
   h2,
   h3 {
     margin: 0;
-    font-family: var(--font-display);
     text-wrap: balance;
   }
 
@@ -293,15 +227,14 @@ body::before {
 }
 
 // The kit's Toast is Subfloor's snackbar, added to <body>, so it is styled here through its
-// tokens and part classes (consumer-rules.md). The same dark ground in both themes, as before.
+// tokens and part classes (consumer-rules.md). It stands on ink, the opposite of the page.
 .sf-snackbar {
-  --sf-snackbar-bg: rgb(20 16 40 / 92%);
-  --sf-snackbar-color: #fff;
+  --sf-snackbar-bg: var(--ink);
+  --sf-snackbar-color: var(--bg);
   --sf-radius-snackbar: var(--r-control);
-  // The ground is always dark: the dark theme's green and red mark the tone (with the words).
-  --sf-color-success: #3fcf6e;
-  --sf-color-danger: #f27272;
-  --sf-color-focus: #c4b5fd;
+  --sf-color-success: var(--on-ink-pos);
+  --sf-color-danger: var(--on-ink-neg);
+  --sf-color-focus: var(--on-ink-accent);
   // Above the bottom bar, whose height already holds the home indicator's space that Subfloor
   // adds again.
   --sf-fixed-bottom: var(--bottom-bar);
@@ -309,8 +242,7 @@ body::before {
   --sf-snackbar-max-width: calc(100vw - 32px);
 
   font-size: var(--fs-sm);
-  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 50%);
-  backdrop-filter: blur(8px);
+  box-shadow: none;
 
   @include bp.wide {
     --sf-fixed-bottom: 0px;
@@ -320,10 +252,6 @@ body::before {
     // Centred in the content beside the sidebar.
     inset-inline-start: var(--sidebar);
   }
-}
-
-.sf-snackbar__action {
-  color: #c4b5fd;
 }
 
 .sf-snackbar__message {

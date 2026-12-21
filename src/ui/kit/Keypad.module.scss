@@ -1,17 +1,17 @@
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--sp-2);
 }
 
 .key {
-  min-height: 48px;
+  min-height: 52px;
   border: 0;
-  border-radius: 16px;
-  background: var(--surface-2);
+  border-radius: var(--r-control);
+  background: var(--surface);
   color: var(--ink);
-  font-size: var(--fs-xl);
-  font-weight: var(--w-name);
+  font-size: 22px;
+  font-weight: var(--w-text);
   font-variant-numeric: tabular-nums;
   touch-action: manipulation;
   transition: background-color 0.1s ease;

@@ -35,3 +35,20 @@ export function nearestIndex(xs: readonly number[], x: number): number {
   }
   return best
 }
+
+/**
+ * The lowest and highest value an axis must cover. `withZero` keeps zero on it from either side:
+ * an area is filled from zero, so an account in debt all along needs zero at the top.
+ */
+export function axisRange(
+  values: number[],
+  withZero: boolean,
+): [number, number] {
+  let min = values.length ? Math.min(...values) : 0
+  let max = values.length ? Math.max(...values) : 0
+  if (withZero) {
+    min = Math.min(0, min)
+    max = Math.max(0, max)
+  } else min -= (max - min) * 0.15 || 100
+  return [min, Math.max(max, min + 1)]
+}

@@ -1,29 +1,24 @@
-@use '../styles/breakpoints' as bp;
-
 // Moneyverse's look on Subfloor's dialog (ADR 0007): through its tokens and part classes, never
-// its behaviour (consumer-rules.md). A bottom sheet on phones, a centred dialog from 760 px.
+// its behaviour (consumer-rules.md). A bottom sheet on phones, a centred dialog from 760 px;
+// square corners on both.
 .sheet {
-  --sf-radius-overlay: var(--r-sheet);
-  --sf-shadow-overlay: 0 -20px 40px -20px rgba(0, 0, 0, 0.35);
+  --sf-radius-overlay: 0;
+  --sf-shadow-overlay: none;
   --sf-sheet-max-height: 94dvh;
-  --sf-sheet-bar-width: 38px;
-  --sf-sheet-bar-height: 4px;
+  --sf-sheet-bar-width: 40px;
+  --sf-sheet-bar-height: 5px;
   --sf-sheet-bar-offset: 8px;
-  --sf-sheet-bar-color: var(--line);
+  --sf-sheet-bar-color: color-mix(in srgb, var(--ink) 20%, var(--bg));
   --sf-title-size: var(--fs-lg);
-  --sf-title-weight: var(--w-key);
+  --sf-title-weight: var(--w-head);
   --sf-title-line-height: 1.45;
   --sf-dialog-width: 440px;
 
   border: 0;
+  background: var(--bg);
   // Rendered inside whatever opened it; do not inherit its alignment or type.
   text-align: start;
   font-size: var(--fs-md);
-
-  @include bp.wide {
-    --sf-radius-overlay: 20px;
-    --sf-shadow-overlay: var(--shadow);
-  }
 
   :global(.sf-dialog__header) {
     // The top padding is Subfloor's: it makes room for the swipe bar on touch screens.
@@ -37,7 +32,7 @@
   :global(.sf-dialog__close) {
     border-radius: 50%;
     background: var(--surface-2);
-    box-shadow: inset 0 0 0 4px var(--surface);
+    box-shadow: inset 0 0 0 4px var(--bg);
     color: var(--ink-2);
 
     svg {

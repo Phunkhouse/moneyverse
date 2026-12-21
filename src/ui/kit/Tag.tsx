@@ -4,11 +4,10 @@ import styles from './Tag.module.scss'
 
 type Props = {
   /**
-   * Subfloor's words (`neutral`, `attention`, `problem`, `done`) and our own: `accent`, for
-   * something to come, and `hero`, white on the hero card's gradient. The words carry the
-   * meaning; the tone only tints.
+   * Subfloor's words (`neutral`, `attention`, `problem`, `done`) and our own `accent`, for
+   * something to come. The words carry the meaning; the tone only tints.
    */
-  tone?: 'neutral' | 'accent' | 'attention' | 'problem' | 'done' | 'hero'
+  tone?: 'neutral' | 'accent' | 'attention' | 'problem' | 'done'
   children: ReactNode
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearestIndex, niceTicks } from './scale.ts'
+import { axisRange, nearestIndex, niceTicks } from './scale.ts'
 
 describe('niceTicks', () => {
   it('covers the range with round steps', () => {
@@ -28,5 +28,21 @@ describe('nearestIndex', () => {
     expect(nearestIndex([0, 10, 20], 14)).toBe(1)
     expect(nearestIndex([0, 10, 20], 16)).toBe(2)
     expect(nearestIndex([5], 100)).toBe(0)
+  })
+})
+
+describe('axisRange', () => {
+  it('keeps zero on the axis when every value is a debt', () => {
+    expect(axisRange([-500, -300], true)).toEqual([-500, 0])
+  })
+  it('keeps zero on the axis when every value is positive', () => {
+    expect(axisRange([300, 500], true)).toEqual([0, 500])
+  })
+  it('stays near the values without zero', () => {
+    expect(axisRange([1000, 2000], false)).toEqual([850, 2000])
+  })
+  it('is never empty', () => {
+    expect(axisRange([], true)).toEqual([0, 1])
+    expect(axisRange([0, 0], true)).toEqual([0, 1])
   })
 })

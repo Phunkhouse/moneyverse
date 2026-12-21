@@ -1,27 +1,21 @@
 // The kit's look through Subfloor's tokens (consumer-rules.md: never `background` or `color` on
 // `.sf-banner`). Each tone's ground and words are the pair the kit had, checked at 4.5:1 in both
-// themes; the bar on the starting edge takes the tone's own colour.
+// themes; there is no edge or bar, as in the design.
 .banner {
-  --sf-radius-banner: 20px;
-  --sf-banner-padding: var(--sp-4) 20px;
+  --sf-radius-banner: 18px;
+  --sf-banner-padding: var(--sp-3) var(--sp-4);
   --sf-banner-gap: var(--sp-3) var(--sp-4);
-  --sf-color-attention: var(--warn);
-  --sf-color-success: var(--pos);
 
-  font-size: var(--fs-sm);
+  align-items: center;
+  border: 0;
+  font-size: var(--fs-base);
 
   b {
     font-weight: var(--w-head);
   }
 
   &[data-tone='neutral'] {
-    // Subfloor draws a neutral banner's bar in the muted colour; ours is the accent violet.
-    --sf-color-muted: var(--accent);
-    --sf-banner-bg: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--g1) 14%, transparent),
-      color-mix(in srgb, var(--g4) 16%, transparent)
-    );
+    --sf-banner-bg: var(--accent-soft);
   }
 
   &[data-tone='attention'] {
@@ -35,6 +29,7 @@
   }
 
   &[data-tone='done'] {
-    --sf-banner-bg: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --sf-banner-bg: var(--pos-soft);
+    --sf-banner-color: var(--pos);
   }
 }
