@@ -53,7 +53,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Nastavení** (MON-35, PR #57, owner checked on a phone): opened by a gear in every screen's top bar, with the theme, Váš měsíc, Kategorie, Data and sign-out. The top bar's theme button is gone.
 - **Totals in EUR or USD** (MON-60, PR #58, owner checked on a phone): totals, budgets and charts (R-23, [ADR 0011](decisions/0011-display-currency.md)), chosen in Nastavení. Production has its migration `0008_display_currency` (owner, 2026-12-22).
 - **Dependency alerts** (MON-58, PR #59): all closed on GitHub on 2026-12-22.
-- In review (branch `feat/remaining-screens`, MON-36): sign-in, invite, Kategorie, Data, error and missing pages in the new look. The last redesign task. No migration.
+- In review (branch `feat/remaining-screens`, MON-36): sign-in, invite, Kategorie, Data, error and missing pages in the new look. With it every screen has the new look. No migration.
 
 ## Next step
 
@@ -63,7 +63,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the next backlog task the owner picks; the redesign is complete with MON-36.
+**Then:** the features the owner moved into the redesign: search (MON-13), a value reminder per account (MON-15) and, last, offline entry (MON-14).
 
 ## Blockers and open questions
 
