@@ -53,17 +53,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Nastavení** (MON-35, PR #57, owner checked on a phone): opened by a gear in every screen's top bar, with the theme, Váš měsíc, Kategorie, Data and sign-out. The top bar's theme button is gone.
 - **Totals in EUR or USD** (MON-60, PR #58, owner checked on a phone): totals, budgets and charts (R-23, [ADR 0011](decisions/0011-display-currency.md)), chosen in Nastavení. Production has its migration `0008_display_currency` (owner, 2026-12-22).
 - **Dependency alerts** (MON-58, PR #59): all closed on GitHub on 2026-12-22.
-- In review (branch `feat/remaining-screens`, MON-36): sign-in, invite, Kategorie, Data, error and missing pages in the new look. With it every screen has the new look. No migration.
+- **Screens without a design** (MON-36, PR #60, owner checked on a phone): sign-in, invite, Kategorie, Data, error and missing pages. Every screen has the new look.
+- In review (branch `feat/search`, MON-13): search on Transakce (R-6) by name, category and note, with the count and total of what it found. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-36 (no migration).
+1. Review and merge MON-13 (no migration).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the features the owner moved into the redesign: search (MON-13), a value reminder per account (MON-15) and, last, offline entry (MON-14).
+**Then:** the features the owner moved into the redesign: a value reminder per account (MON-15) and, last, offline entry (MON-14).
 
 ## Blockers and open questions
 
@@ -76,7 +77,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 309 tests and the build; `pnpm e2e` passed (122 tests, axe on every route in both themes).
-- **Revision:** branch `feat/remaining-screens`, from `main` at `21c3f8e`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 321 tests and the build; `pnpm e2e` passed (123 tests).
+- **Revision:** branch `feat/search`, from `main` at `956bc1d`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

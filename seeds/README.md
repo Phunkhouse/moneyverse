@@ -49,6 +49,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Archived investment account | `acc-old-fund` | Klára → Účty → Archivované; not in Hodnoty investic | present |
 | Archived categories with entries | `cat-daycare`, `cat-scholarship`, `tx-scholarship` | Klára → Kategorie → Archivované | present |
 | Category never used | `cat-unused` | Klára → + → Další… | present |
+| Search (R-6): "káva" by name, "kava" also the category "Restaurace a kavárny", "účtenka" by note, "převod" for transfers, in several currencies | `tx-with-note`, `tx-eur-recent` and the regular entries | Klára → Transakce, search | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
 | The first account without any transactions, one of four first steps done | `fresh-acc-checking` | Jana → Přehled | present |
