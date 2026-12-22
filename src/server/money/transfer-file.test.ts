@@ -14,6 +14,7 @@ import {
   updateAccount,
   updateCategory,
 } from './ledger.ts'
+import { listBudgets, saveBudgets } from './budgets.ts'
 import { monthEndBalances } from './reports.ts'
 import { CALENDAR_MONTH } from './types.ts'
 import {
@@ -114,6 +115,14 @@ async function seed(userId: string) {
     month: '2026-10',
     valueMinor: 1_050_000,
   })
+  await saveBudgets(db, userId, '2026-09', [
+    { categoryId: food.id, amountMinor: 600_000 },
+    { categoryId: gone.id, amountMinor: 50_000 },
+  ])
+  await saveBudgets(db, userId, '2026-10', [
+    { categoryId: food.id, amountMinor: 700_000 },
+    { categoryId: gone.id, amountMinor: null },
+  ])
   await updateAccount(db, userId, old.id, { archived: true })
   await updateCategory(db, userId, gone.id, { archived: true })
 }
@@ -153,6 +162,21 @@ describe('export and re-import (AC-13)', () => {
 
     expect(await balances(other)).toEqual(await balances(me))
     expect(await getMonthStart(db, other)).toBe(8)
+    const names = new Map(
+      (await listCategories(db, other)).map((c) => [c.id, c.name]),
+    )
+    expect(
+      (await listBudgets(db, other))
+        .map(
+          (b) => `${names.get(b.categoryId)} ${b.validFrom} ${b.amountMinor}`,
+        )
+        .sort(),
+    ).toEqual([
+      'Jídlo 2026-09 600000',
+      'Jídlo 2026-10 700000',
+      'Kouření 2026-09 50000',
+      'Kouření 2026-10 0',
+    ])
     const imported = await listTransactions(db, other)
     const transfer = imported.find((t) => t.kind === 'transfer')!
     expect(transfer).toMatchObject({
@@ -385,6 +409,36 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(broken((f) => (f.monthStart = 29)))).toThrow(
       'monthStart',
     )
+  })
+
+  it('refuses broken budgets, and takes an older file without any', async () => {
+    await seed(me)
+    const good = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    const income = good.categories.find(
+      (c: { kind: string }) => c.kind === 'income',
+    )
+    for (const [change, message] of [
+      [{ categoryId: income.id }, 'categoryId'],
+      [{ validFrom: '2026-13' }, 'validFrom'],
+      [{ amountMinor: -1 }, 'amountMinor'],
+    ] as const) {
+      const [first, ...rest] = good.budgets
+      const budgets = [{ ...first, ...change }, ...rest]
+      expect(() =>
+        parseExportFile(JSON.stringify({ ...good, budgets })),
+      ).toThrow(message)
+    }
+    expect(() =>
+      parseExportFile(
+        JSON.stringify({
+          ...good,
+          budgets: [good.budgets[0], good.budgets[0]],
+        }),
+      ),
+    ).toThrow('repeated month')
+    delete good.budgets
+    await importLedger(db, other, parseExportFile(JSON.stringify(good)))
+    expect(await listBudgets(db, other)).toEqual([])
   })
 
   it("leaves the month's start alone when an older file has none", async () => {

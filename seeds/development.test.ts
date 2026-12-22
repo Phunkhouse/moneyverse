@@ -10,9 +10,21 @@ import {
   monthOf,
   todayInPrague,
 } from '../src/server/money/calendar.ts'
-import { listMonthValues } from '../src/server/money/ledger.ts'
+import {
+  budgetsFor,
+  computeBudgets,
+  listBudgets,
+} from '../src/server/money/budgets.ts'
+import {
+  listAccounts,
+  listMonthValues,
+  listTransactions,
+} from '../src/server/money/ledger.ts'
 import { loadRateBook } from '../src/server/money/rates.ts'
-import { netWorthByMonth } from '../src/server/money/reports.ts'
+import {
+  computeMonthlyFlows,
+  netWorthByMonth,
+} from '../src/server/money/reports.ts'
 import { CALENDAR_MONTH } from '../src/server/money/types.ts'
 import { createTestDb } from '../src/server/test/database.ts'
 import { seedDevelopment } from './development.ts'
@@ -102,6 +114,34 @@ describe('development seed', { timeout: 30_000 }, () => {
         values.filter((v) => v.month === month).length
       expect(entered(addMonths(current, -1))).toBe(2)
       expect(entered(current)).toBe(1)
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it('has budgets with room, too fast, over and over in total', async () => {
+    const now = new Date('2026-12-21T10:00:00Z')
+    const today = todayInPrague(now)
+    const { db, cleanup } = await seeded(now)
+    const report = async (userId: string, monthStart: number) => {
+      const [flow] = computeMonthlyFlows(
+        await listAccounts(db, userId),
+        await listTransactions(db, userId),
+        await loadRateBook(db),
+        [monthOf(today, monthStart)],
+        monthStart,
+      )
+      const budgets = budgetsFor(await listBudgets(db, userId), flow.month)
+      return computeBudgets(budgets, flow, today, monthStart)
+    }
+    try {
+      const full = await report('usr-full', CALENDAR_MONTH)
+      expect(new Set(full.categories.map((c) => c.state))).toEqual(
+        new Set(['ok', 'fast', 'over']),
+      )
+      expect(full.total?.state).not.toBe('over')
+      expect(full.otherCzk).toBeGreaterThan(0)
+      expect((await report('usr-in-debt', 9)).total?.state).toBe('over')
     } finally {
       await cleanup()
     }

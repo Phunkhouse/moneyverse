@@ -143,6 +143,14 @@ export function inDebtLedger(today: Day): SeedLedger {
       // Fell to nothing: a stored zero is a value, not a missing one.
       valueMinor: [3_000_00, 1_200_00, 150_00, 0][i],
     })),
+    // Less than today's entry alone, so the whole budget is over on any day.
+    budgets: [
+      {
+        category: 'debt-cat-living',
+        validFrom: addMonths(current, -4),
+        amountMinor: 500_00,
+      },
+    ],
   }
 }
 

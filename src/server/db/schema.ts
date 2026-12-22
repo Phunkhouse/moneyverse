@@ -284,6 +284,36 @@ export const monthValue = sqliteTable(
   ],
 )
 
+// What a category may cost in a month, in CZK (R-14, ADR 0009). A row counts from its month until the
+// category's next one, so earlier months keep the amount they had; 0 ends the budget.
+export const budget = sqliteTable(
+  'budget',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    categoryId: text('category_id').notNull(),
+    // Always 'expense': the composite key then refuses an income category.
+    categoryKind: text('category_kind', { enum: ['expense'] })
+      .notNull()
+      .default('expense'),
+    validFrom: text('valid_from').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.categoryId, table.validFrom] }),
+    foreignKey({
+      columns: [table.categoryId, table.userId, table.categoryKind],
+      foreignColumns: [category.id, category.userId, category.kind],
+    }).onDelete('cascade'),
+    index('budget_user_idx').on(table.userId),
+    check('budget_kind', sql`${table.categoryKind} = 'expense'`),
+    check('budget_amount', sql`${table.amountMinor} >= 0`),
+  ],
+)
+
 // Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
 // the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
 export const userSetting = sqliteTable(

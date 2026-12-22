@@ -17,6 +17,7 @@ import {
   E2E_DB_FILE,
   E2E_ENV,
   E2E_STATE,
+  E2E_STATE_BUDGETS,
   E2E_STATE_CURRENCY,
   E2E_STATE_EMPTY,
   E2E_STATE_FIRST,
@@ -174,6 +175,40 @@ export default async function globalSetup() {
       categoryId: monthFood.id,
     })
   await writeState(E2E_STATE_MONTH, await signedSession(monthUser.id))
+
+  // Spending in two categories today, and no budget yet.
+  const budgetUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-budgets@example.test',
+      name: 'Uživatel s rozpočtem',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const budgetBank = await createAccount(db, budgetUser.id, {
+    name: 'Běžný účet',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  for (const [name, amountMinor] of [
+    ['Jídlo', 60_000],
+    ['Zábava', 34_600],
+  ] as const) {
+    const { id } = await createCategory(db, budgetUser.id, {
+      kind: 'expense',
+      name,
+    })
+    await createTransaction(db, budgetUser.id, crypto.randomUUID(), {
+      kind: 'expense',
+      date: todayInPrague(),
+      accountId: budgetBank.id,
+      amountMinor,
+      categoryId: id,
+    })
+  }
+  await writeState(E2E_STATE_BUDGETS, await signedSession(budgetUser.id))
 
   async function seedList(userId: string) {
     const [bank, card, euro] = await Promise.all(

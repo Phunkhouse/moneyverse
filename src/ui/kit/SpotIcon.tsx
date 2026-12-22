@@ -157,6 +157,10 @@ const ICONS: Record<SpotIconName, { tint?: Tint; drawing: ReactNode }> = {
   },
 }
 
+/** A category icon's colour, for a chart beside it. */
+export const categoryTint = (name: CategoryIcon): Tint =>
+  ICONS[name]?.tint ?? 'sage'
+
 type Props =
   | { name: CategoryIcon | 'transfer'; tint?: Tint }
   // An account's icon has no colour of its own, so leaving it out is a type error.

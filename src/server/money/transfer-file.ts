@@ -5,11 +5,13 @@
 import { and, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import {
+  budget,
   category,
   moneyAccount,
   moneyTransaction,
   monthValue,
 } from '../db/schema.ts'
+import { listBudgets } from './budgets.ts'
 import { isDay, isMonth, isMonthStart } from './calendar.ts'
 import {
   createAccount,
@@ -41,8 +43,8 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours and the month's start came later without a new version: a file without them still imports,
-// and an app that does not know them ignores them.
+// Icons, account colours, the month's start and budgets came later without a new version: a file
+// without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -82,6 +84,8 @@ export type ExportFile = {
   monthValues: { accountId: string; month: string; valueMinor: number }[]
   /** The day the month starts on (ADR 0008); the months of `monthValues` are named by it. */
   monthStart?: MonthStart
+  /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
+  budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
 }
 
 /** Everything the user owns, as a file they can keep and import again. */
@@ -90,13 +94,14 @@ export async function exportLedger(
   userId: string,
   now = new Date(),
 ): Promise<ExportFile> {
-  const [accounts, categories, transactions, values, monthStart] =
+  const [accounts, categories, transactions, values, monthStart, budgets] =
     await Promise.all([
       listAccounts(db, userId),
       listCategories(db, userId),
       listTransactions(db, userId),
       listMonthValues(db, userId),
       getMonthStart(db, userId),
+      listBudgets(db, userId),
     ])
   const byDate = <T extends { createdAt: Date }>(a: T, b: T) =>
     a.createdAt.getTime() - b.createdAt.getTime()
@@ -146,6 +151,15 @@ export async function exportLedger(
         valueMinor: v.valueMinor,
       })),
     monthStart,
+    budgets: budgets
+      .sort((a, b) =>
+        a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0,
+      )
+      .map((b) => ({
+        categoryId: b.categoryId,
+        validFrom: b.validFrom,
+        amountMinor: b.amountMinor,
+      })),
   }
 }
 
@@ -304,6 +318,28 @@ export function parseExportFile(text: string): ExportFile {
   const { monthStart } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
+  const budgetCategories = new Set(
+    categories.filter((c) => c.kind === 'expense').map((c) => c.id),
+  )
+  const seenBudgets = new Set<string>()
+  const budgets =
+    root.budgets === undefined
+      ? undefined
+      : list(root.budgets, 'budgets').map((raw, i) => {
+          const where = `budgets[${i}]`
+          const b = object(raw, where)
+          const categoryId = str(b.categoryId, `${where}.categoryId`)
+          const validFrom = str(b.validFrom, `${where}.validFrom`)
+          const amountMinor = int(b.amountMinor, `${where}.amountMinor`)
+          if (!budgetCategories.has(categoryId))
+            throw invalid(`${where}.categoryId`)
+          if (!isMonth(validFrom)) throw invalid(`${where}.validFrom`)
+          if (amountMinor < 0) throw invalid(`${where}.amountMinor`)
+          const key = `${categoryId}:${validFrom}`
+          if (seenBudgets.has(key)) throw invalid(`${where}: repeated month`)
+          seenBudgets.add(key)
+          return { categoryId, validFrom, amountMinor }
+        })
   return {
     format: FILE_FORMAT,
     version: FILE_VERSION,
@@ -313,6 +349,7 @@ export function parseExportFile(text: string): ExportFile {
     transactions,
     monthValues,
     ...(monthStart !== undefined && { monthStart }),
+    ...(budgets !== undefined && { budgets }),
   }
 }
 
@@ -504,6 +541,14 @@ export async function importLedger(
     await insertInBatches(valueRows, (batch) =>
       t.insert(monthValue).values(batch),
     )
+
+    const budgetRows = (file.budgets ?? []).map((b) => ({
+      userId,
+      categoryId: categoryMap.get(b.categoryId)!.id,
+      validFrom: b.validFrom,
+      amountMinor: b.amountMinor,
+    }))
+    await insertInBatches(budgetRows, (batch) => t.insert(budget).values(batch))
 
     // A file from before the setting leaves the user's own as it is.
     if (file.monthStart !== undefined)

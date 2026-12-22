@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { sql } from 'drizzle-orm'
 import type { Db } from '../src/server/db/client.ts'
 import {
+  budget,
   category,
   moneyAccount,
   moneyTransaction,
@@ -66,11 +67,18 @@ export type SeedCategory = {
 export type SeedTransaction = { key: string; input: TransactionInput }
 export type SeedValue = { account: string; month: Month; valueMinor: number }
 
+export type SeedBudget = {
+  category: string
+  validFrom: Month
+  amountMinor: number
+}
+
 export type SeedLedger = {
   accounts: SeedAccount[]
   categories: SeedCategory[]
   transactions: SeedTransaction[]
   values: SeedValue[]
+  budgets?: SeedBudget[]
   /** Left out: the calendar month (R-31). */
   monthStart?: MonthStart
 }
@@ -126,6 +134,16 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         accountId: uid(v.account),
         month: v.month,
         valueMinor: v.valueMinor,
+      })),
+    )
+  }
+  if (ledger.budgets?.length) {
+    await db.insert(budget).values(
+      ledger.budgets.map((b) => ({
+        userId,
+        categoryId: uid(b.category),
+        validFrom: b.validFrom,
+        amountMinor: b.amountMinor,
       })),
     )
   }

@@ -17,6 +17,7 @@ import {
   income,
   numbers,
   transfer,
+  uid,
   type SeedLedger,
   type SeedTransaction,
   type SeedValue,
@@ -543,7 +544,43 @@ export function fullLedger(today: Day): SeedLedger {
     ],
     transactions,
     values: investmentValues(months, current),
+    budgets: budgets(transactions, current),
   }
+}
+
+/**
+ * Budgets with room, one raised this month and one ended. Zábava is always over; the restaurants'
+ * is almost spent, so too fast until the last days of a month.
+ */
+function budgets(transactions: SeedTransaction[], current: Month) {
+  const spent = transactions.reduce(
+    (sum, { input }) =>
+      input.kind === 'expense' &&
+      input.categoryId === uid('cat-restaurants') &&
+      input.date.startsWith(current)
+        ? sum + input.amountMinor
+        : sum,
+    0,
+  )
+  const from = addMonths(current, -6)
+  const budget = (category: string, crowns: number, validFrom = from) => ({
+    category,
+    validFrom,
+    amountMinor: crowns * CZK,
+  })
+  return [
+    // The rent, to the last crown.
+    budget('cat-housing', 19_500),
+    budget('cat-groceries', 8_000),
+    budget('cat-groceries', 9_500, current),
+    budget('cat-energy', 4_500),
+    budget('cat-transport', 2_500),
+    budget('cat-health', 1_500),
+    budget('cat-fun', 200),
+    budget('cat-restaurants', Math.ceil(spent / 0.99 / CZK)),
+    budget('cat-household', 1_000),
+    budget('cat-household', 0, current),
+  ]
 }
 
 /**

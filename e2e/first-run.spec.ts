@@ -4,7 +4,7 @@ import { E2E_STATE_FIRST } from './env.ts'
 // Přehled before there is anything to show: the first steps, ticked off as they are done.
 test.use({ storageState: E2E_STATE_FIRST })
 
-test('the first steps lead to an account, then to investments, and go away', async ({
+test('the first steps lead to an account, investments and a budget, and go away', async ({
   page,
 }) => {
   const steps = page.locator('section', {
@@ -23,12 +23,12 @@ test('the first steps lead to an account, then to investments, and go away', asy
 
   await page.goto('/')
   await expect(page.getByText('Zatím tu nic není')).toBeVisible()
-  await expect(steps).toContainText('Hotovo 0 z 2')
+  await expect(steps).toContainText('Hotovo 0 z 3')
   await steps.getByRole('link', { name: /Přidejte účty/ }).click()
   await expect(page).toHaveURL('/ucty')
   await addAccount('První účet', 'Běžný účet')
 
-  await expect(steps).toContainText('Hotovo 1 z 2')
+  await expect(steps).toContainText('Hotovo 1 z 3')
   await expect(page.getByText('Zatím 1 účet')).toBeVisible()
   await expect(page.getByText('Graf se začne plnit')).toBeVisible()
   await expect(page.getByText('Zatím žádné transakce')).toBeVisible()
@@ -36,6 +36,23 @@ test('the first steps lead to an account, then to investments, and go away', asy
   await expect(page).toHaveURL('/ucty')
   await addAccount('První portfolio', 'Brokerský účet')
 
+  await expect(page.getByText('Zatím 2 účty')).toBeVisible()
+  await expect(steps).toContainText('Hotovo 2 z 3')
+  await steps.getByRole('link', { name: /Nastavte rozpočty/ }).click()
+  await expect(page).toHaveURL('/plan')
+  await page.getByRole('link', { name: 'Přidat kategorii' }).click()
+  await expect(page).toHaveURL('/kategorie')
+  await page.getByRole('button', { name: 'Přidat kategorii' }).click()
+  const category = page.getByRole('dialog')
+  await category.getByLabel('Název').fill('Jídlo')
+  await category.getByRole('button', { name: 'Uložit' }).click()
+  await expect(category).toBeHidden()
+  await page.goto('/plan')
+  await page.getByRole('button', { name: 'Nastavit rozpočty' }).click()
+  await page.getByLabel('Jídlo').fill('4000')
+  await page.getByRole('button', { name: 'Uložit rozpočty' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('/')
   await expect(page.getByText('Zatím 2 účty')).toBeVisible()
   await expect(steps).toHaveCount(0)
   await page.getByRole('link', { name: 'Všechny (2)' }).click()

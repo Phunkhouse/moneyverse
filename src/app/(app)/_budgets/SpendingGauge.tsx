@@ -1,0 +1,115 @@
+import type { CSSProperties } from 'react'
+import type { BudgetsData } from '@/app/_lib/money.ts'
+import type { BudgetUse } from '@/server/money/budgets.ts'
+import { formatMoney } from '@/ui/format.ts'
+import { categoryTint, Money, SpotIcon } from '@/ui/kit/index.ts'
+import { cs } from '@/ui/messages.ts'
+import styles from './budgets.module.scss'
+
+const ARC = 'M46 140 A104 104 0 0 1 254 140'
+/** Space between two parts, in hundredths of the arc. */
+const GAP = 0.9
+
+/**
+ * Spending as an arc of the whole budget: the four largest categories, the rest, and a mark where
+ * the month is (board 01). For a total within its budget; the list below it says the same.
+ */
+export function SpendingGauge({
+  total,
+  data,
+}: {
+  total: BudgetUse
+  data: BudgetsData
+}) {
+  const top = data.budgeted
+    .filter((c) => c.spentCzk > 0)
+    .sort((a, b) => b.spentCzk - a.spentCzk)
+    .slice(0, 4)
+  const rest = total.spentCzk - top.reduce((sum, c) => sum + c.spentCzk, 0)
+  const parts = [
+    ...top.map((c) => ({
+      id: c.id,
+      minor: c.spentCzk,
+      color: `var(--${categoryTint(c.icon)})`,
+    })),
+    { id: 'rest', minor: rest, color: 'var(--ink-3)' },
+  ]
+    .filter((part) => part.minor > 0)
+    .map((part, i, all) => ({
+      ...part,
+      length: (part.minor / total.budgetCzk) * 100,
+      start:
+        (all.slice(0, i).reduce((sum, p) => sum + p.minor, 0) /
+          total.budgetCzk) *
+        100,
+    }))
+  const angle = Math.PI * (1 - data.monthPercent / 100)
+  const at = (radius: number) => ({
+    x: 150 + radius * Math.cos(angle),
+    y: 140 - radius * Math.sin(angle),
+  })
+  const spent = formatMoney(total.spentCzk, 'CZK', { decimals: 'never' })
+  const left = data.days - data.day
+  return (
+    <>
+      <svg className={styles.gauge} viewBox="0 0 300 152" aria-hidden="true">
+        <path d={ARC} className={styles.track} />
+        {parts.map((part) => (
+          <path
+            key={part.id}
+            d={ARC}
+            pathLength={100}
+            style={{ stroke: part.color }}
+            strokeDasharray={`${Math.max(0.4, part.length - GAP)} 200`}
+            strokeDashoffset={-part.start}
+          />
+        ))}
+        <line
+          x1={at(88).x}
+          y1={at(88).y}
+          x2={at(120).x}
+          y2={at(120).y}
+          className={styles.mark}
+        />
+        <text
+          x="150"
+          y="118"
+          className={spent.length > 11 ? styles.long : styles.figure}
+        >
+          {spent}
+        </text>
+        <text x="150" y="138">
+          {cs.budgets.of(
+            formatMoney(total.budgetCzk, 'CZK', { decimals: 'never' }),
+          )}
+        </text>
+      </svg>
+      <p className="sr-only">
+        {spent} {cs.budgets.spentOf(formatMoney(total.budgetCzk, 'CZK'))}
+      </p>
+      <ul className={styles.top4}>
+        {top.map((c) => (
+          <li key={c.id}>
+            <SpotIcon name={c.icon} />
+            <span>{c.name}</span>
+            <strong>
+              <Money minor={c.spentCzk} currency="CZK" />
+            </strong>
+            <i
+              style={
+                { '--tint': `var(--${categoryTint(c.icon)})` } as CSSProperties
+              }
+              aria-hidden="true"
+            />
+          </li>
+        ))}
+      </ul>
+      <p className={styles.foot}>
+        <strong className={styles.pos}>
+          {cs.budgets.remaining(formatMoney(total.leftCzk, 'CZK'))}
+        </strong>
+        <span>{cs.budgets.daysToGo(left)}</span>
+      </p>
+    </>
+  )
+}
