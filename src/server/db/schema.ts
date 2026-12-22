@@ -17,6 +17,7 @@ import {
 import {
   CURRENCIES,
   ACCOUNT_COLORS,
+  VALUE_REMINDERS,
   ACCOUNT_ICONS,
   CATEGORY_ICONS,
 } from '../money/types.ts'
@@ -165,6 +166,10 @@ export const moneyAccount = sqliteTable(
     // Both from the sets in types.ts, checked by the ledger and not here, as a category's icon.
     icon: text('icon', { enum: ACCOUNT_ICONS }).notNull().default('wallet'),
     color: text('color', { enum: ACCOUNT_COLORS }).notNull().default('ochre'),
+    // How often a value-tracked account asks for its value (R-9); the others ignore it.
+    valueReminder: text('value_reminder', { enum: VALUE_REMINDERS })
+      .notNull()
+      .default('monthly'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

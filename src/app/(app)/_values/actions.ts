@@ -7,9 +7,10 @@ import {
   findAccount,
   listMonthValues,
   setMonthValue,
+  updateAccount,
 } from '@/server/money/ledger.ts'
 import { parseAmount } from '@/server/money/parse.ts'
-import { VALUE_TRACKED } from '@/server/money/types.ts'
+import { VALUE_TRACKED, type ValueReminder } from '@/server/money/types.ts'
 import { cs } from '@/ui/messages.ts'
 import { getDb } from '../../_lib/db.ts'
 import { formError } from '../../_lib/forms.ts'
@@ -101,6 +102,29 @@ export async function undoMonthValuesAction(
         await deleteMonthValue(db, user.id, { accountId, month })
       else await setMonthValue(db, user.id, { accountId, month, valueMinor })
     }
+    refresh()
+    return { status: 'ok' }
+  } catch (error) {
+    const state = formError(error)
+    return {
+      status: 'error',
+      message: state.status === 'error' ? state.message : cs.forms.failed,
+    }
+  }
+}
+
+/** Saves how often an investment asks for its value (R-9); the ledger checks the frequency. */
+export async function setValueReminderAction(
+  accountId: string,
+  valueReminder: ValueReminder,
+): Promise<{ status: 'ok' } | { status: 'error'; message: string }> {
+  const user = await requireUser()
+  const db = getDb()
+  try {
+    const account = await findAccount(db, user.id, accountId)
+    if (!VALUE_TRACKED.has(account.type) || account.archived)
+      return { status: 'error', message: cs.forms.invalid }
+    await updateAccount(db, user.id, account.id, { valueReminder })
     refresh()
     return { status: 'ok' }
   } catch (error) {

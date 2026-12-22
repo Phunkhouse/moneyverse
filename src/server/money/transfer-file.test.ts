@@ -69,6 +69,7 @@ async function seed(userId: string) {
     currency: 'CZK',
     icon: 'heart',
     color: 'stone',
+    valueReminder: 'half_yearly',
     openingBalanceMinor: 1_000_000,
     openedOn: '2026-01-01',
   })
@@ -244,21 +245,29 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(JSON.stringify(old))).toThrow('icon')
   })
 
-  it('imports a file from before account icons and colours, with the type’s look', async () => {
+  it('imports a file from before account icons, colours and value reminders, with the defaults', async () => {
     await seed(me)
     const old = JSON.parse(JSON.stringify(await exportLedger(db, me)))
     for (const a of old.accounts) {
       delete a.icon
       delete a.color
+      delete a.valueReminder
     }
     await importLedger(db, other, parseExportFile(JSON.stringify(old)))
     const fund = (await listAccounts(db, other)).find((a) => a.name === 'Fond')
-    expect(fund).toMatchObject({ icon: 'pie', color: 'sage' })
+    expect(fund).toMatchObject({
+      icon: 'pie',
+      color: 'sage',
+      valueReminder: 'monthly',
+    })
 
     const file = (change: object) =>
       JSON.stringify({ ...old, accounts: [{ ...old.accounts[0], ...change }] })
     expect(() => parseExportFile(file({ icon: 'dragon' }))).toThrow('icon')
     expect(() => parseExportFile(file({ color: 'red' }))).toThrow('color')
+    expect(() => parseExportFile(file({ valueReminder: 'daily' }))).toThrow(
+      'valueReminder',
+    )
   })
 
   it('refuses to import into a ledger that already has data', async () => {

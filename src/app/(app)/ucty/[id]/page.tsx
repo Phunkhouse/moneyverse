@@ -27,11 +27,12 @@ import {
   SkeletonLine,
   Tag,
 } from '@/ui/kit/index.ts'
-import { ClockIcon, ListIcon } from '@/ui/kit/icons.tsx'
+import { ListIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { TransactionList } from '../../_quickadd/TransactionList.tsx'
 import { Screen } from '../../_shell/Screen.tsx'
 import { MonthValuesButton } from '../../_values/MonthValues.tsx'
+import { ReminderSetting } from '../../_values/ReminderSetting.tsx'
 import { ValuesReminder } from '../../_values/ValuesReminder.tsx'
 import valueStyles from '../../_values/values.module.scss'
 import { AccountSkeleton } from '../AccountSkeletons.tsx'
@@ -238,7 +239,7 @@ function Trend({ detail: { account, months } }: { detail: Detail }) {
   )
 }
 
-/** The monthly values, newest first, and a reminder while last month's is missing (W-5). */
+/** The monthly values, newest first, and a reminder while last month's is due (W-5, R-9). */
 async function Values({ userId, detail }: { userId: string; detail: Detail }) {
   const { account, months, entered } = detail
   const all = await monthValuesData(userId)
@@ -248,7 +249,8 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
     accounts: all.accounts.filter((a) => a.id === account.id),
   }
   const [previous, current] = data.months
-  const due = data.accounts[0]?.values[previous]?.stored === null
+  const tracked = data.accounts.at(0)
+  const due = tracked?.due ?? false
   return (
     <div className={styles.side}>
       {due && (
@@ -257,8 +259,9 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
           text={cs.values.missing(formatMonthName(previous))}
         />
       )}
+      {tracked && <ReminderSetting account={tracked} />}
       <Card
-        icon={<ClockIcon />}
+        icon={<ListIcon />}
         title={cs.values.history}
         action={
           !due && data.accounts.length > 0 ? (
@@ -272,11 +275,8 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
       >
         <ul className={valueStyles.history}>
           {months.toReversed().map(({ month, minor, carried }) => {
-            // These two can still be entered; an older skipped month keeps its carried value (AC-6).
-            const open =
-              carried &&
-              data.accounts.length > 0 &&
-              (month === previous || month === current)
+            // Still to be entered; any other month without a value keeps the carried one (AC-6).
+            const open = carried && tracked?.values[month]?.due
             const hint = open
               ? cs.values.notYet
               : carried

@@ -105,6 +105,16 @@ export const ACCOUNT_COLORS = [
 ] as const
 export type AccountColor = (typeof ACCOUNT_COLORS)[number]
 
+/** How often an investment asks for its value (R-9), counted from the last one entered. */
+export const VALUE_REMINDERS = [
+  'monthly',
+  'quarterly',
+  'half_yearly',
+  'yearly',
+  'never',
+] as const
+export type ValueReminder = (typeof VALUE_REMINDERS)[number]
+
 export type AccountLook = { icon: AccountIcon; color: AccountColor }
 
 const DEFAULT_LOOK: Record<AccountType, AccountLook> = {

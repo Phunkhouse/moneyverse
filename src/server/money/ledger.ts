@@ -33,6 +33,8 @@ import {
   type Day,
   type Month,
   type MonthStart,
+  VALUE_REMINDERS,
+  type ValueReminder,
 } from './types.ts'
 
 export type Account = typeof moneyAccount.$inferSelect
@@ -105,6 +107,8 @@ export type NewAccount = {
   /** Left out: the look of the type and currency. */
   icon?: AccountIcon
   color?: AccountColor
+  /** Left out: monthly. */
+  valueReminder?: ValueReminder
 }
 
 export async function createAccount(db: Db, userId: string, input: NewAccount) {
@@ -126,12 +130,17 @@ export async function createAccount(db: Db, userId: string, input: NewAccount) {
       openedOn: assertDay(input.openedOn, 'openedOn'),
       icon: assertOneOf(input.icon ?? look.icon, ACCOUNT_ICONS, 'icon'),
       color: assertOneOf(input.color ?? look.color, ACCOUNT_COLORS, 'color'),
+      valueReminder: assertOneOf(
+        input.valueReminder ?? 'monthly',
+        VALUE_REMINDERS,
+        'valueReminder',
+      ),
     })
     .returning()
   return account
 }
 
-/** Name, opening balance, opening day, look and archiving can change; type and currency cannot. */
+/** Name, opening balance, opening day, look, value reminder and archiving can change; type and currency cannot. */
 export async function updateAccount(
   db: Db,
   userId: string,
@@ -139,7 +148,12 @@ export async function updateAccount(
   changes: Partial<
     Pick<
       NewAccount,
-      'name' | 'openingBalanceMinor' | 'openedOn' | 'icon' | 'color'
+      | 'name'
+      | 'openingBalanceMinor'
+      | 'openedOn'
+      | 'icon'
+      | 'color'
+      | 'valueReminder'
     >
   > & {
     archived?: boolean
@@ -159,6 +173,12 @@ export async function updateAccount(
     set.icon = assertOneOf(changes.icon, ACCOUNT_ICONS, 'icon')
   if (changes.color !== undefined)
     set.color = assertOneOf(changes.color, ACCOUNT_COLORS, 'color')
+  if (changes.valueReminder !== undefined)
+    set.valueReminder = assertOneOf(
+      changes.valueReminder,
+      VALUE_REMINDERS,
+      'valueReminder',
+    )
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0) {
     throw new MoneyError('INVALID', 'Nothing to change')

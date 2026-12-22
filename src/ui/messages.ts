@@ -192,6 +192,9 @@ export const cs = {
     title: 'Hodnoty investic',
     enter: 'Zadat hodnoty',
     enterShort: 'Zadat',
+    enterNow: 'Zadat teď',
+    enterNowFor: (name: string) => `Zadat teď: ${name}`,
+    notDue: 'Teď není na řadě',
     intro:
       'Zadejte hodnotu každého účtu v jeho měně, jak ji ukazuje broker, peněženka nebo penzijní společnost. Prázdné pole nechá poslední hodnotu.',
     month: 'Měsíc',
@@ -218,7 +221,26 @@ export const cs = {
     none: 'Zatím žádné investiční účty. Brokerský účet, kryptoměnu, podílový fond nebo penzijní spoření přidáte v Účtech.',
     cardTitle: 'Měsíční hodnoty investic',
     cardBody:
-      'Portfolio, fondy, kryptoměny a penzijní spoření zadáváte ručně jednou za měsíc, každé ve své měně.',
+      'Portfolio, fondy, kryptoměny a penzijní spoření zadáváte ručně, každé ve své měně.',
+    reminder: {
+      title: 'Připomínka hodnoty',
+      names: {
+        monthly: 'Měsíčně',
+        quarterly: 'Čtvrtletně',
+        half_yearly: 'Pololetně',
+        yearly: 'Ročně',
+        never: 'Nikdy',
+      },
+      saved: (name: string) =>
+        `Připomínka hodnoty: ${name.toLocaleLowerCase('cs-CZ')}`,
+      next: (month: string) => `další za ${month.toLocaleLowerCase('cs-CZ')}`,
+      nextValue: (month: string) =>
+        `Další hodnota je na řadě za ${month.toLocaleLowerCase('cs-CZ')}.`,
+      none: 'Bez připomínky',
+      monthlyHint: 'Hodnota je na řadě za každý měsíc, jakmile skončí.',
+      countedHint: 'Počítá se od poslední zadané hodnoty.',
+      neverHint: 'Účet si o hodnotu neřekne. Zadat ji můžete kdykoli.',
+    },
     history: 'Měsíční hodnoty',
     carriedMark: 'převzato',
     notYet: 'Zatím nezadáno',

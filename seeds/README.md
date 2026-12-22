@@ -40,7 +40,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Entry today at the last known rate (no list yet) | `tx-eur-today` | Klára → Transakce | present |
 | Days with a total in crowns and euros together, in euros only, and with a transfer only | `tx-eur-today`, `tx-eur-recent`, `edge-tx-usd-to-eur` | Klára and Okrajové → Transakce | present |
 | Investment in dollars, topped up by transfers from crowns | `acc-brokerage` | Klára → Účty → Akciové portfolio | present |
-| Values due: last month entered for two accounts, missing for two | `acc-fund`, `acc-pension` | Klára → Přehled, the reminder | present |
+| Values due: last month entered for two accounts, missing for two, of which one is due | `acc-fund`, `acc-pension` | Klára → Přehled, the reminder | present |
 | A month without any values, carried forward | `acc-crypto` | Klára → Účty → Bitcoin, seven months ago | present |
 | Change this year (R-28): growth, a fall to nothing, none for a debt | `acc-checking`, `debt-acc-crypto`, `acc-card` | Klára and Dana → Účty | present |
 | A month skipped long ago (carried value) beside two still open | `acc-fund` | Klára → Účty → Podílový fond | present |
@@ -72,7 +72,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Přehled, the month's days under Výdaje, and Nastavení → Váš měsíc | present |
 | Totals shown in euros and in dollars (R-23) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → Přehled, Grafy, and Nastavení → Měna součtů | present |
-| Value reminder frequency (R-9) | none | | comes with MON-15 |
+| Value reminders (R-9): monthly and due, every 3 months and overdue, twice a year and once a year not due yet, never | `acc-fund`, `edge-acc-never-valued`, `acc-pension`, `acc-crypto`, `debt-acc-crypto` | Klára, Okrajové and Dana → Účty, the account and Hodnoty investic | present |
 | Budgets (R-14): over, too fast (until the last days of a month), with room, raised this month, ended | `cat-fun`, `cat-restaurants`, `cat-energy`, `cat-groceries`, `cat-household` | Klára → Plán, Přehled | present |
 | The whole budget overspent, in a month that starts on the 9th | `debt-cat-living` | Dana → Přehled, Plán | present |
 | Categories without any budget | `first-cat-transport` | Petr → Plán | present |

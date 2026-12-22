@@ -461,7 +461,10 @@ export function fullLedger(today: Day): SeedLedger {
         6_800_00,
         start,
       ),
-      account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
+      {
+        ...account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
+        valueReminder: 'yearly',
+      },
       account(
         'acc-fund',
         'Podílový fond',
@@ -470,14 +473,18 @@ export function fullLedger(today: Day): SeedLedger {
         85_000 * CZK,
         start,
       ),
-      account(
-        'acc-pension',
-        'Penzijní spoření',
-        'retirement',
-        'CZK',
-        140_000 * CZK,
-        start,
-      ),
+      {
+        ...account(
+          'acc-pension',
+          'Penzijní spoření',
+          'retirement',
+          'CZK',
+          140_000 * CZK,
+          start,
+        ),
+        // Its last value is two months old, so the next one is not due yet (R-9).
+        valueReminder: 'half_yearly',
+      },
       // Opened this month: no earlier months in any chart.
       {
         ...account(
@@ -712,7 +719,7 @@ function recurring(
 
 /**
  * Values for every month but one skipped (carried forward). Last month lacks the fund and the
- * pension, so the reminder shows two; this month has only the portfolio.
+ * pension, which is not due yet, so the reminder shows one; this month has only the portfolio.
  */
 function investmentValues(months: Month[], current: Month): SeedValue[] {
   const skipped = addMonths(current, -7)

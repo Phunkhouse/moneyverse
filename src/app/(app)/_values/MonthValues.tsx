@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
+import { flushSync } from 'react-dom'
 import type { MonthValuesData } from '@/app/_lib/money.ts'
 import { firstDayOf, lastDayOf } from '@/server/money/calendar.ts'
 import {
@@ -90,6 +91,9 @@ function MonthValuesForm({
   const [typed, setTyped] = useState<
     Record<string, Record<string, number | null>>
   >({})
+  /** Accounts not due that the user wants to enter anyway. */
+  const [added, setAdded] = useState<string[]>([])
+  const list = useRef<HTMLUListElement>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -97,7 +101,16 @@ function MonthValuesForm({
   if (data.accounts.length === 0) return <Note>{cs.values.none}</Note>
 
   const monthName = formatMonthName(month)
-  const accounts = data.accounts.filter((a) => a.values[month] !== undefined)
+  const open = data.accounts.filter((a) => a.values[month] !== undefined)
+  const asked = open.filter(
+    (a) =>
+      a.values[month].due ||
+      a.values[month].stored !== null ||
+      added.includes(a.id),
+  )
+  // With nothing due, the sheet was opened to enter something anyway.
+  const accounts = asked.length > 0 ? asked : open
+  const rest = open.filter((a) => !accounts.includes(a))
   const valueOf = (accountId: string) => typed[month]?.[accountId] ?? null
 
   // Entered now or before; text that is not an amount (NaN) does not count.
@@ -107,6 +120,14 @@ function MonthValuesForm({
       ? a.values[month].stored !== null
       : !Number.isNaN(value)
   }).length
+
+  /** Moves an account among the fields and into its own, as its button goes away. */
+  function add(accountId: string) {
+    flushSync(() => setAdded((all) => [...all, accountId]))
+    list.current
+      ?.querySelector<HTMLInputElement>(`[data-account="${accountId}"] input`)
+      ?.focus()
+  }
 
   // The other month starts without this one's errors, and without text that is not an amount: the
   // field could not show it again, yet it would stop the save.
@@ -189,9 +210,9 @@ function MonthValuesForm({
           )}
         </p>
       </div>
-      <ul className={styles.accounts}>
+      <ul className={styles.accounts} ref={list}>
         {accounts.map((account, index) => (
-          <li key={`${month}-${account.id}`}>
+          <li key={`${month}-${account.id}`} data-account={account.id}>
             <SpotIcon name={account.icon} tint={account.color} />
             <AmountField
               inline
@@ -223,6 +244,29 @@ function MonthValuesForm({
           </li>
         ))}
       </ul>
+      {rest.length > 0 && (
+        <section className={styles.rest}>
+          <h3>{cs.values.notDue}</h3>
+          <ul className={styles.accounts}>
+            {rest.map((account) => (
+              <li key={account.id}>
+                <SpotIcon name={account.icon} tint={account.color} />
+                <div className={styles.field}>
+                  <span className={styles.name}>{account.name}</span>
+                  <p className={styles.muted}>{whenDue(account)}</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={() => add(account.id)}
+                  aria-label={cs.values.enterNowFor(account.name)}
+                >
+                  {cs.values.enterNow}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {message && <Banner tone="problem">{message}</Banner>}
       <div className={styles.foot}>
         <p className={styles.progress}>
@@ -234,6 +278,13 @@ function MonthValuesForm({
       </div>
     </form>
   )
+}
+
+/** "Pololetně · další za květen 2027" */
+function whenDue({ reminder, next }: MonthValuesData['accounts'][number]) {
+  return next === null
+    ? cs.values.reminder.none
+    : `${cs.values.reminder.names[reminder]} · ${cs.values.reminder.next(formatMonthLong(next))}`
 }
 
 /** The value that counts for the month so far, and where it comes from. */

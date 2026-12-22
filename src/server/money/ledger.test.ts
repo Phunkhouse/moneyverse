@@ -427,6 +427,27 @@ describe('categories and monthly values', () => {
     await createCategory(db, other, { kind: 'expense', name: 'Jídlo' })
   })
 
+  it('asks for a value monthly until told otherwise, only by its owner (R-9)', async () => {
+    const fund = await createAccount(db, me, {
+      name: 'Fond',
+      type: 'managed_fund',
+      currency: 'CZK',
+      openedOn: '2026-01-01',
+    })
+    expect(fund.valueReminder).toBe('monthly')
+    const changed = await updateAccount(db, me, fund.id, {
+      valueReminder: 'yearly',
+    })
+    expect(changed).toMatchObject({ name: 'Fond', valueReminder: 'yearly' })
+    await expect(
+      updateAccount(db, me, fund.id, { valueReminder: 'daily' as never }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateAccount(db, other, fund.id, { valueReminder: 'never' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    expect((await findAccount(db, me, fund.id)).valueReminder).toBe('yearly')
+  })
+
   it('keeps a category’s icon, one of the set, with a default for each kind (R-26)', async () => {
     const food = await createCategory(db, me, {
       kind: 'expense',

@@ -1,4 +1,10 @@
 import 'server-only'
+import {
+  lastValueMonth,
+  nextValueMonth,
+  valueDue,
+} from '@/server/money/reminders.ts'
+import type { ValueReminder } from '@/server/money/types.ts'
 import { cache } from 'react'
 import {
   addMonths,
@@ -396,11 +402,22 @@ export type MonthValuesData = {
      */
     values: Record<
       string,
-      { stored: number | null; shown: number; from: string | null }
+      {
+        stored: number | null
+        shown: number
+        from: string | null
+        /** The account's reminder asks for this month's value (R-9). */
+        due: boolean
+      }
     >
+    reminder: ValueReminder
+    /** Last month's value is due. */
+    due: boolean
+    /** The month of the next value due; null without a reminder. */
+    next: string | null
   }[]
   monthStart: MonthStart
-  /** Accounts without a value for last month (W-5 reminder). */
+  /** Accounts whose value for last month is due (W-5, R-9). */
   dueCount: number
 }
 
@@ -430,13 +447,13 @@ export async function monthValuesData(
         VALUE_TRACKED_TYPES.has(account.type) && !account.archived,
     )
     .sort((a, b) => a.account.name.localeCompare(b.account.name, 'cs'))
-    .map(({ account, months }) => ({
-      id: account.id,
-      name: account.name,
-      currency: account.currency,
-      icon: account.icon,
-      color: account.color,
-      values: Object.fromEntries(
+    .map(({ account, months }) => {
+      const reminder = account.valueReminder
+      const entered = stored
+        .filter((v) => v.accountId === account.id)
+        .map((v) => v.month)
+      const openedIn = monthOf(account.openedOn, monthStart)
+      const values = Object.fromEntries(
         months.map((m) => {
           const from = m.carriedFrom ?? m.month
           return [
@@ -445,15 +462,25 @@ export async function monthValuesData(
               stored: storedValue(account.id, m.month),
               shown: m.minor,
               from: storedValue(account.id, from) === null ? null : from,
+              due: valueDue(reminder, { month: m.month, entered, openedIn }),
             },
           ]
         }),
-      ),
-    }))
-  const dueCount = accounts.filter(
-    (a) =>
-      a.values[previous] !== undefined && a.values[previous].stored === null,
-  ).length
+      )
+      return {
+        id: account.id,
+        name: account.name,
+        currency: account.currency,
+        icon: account.icon,
+        color: account.color,
+        values,
+        reminder,
+        // Not there when the account opened only this month.
+        due: values[previous]?.due ?? false,
+        next: nextValueMonth(reminder, lastValueMonth(entered, openedIn)),
+      }
+    })
+  const dueCount = accounts.filter((a) => a.due).length
   return { months: [previous, current], monthStart, accounts, dueCount }
 }
 

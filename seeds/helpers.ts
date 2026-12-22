@@ -56,8 +56,10 @@ export function numbers(seed: number): () => number {
 }
 
 /** Without an icon and colour: the defaults of the type, as when none is chosen. */
-export type SeedAccount = Required<Omit<NewAccount, 'icon' | 'color'>> &
-  Pick<NewAccount, 'icon' | 'color'> & {
+export type SeedAccount = Required<
+  Omit<NewAccount, 'icon' | 'color' | 'valueReminder'>
+> &
+  Pick<NewAccount, 'icon' | 'color' | 'valueReminder'> & {
     key: string
     archived?: boolean
   }
@@ -116,6 +118,7 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         ...defaultAccountLook(a.type, a.currency),
         ...(a.icon && { icon: a.icon }),
         ...(a.color && { color: a.color }),
+        ...(a.valueReminder && { valueReminder: a.valueReminder }),
       })),
     )
   }
