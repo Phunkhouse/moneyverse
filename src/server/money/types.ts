@@ -16,7 +16,6 @@ export const ACCOUNT_TYPES = [
 ] as const
 export type AccountType = (typeof ACCOUNT_TYPES)[number]
 
-/** Kinds of account for net worth composition (R-10). */
 /** The groups Účty shows and net worth is split into (owner, MON-18). */
 export type AccountGroup = 'everyday' | 'savings' | 'investments' | 'retirement'
 
