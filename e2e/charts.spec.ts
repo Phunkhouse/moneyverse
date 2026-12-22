@@ -68,7 +68,9 @@ test('Grafy splits net worth into the account groups, with exact values on hover
   await page.getByRole('radio', { name: '6 měsíců' }).check()
   for (const chart of [composition, spending])
     await expect(chart.locator('tbody tr')).toHaveCount(6)
-  await expect(page.getByText('Celkem za 6 měsíců')).toBeVisible()
+  await expect(
+    page.getByText('Celkem za 6 měsíců').filter({ visible: true }),
+  ).toBeVisible()
 })
 
 test.describe('Grafy’s spending', () => {
@@ -83,6 +85,8 @@ test.describe('Grafy’s spending', () => {
     await expect(food).toContainText(/500\sKč/)
     await expect(food).toContainText(/průměr \d+\sKč/)
     await expect(food).toContainText(/\+[\d\s]+\s%/)
-    await expect(page.getByText(/^Ušetřeno/)).toHaveText(/příjmů\.$/)
+    await expect(
+      page.getByText(/^Ušetřeno/).filter({ visible: true }),
+    ).toHaveText(/příjmů\.$/)
   })
 })

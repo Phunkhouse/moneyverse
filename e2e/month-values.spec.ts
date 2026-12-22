@@ -26,9 +26,9 @@ test('last month’s values are entered on one screen, and the current month car
 }) => {
   const { previous, current } = months()
   await page.goto('/')
-  const reminder = page.getByText(
-    `Je čas zadat hodnoty investic za ${previous.toLowerCase()}`,
-  )
+  const reminder = page
+    .getByText(`Je čas zadat hodnoty investic za ${previous.toLowerCase()}`)
+    .filter({ visible: true })
   await expect(reminder).toBeVisible()
   await page.getByRole('button', { name: 'Zadat', exact: true }).click()
 

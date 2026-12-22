@@ -52,12 +52,16 @@ test('the account is edited and archived from its top bar, and the arrow leads b
   await expect(sheet.getByLabel('Název')).toHaveValue('Karta')
   await sheet.getByRole('button', { name: 'Archivovat' }).click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByText('Archivované', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('Archivované', { exact: true }).filter({ visible: true }),
+  ).toBeVisible()
 
   await edit.click()
   await sheet.getByRole('button', { name: 'Obnovit' }).click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByText('Archivované', { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByText('Archivované', { exact: true }).filter({ visible: true }),
+  ).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Zpět na Účty' }).click()
   await expect(
@@ -97,7 +101,9 @@ test.describe('an account’s icon and colour (R-27)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Chata' }),
     ).toBeVisible()
-    await expect(page.getByText('Spořicí účet · EUR')).toBeVisible()
+    await expect(
+      page.getByText('Spořicí účet · EUR').filter({ visible: true }),
+    ).toBeVisible()
 
     const open = page.getByRole('button', { name: 'Upravit účet' })
     const edit = page.getByRole('dialog', { name: 'Upravit účet' })
