@@ -163,6 +163,24 @@ section.group {
   gap: var(--sp-3);
 }
 
+.website {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  p {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    flex: none;
+  }
+}
+
 // Pictures of the user's other accounts, to use again.
 .others {
   display: flex;

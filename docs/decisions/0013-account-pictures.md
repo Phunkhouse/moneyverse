@@ -37,7 +37,7 @@ Tried on 2026-12-22 with Node 26.13 and `sharp` 0.35.5, which Next already bring
 - **Limits on every request, redirects included:**
   - `https` on port 443 only, no user name or password in the address, and no IP address in place of a name,
   - the name is resolved once, refused if **any** of its addresses is not public (private, loopback, link-local, carrier, multicast and reserved ranges, IPv4 and IPv6), and the connection goes to the address that was checked,
-  - at most 3 redirects, 5 seconds a request and 10 seconds in all, 512 kB read of a page and 1 MB of a picture,
+  - at most 3 redirects, 5 seconds a request and 10 seconds in all, 512 kB read of a page and 1 MB of a picture, counted unpacked when a site sends gzip,
   - no cookies, no referrer and a general `User-Agent`; nothing about the account or the user.
 - At most 20 tries an hour per user, counted in the database.
 - The user sees one message for every failure, "Ikonu se nepodařilo načíst. Nahrajte obrázek.", so it tells nothing about what the server can reach. Logs hold the kind of failure, not the address.

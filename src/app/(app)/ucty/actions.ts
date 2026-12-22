@@ -80,7 +80,7 @@ function readFields(
 }
 
 /**
- * The picture the form sends (PicturePicker.tsx): one from the device, a copy of another account's,
+ * The picture the form sends (PicturePicker.tsx): one from the device or a website, a copy of another account's,
  * none, or undefined for no change.
  */
 async function readPicture(
@@ -91,11 +91,14 @@ async function readPicture(
   if (value === null || value === 'keep') return undefined
   if (value === '') return null
   const [, copied] = /^copy:(.+)$/.exec(String(value)) ?? []
-  const [, sent] = /^data:image\/png;base64,(.+)$/.exec(String(value)) ?? []
+  const [, sent] =
+    /^data:image\/(?:png|webp);base64,(.+)$/.exec(String(value)) ?? []
   try {
     const picture = copied
       ? await findPicture(getDb(), userId, copied)
-      : await preparePicture(Buffer.from(sent ?? '', 'base64'))
+      : await preparePicture(Buffer.from(sent ?? '', 'base64'), {
+          website: text(formData, 'pictureWebsite') || null,
+        })
     if (picture) return picture
   } catch (error) {
     if (!(error instanceof MoneyError)) throw error

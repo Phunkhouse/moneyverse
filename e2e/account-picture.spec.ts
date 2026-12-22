@@ -33,7 +33,7 @@ async function openNew(page: Page) {
   return page.getByRole('dialog', { name: 'Nový účet' })
 }
 const own = (sheet: Locator) =>
-  sheet.getByRole('radio', { name: 'Vlastní obrázek' }).click()
+  sheet.getByRole('radio', { name: 'Nahrát' }).click()
 const file = (sheet: Locator) => sheet.getByLabel('Obrázek, třeba logo banky')
 const save = (sheet: Locator) =>
   sheet.getByRole('button', { name: 'Uložit' }).click()
@@ -47,6 +47,25 @@ async function create(page: Page, name: string) {
   await expect(sheet.locator('img[src^="data:"]')).toBeVisible()
   await save(sheet)
   await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
+}
+// The sheet's opening has ended; endless and scroll-driven animations never do (a11y.spec.ts).
+async function settled(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.timeline !== document.timeline ||
+          a.effect?.getTiming().iterations === Infinity ||
+          a.playState !== 'running',
+      ),
+  )
+}
+async function noViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
 }
 const pictureIn = (page: Page, name: string) =>
   page.getByRole('link', { name }).locator('img')
@@ -132,6 +151,73 @@ test('another account can use the same picture, and give it up for an icon', asy
   await expect(pictureIn(page, first)).toBeVisible()
 })
 
+test('a website gives its icon, kept with where it came from', async ({
+  page,
+}) => {
+  // The site is made up; the server's own part is tested in website-icon.test.ts.
+  const image = `data:image/webp;base64,${(
+    await sharp({
+      create: { width: 128, height: 128, channels: 3, background: '#e8913a' },
+    })
+      .webp()
+      .toBuffer()
+  ).toString('base64')}`
+  const asked: unknown[] = []
+  await page.route('**/api/website-icon', async (route) => {
+    asked.push(route.request().postDataJSON())
+    await route.fulfill({ json: { image, website: 'broker.example.test' } })
+  })
+  const name = unique('Portfolio')
+  const sheet = await openNew(page)
+  await sheet.getByLabel('Název').fill(name)
+  await sheet.getByRole('radio', { name: 'Z webu' }).click()
+  await sheet.getByLabel('Adresa webu').fill('broker.example.test')
+  // Enter loads the icon and does not send the form.
+  await sheet.getByLabel('Adresa webu').press('Enter')
+  await expect(sheet.getByText('Ikona z broker.example.test')).toBeVisible()
+  await save(sheet)
+  await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
+
+  // The form opens where the picture came from, and keeps it.
+  await page.getByRole('button', { name: 'Upravit účet' }).click()
+  const edit = page.getByRole('dialog', { name: 'Upravit účet' })
+  await expect(edit.getByRole('radio', { name: 'Z webu' })).toBeChecked()
+  await expect(edit.getByText('Ikona z broker.example.test')).toBeVisible()
+  await save(edit)
+  await expect(edit).toBeHidden()
+  await page.goto('/ucty')
+  await expect(pictureIn(page, name)).toBeVisible()
+  expect(asked).toEqual([{ address: 'broker.example.test' }])
+})
+
+test('an address that must not be opened gets the same words as any other failure', async ({
+  page,
+}) => {
+  const sheet = await openNew(page)
+  await sheet.getByRole('radio', { name: 'Z webu' }).click()
+  const load = sheet.getByRole('button', { name: 'Načíst ikonu' })
+  await load.click()
+  await expect(sheet.getByText('Zadejte adresu webu.')).toBeVisible()
+  // The real server answers here, without asking anyone.
+  for (const address of ['localhost', '127.0.0.1', 'https://10.0.0.1/']) {
+    await sheet.getByLabel('Adresa webu').fill(address)
+    const answered = page.waitForResponse('**/api/website-icon')
+    await load.click()
+    expect((await answered).status()).toBe(422)
+    await expect(
+      sheet.getByText('Ikonu se nepodařilo načíst. Nahrajte obrázek.'),
+    ).toBeVisible()
+  }
+  const signedOut = await page.request.post('/api/website-icon', {
+    headers: { cookie: '' },
+    data: { address: 'localhost' },
+    maxRedirects: 0,
+  })
+  expect(signedOut.ok()).toBe(false)
+  await settled(page)
+  await noViolations(page)
+})
+
 test('says so when a file is no picture, and has no accessibility problems', async ({
   page,
 }) => {
@@ -143,21 +229,8 @@ test('says so when a file is no picture, and has no accessibility problems', asy
     buffer: Buffer.from('ahoj'),
   })
   await expect(sheet.getByText(INVALID)).toBeVisible()
-  // The sheet's opening has ended; endless and scroll-driven animations never do (a11y.spec.ts).
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await settled(page)
+  await noViolations(page)
 
   // The next one is fine, and the message goes away.
   await file(sheet).setInputFiles(await photo())

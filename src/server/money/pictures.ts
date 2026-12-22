@@ -39,7 +39,10 @@ function isKnownFormat(bytes: Uint8Array): boolean {
 /** Decodes a PNG, JPEG or WebP and makes the small square that is kept. */
 export async function preparePicture(
   bytes: Uint8Array,
-  website: string | null = null,
+  {
+    website = null,
+    minSize = 1,
+  }: { website?: string | null; minSize?: number } = {},
 ): Promise<Picture> {
   if (bytes.length === 0) throw refused('empty')
   if (bytes.length > PICTURE_INPUT_MAX_BYTES) throw refused('too large')
@@ -48,6 +51,8 @@ export async function preparePicture(
     throw refused('website')
   let pixels: Buffer
   try {
+    const { width, height } = await sharp(bytes).metadata()
+    if (Math.max(width, height) < minSize) throw refused('too small')
     pixels = await sharp(bytes, { limitInputPixels: MAX_PIXELS })
       .timeout({ seconds: 5 })
       .autoOrient()

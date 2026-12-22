@@ -281,7 +281,7 @@ describe('export and re-import (AC-13)', () => {
       })
         .png()
         .toBuffer(),
-      'broker.example.test',
+      { website: 'broker.example.test' },
     )
     await setPicture(db, me, fund.id, picture)
     const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))

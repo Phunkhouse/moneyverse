@@ -57,13 +57,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Search** (MON-13, PR #61): Transakce finds entries by name, category and note, with their count and total (R-6).
 - **Value reminders** (MON-15, PR #62, production migrated): each investment says how often it asks for its value (R-9).
 - **Offline entry** (MON-14, PRs #63 and #64, owner checked on a phone; R-5, [ADR 0012](decisions/0012-offline-entry.md)): entries wait on the device until they are sent, and the app opens without a connection (`/offline`, `public/sw.js`).
-- In review (branch `feat/account-image`, MON-57): an account's own picture from the device (R-29, [ADR 0013](decisions/0013-account-pictures.md), approved by the owner 2026-12-22), kept in the export. Migration `0010_account_picture`.
+- **Account pictures from the device** (MON-57, PR #65, owner checked on a phone; R-29, [ADR 0013](decisions/0013-account-pictures.md)), kept in the export. Production has its migration `0010_account_picture` (owner, 2026-12-22).
+- In review (branch `feat/website-icon`, MON-57): an account's picture from a website's icon, fetched once by the server within ADR 0013's limits (`src/server/web/`). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Back up and migrate production (`0010_account_picture`), then review and merge MON-57's first part. Its second is a website's icon.
+1. Review and merge MON-57's second part, then try a real bank's address in the deployed app.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -80,7 +81,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 370 tests and the build; `pnpm e2e` passed (159 tests).
-- **Revision:** branch `feat/account-image`, from `main` at `cd3d944`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 436 tests and the build; `pnpm e2e` passed (163 tests).
+- **Revision:** branch `feat/website-icon`, from `main` at `4c206a4`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone (choosing a photo included), and Firefox.
+- **Not run:** a real phone, Firefox, and fetching an icon from Vercel's network.

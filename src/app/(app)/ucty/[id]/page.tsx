@@ -138,6 +138,7 @@ async function Edit(props: Params) {
         color: account.color,
         archived: account.archived,
         picture: account.picture,
+        pictureWebsite: account.pictureWebsite,
       }}
       otherPictures={detail.otherPictures}
     />

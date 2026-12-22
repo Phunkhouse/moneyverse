@@ -27,6 +27,12 @@ import { inventedRateMilli } from './rates.ts'
 
 const HISTORY_MONTHS = 25
 
+/** An invented exchange's icon, as if it came from its website. */
+const COIN_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">
+  <circle cx="64" cy="64" r="60" fill="#e8913a"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="12"/>
+</svg>`
+
 /** The first day of the full persona's history; the rates start there too. */
 /** The logo of an invented broker, from the account icon mockup. */
 const BROKER_LOGO =
@@ -471,6 +477,8 @@ export function fullLedger(today: Day): SeedLedger {
       {
         ...account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
         valueReminder: 'yearly',
+        picture: COIN_LOGO,
+        pictureWebsite: 'mince.example.test',
       },
       account(
         'acc-fund',

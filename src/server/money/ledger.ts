@@ -40,7 +40,11 @@ import {
 
 export type Account = typeof moneyAccount.$inferSelect
 /** As `listAccounts` gives it: with the hash of its own picture, or null. */
-export type ListedAccount = Account & { picture: string | null }
+export type ListedAccount = Account & {
+  picture: string | null
+  /** The website that picture came from. */
+  pictureWebsite: string | null
+}
 export type Category = typeof category.$inferSelect
 export type Transaction = typeof moneyTransaction.$inferSelect
 export type MonthValue = typeof monthValue.$inferSelect
@@ -199,7 +203,11 @@ export async function updateAccount(
 /** The user's accounts, each with the hash of its own picture, if it has one (R-29). */
 export async function listAccounts(db: Db, userId: string) {
   return db
-    .select({ ...getTableColumns(moneyAccount), picture: accountPicture.hash })
+    .select({
+      ...getTableColumns(moneyAccount),
+      picture: accountPicture.hash,
+      pictureWebsite: accountPicture.website,
+    })
     .from(moneyAccount)
     .leftJoin(accountPicture, eq(accountPicture.accountId, moneyAccount.id))
     .where(eq(moneyAccount.userId, userId))

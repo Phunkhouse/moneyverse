@@ -29,6 +29,7 @@ type Props = {
     openedOn: string
     archived: boolean
     picture: string | null
+    pictureWebsite: string | null
   } & AccountLook
   otherPictures: OtherPicture[]
 }
