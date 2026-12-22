@@ -1,3 +1,16 @@
+@use '../../../ui/styles/breakpoints' as bp;
+
+.cards {
+  display: grid;
+  gap: var(--sp-4);
+
+  @include bp.wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--sp-5);
+  }
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -11,36 +24,4 @@
 
 .start {
   align-self: flex-start;
-}
-
-// A file to import: Subfloor has no file field, so its label takes the kit's field look.
-.fileField {
-  display: grid;
-  gap: 5px;
-}
-
-.fileLabel {
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-
-.file {
-  font-size: var(--fs-sm);
-
-  &::file-selector-button {
-    margin-right: var(--sp-3);
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-weight: var(--w-head);
-    cursor: pointer;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }

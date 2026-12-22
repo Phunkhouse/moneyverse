@@ -1,38 +1,46 @@
+// The boards' 28 px at a phone's sides; the words start under the logo's spot.
 .page {
   display: grid;
   place-items: center;
   min-height: 100dvh;
   padding: max(var(--sp-5), env(safe-area-inset-top, 0px))
-    max(var(--sp-4), env(safe-area-inset-right, 0px))
+    max(28px, env(safe-area-inset-right, 0px))
     max(var(--sp-5), env(safe-area-inset-bottom, 0px))
-    max(var(--sp-4), env(safe-area-inset-left, 0px));
+    max(28px, env(safe-area-inset-left, 0px));
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  width: min(100%, 420px);
+  gap: var(--sp-6);
+  width: min(100%, 380px);
 }
 
-.card {
+.text {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: var(--sp-2);
 
   h1 {
-    font-size: var(--fs-xl);
+    font-size: var(--fs-title);
     font-weight: var(--w-text);
     letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  p {
+    color: var(--ink-2);
   }
 }
 
-.lead {
-  color: var(--ink-2);
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 .foot {
   font-size: var(--fs-sm);
   color: var(--ink-3);
-  text-align: center;
+  overflow-wrap: anywhere;
 }

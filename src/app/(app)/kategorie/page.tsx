@@ -4,7 +4,7 @@ import { categoriesOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
-import { Categories } from './Categories.tsx'
+import { AddCategory, Categories } from './Categories.tsx'
 import { CategoriesSkeleton } from './CategoriesSkeleton.tsx'
 
 export const metadata: Metadata = { title: cs.categories.title }
@@ -15,6 +15,7 @@ export default function CategoriesPage() {
       title={cs.categories.title}
       subtitle={cs.categories.subtitle}
       back={{ href: '/nastaveni', label: cs.settings.backTo }}
+      actions={<AddCategory />}
     >
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesData />

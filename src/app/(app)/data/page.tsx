@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ButtonLink, Card } from '@/ui/kit/index.ts'
+import { DownloadIcon, UploadIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import styles from './data.module.scss'
@@ -18,22 +19,24 @@ export default function DataPage() {
       subtitle={cs.data.subtitle}
       back={{ href: '/nastaveni', label: cs.settings.backTo }}
     >
-      <Card title={cs.data.exportTitle}>
-        <div className={styles.stack}>
-          <p className={styles.muted}>{cs.data.exportBody}</p>
-          <ButtonLink
-            href="/api/export"
-            download
-            external
-            className={styles.start}
-          >
-            {cs.data.exportButton}
-          </ButtonLink>
-        </div>
-      </Card>
-      <Card title={cs.data.importTitle}>
-        <ImportForm />
-      </Card>
+      <div className={styles.cards}>
+        <Card hero icon={<DownloadIcon />} title={cs.data.exportTitle}>
+          <div className={styles.stack}>
+            <p className={styles.muted}>{cs.data.exportBody}</p>
+            <ButtonLink
+              href="/api/export"
+              download
+              external
+              className={styles.start}
+            >
+              {cs.data.exportButton}
+            </ButtonLink>
+          </div>
+        </Card>
+        <Card icon={<UploadIcon />} title={cs.data.importTitle}>
+          <ImportForm />
+        </Card>
+      </div>
     </Screen>
   )
 }

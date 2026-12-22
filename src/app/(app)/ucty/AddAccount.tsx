@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { Button, Sheet } from '@/ui/kit/index.ts'
 import { PlusIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
+import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
 import { AccountForm } from './AccountForm.tsx'
-import styles from './accounts.module.scss'
 import { createAccountAction } from './actions.ts'
 
 export function AddAccount({
@@ -13,20 +13,22 @@ export function AddAccount({
   inHeader = false,
 }: {
   today: string
-  /** In the top bar: quiet, and only the plus on a phone. */
   inHeader?: boolean
 }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button
-        variant={inHeader ? 'ghost' : 'primary'}
-        className={inHeader ? styles.headerAdd : undefined}
-        onClick={() => setOpen(true)}
-      >
-        <PlusIcon />
-        <span>{cs.accounts.add}</span>
-      </Button>
+      {inHeader ? (
+        <HeaderAddButton
+          label={cs.accounts.add}
+          onClick={() => setOpen(true)}
+        />
+      ) : (
+        <Button onClick={() => setOpen(true)}>
+          <PlusIcon />
+          <span>{cs.accounts.add}</span>
+        </Button>
+      )}
       <Sheet
         open={open}
         onClose={() => setOpen(false)}

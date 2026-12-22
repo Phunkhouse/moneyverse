@@ -22,6 +22,7 @@ import {
   ChoiceChips,
   Disclosure,
   EmptyState,
+  FileField,
   IconButton,
   Money,
   Note,
@@ -492,6 +493,9 @@ export function KitGallery() {
             <EmptyState icon={<PlanIcon />} title="Prázdný stav">
               Krátké vysvětlení, co tu bude a jak to přidat.
             </EmptyState>
+          </Card>
+          <Card title="Soubor">
+            <FileField label="Soubor JSON" name="file" />
           </Card>
         </div>
         <Banner action={<Button variant="ghost">Zadat</Button>}>

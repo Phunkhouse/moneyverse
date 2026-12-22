@@ -21,7 +21,7 @@ The app rebuilds the design as React components with SCSS Modules ([ADR 0002](..
 | [Grafy](mockups/11-charts.html) | |
 | [Budgets](mockups/09-plan-budgets.html), [your month](mockups/13-your-month.html); later: [calendar](mockups/10-plan-calendar.html) | [Budgets](mockups/d4-budgets.html) |
 
-The [logo](mockups/logo.html) has its own board. Screens without a design (sign-in, invite, categories, export, errors) follow the same system (MON-36).
+The [logo](mockups/logo.html) has its own board. Screens without a design (sign-in, invite, categories, export, errors) follow the same system (MON-36, see "Screens without a board" below).
 
 The boards also show things that are not in the redesign. The decisions below win: no calendar yet, and no converted preview while typing.
 
@@ -101,6 +101,7 @@ Large figures have tight letter spacing (-0.045em).
 - **Quick add:** the keypad stays right under the amount (owner, 2026-12-22), not at the sheet's end as on the board: there it would open off a phone's screen, and entry speed comes first (W-4, RK-3). The save button stays pinned at the bottom for the same reason. On a chosen category the tick takes the icon's place, so no chip moves on a tap. Any other day is typed or picked in a date field, where the board has a third chip.
 - **Investment values:** the sheet switches between last month, whose values are due, and the running one, so the board's "November values" title stays "Hodnoty investic" and the box names the day the values are for. "Not due this month" and "Update now" come with the reminder frequency (R-9, MON-15).
 - **Grafy:** the range covers every section. The columns show what is owned by Účty's four groups, largest at the bottom, with debts under zero; the shares are of what is owned, as on Účty. The change compares net worth with the same number of months ago, or with the first month, and hides where a percentage would mislead. Category chips (R-13) and each category's average aren't on the board. Income and spending are totals for the chosen range (owner, 2026-12-22), and keep their chart by month, which the board leaves out. There is no desktop board: net worth spans the page, the rest stands in two columns.
+- **Screens without a board** (MON-36): sign-in, invites, an unknown address and an error outside the app stand straight on the page, under a larger logo. Kategorie has two tinted groups with light rows, as Účty: spending in terra, income in sage, with the add button in the top bar. Data has the download on the panel colour and the import beside it, with a file field in Czech (the browser's own speaks the browser's language). An empty or missing screen shows its line icon over a terra spot.
 - **States:** the [states board](mockups/03-states.html) has saved, carried over, loading and offline.
 
 ### Brand

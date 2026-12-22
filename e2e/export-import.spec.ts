@@ -52,9 +52,15 @@ test('refuses a file that is not a moneyverse export', async ({
   const empty = await browser.newContext({ storageState: E2E_STATE_EMPTY })
   const page = await empty.newPage()
   await page.goto('/data')
+  // Without a file, the app says so in Czech.
+  await page.getByRole('button', { name: 'Nahrát data' }).click()
+  await expect(page.getByText('Vyberte soubor.')).toBeVisible()
   await page.getByLabel('Soubor JSON').setInputFiles(path)
+  await expect(page.getByText('wrong.json')).toBeVisible()
   await page.getByRole('button', { name: 'Nahrát data' }).click()
   await expect(page.getByText('Tohle není platný soubor')).toBeVisible()
+  // The form is empty again after an attempt, and says so.
+  await expect(page.getByText('Žádný soubor nevybrán')).toBeVisible()
   await empty.close()
 })
 
