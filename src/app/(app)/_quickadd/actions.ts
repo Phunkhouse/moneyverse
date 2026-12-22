@@ -122,6 +122,7 @@ export async function createCategoryInlineAction(
   kind: 'expense' | 'income',
   name: string,
   icon: CategoryIcon,
+  parentId: string | null,
 ): Promise<
   | {
       status: 'ok'
@@ -131,7 +132,12 @@ export async function createCategoryInlineAction(
 > {
   const user = await requireUser()
   try {
-    const created = await createCategory(getDb(), user.id, { kind, name, icon })
+    const created = await createCategory(getDb(), user.id, {
+      kind,
+      name,
+      icon,
+      parentId,
+    })
     refresh()
     return {
       status: 'ok',
@@ -140,6 +146,7 @@ export async function createCategoryInlineAction(
         kind: created.kind,
         name: created.name,
         icon: created.icon,
+        parentId: created.parentId,
       },
     }
   } catch (error) {

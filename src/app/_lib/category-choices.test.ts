@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { fullNameOf, groupCategories, shortNames } from './category-choices.ts'
+
+const one = (id: string, name: string, parentId: string | null = null) => ({
+  id,
+  name,
+  parentId,
+})
+const coffee = one('coffee', 'Káva', 'food')
+const food = one('food', 'Jídlo')
+const gifts = one('gifts', 'Dárky')
+const foodRest = one('food-rest', 'Ostatní', 'food')
+const carRest = one('car-rest', 'ostatní', 'car')
+const car = one('car', 'Auto')
+const all = [coffee, gifts, carRest, food, foodRest, car]
+
+describe('choosing a category (ADR 0014)', () => {
+  it('shows short names, and full ones only for two that look the same', () => {
+    expect([...shortNames(all, [coffee, food, foodRest]).values()]).toEqual([
+      'Káva',
+      'Jídlo',
+      'Ostatní',
+    ])
+    expect([...shortNames(all, [coffee, foodRest, carRest]).values()]).toEqual([
+      'Káva',
+      'Jídlo · Ostatní',
+      'Auto · ostatní',
+    ])
+  })
+
+  it('groups subcategories after their main one, the most used group first', () => {
+    const { groups, single } = groupCategories(all)
+    expect(groups.map((g) => g.items.map((c) => c.id))).toEqual([
+      ['food', 'coffee', 'food-rest'],
+      ['car', 'car-rest'],
+    ])
+    expect(single).toEqual([gifts])
+  })
+
+  it('takes data stored on the device before subcategories', () => {
+    const old = { id: 'old', name: 'Starší' } as ReturnType<typeof one>
+    expect(fullNameOf([old], old)).toBe('Starší')
+    expect(groupCategories([old])).toEqual({ groups: [], single: [old] })
+  })
+})

@@ -188,9 +188,9 @@ export const accountsOverview = cache(async (userId: string) => {
   }
 })
 
-export async function categoriesOf(userId: string) {
-  return listCategories(getDb(), userId)
-}
+export const categoriesOf = cache((userId: string) =>
+  listCategories(getDb(), userId),
+)
 
 export { todayInPrague }
 
@@ -212,6 +212,8 @@ export type QuickAddData = {
     kind: 'expense' | 'income'
     name: string
     icon: CategoryIcon
+    /** The main category of a subcategory (ADR 0014). */
+    parentId: string | null
   }[]
   lastAccountId: string | null
 }
@@ -250,7 +252,13 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
           (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
           a.name.localeCompare(b.name, 'cs'),
       )
-      .map((c) => ({ id: c.id, kind: c.kind, name: c.name, icon: c.icon })),
+      .map(({ id, kind, name, icon, parentId }) => ({
+        id,
+        kind,
+        name,
+        icon,
+        parentId,
+      })),
     lastAccountId: lastUsedAccountId(transactions),
   }
 }
@@ -323,7 +331,7 @@ export async function transactionItems(
         accountId: account.id,
         accountName: account.name,
         categoryId: tx.categoryId,
-        categoryName: category?.name ?? null,
+        categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
         toAccountId: to?.id ?? null,
         toAccountName: to?.name ?? null,
@@ -612,12 +620,12 @@ export const budgetsOverview = cache(
       total: total && shownOf(total),
       other: show(otherCzk),
       budgeted: used.map(({ categoryId, ...use }) => {
-        const { id, name, icon } = byId.get(categoryId)!
+        const { id, fullName: name, icon } = byId.get(categoryId)!
         return { id, name, icon, ...shownOf(use) }
       }),
       others: spending
         .filter((c) => !budgets.has(c.id))
-        .map(({ id, name, icon, archived }) => ({
+        .map(({ id, fullName: name, icon, archived }) => ({
           id,
           name,
           icon,
@@ -743,7 +751,7 @@ export const recurringOverview = cache(
         toCurrency: target?.currency ?? null,
         accountName: account.name,
         toAccountName: target?.name ?? null,
-        categoryName: category?.name ?? null,
+        categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
         everyMonths: payment.everyMonths,
         archived:
@@ -960,7 +968,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   const look = (id: string) => ({
     id,
-    name: categoryById.get(id)?.name ?? '',
+    name: categoryById.get(id)?.fullName ?? '',
     icon: categoryById.get(id)?.icon ?? 'tag',
   })
   const rangeOf = (span: number) => {

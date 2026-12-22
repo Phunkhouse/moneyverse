@@ -10,10 +10,16 @@ export function HeaderAddButton({
   onClick,
 }: {
   label: string
-  onClick: () => void
+  /** Left out while what it opens is loading. */
+  onClick?: () => void
 }) {
   return (
-    <Button variant="ghost" className={styles.add} onClick={onClick}>
+    <Button
+      variant="ghost"
+      className={styles.add}
+      onClick={onClick}
+      disabled={!onClick}
+    >
       <PlusIcon />
       <span>{label}</span>
     </Button>

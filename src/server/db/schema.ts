@@ -14,6 +14,7 @@ import {
   text,
   unique,
   uniqueIndex,
+  type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
 import {
   CURRENCIES,
@@ -222,7 +223,13 @@ export const category = sqliteTable(
     // One of the set in types.ts, checked by the ledger. No check in the database: adding one
     // would rebuild the table, and again for every new icon.
     icon: text('icon', { enum: CATEGORY_ICONS }).notNull().default('tag'),
+    // Its own state only: a subcategory is also archived while its main category is, which
+    // listCategories() in ledger.ts works out.
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    // The main category of a subcategory, one level deep (ADR 0014); null for a main one. The key
+    // checks only that it exists: a fuller one would rebuild this table, which transactions, budgets
+    // and recurring payments point at. The ledger checks the user, the kind and the level.
+    parentId: text('parent_id').references((): AnySQLiteColumn => category.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -233,9 +240,12 @@ export const category = sqliteTable(
       table.userId,
       table.kind,
     ),
-    uniqueIndex('category_user_kind_name_key_unique').on(
-      table.userId,
-      table.kind,
+    // A name once among the main categories, and once under each of them.
+    uniqueIndex('category_main_name_key_unique')
+      .on(table.userId, table.kind, table.nameKey)
+      .where(sql`${table.parentId} is null`),
+    uniqueIndex('category_parent_name_key_unique').on(
+      table.parentId,
       table.nameKey,
     ),
   ],

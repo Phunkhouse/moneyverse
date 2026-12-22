@@ -78,6 +78,13 @@
       "when": 1797954202611,
       "tag": "0010_account_picture",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797975909743,
+      "tag": "0011_subcategories",
+      "breakpoints": true
     }
   ]
 }

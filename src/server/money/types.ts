@@ -70,6 +70,10 @@ export const CATEGORY_ICONS = [
 ] as const
 export type CategoryIcon = (typeof CATEGORY_ICONS)[number]
 
+/** A category's name where it stands alone: a subcategory's comes after its main one (ADR 0014). */
+export const fullCategoryName = (name: string, mainName?: string | null) =>
+  mainName ? `${mainName} · ${name}` : name
+
 /** A category's icon until its owner chooses one. */
 export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, CategoryIcon> = {
   expense: 'tag',

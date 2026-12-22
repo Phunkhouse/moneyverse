@@ -1,7 +1,8 @@
 // Writing the ledger: accounts, categories, transactions and monthly values. Every function takes
 // the signed-in user's id and touches only that user's rows (A-9, AC-12). Input is validated
 // here, on the server, whatever the form already checked.
-import { and, eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
 import {
   accountPicture,
@@ -25,6 +26,7 @@ import {
   MoneyError,
   VALUE_TRACKED,
   defaultAccountLook,
+  fullCategoryName,
   type AccountColor,
   type AccountIcon,
   type AccountType,
@@ -46,6 +48,13 @@ export type ListedAccount = Account & {
   pictureWebsite: string | null
 }
 export type Category = typeof category.$inferSelect
+/** As `listCategories` gives it. */
+export type ListedCategory = Category & {
+  /** Archived itself, whatever its main category is. */
+  ownArchived: boolean
+  /** With its main category's name, for where it stands alone: "Jídlo · Ostatní". */
+  fullName: string
+}
 export type Transaction = typeof moneyTransaction.$inferSelect
 export type MonthValue = typeof monthValue.$inferSelect
 
@@ -250,10 +259,37 @@ export function openingFromForm(type: AccountType, typedMinor: number): number {
 
 // ---- Categories ----
 
+/** The category a new or moved one goes under, or the reason it cannot. */
+async function assertMain(
+  db: Db,
+  userId: string,
+  kind: CategoryKind,
+  parentId: unknown,
+): Promise<string> {
+  const id = assertId(parentId, 'parentId')
+  const [main] = await db
+    .select()
+    .from(category)
+    .where(and(eq(category.id, id), eq(category.userId, userId)))
+  if (!main) throw new MoneyError('NOT_FOUND', 'parentId: category not found')
+  if (main.kind !== kind)
+    throw new MoneyError('INVALID', 'parentId is of another kind')
+  if (main.parentId !== null)
+    throw new MoneyError('INVALID', 'parentId is a subcategory itself')
+  if (main.archived) throw new MoneyError('INVALID', 'parentId is archived')
+  return main.id
+}
+
 export async function createCategory(
   db: Db,
   userId: string,
-  input: { kind: CategoryKind; name: string; icon?: CategoryIcon },
+  input: {
+    kind: CategoryKind
+    name: string
+    icon?: CategoryIcon
+    /** The main category it belongs to; without one it is a main category (ADR 0014). */
+    parentId?: string | null
+  },
 ) {
   const kind = assertOneOf(input.kind, ['expense', 'income'] as const, 'kind')
   const name = assertName(input.name, 'name')
@@ -262,7 +298,7 @@ export async function createCategory(
     CATEGORY_ICONS,
     'icon',
   )
-  try {
+  const insert = async (db: Db, parentId: string | null) => {
     const [created] = await db
       .insert(category)
       .values({
@@ -272,20 +308,38 @@ export async function createCategory(
         name,
         nameKey: nameKey(name),
         icon,
+        parentId,
       })
       .returning()
     return created
+  }
+  const { parentId = null } = input
+  try {
+    if (parentId === null) return await insert(db, null)
+    // Checked and written together, so the main category cannot change in between.
+    return await db.transaction(async (tx) => {
+      const t = tx as unknown as Db
+      return insert(t, await assertMain(t, userId, kind, parentId))
+    })
   } catch (error) {
     throw uniqueToConflict(error)
   }
 }
 
-/** Renames a category, changes its icon or archives it; its kind cannot change (transactions depend on it). */
+/**
+ * Renames a category, changes its icon, archives it, or moves it under a main category (null makes
+ * it a main one). Its kind cannot change, as transactions depend on it.
+ */
 export async function updateCategory(
   db: Db,
   userId: string,
   categoryId: string,
-  changes: { name?: string; icon?: CategoryIcon; archived?: boolean },
+  changes: {
+    name?: string
+    icon?: CategoryIcon
+    archived?: boolean
+    parentId?: string | null
+  },
 ) {
   const set: Partial<typeof category.$inferInsert> = {}
   if (changes.name !== undefined) {
@@ -296,18 +350,37 @@ export async function updateCategory(
     set.icon = assertOneOf(changes.icon, CATEGORY_ICONS, 'icon')
   }
   if (changes.archived !== undefined) set.archived = changes.archived === true
-  if (Object.keys(set).length === 0) {
+  if (Object.keys(set).length === 0 && changes.parentId === undefined) {
     throw new MoneyError('INVALID', 'Nothing to change')
   }
   const id = assertId(categoryId, 'categoryId')
+  const own = and(eq(category.id, id), eq(category.userId, userId))
   try {
-    const [updated] = await db
-      .update(category)
-      .set(set)
-      .where(and(eq(category.id, id), eq(category.userId, userId)))
-      .returning()
-    if (!updated) throw new MoneyError('NOT_FOUND', 'Category not found')
-    return updated
+    return await db.transaction(async (tx) => {
+      const t = tx as unknown as Db
+      const [existing] = await t.select().from(category).where(own)
+      if (!existing) throw new MoneyError('NOT_FOUND', 'Category not found')
+      const { parentId } = changes
+      // One that stays where it is can be edited even while its main category is archived.
+      if (parentId === null) set.parentId = null
+      else if (parentId !== undefined && parentId !== existing.parentId) {
+        set.parentId = await assertMain(t, userId, existing.kind, parentId)
+        const [sub] = await t
+          .select({ id: category.id })
+          .from(category)
+          .where(and(eq(category.parentId, id), eq(category.userId, userId)))
+          .limit(1)
+        if (sub || set.parentId === id)
+          throw new MoneyError('INVALID', 'Only one level of subcategories')
+      }
+      const staysUnder =
+        set.parentId === undefined ? existing.parentId : set.parentId
+      if (set.archived === false && staysUnder !== null)
+        await assertMain(t, userId, existing.kind, staysUnder)
+      if (Object.keys(set).length === 0) return existing
+      const [updated] = await t.update(category).set(set).where(own).returning()
+      return updated
+    })
   } catch (error) {
     throw uniqueToConflict(error)
   }
@@ -326,8 +399,25 @@ function uniqueToConflict(error: unknown) {
   return error
 }
 
-export async function listCategories(db: Db, userId: string) {
-  return db.select().from(category).where(eq(category.userId, userId))
+/** The user's categories. A subcategory is also archived while its main category is (ADR 0014). */
+export async function listCategories(
+  db: Db,
+  userId: string,
+): Promise<ListedCategory[]> {
+  const rows = await db
+    .select()
+    .from(category)
+    .where(eq(category.userId, userId))
+  const byId = new Map(rows.map((c) => [c.id, c]))
+  return rows.map((c) => {
+    const main = c.parentId === null ? null : byId.get(c.parentId)!
+    return {
+      ...c,
+      archived: c.archived || !!main?.archived,
+      ownArchived: c.archived,
+      fullName: fullCategoryName(c.name, main?.name),
+    }
+  })
 }
 
 // ---- Transactions ----
@@ -424,9 +514,15 @@ export async function validateEntry(
     }
   }
   const categoryId = assertId(input.categoryId, 'categoryId')
+  const main = alias(category, 'main')
   const [found] = await db
-    .select()
+    .select({
+      id: category.id,
+      kind: category.kind,
+      archived: sql<boolean>`${category.archived} or coalesce(${main.archived}, 0)`,
+    })
     .from(category)
+    .leftJoin(main, eq(main.id, category.parentId))
     .where(and(eq(category.id, categoryId), eq(category.userId, userId)))
   if (!found)
     throw new MoneyError('NOT_FOUND', 'categoryId: category not found')

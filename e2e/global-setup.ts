@@ -35,6 +35,7 @@ import {
   E2E_STATE_PICTURES,
   E2E_STATE_RECURRING,
   E2E_STATE_REMINDERS,
+  E2E_STATE_SUBCATEGORIES,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -287,6 +288,46 @@ export default async function globalSetup() {
     openedOn: '2026-01-01',
   })
   await writeState(E2E_STATE_PICTURES, await signedSession(picturesUser.id))
+
+  // Two main categories with a subcategory of the same name, and enough others for "Další…".
+  const subcategoriesUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-subcategories@example.test',
+      name: 'Uživatel s podkategoriemi',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, subcategoriesUser.id, {
+    name: 'Karta',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  for (const [name, icon, subs] of [
+    ['Jídlo', 'cart', ['Restaurace a kavárny', 'Ostatní']],
+    ['Doprava', 'train', ['Ostatní']],
+    ['Auto', 'bolt', ['Benzín', 'Mytí']],
+    ['Dárky', 'tag', []],
+    ['Zdraví', 'heart', []],
+  ] as const) {
+    const common = { kind: 'expense', icon } as const
+    const main = await createCategory(db, subcategoriesUser.id, {
+      ...common,
+      name,
+    })
+    for (const sub of subs)
+      await createCategory(db, subcategoriesUser.id, {
+        ...common,
+        name: sub,
+        parentId: main.id,
+      })
+  }
+  await writeState(
+    E2E_STATE_SUBCATEGORIES,
+    await signedSession(subcategoriesUser.id),
+  )
 
   // An account and a category, and no recurring payment yet.
   const recurringUser = await internalAdapter.createUser(

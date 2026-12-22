@@ -31,6 +31,12 @@ function readIcon(formData: FormData): CategoryIcon | undefined {
   return CATEGORY_ICONS.find((known) => known === icon)
 }
 
+/** The main category chosen; '' makes a main one, and a form without the choice changes nothing. */
+function readParent(formData: FormData): string | null | undefined {
+  if (!formData.has('parentId')) return undefined
+  return text(formData, 'parentId') || null
+}
+
 export async function createCategoryAction(
   previous: FormState,
   formData: FormData,
@@ -54,6 +60,7 @@ async function createCategory_(
       kind,
       name,
       icon: readIcon(formData),
+      parentId: readParent(formData),
     })
   } catch (error) {
     return formError(error, cs.categories.duplicate)
@@ -80,6 +87,7 @@ async function editCategory_(
     await updateCategory(getDb(), user.id, text(formData, 'id'), {
       name,
       icon: readIcon(formData),
+      parentId: readParent(formData),
     })
   } catch (error) {
     return formError(error, cs.categories.duplicate)

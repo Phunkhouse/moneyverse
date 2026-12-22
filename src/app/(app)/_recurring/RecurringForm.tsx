@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { fullNameOf } from '@/app/_lib/category-choices.ts'
 import type { QuickAddData, RecurringPayment } from '@/app/_lib/money.ts'
 import {
   AmountField,
@@ -172,7 +173,12 @@ export function RecurringForm({
           label={cs.quickAdd.category}
           value={categoryId}
           onValueChange={setCategoryId}
-          options={choices(categories)}
+          options={choices(
+            categories.map((c) => ({
+              id: c.id,
+              name: fullNameOf(categories, c),
+            })),
+          )}
           error={errors.categoryId}
         />
       )}
