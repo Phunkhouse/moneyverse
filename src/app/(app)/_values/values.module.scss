@@ -9,6 +9,55 @@
   color: var(--ink-3);
 }
 
+// Which day the values are for.
+.period {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--sp-3);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+  }
+
+  b {
+    display: block;
+    font-weight: var(--w-head);
+    color: var(--ink);
+  }
+}
+
+.accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3) 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.field {
+  flex: 1;
+}
+
+.progress {
+  padding-bottom: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
 .foot {
   position: sticky;
   z-index: 2;

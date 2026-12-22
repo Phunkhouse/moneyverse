@@ -37,8 +37,14 @@ test('last month’s values are entered on one screen, and the current month car
     sheet.getByRole('radio', { name: previous, exact: true }),
   ).toBeChecked()
   // The first field takes focus as the sheet opens (data-autofocus), so a phone's keyboard opens.
-  await expect(sheet.getByLabel('Fond (CZK)')).toBeFocused()
-  await sheet.getByLabel('Fond (CZK)').fill('12 500')
+  const fund = sheet.getByLabel('Fond')
+  await expect(fund).toBeFocused()
+  await expect(fund).toHaveAccessibleDescription(
+    /^Počáteční hodnota: 10\s000\sKč$/,
+  )
+  await expect(sheet.getByText('Zadáno 0 z 1')).toBeVisible()
+  await fund.fill('12 500')
+  await expect(sheet.getByText('Zadáno 1 z 1')).toBeVisible()
   await sheet
     .getByRole('button', {
       name: `Uložit hodnoty za ${previous.toLowerCase()}`,
@@ -63,6 +69,13 @@ test('last month’s values are entered on one screen, and the current month car
   await expect(rows.filter({ hasText: previous })).toHaveText(
     /^\S+\s*12\s500\sKč$/,
   )
+
+  // The sheet names the month the running one still takes its value from.
+  await main.getByRole('button', { name: /^Zadat/ }).click()
+  await sheet.getByRole('radio', { name: current, exact: true }).click()
+  await expect(fund).toHaveAccessibleDescription(
+    new RegExp(`^${previous}( \\d{4})?: 12\\s500\\sKč$`),
+  )
 })
 
 test('Undo puts the month back as it was', async ({ page }) => {
@@ -71,7 +84,7 @@ test('Undo puts the month back as it was', async ({ page }) => {
   await page.getByRole('button', { name: /^Zadat/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
   await sheet.getByRole('radio', { name: current, exact: true }).click()
-  await sheet.getByLabel('Fond (CZK)').fill('13 000')
+  await sheet.getByLabel('Fond').fill('13 000')
   await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
   await expect(page.getByRole('status')).toContainText('Uloženo 1 hodnota')
   await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
@@ -89,7 +102,16 @@ test('a value that is not an amount is refused next to its field', async ({
   await page.goto('/ucty')
   await page.getByRole('button', { name: /^Zadat/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
-  await sheet.getByLabel('Fond (CZK)').fill('12x')
+  await sheet.getByLabel('Fond').fill('12x')
   await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
-  await expect(sheet.getByText('Zadejte částku jako')).toBeVisible()
+  const error = sheet.getByText('Zadejte částku jako')
+  await expect(error).toBeVisible()
+
+  // It belongs to that month only, and going back finds an empty field.
+  const { previous, current } = months()
+  await sheet.getByRole('radio', { name: current, exact: true }).click()
+  await expect(error).toHaveCount(0)
+  await sheet.getByRole('radio', { name: previous, exact: true }).click()
+  await expect(error).toHaveCount(0)
+  await expect(sheet.getByLabel('Fond')).toHaveValue('')
 })

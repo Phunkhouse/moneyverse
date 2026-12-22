@@ -147,14 +147,22 @@ export const cs = {
     enter: 'Zadat hodnoty',
     enterShort: 'Zadat',
     intro:
-      'Zadejte hodnotu každého účtu ke konci měsíce v jeho měně, jak ji ukazuje broker, peněženka nebo penzijní společnost. Prázdné pole převezme poslední hodnotu.',
+      'Zadejte hodnotu každého účtu v jeho měně, jak ji ukazuje broker, peněženka nebo penzijní společnost. Prázdné pole nechá poslední hodnotu.',
     month: 'Měsíc',
     due: (month: string, count: number) =>
       `Je čas zadat hodnoty investic za ${month.toLocaleLowerCase('cs-CZ')}. ${
         count === 1 ? 'U 1 účtu zatím chybí.' : `U ${count} účtů zatím chybí.`
       }`,
     stored: (value: string) => `Uloženo: ${value}`,
-    carried: (value: string) => `Zatím převzato: ${value}`,
+    /** The value a month without its own keeps, with the month it was entered for. */
+    last: (month: string, value: string) => `${month}: ${value}`,
+    openingValue: (value: string) => `Počáteční hodnota: ${value}`,
+    endOf: (day: string) => `Hodnoty k ${day}`,
+    dueFrom: (day: string) => `Zadávají se od ${day}.`,
+    running: (month: string) => `${month} ještě běží`,
+    runningHint: 'Zadejte dnešní hodnotu, do konce měsíce ji můžete upravit.',
+    progress: (done: number, all: number) =>
+      `Zadáno ${done} ${/^([23467]|1[23467]|[23467]\d)$/.test(String(all)) ? 'ze' : 'z'} ${all}`,
     save: (month: string) =>
       `Uložit hodnoty za ${month.toLocaleLowerCase('cs-CZ')}`,
     saved: (count: number, month: string) =>

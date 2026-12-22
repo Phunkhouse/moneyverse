@@ -28,7 +28,11 @@ import {
   lastUsedAccountId,
   newestFirst,
 } from '@/server/money/usage.ts'
-import type { CategoryIcon } from '@/server/money/types.ts'
+import type {
+  AccountColor,
+  AccountIcon,
+  CategoryIcon,
+} from '@/server/money/types.ts'
 import { getDb } from './db.ts'
 
 /**
@@ -272,10 +276,15 @@ export type MonthValuesData = {
     id: string
     name: string
     currency: 'CZK' | 'EUR' | 'USD'
-    /** Per month: the stored value, or null when the month carries an earlier one. */
+    icon: AccountIcon
+    color: AccountColor
+    /**
+     * Per month: the stored value, or null; the value that counts; and the month that one was
+     * entered for, null while it is still the opening value.
+     */
     values: Record<
       string,
-      { stored: number | null; shown: number; carried: boolean }
+      { stored: number | null; shown: number; from: string | null }
     >
   }[]
   /** Accounts without a value for last month (W-5 reminder). */
@@ -306,15 +315,20 @@ export async function monthValuesData(
       id: account.id,
       name: account.name,
       currency: account.currency,
+      icon: account.icon,
+      color: account.color,
       values: Object.fromEntries(
-        months.map((m) => [
-          m.month,
-          {
-            stored: storedValue(account.id, m.month),
-            shown: m.minor,
-            carried: m.carried,
-          },
-        ]),
+        months.map((m) => {
+          const from = m.carriedFrom ?? m.month
+          return [
+            m.month,
+            {
+              stored: storedValue(account.id, m.month),
+              shown: m.minor,
+              from: storedValue(account.id, from) === null ? null : from,
+            },
+          ]
+        }),
       ),
     }))
   const dueCount = accounts.filter(

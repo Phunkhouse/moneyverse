@@ -8,6 +8,7 @@ import {
   formatPercent,
   formatDate,
   formatDayLong,
+  formatDayMonth,
   formatDayShort,
   formatMonthLong,
   formatMonthName,
@@ -101,6 +102,7 @@ describe('dates', () => {
   it('formats long days and months in Czech', () => {
     expect(formatDayLong('2026-11-26')).toBe('Čtvrtek 26. listopadu')
     expect(formatMonth('2026-11-26')).toBe('listopad 2026')
+    expect(plain(formatDayMonth('2026-11-30'))).toBe('30. listopadu')
     expect(formatMonthName('2026-10')).toBe('Říjen')
     expect(formatMonthShort('2026-11')).toBe('lis')
     expect(formatMonthLong('2026-11')).toBe('Listopad 2026')
