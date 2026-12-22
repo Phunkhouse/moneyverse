@@ -55,3 +55,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.error {
+  font-size: var(--fs-sm);
+  color: var(--neg);
+}

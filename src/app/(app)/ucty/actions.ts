@@ -9,15 +9,23 @@ import {
   openingFromForm,
   updateAccount,
 } from '@/server/money/ledger.ts'
+import {
+  findPicture,
+  preparePicture,
+  setPicture,
+  type Picture,
+} from '@/server/money/pictures.ts'
 import { parseAmount } from '@/server/money/parse.ts'
 import {
   ACCOUNT_COLORS,
   ACCOUNT_ICONS,
   ACCOUNT_TYPES,
   CURRENCIES,
+  MoneyError,
   type AccountLook,
   type AccountType,
 } from '@/server/money/types.ts'
+import type { Db } from '@/server/db/client.ts'
 import { cs } from '@/ui/messages.ts'
 import { getDb } from '../../_lib/db.ts'
 import {
@@ -71,8 +79,37 @@ function readFields(
   return { name, openingBalanceMinor, openedOn, icon, color }
 }
 
-const isState = (value: AccountFields | FormState): value is FormState =>
-  'status' in value
+/**
+ * The picture the form sends (PicturePicker.tsx): one from the device, a copy of another account's,
+ * none, or undefined for no change.
+ */
+async function readPicture(
+  userId: string,
+  formData: FormData,
+): Promise<Picture | null | undefined | FormState> {
+  const value = formData.get('picture')
+  if (value === null || value === 'keep') return undefined
+  if (value === '') return null
+  const [, copied] = /^copy:(.+)$/.exec(String(value)) ?? []
+  const [, sent] = /^data:image\/png;base64,(.+)$/.exec(String(value)) ?? []
+  try {
+    const picture = copied
+      ? await findPicture(getDb(), userId, copied)
+      : await preparePicture(Buffer.from(sent ?? '', 'base64'))
+    if (picture) return picture
+  } catch (error) {
+    if (!(error instanceof MoneyError)) throw error
+  }
+  return {
+    status: 'error',
+    message: cs.forms.invalid,
+    fields: { picture: cs.accounts.fields.pictureInvalid },
+  }
+}
+
+const isState = (
+  value: AccountFields | Picture | FormState | null | undefined,
+): value is FormState => !!value && 'status' in value
 
 export async function createAccountAction(
   previous: FormState,
@@ -95,8 +132,18 @@ async function createAccount_(
   if (isState(fields)) return fields
   let id: string
   try {
-    id = (await createAccount(getDb(), user.id, { ...fields, type, currency }))
-      .id
+    const picture = await readPicture(user.id, formData)
+    if (isState(picture)) return picture
+    id = await getDb().transaction(async (tx) => {
+      const db = tx as unknown as Db
+      const account = await createAccount(db, user.id, {
+        ...fields,
+        type,
+        currency,
+      })
+      if (picture) await setPicture(db, user.id, account.id, picture)
+      return account.id
+    })
   } catch (error) {
     return formError(error)
   }
@@ -120,7 +167,14 @@ async function updateAccount_(
     const account = await findAccount(getDb(), user.id, text(formData, 'id'))
     const fields = readFields(formData, account.type)
     if (isState(fields)) return fields
-    await updateAccount(getDb(), user.id, account.id, fields)
+    const picture = await readPicture(user.id, formData)
+    if (isState(picture)) return picture
+    await getDb().transaction(async (tx) => {
+      const db = tx as unknown as Db
+      await updateAccount(db, user.id, account.id, fields)
+      if (picture !== undefined)
+        await setPicture(db, user.id, account.id, picture)
+    })
   } catch (error) {
     return formError(error)
   }

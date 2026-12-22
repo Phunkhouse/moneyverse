@@ -1,20 +1,35 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { cs } from '@/ui/messages.ts'
 import styles from './FileField.module.scss'
 
 type Props = {
   label: string
-  name: string
+  /** Left out when the form sends something made from the file instead. */
+  name?: string
   accept?: string
+  /** The button's words, instead of "Vybrat soubor". */
+  choose?: string
+  /** Shown before the button, such as the picture chosen. */
+  lead?: ReactNode
+  error?: string
+  onPick?: (file: File | null) => void
 }
 
 /**
  * Picks one file. Subfloor has no file field, and the browser's own speaks the browser's language:
  * here it lies unseen over Czech words, so a tap, a dropped file and the keyboard work as usual.
  */
-export function FileField({ label, name, accept }: Props) {
+export function FileField({
+  label,
+  name,
+  accept,
+  choose = cs.common.chooseFile,
+  lead,
+  error,
+  onPick,
+}: Props) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<string | null>(null)
@@ -40,13 +55,25 @@ export function FileField({ label, name, accept }: Props) {
           type="file"
           accept={accept}
           className={styles.input}
-          onChange={(event) => setFile(event.target.files?.[0]?.name ?? null)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(event) => {
+            const picked = event.target.files?.[0] ?? null
+            setFile(picked?.name ?? null)
+            onPick?.(picked)
+          }}
         />
         <span className={styles.shown} aria-hidden="true">
-          <span className={styles.choose}>{cs.common.chooseFile}</span>
+          {lead}
+          <span className={styles.choose}>{choose}</span>
           <span className={styles.name}>{file ?? cs.common.noFileChosen}</span>
         </span>
       </div>
+      {error && (
+        <p id={`${id}-error`} className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

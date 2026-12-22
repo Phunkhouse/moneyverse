@@ -8,7 +8,7 @@ import {
   listAccounts,
   listMonthValues,
   listTransactions,
-  type Account,
+  type ListedAccount,
   type MonthValue,
   type Transaction,
 } from './ledger.ts'
@@ -63,7 +63,7 @@ export type AccountMonth = Converted & {
   carriedFrom: Month | null
 }
 
-export type AccountSeries = { account: Account; months: AccountMonth[] }
+export type AccountSeries = { account: ListedAccount; months: AccountMonth[] }
 
 type Range = { from: Month; to: Month; today: Day; monthStart: MonthStart }
 
@@ -74,7 +74,7 @@ function balanceDay(month: Month, today: Day, monthStart: MonthStart): Day {
 }
 
 export function computeMonthEndBalances(
-  accounts: Account[],
+  accounts: ListedAccount[],
   transactions: Transaction[],
   values: MonthValue[],
   book: RateBook,
@@ -278,7 +278,7 @@ type SpendingOptions = {
  * counted from the first month with any transaction. Transfers never count as spending (AC-2, AC-9).
  */
 export function computeSpending(
-  accounts: Account[],
+  accounts: ListedAccount[],
   transactions: Transaction[],
   book: RateBook,
   {
@@ -399,7 +399,7 @@ export type MonthFlow = {
 
 /** Expenses and income per month in CZK, at each transaction's day rate (R-12 trend). */
 export function computeMonthlyFlows(
-  accounts: Account[],
+  accounts: ListedAccount[],
   transactions: Transaction[],
   book: RateBook,
   months: Month[],

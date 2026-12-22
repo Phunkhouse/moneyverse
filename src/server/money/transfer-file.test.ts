@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Db } from '../db/client.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
@@ -16,6 +17,7 @@ import {
   updateAccount,
   updateCategory,
 } from './ledger.ts'
+import { findPicture, preparePicture, setPicture } from './pictures.ts'
 import { listBudgets, saveBudgets } from './budgets.ts'
 import {
   confirmRecurring,
@@ -268,6 +270,42 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(file({ valueReminder: 'daily' }))).toThrow(
       'valueReminder',
     )
+  })
+
+  it('carries an account’s own picture, checked again like an upload', async () => {
+    await seed(me)
+    const fund = (await listAccounts(db, me)).find((a) => a.name === 'Fond')!
+    const picture = await preparePicture(
+      await sharp({
+        create: { width: 9, height: 9, channels: 3, background: '#1f3a5f' },
+      })
+        .png()
+        .toBuffer(),
+      'broker.example.test',
+    )
+    await setPicture(db, me, fund.id, picture)
+    const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    await importLedger(db, other, parseExportFile(JSON.stringify(file)))
+    const imported = await listAccounts(db, other)
+    expect(imported.filter((a) => a.picture).map((a) => a.name)).toEqual([
+      'Fond',
+    ])
+    expect(
+      await findPicture(db, other, imported.find((a) => a.picture)!.id),
+    ).toMatchObject({ website: 'broker.example.test' })
+
+    // A file made by hand with something else inside: nothing of it is imported.
+    const third = await createTestUser(db, 'Třetí')
+    file.accounts.find((a: { name: string }) => a.name === 'Fond').picture = {
+      image: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString(
+        'base64',
+      ),
+      website: null,
+    }
+    await expect(
+      importLedger(db, third, parseExportFile(JSON.stringify(file))),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    expect(await listAccounts(db, third)).toEqual([])
   })
 
   it('refuses to import into a ledger that already has data', async () => {

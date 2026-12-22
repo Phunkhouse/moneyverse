@@ -116,6 +116,7 @@ export const EXPECTED_TABLES = [
   'passkey',
   'rate_limit',
   'money_account',
+  'account_picture',
   'category',
   'money_transaction',
   'month_value',

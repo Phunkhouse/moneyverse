@@ -27,6 +27,8 @@ export const E2E_STATE_DISPLAY = '.data/e2e-state-display.json'
 export const E2E_STATE_REMINDERS = '.data/e2e-state-reminders.json'
 /** A user of their own for entries made without a connection. */
 export const E2E_STATE_OFFLINE = '.data/e2e-state-offline.json'
+/** A user of their own for accounts with their own picture. */
+export const E2E_STATE_PICTURES = '.data/e2e-state-pictures.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

@@ -56,18 +56,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Screens without a design** (MON-36, PR #60, owner checked on a phone): sign-in, invite, Kategorie, Data, error and missing pages. Every screen has the new look.
 - **Search** (MON-13, PR #61): Transakce finds entries by name, category and note, with their count and total (R-6).
 - **Value reminders** (MON-15, PR #62, production migrated): each investment says how often it asks for its value (R-9).
-- **Entries without a connection** (MON-14, PR #63; R-5, [ADR 0012](decisions/0012-offline-entry.md)): stored on the device, sent when there is a connection, listed while they wait; signing out warns about them.
-- In review (branch `feat/offline-open`, MON-14): the app opens without a connection, with quick add and the waiting entries (`/offline`, `public/sw.js`). No migration.
+- **Offline entry** (MON-14, PRs #63 and #64, owner checked on a phone; R-5, [ADR 0012](decisions/0012-offline-entry.md)): entries wait on the device until they are sent, and the app opens without a connection (`/offline`, `public/sw.js`).
+- In review (branch `feat/account-image`, MON-57): an account's own picture from the device (R-29, [ADR 0013](decisions/0013-account-pictures.md), approved by the owner 2026-12-22), kept in the export. Migration `0010_account_picture`.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-14's second part, then try it on a phone in airplane mode: open, log, close, reconnect, open again.
+1. Back up and migrate production (`0010_account_picture`), then review and merge MON-57's first part. Its second is a website's icon.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the owner picks from the backlog; MON-14 is the last feature of the redesign release.
+**Then:** the owner picks from the backlog. The redesign release is complete.
 
 ## Blockers and open questions
 
@@ -80,7 +80,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 357 tests and the build; `pnpm e2e` passed (153 tests).
-- **Revision:** branch `feat/offline-open`, from `main` at `b4dda0a`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 370 tests and the build; `pnpm e2e` passed (159 tests).
+- **Revision:** branch `feat/account-image`, from `main` at `cd3d944`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** an installed app on a real phone (offline entry in airplane mode included), and Firefox.
+- **Not run:** a real phone (choosing a photo included), and Firefox.

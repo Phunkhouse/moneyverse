@@ -8,6 +8,7 @@ import type { AccountLook } from '@/server/money/types.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './account.module.scss'
 import { AccountForm } from '../AccountForm.tsx'
+import type { OtherPicture } from '../PicturePicker.tsx'
 import { setAccountArchivedAction, updateAccountAction } from '../actions.ts'
 
 type Props = {
@@ -27,11 +28,13 @@ type Props = {
     opening: string
     openedOn: string
     archived: boolean
+    picture: string | null
   } & AccountLook
+  otherPictures: OtherPicture[]
 }
 
 /** The pencil in the top bar: the account's form, and archiving below it. */
-export function AccountActions({ today, account }: Props) {
+export function AccountActions({ today, account, otherPictures }: Props) {
   const [editing, setEditing] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [result, setResult] = useState<FormState | null>(null)
@@ -59,6 +62,7 @@ export function AccountActions({ today, account }: Props) {
         <AccountForm
           action={updateAccountAction}
           account={account}
+          otherPictures={otherPictures}
           today={today}
           onDone={() => setEditing(false)}
         />

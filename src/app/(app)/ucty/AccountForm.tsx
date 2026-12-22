@@ -12,11 +12,18 @@ import {
   Button,
   DateField,
   Note,
+  pictureUrl,
+  Segmented,
   Select,
   TextField,
 } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './accounts.module.scss'
+import {
+  PicturePicker,
+  type OtherPicture,
+  type PictureChoice,
+} from './PicturePicker.tsx'
 
 const TYPES = [
   'checking',
@@ -47,13 +54,23 @@ type Props = {
     currency: string
     opening: string
     openedOn: string
+    /** The hash of its own picture. */
+    picture: string | null
   } & AccountLook
+  /** Pictures of the user's other accounts, to use again. */
+  otherPictures: OtherPicture[]
   today: string
   onDone?: () => void
 }
 
 /** Create or edit an account. Amounts are typed in Czech form and parsed on the server. */
-export function AccountForm({ action, account, today, onDone }: Props) {
+export function AccountForm({
+  action,
+  account,
+  otherPictures,
+  today,
+  onDone,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, idle)
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
   const [currency, setCurrency] = useState(account?.currency ?? 'CZK')
@@ -62,6 +79,13 @@ export function AccountForm({ action, account, today, onDone }: Props) {
     account ? { icon: account.icon, color: account.color } : {},
   )
   const look = { ...defaultAccountLook(type, currency), ...chosen }
+  // An own picture stays at hand while the set is looked at; only what shows is sent.
+  const [own, setOwn] = useState(!!account?.picture)
+  const [picture, setPicture] = useState<PictureChoice | null>(
+    account?.picture
+      ? { field: 'keep', src: pictureUrl(account.id, account.picture) }
+      : null,
+  )
   const fields = state.status === 'error' ? state.fields : undefined
   const values = state.status === 'error' ? state.values : undefined
 
@@ -155,8 +179,32 @@ export function AccountForm({ action, account, today, onDone }: Props) {
       <Note>{openingHint}</Note>
       <input type="hidden" name="icon" value={look.icon} />
       <input type="hidden" name="color" value={look.color} />
+      <input
+        type="hidden"
+        name="picture"
+        value={(own && picture?.field) || ''}
+      />
+      <Segmented
+        label={cs.accounts.fields.iconFrom}
+        value={own ? 'own' : 'set'}
+        onChange={(from) => setOwn(from === 'own')}
+        options={[
+          { value: 'set', label: cs.accounts.fields.iconSet },
+          { value: 'own', label: cs.accounts.fields.ownPicture },
+        ]}
+      />
       <AccountLookPicker
         value={look}
+        picture={
+          own ? (
+            <PicturePicker
+              value={picture}
+              onChange={setPicture}
+              others={otherPictures}
+              error={fields?.picture}
+            />
+          ) : undefined
+        }
         onIconChange={(icon) => setChosen((c) => ({ ...c, icon }))}
         onColorChange={(color) => setChosen((c) => ({ ...c, color }))}
       />

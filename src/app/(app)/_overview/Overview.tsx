@@ -17,6 +17,7 @@ import {
   Note,
   Row,
   RowList,
+  AccountMark,
   SpotIcon,
 } from '@/ui/kit/index.ts'
 import {
@@ -134,7 +135,7 @@ function Accounts({
             <Row
               href={`/ucty/${account.id}`}
               tint={account.color}
-              lead={<SpotIcon name={account.icon} tint={account.color} />}
+              lead={<AccountMark account={account} />}
               title={account.name}
               meta={`${cs.accounts.types[account.type]} · ${account.currency}`}
               trail={

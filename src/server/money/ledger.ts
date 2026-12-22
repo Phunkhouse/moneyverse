@@ -1,9 +1,10 @@
 // Writing the ledger: accounts, categories, transactions and monthly values. Every function takes
 // the signed-in user's id and touches only that user's rows (A-9, AC-12). Input is validated
 // here, on the server, whatever the form already checked.
-import { and, eq } from 'drizzle-orm'
+import { and, eq, getTableColumns } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import {
+  accountPicture,
   category,
   moneyAccount,
   moneyTransaction,
@@ -38,6 +39,8 @@ import {
 } from './types.ts'
 
 export type Account = typeof moneyAccount.$inferSelect
+/** As `listAccounts` gives it: with the hash of its own picture, or null. */
+export type ListedAccount = Account & { picture: string | null }
 export type Category = typeof category.$inferSelect
 export type Transaction = typeof moneyTransaction.$inferSelect
 export type MonthValue = typeof monthValue.$inferSelect
@@ -193,8 +196,13 @@ export async function updateAccount(
   return account
 }
 
+/** The user's accounts, each with the hash of its own picture, if it has one (R-29). */
 export async function listAccounts(db: Db, userId: string) {
-  return db.select().from(moneyAccount).where(eq(moneyAccount.userId, userId))
+  return db
+    .select({ ...getTableColumns(moneyAccount), picture: accountPicture.hash })
+    .from(moneyAccount)
+    .leftJoin(accountPicture, eq(accountPicture.accountId, moneyAccount.id))
+    .where(eq(moneyAccount.userId, userId))
 }
 
 /** One of the user's accounts; another user's account is NOT_FOUND, like a missing one. */

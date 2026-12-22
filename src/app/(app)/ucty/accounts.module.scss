@@ -157,3 +157,40 @@ section.group {
 .arriving {
   white-space: normal;
 }
+
+.picture {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+// Pictures of the user's other accounts, to use again.
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  // The tiles, not their touch targets, line up with the fields.
+  margin-left: -5px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 15px;
+    background: none;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: var(--ink);
+    }
+  }
+
+  span:last-child {
+    margin-left: var(--sp-2);
+  }
+}

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import type { Db } from './client.ts'
+import { accountPicture } from './schema.ts'
 import { createAccount } from '../money/ledger.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import { checkDump, countDifferences, stripTransientRows } from './backup.ts'
@@ -28,7 +29,9 @@ async function dump(db: Db): Promise<string> {
           ? 'NULL'
           : typeof v === 'number'
             ? String(v)
-            : `'${String(v).replace(/'/g, "''")}'`,
+            : v instanceof ArrayBuffer
+              ? `X'${Buffer.from(v).toString('hex')}'`
+              : `'${String(v).replace(/'/g, "''")}'`,
       )
       lines.push(`INSERT INTO "${o.name}" VALUES(${values.join(',')});`)
     }
@@ -91,6 +94,24 @@ describe('checkDump', () => {
     expect(result.rows.money_account).toBe(1)
     expect(result.rows.money_transaction).toBe(0)
     expect(result.migrations).toBe(await migrationCount())
+  })
+
+  it('restores an account’s picture', async () => {
+    const me = await createTestUser(db)
+    const { id } = await createAccount(db, me, {
+      name: 'Makléř',
+      type: 'brokerage',
+      currency: 'CZK',
+      openedOn: '2026-01-01',
+    })
+    await db.insert(accountPicture).values({
+      accountId: id,
+      userId: me,
+      data: Buffer.from([0, 39, 255, 10]),
+      hash: 'invented',
+    })
+    const result = await checkDump(await dump(db), await migrationCount())
+    expect(result.rows.account_picture).toBe(1)
   })
 
   it('refuses a dump that is missing a table or is behind the code', async () => {

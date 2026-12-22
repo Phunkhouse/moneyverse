@@ -4,6 +4,7 @@
 // (ADR 0005).
 import { sql } from 'drizzle-orm'
 import {
+  blob,
   check,
   foreignKey,
   index,
@@ -177,6 +178,30 @@ export const moneyAccount = sqliteTable(
   (table) => [
     unique('money_account_id_user_unique').on(table.id, table.userId),
     index('money_account_user_idx').on(table.userId),
+  ],
+)
+
+// An account's own picture instead of its drawn icon (R-29, ADR 0013): a small WebP made by
+// pictures.ts. Apart from the account, so that lists read only its hash.
+export const accountPicture = sqliteTable(
+  'account_picture',
+  {
+    accountId: text('account_id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    data: blob('data', { mode: 'buffer' }).notNull(),
+    hash: text('hash').notNull(),
+    website: text('website'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.accountId, table.userId],
+      foreignColumns: [moneyAccount.id, moneyAccount.userId],
+    }).onDelete('cascade'),
+    index('account_picture_user_idx').on(table.userId),
   ],
 )
 
