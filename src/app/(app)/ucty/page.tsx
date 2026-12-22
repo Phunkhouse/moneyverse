@@ -4,6 +4,7 @@ import {
   accountsOverview,
   monthValuesData,
   recurringOverview,
+  picturesOf,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { nextValueMonth } from '@/server/money/reminders.ts'
@@ -28,7 +29,7 @@ import {
   Skeleton,
   SkeletonButton,
   SkeletonLine,
-  SpotIcon,
+  AccountMark,
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
@@ -96,7 +97,9 @@ async function Summary() {
 async function HeaderAdd() {
   const user = await requireUser()
   const { items, today } = await accountsOverview(user.id)
-  return items.length > 0 ? <AddAccount today={today} inHeader /> : null
+  return items.length > 0 ? (
+    <AddAccount today={today} otherPictures={picturesOf(items)} inHeader />
+  ) : null
 }
 
 async function Accounts() {
@@ -334,7 +337,7 @@ function AccountRow({
       <Row
         href={`/ucty/${account.id}`}
         raised={raised}
-        lead={<SpotIcon name={account.icon} tint={account.color} />}
+        lead={<AccountMark account={account} />}
         title={account.name}
         meta={
           balance.carriedFrom ? (

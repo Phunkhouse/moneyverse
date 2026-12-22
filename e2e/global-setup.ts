@@ -32,6 +32,7 @@ import {
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
   E2E_STATE_OFFLINE,
+  E2E_STATE_PICTURES,
   E2E_STATE_RECURRING,
   E2E_STATE_REMINDERS,
   E2E_STATE_IPHONE,
@@ -269,6 +270,23 @@ export default async function globalSetup() {
   })
   await createCategory(db, offlineUser.id, { kind: 'expense', name: 'Jídlo' })
   await writeState(E2E_STATE_OFFLINE, await signedSession(offlineUser.id))
+
+  // One account; the tests add theirs, each with a name of its own.
+  const picturesUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-pictures@example.test',
+      name: 'Uživatel s obrázky',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, picturesUser.id, {
+    name: 'Hotovost',
+    type: 'checking',
+    currency: 'CZK',
+    openedOn: '2026-01-01',
+  })
+  await writeState(E2E_STATE_PICTURES, await signedSession(picturesUser.id))
 
   // An account and a category, and no recurring payment yet.
   const recurringUser = await internalAdapter.createUser(

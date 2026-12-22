@@ -399,6 +399,8 @@ export type MonthValuesData = {
     currency: 'CZK' | 'EUR' | 'USD'
     icon: AccountIcon
     color: AccountColor
+    /** The hash of its own picture, if it has one (R-29). */
+    picture: string | null
     /**
      * Per month: the stored value, or null; the value that counts; and the month that one was
      * entered for, null while it is still the opening value.
@@ -476,6 +478,7 @@ export async function monthValuesData(
         currency: account.currency,
         icon: account.icon,
         color: account.color,
+        picture: account.picture,
         values,
         reminder,
         // Not there when the account opened only this month.
@@ -485,6 +488,19 @@ export async function monthValuesData(
     })
   const dueCount = accounts.filter((a) => a.due).length
   return { months: [previous, current], monthStart, accounts, dueCount }
+}
+
+/** The pictures of the user's accounts, each once, to use again for another account (R-29). */
+export function picturesOf(
+  items: { account: { id: string; name: string; picture: string | null } }[],
+  exceptId?: string,
+) {
+  const seen = new Set<string>()
+  return items.flatMap(({ account: { id, name, picture } }) => {
+    if (!picture || id === exceptId || seen.has(picture)) return []
+    seen.add(picture)
+    return [{ accountId: id, name, hash: picture }]
+  })
 }
 
 /**
@@ -499,7 +515,14 @@ export const accountDetail = cache(async (userId: string, id: string) => {
   const item = items.find((i) => i.account.id === id)
   if (!item) return null
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
-  return { ...item, today, month, display, entered }
+  return {
+    ...item,
+    today,
+    month,
+    display,
+    entered,
+    otherPictures: picturesOf(items, id),
+  }
 })
 
 // ---- Budgets (R-14, AC-10, ADR 0009) ----

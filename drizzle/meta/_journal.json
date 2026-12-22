@@ -71,6 +71,13 @@
       "when": 1797949255308,
       "tag": "0009_value_reminder",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797954202611,
+      "tag": "0010_account_picture",
+      "breakpoints": true
     }
   ]
 }

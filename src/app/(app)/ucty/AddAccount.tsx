@@ -7,12 +7,15 @@ import { cs } from '@/ui/messages.ts'
 import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
 import { AccountForm } from './AccountForm.tsx'
 import { createAccountAction } from './actions.ts'
+import type { OtherPicture } from './PicturePicker.tsx'
 
 export function AddAccount({
   today,
+  otherPictures = [],
   inHeader = false,
 }: {
   today: string
+  otherPictures?: OtherPicture[]
   inHeader?: boolean
 }) {
   const [open, setOpen] = useState(false)
@@ -35,7 +38,11 @@ export function AddAccount({
         title={cs.accounts.addTitle}
       >
         {/* Success redirects to the new account, which closes the sheet. */}
-        <AccountForm action={createAccountAction} today={today} />
+        <AccountForm
+          action={createAccountAction}
+          otherPictures={otherPictures}
+          today={today}
+        />
       </Sheet>
     </>
   )

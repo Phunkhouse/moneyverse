@@ -70,6 +70,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
 | Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |
+| An account's own picture (R-29), which others can use again | `acc-brokerage` | Klára → Účty, Přehled, Hodnoty investic; the form of any other account | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Přehled, the month's days under Výdaje, and Nastavení → Váš měsíc | present |
 | Totals shown in euros and in dollars (R-23) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → Přehled, Grafy, and Nastavení → Měna součtů | present |
 | Value reminders (R-9): monthly and due, every 3 months and overdue, twice a year and once a year not due yet, never | `acc-fund`, `edge-acc-never-valued`, `acc-pension`, `acc-crypto`, `debt-acc-crypto` | Klára, Okrajové and Dana → Účty, the account and Hodnoty investic | present |

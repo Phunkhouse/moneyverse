@@ -2,6 +2,7 @@
 // inserts. Transactions go through the app's own createTransaction, so the seed obeys its rules.
 import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
+import sharp from 'sharp'
 import type { Db } from '../src/server/db/client.ts'
 import {
   budget,
@@ -20,6 +21,7 @@ import {
   type NewAccount,
   type TransactionInput,
 } from '../src/server/money/ledger.ts'
+import { preparePicture, setPicture } from '../src/server/money/pictures.ts'
 import { createRecurring, dueDayIn } from '../src/server/money/recurring.ts'
 import {
   DEFAULT_CATEGORY_ICON,
@@ -61,6 +63,8 @@ export type SeedAccount = Required<
 > &
   Pick<NewAccount, 'icon' | 'color' | 'valueReminder'> & {
     key: string
+    /** Its own picture (R-29), drawn here as an SVG. */
+    picture?: string
     archived?: boolean
   }
 export type SeedCategory = {
@@ -121,6 +125,11 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         ...(a.valueReminder && { valueReminder: a.valueReminder }),
       })),
     )
+  }
+  for (const { key, picture } of ledger.accounts) {
+    if (!picture) continue
+    const drawn = await sharp(Buffer.from(picture)).png().toBuffer()
+    await setPicture(db, userId, uid(key), await preparePicture(drawn))
   }
   if (ledger.categories.length > 0) {
     await db.insert(category).values(

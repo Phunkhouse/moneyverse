@@ -42,7 +42,9 @@ export function withValues(state: FormState, formData: FormData): FormState {
   if (state.status !== 'error') return state
   const values: Record<string, string> = {}
   for (const [key, value] of formData) {
-    if (typeof value === 'string' && !key.startsWith('$')) values[key] = value
+    // A picture is long, and the form still has it.
+    if (typeof value === 'string' && !key.startsWith('$') && key !== 'picture')
+      values[key] = value
   }
   return { ...state, values }
 }

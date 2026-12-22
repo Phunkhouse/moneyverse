@@ -28,6 +28,10 @@ import { inventedRateMilli } from './rates.ts'
 const HISTORY_MONTHS = 25
 
 /** The first day of the full persona's history; the rates start there too. */
+/** The logo of an invented broker, from the account icon mockup. */
+const BROKER_LOGO =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24"><rect width="24" height="24" fill="#1f3a5f"/><path d="M5 12h3.5v7H5zM10.25 8h3.5v11h-3.5zM15.5 5H19v14h-3.5z" fill="#fff"/></svg>'
+
 export const historyStart = (today: Day): Day =>
   `${addMonths(monthOf(today, CALENDAR_MONTH), -HISTORY_MONTHS)}-01`
 
@@ -453,14 +457,17 @@ export function fullLedger(today: Day): SeedLedger {
         start,
       ),
       account('acc-eur', 'Cestovní účet', 'checking', 'EUR', 450_00, start),
-      account(
-        'acc-brokerage',
-        'Akciové portfolio',
-        'brokerage',
-        'USD',
-        6_800_00,
-        start,
-      ),
+      {
+        ...account(
+          'acc-brokerage',
+          'Akciové portfolio',
+          'brokerage',
+          'USD',
+          6_800_00,
+          start,
+        ),
+        picture: BROKER_LOGO,
+      },
       {
         ...account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
         valueReminder: 'yearly',

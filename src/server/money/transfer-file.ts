@@ -27,6 +27,12 @@ import {
   setMonthStart,
 } from './ledger.ts'
 import {
+  listPictures,
+  preparePicture,
+  setPicture,
+  type Picture,
+} from './pictures.ts'
+import {
   createRecurring,
   isEveryMonths,
   listRecurring,
@@ -54,7 +60,7 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours, value reminders, the month's start, budgets and recurring payments came later without a new
+// Icons, account colours and pictures, value reminders, the month's start, budgets and recurring payments came later without a new
 // version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
@@ -72,6 +78,8 @@ export type ExportFile = {
     icon: AccountIcon
     color: AccountColor
     valueReminder: ValueReminder
+    /** Its own picture as base64, and the website it came from (ADR 0013); left out without one. */
+    picture?: { image: string; website: string | null }
     archived: boolean
   }[]
   categories: {
@@ -132,6 +140,7 @@ export async function exportLedger(
     budgets,
     recurring,
     decisions,
+    pictures,
   ] = await Promise.all([
     listAccounts(db, userId),
     listCategories(db, userId),
@@ -141,7 +150,9 @@ export async function exportLedger(
     listBudgets(db, userId),
     listRecurring(db, userId),
     listRecurringMonths(db, userId),
+    listPictures(db, userId),
   ])
+  const pictureOf = new Map(pictures.map((p) => [p.accountId, p]))
   const saved = new Set(transactions.map((t) => t.id))
   const byDate = <T extends { createdAt: Date }>(a: T, b: T) =>
     a.createdAt.getTime() - b.createdAt.getTime()
@@ -149,18 +160,27 @@ export async function exportLedger(
     format: FILE_FORMAT,
     version: FILE_VERSION,
     exportedAt: now.toISOString(),
-    accounts: accounts.sort(byDate).map((a) => ({
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      currency: a.currency,
-      openingBalanceMinor: a.openingBalanceMinor,
-      openedOn: a.openedOn,
-      icon: a.icon,
-      color: a.color,
-      valueReminder: a.valueReminder,
-      archived: a.archived,
-    })),
+    accounts: accounts.sort(byDate).map((a) => {
+      const picture = pictureOf.get(a.id)
+      return {
+        id: a.id,
+        name: a.name,
+        type: a.type,
+        currency: a.currency,
+        openingBalanceMinor: a.openingBalanceMinor,
+        openedOn: a.openedOn,
+        icon: a.icon,
+        color: a.color,
+        valueReminder: a.valueReminder,
+        ...(picture && {
+          picture: {
+            image: picture.data.toString('base64'),
+            website: picture.website,
+          },
+        }),
+        archived: a.archived,
+      }
+    }),
     categories: categories.sort(byDate).map((c) => ({
       id: c.id,
       kind: c.kind,
@@ -269,6 +289,14 @@ function oneOf<T extends string>(
   return v as T
 }
 
+function readPicture(value: unknown, what: string) {
+  const picture = object(value, what)
+  return {
+    image: str(picture.image, `${what}.image`),
+    website: nullableStr(picture.website, `${what}.website`),
+  }
+}
+
 /**
  * Checks a file's shape and every reference in it before anything is written. Values are
  * checked again by the ledger rules during import.
@@ -318,6 +346,9 @@ export function parseExportFile(text: string): ExportFile {
               VALUE_REMINDERS,
               `accounts[${i}].valueReminder`,
             ),
+      ...(a.picture !== undefined && {
+        picture: readPicture(a.picture, `accounts[${i}].picture`),
+      }),
       archived: bool(a.archived, `accounts[${i}].archived`),
     }
   })
@@ -546,6 +577,17 @@ export async function importLedger(
   userId: string,
   file: ExportFile,
 ): Promise<ImportSummary> {
+  // Decoded before the database is locked, through the same checks as an upload.
+  const pictures = new Map<string, Picture>()
+  for (const { id, picture } of file.accounts)
+    if (picture)
+      pictures.set(
+        id,
+        await preparePicture(
+          Buffer.from(picture.image, 'base64'),
+          picture.website,
+        ),
+      )
   return db.transaction(async (tx) => {
     // The transaction handle has the same query API as the database; the ledger functions only
     // use that API.
@@ -576,6 +618,8 @@ export async function importLedger(
         color: a.color,
         valueReminder: a.valueReminder,
       })
+      const picture = pictures.get(a.id)
+      if (picture) await setPicture(t, userId, created.id, picture)
       accountMap.set(a.id, {
         id: created.id,
         currency: created.currency,

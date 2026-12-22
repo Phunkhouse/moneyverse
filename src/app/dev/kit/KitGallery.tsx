@@ -32,6 +32,8 @@ import {
   SpotIcon,
   IconPicker,
   AccountLookPicker,
+  AccountMark,
+  PictureTile,
   Segmented,
   Select,
   Sheet,
@@ -243,6 +245,12 @@ export function KitGallery() {
               onIconChange={(icon) => setLook((l) => ({ ...l, icon }))}
               onColorChange={(color) => setLook((l) => ({ ...l, color }))}
             />
+          </Card>
+          <Card title="Účet v řádku: ikona nebo vlastní obrázek">
+            <div className={styles.row}>
+              <AccountMark account={{ id: 'kit', picture: null, ...look }} />
+              <PictureTile src="/icon.svg" />
+            </div>
           </Card>
 
           <Card title="Štítky">

@@ -1,6 +1,7 @@
 # Dependency install scripts are denied unless a reason is recorded here.
 allowBuilds:
-  # Optional native image optimiser; no images are optimised yet (revisit with next/image).
+  # Decodes account pictures (ADR 0013). The platform binary ships as an optional dependency, so
+  # the install script is not needed.
   sharp: false
   # Optional native resolver speed-up for eslint-plugin-import; not needed.
   unrs-resolver: false

@@ -1,0 +1,16 @@
+// As large as a spot icon, so rows line up. White in dark too: logos are drawn for it.
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+
+  img {
+    display: block;
+    border-radius: 6px;
+  }
+}

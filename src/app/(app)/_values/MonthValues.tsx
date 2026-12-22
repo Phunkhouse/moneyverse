@@ -19,7 +19,7 @@ import {
   ChoiceChips,
   Note,
   Sheet,
-  SpotIcon,
+  AccountMark,
   Tag,
 } from '@/ui/kit/index.ts'
 import { ClockIcon } from '@/ui/kit/icons.tsx'
@@ -213,7 +213,7 @@ function MonthValuesForm({
       <ul className={styles.accounts} ref={list}>
         {accounts.map((account, index) => (
           <li key={`${month}-${account.id}`} data-account={account.id}>
-            <SpotIcon name={account.icon} tint={account.color} />
+            <AccountMark account={account} />
             <AmountField
               inline
               className={styles.field}
@@ -250,7 +250,7 @@ function MonthValuesForm({
           <ul className={styles.accounts}>
             {rest.map((account) => (
               <li key={account.id}>
-                <SpotIcon name={account.icon} tint={account.color} />
+                <AccountMark account={account} />
                 <div className={styles.field}>
                   <span className={styles.name}>{account.name}</span>
                   <p className={styles.muted}>{whenDue(account)}</p>
