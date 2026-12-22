@@ -4,17 +4,23 @@ import { previewAccounts } from './preview.ts'
 import { setupSteps } from './setup.ts'
 
 describe('setupSteps', () => {
-  it('marks what is there, and goes away only when both are', () => {
-    expect(setupSteps([])).toEqual({ accounts: false, investments: false })
-    expect(setupSteps(['checking', 'savings'])).toEqual({
+  it('marks what is there, and goes away only when all are', () => {
+    expect(setupSteps([], false)).toEqual({
+      accounts: false,
+      investments: false,
+      budgets: false,
+    })
+    expect(setupSteps(['checking', 'savings'], false)).toEqual({
       accounts: true,
       investments: false,
+      budgets: false,
     })
-    expect(setupSteps(['crypto'])).toEqual({
-      accounts: false,
+    expect(setupSteps(['savings', 'crypto'], false)).toEqual({
+      accounts: true,
       investments: true,
+      budgets: false,
     })
-    expect(setupSteps(['savings', 'retirement'])).toBeNull()
+    expect(setupSteps(['savings', 'retirement'], true)).toBeNull()
   })
 })
 

@@ -51,7 +51,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Category never used | `cat-unused` | Klára → + → Další… | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
-| The first account without any transactions, one of two first steps done | `fresh-acc-checking` | Jana → Přehled | present |
+| The first account without any transactions, one of three first steps done | `fresh-acc-checking` | Jana → Přehled | present |
 | Net worth in all four groups with a debt, and more than a year for "Vše" (R-13) | `acc-card`, `acc-pension` | Klára → Grafy | present |
 | Debts and hardly anything owned | `debt-acc-checking` | Dana → Grafy | present |
 | Only a few days of data | `first-acc-checking` | Petr → Grafy | present |
@@ -71,4 +71,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Přehled, the month's days under Výdaje and Váš měsíc in Nastavení | present |
 | Value reminder frequency (R-9) | none | | comes with MON-15 |
-| Budgets (R-14) and recurring payments (R-15, R-16) | none | | comes with MON-33, MON-34 |
+| Budgets (R-14): over, too fast (until the last days of a month), with room, raised this month, ended | `cat-fun`, `cat-restaurants`, `cat-energy`, `cat-groceries`, `cat-household` | Klára → Plán, Přehled | present |
+| The whole budget overspent, in a month that starts on the 9th | `debt-cat-living` | Dana → Přehled, Plán | present |
+| Categories without any budget | `first-cat-transport` | Petr → Plán | present |
+| Recurring payments (R-15, R-16) | none | | comes with MON-34 |

@@ -16,6 +16,8 @@ export const E2E_STATE_FIRST = '.data/e2e-state-first.json'
 export const E2E_STATE_LIST = '.data/e2e-state-list.json'
 /** A user of their own for changing the day their month starts on. */
 export const E2E_STATE_MONTH = '.data/e2e-state-month.json'
+/** A user of their own for setting budgets. */
+export const E2E_STATE_BUDGETS = '.data/e2e-state-budgets.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

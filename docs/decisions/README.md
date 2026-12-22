@@ -14,3 +14,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0006 Daily encrypted backups to Cloudflare R2](0006-cloud-backups.md) | accepted |
 | [0007 Subfloor as the UI kit's foundation](0007-subfloor-ui-foundation.md) | accepted |
 | [0008 A month that starts on a chosen day](0008-your-month.md) | accepted |
+| [0009 Monthly budgets per category](0009-budgets.md) | accepted |

@@ -207,7 +207,7 @@ export const cs = {
     subtitle: 'Záloha a obnovení',
     exportTitle: 'Stáhnout všechna data',
     exportBody:
-      'Jeden soubor JSON se všemi účty, kategoriemi, transakcemi a měsíčními hodnotami. Uložte si ho, kam chcete; dá se znovu nahrát.',
+      'Jeden soubor JSON se všemi účty, kategoriemi, transakcemi, měsíčními hodnotami a rozpočty. Uložte si ho, kam chcete; dá se znovu nahrát.',
     exportButton: 'Stáhnout soubor',
     importTitle: 'Nahrát data ze souboru',
     importBody:
@@ -264,6 +264,10 @@ export const cs = {
       investments: {
         title: 'Přidejte investice',
         hint: 'Portfolio, fondy, krypto, penze',
+      },
+      budgets: {
+        title: 'Nastavte rozpočty',
+        hint: 'Měsíční limit pro kategorii',
       },
     },
     settings: 'Nastavení',
@@ -392,10 +396,60 @@ export const cs = {
   },
   plan: {
     title: 'Plán',
-    subtitle: 'Rozpočty a opakované platby',
-    soonTitle: 'Plán připravujeme',
-    soonBody:
-      'Rozpočty po kategoriích a kalendář opakovaných plateb přijdou v některé z dalších verzí. Do té doby tu nic nastavovat nemusíte.',
+    subtitle: 'Měsíční rozpočty podle kategorií',
+  },
+  budgets: {
+    summary: (month: string) =>
+      `Rozpočet na ${month.toLocaleLowerCase('cs-CZ')}`,
+    /** "3 610 Kč / z 3 800 Kč". */
+    of: (budget: string) => `z ${budget}`,
+    spentOf: (budget: string) => `utraceno z ${budget}.`,
+    left: 'Zbývá',
+    leftFor: (days: number) =>
+      days === 0
+        ? 'na dnešek.'
+        : days === 1
+          ? 'do zítřka.'
+          : days <= 4
+            ? `na další ${days}\u00a0dny.`
+            : `na dalších ${days}\u00a0dní.`,
+    overBy: 'To je přes rozpočet o',
+    spentPercent: (percent: string) => `Utraceno ${percent}`,
+    monthPercent: (percent: string) => `Dnes: ${percent} měsíce`,
+    remaining: (amount: string) => `Zbývá ${amount}`,
+    daysToGo: (days: number) =>
+      days === 0
+        ? 'poslední den měsíce'
+        : `${days === 1 ? '1 den' : days <= 4 ? `${days} dny` : `${days} dní`} do konce`,
+    over: (amount: string) => `o ${amount} přes`,
+    fast: 'Rychlejší tempo',
+    byCategory: 'Podle kategorií',
+    editAll: 'Upravit rozpočty',
+    hint: 'Klepnutím na kategorii změníte její rozpočet. Útraty v eurech a dolarech se počítají denním kurzem ČNB.',
+    without: 'Bez rozpočtu',
+    withoutSpent: (amount: string) =>
+      `Utraceno ${amount}. Do rozpočtu se nepočítá.`,
+    outside: (amount: string) => `Mimo rozpočty: ${amount}`,
+    setOne: 'Nastavit rozpočet',
+    emptyTitle: 'Zatím žádné rozpočty',
+    emptyBody:
+      'Vyberte, kolik chcete za měsíc utratit v jednotlivých kategoriích. Uvidíte, co zbývá a kde utrácíte rychleji.',
+    set: 'Nastavit rozpočty',
+    noCategories:
+      'Rozpočet se nastavuje pro kategorii výdajů. Nejdřív nějakou přidejte.',
+    toCategories: 'Přidat kategorii',
+    editTitle: 'Měsíční rozpočty',
+    intro: (month: string) =>
+      `Částky v korunách platí od měsíce ${month.toLocaleLowerCase('cs-CZ')} dál, dřívější měsíce se nezmění. Prázdné pole znamená bez rozpočtu.`,
+    spentSoFar: (amount: string) => `Tento měsíc ${amount}`,
+    none: 'Bez rozpočtu',
+    negative: 'Rozpočet nemůže být záporný.',
+    save: 'Uložit rozpočty',
+    saved: 'Rozpočty uloženy',
+    same: 'Beze změny',
+    missingRate:
+      'Některé útraty v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Rozpočty je zatím nezahrnují.',
+    open: 'Rozpočty',
   },
   charts: {
     title: 'Grafy',

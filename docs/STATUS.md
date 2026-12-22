@@ -47,13 +47,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Quick add** (MON-29, PR #51): category icons in its chips and the amount over an ochre spot; the keypad stays under the amount for entry speed (owner).
 - **Investment values sheet** (MON-30, PR #52): a row per account, the day the values are for, and progress.
 - **Grafy's layout** (MON-31, PR #53, owner checked on a phone): 6 months, 12 months or everything, net worth in Účty's four groups, spending per category (R-13); income and spending are totals for the range (owner).
-- In review (branch `feat/your-month`, MON-32): a month can start on a set day (R-31, [ADR 0008](decisions/0008-your-month.md)), set from Přehled's settings card. **It has a migration, `0005_user_setting`.**
+- **Your month** (MON-32, PR #54): a month can start on a set day (R-31, [ADR 0008](decisions/0008-your-month.md)), set from Přehled's settings card. Production has its migration `0005_user_setting` (owner, 2026-12-22).
+- In review (branch `feat/budgets`, MON-33): monthly budgets per category (R-14, AC-10, [ADR 0009](decisions/0009-budgets.md)) on Plán, with a gauge and a first step on Přehled. **It has a migration, `0006_budget`.**
 
 ## Next step
 
 **Owner:**
 
-1. Migrate production for MON-32 as the PR says (back up on `main`, migrate on the branch), then review and merge.
+1. Migrate production for MON-33 as the PR says (back up on `main`, migrate on the branch), then review and merge.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -66,11 +67,11 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
   - The `e2e` check is required in branch protection (optional).
 - **On 2026-12-27:** check H-3's idle rule and read Vercel Hobby's limits.
 - **Waiting for the owner or H-4:** O-14.
-- **Open questions:** Q-1 and Q-3 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
+- **Open questions:** Q-1, Q-3 and Q-5 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 260 tests and the build; `pnpm e2e` passed (95 tests). Přehled, the Váš měsíc sheet, Grafy, Transakce and Účty looked at in Chromium from 320 to 1280 px, some light and some dark, with axe.
-- **Revision:** branch `feat/your-month`, from `main` at `1da4f93`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 272 tests and the build; `pnpm e2e` passed (96 tests). Plán, its sheet and Přehled looked at in Chromium from 320 to 1280 px, some light and some dark, with axe.
+- **Revision:** branch `feat/budgets`, from `main` at `047d132`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

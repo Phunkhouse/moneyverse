@@ -45,8 +45,9 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account icon can be uploaded or taken from a website; a task of its own after R-27, after a decision record and a security review |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
+| R-14 | A monthly budget in CZK per expense category, with progress and overspending; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md)) |
 
-**After the redesign, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), skipping one month of a recurring payment (R-30, approved by the owner on 2026-12-21 for when the calendar is built), a month that starts when the salary arrives (left out of R-31), history import (R-19), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
+**After the redesign, in the backlog (proposal, owner orders them):** recurring calendar and confirm (R-15, R-16), skipping one month of a recurring payment (R-30, approved by the owner on 2026-12-21 for when the calendar is built), a month that starts when the salary arrives (left out of R-31), history import (R-19), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
 
 **Out of scope (non-goals):** bank connections (R-22); trading, prices or holdings per security (A-4); public sign-up (C-5); native apps (C-3).
 
@@ -79,12 +80,14 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 ### All screens
 
 - [ ] **AC-12** Without logging in, no page or data endpoint returns financial data, and sign-up without an invite fails; test (R-17)
-- [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are not built yet (R-14); they join the file when they are.
+- [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are in the file since R-14 (MON-33).
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; test (R-23)
 - [ ] **AC-16** Every screen is in Czech, with amounts like 1 234,50 Kč and dates like 26. 11. 2026; walkthrough (R-25)
 
-AC-10 (budget overspending, R-14) and AC-11 (recurring payments, R-15, R-16) belong to the backlog items and apply when those are built.
+- [x] **AC-10** A category over budget is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
+
+AC-11 (recurring payments, R-15, R-16) belongs to a backlog item and applies when it is built.
 
 ## Data and trust boundaries
 
@@ -130,7 +133,7 @@ The starter pack revision, profile and recipes are recorded in the Governance se
 7. Dashboard and charts. AC-7, R-10 to R-12.
 8. Export and re-import; PWA and phone checks. AC-13, AC-14.
 
-**Open questions for the owner (none blocks the start):** Q-9 (what frustrates you about the current tracker), Q-1 (which tracker, can it export), Q-3 (monthly values enough for investments), Q-4 (budgets: limits or envelopes), Q-5 (recurring: automatic or on tap), Q-6 (credit card payoff as a transfer), Q-7 (logging without signal; the owner put offline entry in scope on 2026-12-21, how often it is needed is still open), Q-8 (transactions a month), Q-10 (shared accounts with friends). Working assumptions are in [assumptions.md](assumptions.md).
+**Open questions for the owner (none blocks the start):** Q-9 (what frustrates you about the current tracker), Q-1 (which tracker, can it export), Q-3 (monthly values enough for investments), Q-5 (recurring: automatic or on tap), Q-6 (credit card payoff as a transfer), Q-7 (logging without signal; the owner put offline entry in scope on 2026-12-21, how often it is needed is still open), Q-8 (transactions a month), Q-10 (shared accounts with friends). Working assumptions are in [assumptions.md](assumptions.md).
 
 **Declined or omitted offers (2026-11-26, owner approved the defaults):**
 

@@ -7,6 +7,13 @@ import {
   monthsBetween,
   todayInPrague,
 } from '@/server/money/calendar.ts'
+import {
+  budgetsFor,
+  computeBudgets,
+  listBudgets,
+  type BudgetReport,
+  type BudgetUse,
+} from '@/server/money/budgets.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
   getMonthStart,
@@ -381,6 +388,78 @@ export const accountDetail = cache(async (userId: string, id: string) => {
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
   return { ...item, today, month, entered }
 })
+
+// ---- Budgets (R-14, AC-10, ADR 0009) ----
+
+type BudgetCategory = { id: string; name: string; icon: CategoryIcon }
+
+export type BudgetsData = Omit<BudgetReport, 'categories'> & {
+  monthStart: MonthStart
+  /** Categories with a budget, the largest budget first. */
+  budgeted: (BudgetCategory & BudgetUse)[]
+  /** The other expense categories. An archived one is listed only while the month has its spending. */
+  others: (BudgetCategory & { spentCzk: number; archived: boolean })[]
+}
+
+/** This month's budgets against its spending, for Plán and Přehled. */
+export const budgetsOverview = cache(
+  async (userId: string): Promise<BudgetsData> => {
+    const db = getDb()
+    const today = todayInPrague()
+    const [accounts, categories, transactions, book, stored, monthStart] =
+      await Promise.all([
+        listAccounts(db, userId),
+        listCategories(db, userId),
+        listTransactions(db, userId),
+        loadRateBook(db),
+        listBudgets(db, userId),
+        monthStartOf(userId),
+      ])
+    const month = monthOf(today, monthStart)
+    const [flow] = computeMonthlyFlows(
+      accounts,
+      transactions,
+      book,
+      [month],
+      monthStart,
+    )
+    const spending = categories.filter((c) => c.kind === 'expense')
+    // An archived category takes no new entries, so its budget no longer counts.
+    const active = new Set(spending.filter((c) => !c.archived).map((c) => c.id))
+    const budgets = new Map(
+      [...budgetsFor(stored, month)].filter(([id]) => active.has(id)),
+    )
+    const { categories: used, ...report } = computeBudgets(
+      budgets,
+      flow,
+      today,
+      monthStart,
+    )
+    const byId = new Map(spending.map((c) => [c.id, c]))
+    return {
+      ...report,
+      monthStart,
+      budgeted: used.map(({ categoryId, ...use }) => {
+        const { id, name, icon } = byId.get(categoryId)!
+        return { id, name, icon, ...use }
+      }),
+      others: spending
+        .filter((c) => !budgets.has(c.id))
+        .map(({ id, name, icon, archived }) => ({
+          id,
+          name,
+          icon,
+          archived,
+          spentCzk: flow.spentByCategory[id] ?? 0,
+        }))
+        .filter((c) => !c.archived || c.spentCzk > 0)
+        .sort(
+          (a, b) =>
+            b.spentCzk - a.spentCzk || a.name.localeCompare(b.name, 'cs'),
+        ),
+    }
+  },
+)
 
 // ---- Dashboard and charts (AC-7, R-10 to R-12) ----
 

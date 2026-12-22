@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import {
   accountsWithBalances,
+  budgetsOverview,
   insightsData,
   monthValuesData,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
-import { formatMonthName } from '@/ui/format.ts'
+import { formatMoney, formatMonthName } from '@/ui/format.ts'
 import { periodOf } from '../_month/period.ts'
 import {
   Card,
@@ -26,6 +27,13 @@ import {
   TagIcon,
 } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
+import {
+  BudgetLine,
+  BudgetNotes,
+  BudgetSummary,
+} from '../_budgets/BudgetParts.tsx'
+import { SpendingGauge } from '../_budgets/SpendingGauge.tsx'
+import budgetStyles from '../_budgets/budgets.module.scss'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import { NetWorth } from './NetWorth.tsx'
 import styles from './overview.module.scss'
@@ -35,13 +43,17 @@ import { setupSteps, type SetupSteps } from './setup.ts'
 /** Přehled's content: net worth, values due, accounts and this month's spending (W-5, W-6). */
 export async function Overview() {
   const user = await requireUser()
-  const [data, items, values] = await Promise.all([
+  const [data, items, values, budgets] = await Promise.all([
     insightsData(user.id),
     accountsWithBalances(user.id),
     monthValuesData(user.id),
+    budgetsOverview(user.id),
   ])
   const active = items.filter((i) => !i.account.archived)
-  const steps = setupSteps(active.map((i) => i.account.type))
+  const steps = setupSteps(
+    active.map((i) => i.account.type),
+    budgets.total !== null,
+  )
   if (active.length === 0) {
     return (
       <>
@@ -71,7 +83,13 @@ export async function Overview() {
       )}
       <Accounts items={active} />
       <div className={styles.two}>
-        {data.firstEntry === null ? <NoEntries /> : <Spending data={data} />}
+        {data.firstEntry === null ? (
+          <NoEntries />
+        ) : budgets.total ? (
+          <BudgetSpending data={budgets} />
+        ) : (
+          <Spending data={data} />
+        )}
       </div>
     </div>
   )
@@ -125,7 +143,50 @@ function Accounts({
   )
 }
 
-/** This month per category next to the average (AC-9). The budget gauge comes with R-14. */
+/** This month against the budgets (R-14, AC-10): the gauge, or once over, what went over. */
+function BudgetSpending({
+  data,
+}: {
+  data: Awaited<ReturnType<typeof budgetsOverview>>
+}) {
+  const total = data.total!
+  const period = periodOf(data.month, data.monthStart)
+  const notable = data.budgeted.filter((c) =>
+    total.state === 'over' ? c.state !== 'ok' : c.state === 'over',
+  )
+  return (
+    <Card
+      hero
+      icon={<TagIcon />}
+      title={cs.charts.spentIn(formatMonthName(data.month))}
+      action={<Link href="/plan">{cs.budgets.open}</Link>}
+    >
+      {period && <p className={styles.muted}>{period}</p>}
+      {total.state === 'over' ? (
+        <BudgetSummary total={total} data={data} />
+      ) : (
+        <SpendingGauge total={total} data={data} />
+      )}
+      {notable.length > 0 && (
+        <ul className={`${budgetStyles.list} ${budgetStyles.notable}`}>
+          {notable.map((budget) => (
+            <li key={budget.id} className={budgetStyles.row}>
+              <BudgetLine budget={budget} monthPercent={data.monthPercent} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {data.otherCzk > 0 && (
+        <p className={styles.muted}>
+          {cs.budgets.outside(formatMoney(data.otherCzk, 'CZK'))}
+        </p>
+      )}
+      <BudgetNotes data={data} />
+    </Card>
+  )
+}
+
+/** This month per category next to the average (AC-9), while there are no budgets. */
 function Spending({
   data,
 }: {
@@ -170,7 +231,7 @@ function Spending({
   )
 }
 
-/** The first run's checklist. Budgets and recurring payments join it with R-14 and R-15. */
+/** The first run's checklist. Recurring payments join it with R-15. */
 function Setup({ steps }: { steps: SetupSteps }) {
   const list = [
     {
@@ -178,12 +239,21 @@ function Setup({ steps }: { steps: SetupSteps }) {
       done: steps.accounts,
       icon: 'wallet',
       tint: 'ochre',
+      href: '/ucty',
     },
     {
       ...cs.overview.setup.investments,
       done: steps.investments,
       icon: 'trend',
       tint: 'slate',
+      href: '/ucty',
+    },
+    {
+      ...cs.overview.setup.budgets,
+      done: steps.budgets,
+      icon: 'pie',
+      tint: 'sage',
+      href: '/plan',
     },
   ] as const
   const done = list.filter((step) => step.done).length
@@ -198,7 +268,7 @@ function Setup({ steps }: { steps: SetupSteps }) {
         {list.map((step) => (
           <li key={step.icon}>
             <Row
-              href={step.done ? undefined : '/ucty'}
+              href={step.done ? undefined : step.href}
               lead={<SpotIcon name={step.icon} tint={step.tint} />}
               title={step.done ? <s>{step.title}</s> : step.title}
               meta={step.hint}
