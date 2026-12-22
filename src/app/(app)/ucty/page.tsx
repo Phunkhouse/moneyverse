@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { accountsOverview, monthValuesData } from '@/app/_lib/money.ts'
+import {
+  accountsOverview,
+  monthValuesData,
+  recurringOverview,
+} from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { addMonths } from '@/server/money/calendar.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
@@ -27,6 +31,7 @@ import {
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
+import { monthlyArrivals } from '../_recurring/next-up.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import { MonthValuesButton } from '../_values/MonthValues.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
@@ -95,10 +100,12 @@ async function HeaderAdd() {
 
 async function Accounts() {
   const user = await requireUser()
-  const [{ items, today, month, monthEnd }, values] = await Promise.all([
-    accountsOverview(user.id),
-    monthValuesData(user.id),
-  ])
+  const [{ items, today, month, monthEnd }, values, recurring] =
+    await Promise.all([
+      accountsOverview(user.id),
+      monthValuesData(user.id),
+      recurringOverview(user.id),
+    ])
   if (items.length === 0) {
     return (
       <Card>
@@ -116,6 +123,7 @@ async function Accounts() {
   const totals = accountTotals(items, monthEnd)
   const groups = accountGroups(items)
   const due = values.dueCount > 0
+  const arriving = monthlyArrivals(recurring.payments)
   return (
     <>
       {totals.missingRate && (
@@ -127,7 +135,12 @@ async function Accounts() {
         {groups
           .filter((group) => group.items.length > 0)
           .map((group) => (
-            <GroupCard key={group.key} group={group} month={month} />
+            <GroupCard
+              key={group.key}
+              group={group}
+              month={month}
+              arriving={arriving}
+            />
           ))}
       </div>
       {!due && values.accounts.length > 0 && (
@@ -224,7 +237,15 @@ function Dot({ tint }: { tint: Group['tint'] }) {
   return <i className={styles.dot} style={{ background: `var(--${tint})` }} />
 }
 
-function GroupCard({ group, month }: { group: Group; month: string }) {
+function GroupCard({
+  group,
+  month,
+  arriving,
+}: {
+  group: Group
+  month: string
+  arriving: Map<string, number>
+}) {
   return (
     <Card tint={group.tint} className={styles.group}>
       <div className={styles.groupHead}>
@@ -244,7 +265,13 @@ function GroupCard({ group, month }: { group: Group; month: string }) {
       </div>
       <RowList tinted>
         {group.items.map((item) => (
-          <AccountRow key={item.account.id} item={item} month={month} raised />
+          <AccountRow
+            key={item.account.id}
+            item={item}
+            month={month}
+            arriving={arriving.get(item.account.id)}
+            raised
+          />
         ))}
       </RowList>
     </Card>
@@ -267,10 +294,13 @@ function CarriedFrom({ month, current }: { month: string; current: string }) {
 function AccountRow({
   item: { account, balance, changeThisYear },
   month,
+  arriving,
   raised,
 }: {
   item: Item
   month: string
+  /** What a recurring transfer brings every month, in the account's currency. */
+  arriving?: number
   raised?: boolean
 }) {
   const converted = account.currency !== 'CZK' && balance.czk !== null
@@ -284,6 +314,12 @@ function AccountRow({
         meta={
           balance.carriedFrom ? (
             <CarriedFrom month={balance.carriedFrom} current={month} />
+          ) : arriving ? (
+            <span className={styles.arriving}>
+              {cs.recurring.everyMonth(
+                formatMoney(arriving, account.currency, { signed: true }),
+              )}
+            </span>
           ) : (
             `${cs.accounts.types[account.type]} · ${account.currency}`
           )

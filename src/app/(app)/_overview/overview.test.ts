@@ -5,22 +5,29 @@ import { setupSteps } from './setup.ts'
 
 describe('setupSteps', () => {
   it('marks what is there, and goes away only when all are', () => {
-    expect(setupSteps([], false)).toEqual({
+    expect(setupSteps([], false, false)).toEqual({
       accounts: false,
       investments: false,
       budgets: false,
+      recurring: false,
     })
-    expect(setupSteps(['checking', 'savings'], false)).toEqual({
+    expect(setupSteps(['checking', 'savings'], false, false)).toEqual({
       accounts: true,
       investments: false,
       budgets: false,
+      recurring: false,
     })
-    expect(setupSteps(['savings', 'crypto'], false)).toEqual({
+    expect(setupSteps(['savings', 'crypto'], false, false)).toEqual({
       accounts: true,
       investments: true,
       budgets: false,
+      recurring: false,
     })
-    expect(setupSteps(['savings', 'retirement'], true)).toBeNull()
+    expect(setupSteps(['savings', 'retirement'], true, true)).toBeNull()
+    expect(setupSteps(['savings', 'retirement'], true, false)).toMatchObject({
+      budgets: true,
+      recurring: false,
+    })
   })
 })
 

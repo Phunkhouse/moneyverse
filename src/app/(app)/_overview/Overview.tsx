@@ -4,6 +4,7 @@ import {
   budgetsOverview,
   insightsData,
   monthValuesData,
+  recurringOverview,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
@@ -24,6 +25,7 @@ import {
   ForwardIcon,
   HomeIcon,
   ListIcon,
+  PlanIcon,
   TagIcon,
 } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
@@ -34,6 +36,8 @@ import {
 } from '../_budgets/BudgetParts.tsx'
 import { SpendingGauge } from '../_budgets/SpendingGauge.tsx'
 import budgetStyles from '../_budgets/budgets.module.scss'
+import { nextUp } from '../_recurring/next-up.ts'
+import { Occurrences } from '../_recurring/Occurrences.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import { NetWorth } from './NetWorth.tsx'
 import styles from './overview.module.scss'
@@ -43,17 +47,20 @@ import { setupSteps, type SetupSteps } from './setup.ts'
 /** Přehled's content: net worth, values due, accounts and this month's spending (W-5, W-6). */
 export async function Overview() {
   const user = await requireUser()
-  const [data, items, values, budgets] = await Promise.all([
+  const [data, items, values, budgets, recurring] = await Promise.all([
     insightsData(user.id),
     accountsWithBalances(user.id),
     monthValuesData(user.id),
     budgetsOverview(user.id),
+    recurringOverview(user.id),
   ])
   const active = items.filter((i) => !i.account.archived)
   const steps = setupSteps(
     active.map((i) => i.account.type),
     budgets.total !== null,
+    recurring.any,
   )
+  const upcoming = nextUp(recurring.occurrences)
   if (active.length === 0) {
     return (
       <>
@@ -91,6 +98,19 @@ export async function Overview() {
           <Spending data={data} />
         )}
       </div>
+      {upcoming.length > 0 && (
+        <div className={styles.all}>
+          <Card
+            icon={<PlanIcon />}
+            title={cs.recurring.upcoming}
+            action={
+              <Link href="/plan?zobrazeni=kalendar">{cs.plan.calendar}</Link>
+            }
+          >
+            <Occurrences items={upcoming} today={recurring.today} brief />
+          </Card>
+        </div>
+      )}
     </div>
   )
 }
@@ -231,7 +251,7 @@ function Spending({
   )
 }
 
-/** The first run's checklist. Recurring payments join it with R-15. */
+/** The first run's checklist. */
 function Setup({ steps }: { steps: SetupSteps }) {
   const list = [
     {
@@ -254,6 +274,13 @@ function Setup({ steps }: { steps: SetupSteps }) {
       icon: 'pie',
       tint: 'sage',
       href: '/plan',
+    },
+    {
+      ...cs.overview.setup.recurring,
+      done: steps.recurring,
+      icon: 'umbrella',
+      tint: 'plum',
+      href: '/plan?zobrazeni=kalendar',
     },
   ] as const
   const done = list.filter((step) => step.done).length

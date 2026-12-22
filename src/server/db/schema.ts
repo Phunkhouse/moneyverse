@@ -314,6 +314,83 @@ export const budget = sqliteTable(
   ],
 )
 
+// A payment, income or transfer that repeats (R-15, ADR 0010). It never becomes a transaction by
+// itself. Its day is the day of `startsOn`, or the last one of a shorter month.
+export const recurring = sqliteTable(
+  'recurring',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: ['expense', 'income', 'transfer'] }).notNull(),
+    accountId: text('account_id').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    categoryId: text('category_id'),
+    categoryKind: text('category_kind', { enum: ['expense', 'income'] }),
+    toAccountId: text('to_account_id'),
+    toAmountMinor: integer('to_amount_minor'),
+    everyMonths: integer('every_months').notNull(),
+    startsOn: text('starts_on').notNull(),
+    // Ended: nothing more is due; what was confirmed or skipped stays.
+    ended: integer('ended', { mode: 'boolean' }).notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique('recurring_id_user_unique').on(table.id, table.userId),
+    foreignKey({
+      columns: [table.accountId, table.userId],
+      foreignColumns: [moneyAccount.id, moneyAccount.userId],
+    }),
+    foreignKey({
+      columns: [table.toAccountId, table.userId],
+      foreignColumns: [moneyAccount.id, moneyAccount.userId],
+    }),
+    foreignKey({
+      columns: [table.categoryId, table.userId, table.categoryKind],
+      foreignColumns: [category.id, category.userId, category.kind],
+    }),
+    index('recurring_user_idx').on(table.userId),
+    check('recurring_amount_positive', sql`${table.amountMinor} > 0`),
+    check('recurring_every', sql`${table.everyMonths} in (1, 3, 6, 12)`),
+    check(
+      'recurring_shape',
+      sql`(${table.kind} = 'transfer' and ${table.toAccountId} is not null and ${table.toAmountMinor} > 0 and ${table.categoryId} is null and ${table.toAccountId} <> ${table.accountId})
+        or (${table.kind} <> 'transfer' and ${table.toAccountId} is null and ${table.toAmountMinor} is null and ${table.categoryId} is not null and ${table.categoryKind} = ${table.kind})`,
+    ),
+  ],
+)
+
+// What was decided about a recurring payment in a calendar month: confirmed as a transaction, or
+// skipped (R-16, R-30). The key allows one decision a month, so confirming twice records one.
+export const recurringMonth = sqliteTable(
+  'recurring_month',
+  {
+    recurringId: text('recurring_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    month: text('month').notNull(),
+    dueOn: text('due_on').notNull(),
+    // Null when skipped. Not a foreign key: once the transaction is deleted the payment is
+    // unconfirmed again, and Undo, which saves it under the same id, confirms it again.
+    transactionId: text('transaction_id'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.recurringId, table.month] }),
+    foreignKey({
+      columns: [table.recurringId, table.userId],
+      foreignColumns: [recurring.id, recurring.userId],
+    }).onDelete('cascade'),
+    uniqueIndex('recurring_month_transaction_unique').on(table.transactionId),
+    index('recurring_month_user_idx').on(table.userId),
+  ],
+)
+
 // Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
 // the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
 export const userSetting = sqliteTable(

@@ -5,6 +5,7 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  deleteTransaction,
   getMonthStart,
   listAccounts,
   listCategories,
@@ -15,6 +16,14 @@ import {
   updateCategory,
 } from './ledger.ts'
 import { listBudgets, saveBudgets } from './budgets.ts'
+import {
+  confirmRecurring,
+  createRecurring,
+  listRecurring,
+  listRecurringMonths,
+  setRecurringEnded,
+  skipRecurring,
+} from './recurring.ts'
 import { monthEndBalances } from './reports.ts'
 import { CALENDAR_MONTH } from './types.ts'
 import {
@@ -411,6 +420,95 @@ describe('export and re-import (AC-13)', () => {
     )
   })
 
+  it('keeps recurring payments with their confirmed and skipped months', async () => {
+    await seed(me)
+    const [accounts, categories] = await Promise.all([
+      listAccounts(db, me),
+      listCategories(db, me),
+    ])
+    const account = accounts.find((a) => a.name === 'Běžný účet')!
+    const cat = categories.find((c) => c.kind === 'expense' && !c.archived)!
+    const make = (name: string) =>
+      createRecurring(db, me, crypto.randomUUID(), {
+        everyMonths: 1,
+        entry: {
+          kind: 'expense',
+          date: '2026-08-31',
+          accountId: account.id,
+          categoryId: cat.id,
+          amountMinor: 49_900,
+          what: name,
+        },
+      })
+    const phone = await make('Telefon')
+    const old = await make('Staré předplatné')
+    await setRecurringEnded(db, me, old.id, true)
+    await confirmRecurring(db, me, phone.id, '2026-08', '2026-11-26')
+    await skipRecurring(db, me, phone.id, '2026-09')
+    const gone = await confirmRecurring(
+      db,
+      me,
+      phone.id,
+      '2026-10',
+      '2026-11-26',
+    )
+    await deleteTransaction(db, me, gone.id)
+
+    const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    await importLedger(db, other, parseExportFile(JSON.stringify(file)))
+    const copies = await listRecurring(db, other)
+    expect(
+      copies.map((r) => [r.name, r.startsOn, r.everyMonths, r.ended]).sort(),
+    ).toEqual([
+      ['Staré předplatné', '2026-08-31', 1, true],
+      ['Telefon', '2026-08-31', 1, false],
+    ])
+    const months = await listRecurringMonths(db, other)
+    // October's transaction was deleted, so it is unconfirmed and not in the file.
+    expect(months.map((m) => [m.month, m.dueOn]).sort()).toEqual([
+      ['2026-08', '2026-08-31'],
+      ['2026-09', '2026-09-30'],
+    ])
+    const confirmed = months.find((m) => m.month === '2026-08')!
+    const copied = await listTransactions(db, other)
+    expect(copied.find((t) => t.id === confirmed.transactionId)?.what).toBe(
+      'Telefon',
+    )
+
+    const [first, ...rest] = file.recurring
+    const at = file.recurring.findIndex(
+      (r: { months: unknown[] }) => r.months.length > 0,
+    )
+    for (const [change, message] of [
+      [{ everyMonths: 2 }, 'everyMonths'],
+      [{ startsOn: '2026-02-30' }, 'startsOn'],
+      [{ accountId: 'x' }, 'accountId'],
+      [
+        {
+          months: [
+            { month: '2026-08', dueOn: '2026-08-31', transactionId: 'x' },
+          ],
+        },
+        'transactionId',
+      ],
+      [
+        {
+          months: [file.recurring[at].months[1], file.recurring[at].months[1]],
+        },
+        'repeated month',
+      ],
+    ] as const) {
+      expect(() =>
+        parseExportFile(
+          JSON.stringify({
+            ...file,
+            recurring: [{ ...first, ...change }, ...rest],
+          }),
+        ),
+      ).toThrow(message)
+    }
+  })
+
   it('refuses broken budgets, and takes an older file without any', async () => {
     await seed(me)
     const good = JSON.parse(JSON.stringify(await exportLedger(db, me)))
@@ -437,6 +535,7 @@ describe('export and re-import (AC-13)', () => {
       ),
     ).toThrow('repeated month')
     delete good.budgets
+    delete good.recurring
     await importLedger(db, other, parseExportFile(JSON.stringify(good)))
     expect(await listBudgets(db, other)).toEqual([])
   })

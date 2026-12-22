@@ -115,13 +115,13 @@ None open.
 
 - **No currency previews** (owner, 2026-11-28, PR #7; confirmed for the redesign and widened to the monthly values sheet, 2026-12-21): conversions happen only on the server (ADR 0003), so quick add asks for the arriving amount of a cross-currency transfer, and lists show the converted value after saving. The prototype's preview while typing and the values board's live "Net worth ≈" are not built.
 - **When monthly values are due** (owner, 2026-11-28, PR #10; kept 2026-12-21): Přehled asks for **last month's** values once the month has turned (W-5), not the current month's as the design shows. The sheet can switch to the current month. With "Your month" (ADR 0008) they are due from the first day of the user's month.
-- **Plán tab** (owner, 2026-11-27; kept 2026-12-21): it opened a short "coming later" screen until budgets were built (R-14, MON-33). The board's Budgets and Calendar switch comes with the calendar (R-15).
+- **Plán tab** (owner, 2026-11-27; kept 2026-12-21): it opened a short "coming later" screen until budgets were built (R-14, MON-33). The board's Budgets and Calendar switch came with the calendar (R-15, MON-34).
 - **Text contrast** (owner, 2026-11-28, PR #7): small text meets WCAG AA (4.5:1), even where that means changing a colour of the design.
 
 ### Redesign (owner, 2026-12-21, MON-18)
 
 1. **Which source wins:** the mockups, for layout and content. The prototype decides dark mode and whatever the mockups don't show.
-2. **Budgets and the payment calendar** (R-14, R-15, R-16) come after the redesign. Budgets were built on 2026-12-22 (MON-33, [ADR 0009](../decisions/0009-budgets.md)): one sheet sets all of them, opened by the edit button or on a tapped category, and categories without a budget are listed apart. Until the calendar is built, Přehled leaves out "Coming up" and the checklist's step for recurring payments.
+2. **Budgets and the payment calendar** (R-14, R-15, R-16) come after the redesign. Budgets were built on 2026-12-22 (MON-33, [ADR 0009](../decisions/0009-budgets.md)): one sheet sets all of them, opened by the edit button or on a tapped category, and categories without a budget are listed apart. The calendar was built the same day (MON-34, [ADR 0010](../decisions/0010-recurring-payments.md)), with "Coming up" and a fourth first step on Přehled. Beyond the board it has "Jiná částka" for one month's amount, everything unconfirmed from any month in a card of its own, and a list of the payments to add and edit them.
 3. **"Your month"** (a custom month start) was left out of the redesign, then built on the owner's word of 2026-12-22 (MON-32, [ADR 0008](../decisions/0008-your-month.md)): the calendar month or a set day, without the board's "When salary arrives". Days are chips, budgets are left out of the preview (they did not exist yet), and it opens from the settings card on Přehled until Nastavení exists.
 4. **New in the redesign:** category icons (R-26), an account icon and colour (R-27), and the change this year per account (R-28). An uploaded or web account icon (R-29) is a task of its own after R-27, and starts with a decision record.
 5. **From the backlog into the redesign:** the "Vše" chart range (part of R-13), search (R-6), a value reminder per account (R-9) and offline entry (R-5). Offline entry is built last, after the new screens, and starts with a decision record.
@@ -130,6 +130,6 @@ None open.
 8. **Grafy** drops the "Zůstatky účtů" card once each account's page has its own balance chart, which then covers AC-8.
 9. **Net worth is split** into the four account groups Účty uses: Každodenní, Spoření, Investice, Penze.
 10. **Desktop navigation** shows labelled pills at every width from 760 px.
-11. **Payment calendar, when it is built:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
+11. **Payment calendar:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
 
 Applied without a decision, because the project's rules already say so: all copy in Czech with `cs-CZ` formats, a decimal comma on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).

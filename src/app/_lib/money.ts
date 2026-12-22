@@ -24,6 +24,14 @@ import {
 } from '@/server/money/ledger.ts'
 import { loadRateBook } from '@/server/money/rates.ts'
 import {
+  listRecurring,
+  listRecurringMonths,
+  occurrencesOf,
+  recurringTotals,
+  type Occurrence,
+  type RecurringTotals,
+} from '@/server/money/recurring.ts'
+import {
   changeThisYear,
   computeMonthEndBalances,
   computeMonthlyFlows,
@@ -457,6 +465,162 @@ export const budgetsOverview = cache(
           (a, b) =>
             b.spentCzk - a.spentCzk || a.name.localeCompare(b.name, 'cs'),
         ),
+    }
+  },
+)
+
+// ---- Recurring payments (R-15, R-16, ADR 0010) ----
+
+/** What a recurring payment, or one month of it, looks like on a screen. */
+type RecurringLook = {
+  name: string
+  kind: 'expense' | 'income' | 'transfer'
+  amountMinor: number
+  currency: 'CZK' | 'EUR' | 'USD'
+  toAmountMinor: number | null
+  toCurrency: 'CZK' | 'EUR' | 'USD' | null
+  accountName: string
+  toAccountName: string | null
+  categoryName: string | null
+  categoryIcon: CategoryIcon | null
+  everyMonths: number
+  /** An archived account or category takes no entries, so nothing can be confirmed. */
+  archived: boolean
+}
+
+export type RecurringOccurrence = RecurringLook &
+  Omit<Occurrence, 'transactionId'> & { czk: number | null; estimated: boolean }
+
+export type RecurringPayment = RecurringLook & {
+  id: string
+  accountId: string
+  categoryId: string | null
+  toAccountId: string | null
+  /** The first month not decided yet: what editing changes from. */
+  nextOn: string
+}
+
+export type RecurringData = {
+  today: string
+  /** Calendar months the calendar can show; the grid is never the user's own month (ADR 0010). */
+  months: string[]
+  occurrences: RecurringOccurrence[]
+  totals: Record<string, RecurringTotals>
+  /** Those that go on, the next due first. */
+  payments: RecurringPayment[]
+  /** Whether there ever was one, ended ones too. */
+  any: boolean
+}
+
+/** The calendar, what waits for a confirmation, and the payments themselves. */
+export const recurringOverview = cache(
+  async (userId: string): Promise<RecurringData> => {
+    const db = getDb()
+    const today = todayInPrague()
+    const current = today.slice(0, 7)
+    const to = addMonths(current, 12)
+    const [accounts, categories, transactions, book, payments, decisions] =
+      await Promise.all([
+        listAccounts(db, userId),
+        listCategories(db, userId),
+        listTransactions(db, userId),
+        loadRateBook(db),
+        listRecurring(db, userId),
+        listRecurringMonths(db, userId),
+      ])
+    const accountById = new Map(accounts.map((a) => [a.id, a]))
+    const categoryById = new Map(categories.map((c) => [c.id, c]))
+    const transactionById = new Map(transactions.map((t) => [t.id, t]))
+    const paymentById = new Map(payments.map((p) => [p.id, p]))
+
+    /** The payment as set up, or a confirmed month as it was really recorded. */
+    const look = (
+      from: Pick<
+        (typeof transactions)[number],
+        | 'kind'
+        | 'accountId'
+        | 'toAccountId'
+        | 'categoryId'
+        | 'amountMinor'
+        | 'toAmountMinor'
+      >,
+      payment: (typeof payments)[number],
+    ): RecurringLook => {
+      const account = accountById.get(from.accountId)!
+      const target = from.toAccountId
+        ? accountById.get(from.toAccountId)!
+        : null
+      const category = from.categoryId
+        ? categoryById.get(from.categoryId)!
+        : null
+      return {
+        name: payment.name,
+        kind: from.kind,
+        amountMinor: from.amountMinor,
+        currency: account.currency,
+        toAmountMinor: from.toAmountMinor,
+        toCurrency: target?.currency ?? null,
+        accountName: account.name,
+        toAccountName: target?.name ?? null,
+        categoryName: category?.name ?? null,
+        categoryIcon: category?.icon ?? null,
+        everyMonths: payment.everyMonths,
+        archived:
+          account.archived || !!target?.archived || !!category?.archived,
+      }
+    }
+
+    const all = occurrencesOf(
+      payments,
+      decisions,
+      new Set(transactionById.keys()),
+      { today, to },
+    )
+    const occurrences = all.map(({ transactionId, ...occurrence }) => {
+      const recorded = transactionId ? transactionById.get(transactionId) : null
+      const payment = paymentById.get(occurrence.recurringId)!
+      const shown = look(recorded ?? payment, payment)
+      const { czk, estimated } = convertToCzk(
+        book,
+        shown.amountMinor,
+        shown.currency,
+        recorded?.date ?? occurrence.dueOn,
+      )
+      return { ...shown, ...occurrence, czk, estimated }
+    })
+    const first = occurrences[0]?.month ?? current
+    const months = monthsBetween(first < current ? first : current, to)
+    return {
+      today,
+      months,
+      occurrences,
+      totals: Object.fromEntries(
+        months.map((month) => [
+          month,
+          recurringTotals(occurrences.filter((o) => o.month === month)),
+        ]),
+      ),
+      payments: payments
+        .filter((p) => !p.ended)
+        .map((p) => ({
+          ...look(p, p),
+          id: p.id,
+          accountId: p.accountId,
+          categoryId: p.categoryId,
+          toAccountId: p.toAccountId,
+          nextOn:
+            occurrences.find(
+              (o) =>
+                o.recurringId === p.id &&
+                (o.state === 'due' || o.state === 'planned'),
+            )?.dueOn ?? p.startsOn,
+        }))
+        .sort(
+          (a, b) =>
+            a.nextOn.localeCompare(b.nextOn) ||
+            a.name.localeCompare(b.name, 'cs'),
+        ),
+      any: payments.length > 0,
     }
   },
 )

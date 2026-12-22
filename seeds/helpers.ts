@@ -1,7 +1,7 @@
 // Building blocks for the development seed: readable ids, repeatable "random" numbers and typed
 // inserts. Transactions go through the app's own createTransaction, so the seed obeys its rules.
 import { createHash } from 'node:crypto'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import type { Db } from '../src/server/db/client.ts'
 import {
   budget,
@@ -9,6 +9,8 @@ import {
   moneyAccount,
   moneyTransaction,
   monthValue,
+  recurring,
+  recurringMonth,
 } from '../src/server/db/schema.ts'
 import {
   createTransaction,
@@ -17,6 +19,7 @@ import {
   type NewAccount,
   type TransactionInput,
 } from '../src/server/money/ledger.ts'
+import { createRecurring, dueDayIn } from '../src/server/money/recurring.ts'
 import {
   DEFAULT_CATEGORY_ICON,
   defaultAccountLook,
@@ -73,12 +76,23 @@ export type SeedBudget = {
   amountMinor: number
 }
 
+/** `entry.date` is the first day it is due, `entry.what` the name. */
+export type SeedRecurring = {
+  key: string
+  entry: TransactionInput
+  everyMonths?: number
+  ended?: boolean
+  /** Months confirmed by a transaction of the ledger, by its key, or skipped (null). */
+  months?: Record<Month, string | null>
+}
+
 export type SeedLedger = {
   accounts: SeedAccount[]
   categories: SeedCategory[]
   transactions: SeedTransaction[]
   values: SeedValue[]
   budgets?: SeedBudget[]
+  recurring?: SeedRecurring[]
   /** Left out: the calendar month (R-31). */
   monthStart?: MonthStart
 }
@@ -146,6 +160,24 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         amountMinor: b.amountMinor,
       })),
     )
+  }
+  for (const r of ledger.recurring ?? []) {
+    const id = uid(r.key)
+    const everyMonths = r.everyMonths ?? 1
+    await createRecurring(db, userId, id, { entry: r.entry, everyMonths })
+    if (r.ended)
+      await db
+        .update(recurring)
+        .set({ ended: true })
+        .where(eq(recurring.id, id))
+    const months = Object.entries(r.months ?? {}).map(([month, tx]) => ({
+      recurringId: id,
+      userId,
+      month,
+      dueOn: dueDayIn({ startsOn: r.entry.date, everyMonths }, month)!,
+      transactionId: tx === null ? null : uid(tx),
+    }))
+    if (months.length > 0) await db.insert(recurringMonth).values(months)
   }
   if (ledger.monthStart !== undefined)
     await setMonthStart(db, userId, ledger.monthStart)

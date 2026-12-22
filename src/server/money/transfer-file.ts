@@ -10,6 +10,7 @@ import {
   moneyAccount,
   moneyTransaction,
   monthValue,
+  recurringMonth,
 } from '../db/schema.ts'
 import { listBudgets } from './budgets.ts'
 import { isDay, isMonth, isMonthStart } from './calendar.ts'
@@ -24,6 +25,13 @@ import {
   optionalText,
   setMonthStart,
 } from './ledger.ts'
+import {
+  createRecurring,
+  isEveryMonths,
+  listRecurring,
+  listRecurringMonths,
+  setRecurringEnded,
+} from './recurring.ts'
 import {
   ACCOUNT_COLORS,
   ACCOUNT_ICONS,
@@ -43,8 +51,8 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours, the month's start and budgets came later without a new version: a file
-// without them still imports, and an app that does not know them ignores them.
+// Icons, account colours, the month's start, budgets and recurring payments came later without a new
+// version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -86,6 +94,21 @@ export type ExportFile = {
   monthStart?: MonthStart
   /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
   budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
+  /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
+  recurring?: {
+    id: string
+    name: string
+    kind: 'expense' | 'income' | 'transfer'
+    accountId: string
+    amountMinor: number
+    categoryId: string | null
+    toAccountId: string | null
+    toAmountMinor: number | null
+    everyMonths: number
+    startsOn: string
+    ended: boolean
+    months: { month: string; dueOn: string; transactionId: string | null }[]
+  }[]
 }
 
 /** Everything the user owns, as a file they can keep and import again. */
@@ -94,15 +117,26 @@ export async function exportLedger(
   userId: string,
   now = new Date(),
 ): Promise<ExportFile> {
-  const [accounts, categories, transactions, values, monthStart, budgets] =
-    await Promise.all([
-      listAccounts(db, userId),
-      listCategories(db, userId),
-      listTransactions(db, userId),
-      listMonthValues(db, userId),
-      getMonthStart(db, userId),
-      listBudgets(db, userId),
-    ])
+  const [
+    accounts,
+    categories,
+    transactions,
+    values,
+    monthStart,
+    budgets,
+    recurring,
+    decisions,
+  ] = await Promise.all([
+    listAccounts(db, userId),
+    listCategories(db, userId),
+    listTransactions(db, userId),
+    listMonthValues(db, userId),
+    getMonthStart(db, userId),
+    listBudgets(db, userId),
+    listRecurring(db, userId),
+    listRecurringMonths(db, userId),
+  ])
+  const saved = new Set(transactions.map((t) => t.id))
   const byDate = <T extends { createdAt: Date }>(a: T, b: T) =>
     a.createdAt.getTime() - b.createdAt.getTime()
   return {
@@ -160,6 +194,32 @@ export async function exportLedger(
         validFrom: b.validFrom,
         amountMinor: b.amountMinor,
       })),
+    recurring: recurring.sort(byDate).map((r) => ({
+      id: r.id,
+      name: r.name,
+      kind: r.kind,
+      accountId: r.accountId,
+      amountMinor: r.amountMinor,
+      categoryId: r.categoryId,
+      toAccountId: r.toAccountId,
+      toAmountMinor: r.toAmountMinor,
+      everyMonths: r.everyMonths,
+      startsOn: r.startsOn,
+      ended: r.ended,
+      months: decisions
+        .filter(
+          (d) =>
+            d.recurringId === r.id &&
+            // Its transaction was deleted, so the month is unconfirmed again.
+            (d.transactionId === null || saved.has(d.transactionId)),
+        )
+        .sort((a, b) => (a.month < b.month ? -1 : 1))
+        .map((d) => ({
+          month: d.month,
+          dueOn: d.dueOn,
+          transactionId: d.transactionId,
+        })),
+    })),
   }
 }
 
@@ -340,6 +400,72 @@ export function parseExportFile(text: string): ExportFile {
           seenBudgets.add(key)
           return { categoryId, validFrom, amountMinor }
         })
+  const transactionIds = new Set(transactions.map((t) => t.id))
+  const usedTransactions = new Set<string>()
+  const recurring =
+    root.recurring === undefined
+      ? undefined
+      : list(root.recurring, 'recurring').map((raw, i) => {
+          const where = `recurring[${i}]`
+          const r = object(raw, where)
+          const accountId = str(r.accountId, `${where}.accountId`)
+          const categoryId = nullableStr(r.categoryId, `${where}.categoryId`)
+          const toAccountId = nullableStr(r.toAccountId, `${where}.toAccountId`)
+          const everyMonths = int(r.everyMonths, `${where}.everyMonths`)
+          const startsOn = str(r.startsOn, `${where}.startsOn`)
+          if (!accountIds.has(accountId)) throw invalid(`${where}.accountId`)
+          if (categoryId !== null && !categoryIds.has(categoryId))
+            throw invalid(`${where}.categoryId`)
+          if (toAccountId !== null && !accountIds.has(toAccountId))
+            throw invalid(`${where}.toAccountId`)
+          if (!isEveryMonths(everyMonths)) throw invalid(`${where}.everyMonths`)
+          if (!isDay(startsOn)) throw invalid(`${where}.startsOn`)
+          const seen = new Set<string>()
+          const months = list(r.months, `${where}.months`).map((one, j) => {
+            const at = `${where}.months[${j}]`
+            const m = object(one, at)
+            const month = str(m.month, `${at}.month`)
+            const dueOn = str(m.dueOn, `${at}.dueOn`)
+            const transactionId = nullableStr(
+              m.transactionId,
+              `${at}.transactionId`,
+            )
+            if (!isMonth(month)) throw invalid(`${at}.month`)
+            if (!isDay(dueOn) || !dueOn.startsWith(month))
+              throw invalid(`${at}.dueOn`)
+            if (seen.has(month)) throw invalid(`${at}: repeated month`)
+            seen.add(month)
+            if (transactionId !== null) {
+              if (!transactionIds.has(transactionId))
+                throw invalid(`${at}.transactionId`)
+              if (usedTransactions.has(transactionId))
+                throw invalid(`${at}: repeated transaction`)
+              usedTransactions.add(transactionId)
+            }
+            return { month, dueOn, transactionId }
+          })
+          return {
+            id: str(r.id, `${where}.id`),
+            name: str(r.name, `${where}.name`),
+            kind: oneOf(
+              r.kind,
+              ['expense', 'income', 'transfer'] as const,
+              `${where}.kind`,
+            ),
+            accountId,
+            amountMinor: int(r.amountMinor, `${where}.amountMinor`),
+            categoryId,
+            toAccountId,
+            toAmountMinor:
+              r.toAmountMinor === null || r.toAmountMinor === undefined
+                ? null
+                : int(r.toAmountMinor, `${where}.toAmountMinor`),
+            everyMonths,
+            startsOn,
+            ended: bool(r.ended, `${where}.ended`),
+            months,
+          }
+        })
   return {
     format: FILE_FORMAT,
     version: FILE_VERSION,
@@ -350,6 +476,7 @@ export function parseExportFile(text: string): ExportFile {
     monthValues,
     ...(monthStart !== undefined && { monthStart }),
     ...(budgets !== undefined && { budgets }),
+    ...(recurring !== undefined && { recurring }),
   }
 }
 
@@ -549,6 +676,51 @@ export async function importLedger(
       amountMinor: b.amountMinor,
     }))
     await insertInBatches(budgetRows, (batch) => t.insert(budget).values(batch))
+
+    // Few rows, so each goes through the ledger's own rules.
+    const transactionMap = new Map(
+      file.transactions.map((x, i) => [x.id, transactionRows[i].id]),
+    )
+    const monthRows: (typeof recurringMonth.$inferInsert)[] = []
+    for (const r of file.recurring ?? []) {
+      const common = {
+        date: r.startsOn,
+        accountId: accountMap.get(r.accountId)!.id,
+        amountMinor: r.amountMinor,
+        what: r.name,
+      }
+      const created = await createRecurring(t, userId, crypto.randomUUID(), {
+        everyMonths: r.everyMonths,
+        entry:
+          r.kind === 'transfer'
+            ? {
+                ...common,
+                kind: 'transfer',
+                toAccountId: accountMap.get(r.toAccountId ?? '')?.id ?? '',
+                toAmountMinor: r.toAmountMinor ?? undefined,
+              }
+            : {
+                ...common,
+                kind: r.kind,
+                categoryId: categoryMap.get(r.categoryId ?? '')?.id ?? '',
+              },
+      })
+      if (r.ended) await setRecurringEnded(t, userId, created.id, true)
+      for (const m of r.months)
+        monthRows.push({
+          recurringId: created.id,
+          userId,
+          month: m.month,
+          dueOn: m.dueOn,
+          transactionId:
+            m.transactionId === null
+              ? null
+              : transactionMap.get(m.transactionId)!,
+        })
+    }
+    await insertInBatches(monthRows, (batch) =>
+      t.insert(recurringMonth).values(batch),
+    )
 
     // A file from before the setting leaves the user's own as it is.
     if (file.monthStart !== undefined)
