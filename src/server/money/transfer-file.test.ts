@@ -12,6 +12,7 @@ import {
   listCategories,
   listTransactions,
   setDisplayCurrency,
+  setLanguage,
   setMonthStart,
   setMonthValue,
   updateAccount,
@@ -161,6 +162,7 @@ describe('export and re-import (AC-13)', () => {
     await seed(me)
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'USD')
+    await setLanguage(db, me, 'en')
     const file = await exportLedger(db, me, new Date('2026-11-28T10:00:00Z'))
     expect(file).toMatchObject({ format: 'moneyverse-export', version: 1 })
     expect(JSON.stringify(file)).not.toContain(me)
@@ -178,6 +180,7 @@ describe('export and re-import (AC-13)', () => {
     expect(await getSettings(db, other)).toEqual({
       monthStart: 8,
       displayCurrency: 'USD',
+      language: 'en',
     })
     const names = new Map(
       (await listCategories(db, other)).map((c) => [c.id, c.name]),
@@ -523,6 +526,9 @@ describe('export and re-import (AC-13)', () => {
     expect(() =>
       parseExportFile(broken((f) => (f.displayCurrency = 'GBP'))),
     ).toThrow('displayCurrency')
+    expect(() => parseExportFile(broken((f) => (f.language = 'de')))).toThrow(
+      'language',
+    )
   })
 
   it('keeps recurring payments with their confirmed and skipped months', async () => {
@@ -649,12 +655,16 @@ describe('export and re-import (AC-13)', () => {
     await seed(me)
     await setMonthStart(db, other, 15)
     await setDisplayCurrency(db, other, 'EUR')
+    await setLanguage(db, other, 'en')
     const { monthStart, displayCurrency, ...older } = await exportLedger(db, me)
     expect([monthStart, displayCurrency]).toEqual([1, 'CZK'])
+    // Not chosen, so not in the file: the default may change (ADR 0016).
+    expect(older).not.toHaveProperty('language')
     await importLedger(db, other, parseExportFile(JSON.stringify(older)))
     expect(await getSettings(db, other)).toEqual({
       monthStart: 15,
       displayCurrency: 'EUR',
+      language: 'en',
     })
   })
 })

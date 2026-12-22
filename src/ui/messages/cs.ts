@@ -1,0 +1,712 @@
+// The Czech texts (R-25, ADR 0016): a plain object rather than a translation library. Its shape is
+// the type every language has to fill (./index.ts); amounts and dates go through ../format.ts.
+
+/** Czech counting: 1 účet, 2–4 účty, 0 or 5+ účtů. */
+function count(n: number, one: string, few: string, many: string) {
+  return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`
+}
+
+const entries = (n: number) => count(n, 'záznam', 'záznamy', 'záznamů')
+
+export const cs = {
+  app: {
+    name: 'moneyverse',
+    description: 'Osobní správce financí',
+  },
+  shell: {
+    skipToContent: 'Přeskočit na obsah',
+  },
+  nav: {
+    label: 'Hlavní navigace',
+    overview: 'Přehled',
+    accounts: 'Účty',
+    add: 'Přidat transakci',
+    plan: 'Plán',
+    charts: 'Grafy',
+  },
+  theme: {
+    label: 'Vzhled',
+    system: 'Podle systému',
+    light: 'Světlý',
+    dark: 'Tmavý',
+  },
+  settings: {
+    title: 'Nastavení',
+    back: 'Zpět na Přehled',
+    backTo: 'Zpět na Nastavení',
+    display: 'Zobrazení',
+    currency: 'Měna součtů',
+    currencies: { CZK: 'Koruny', EUR: 'Eura', USD: 'Dolary' },
+    currencyHint:
+      'Součty, rozpočty a grafy. Účty a transakce zůstávají ve své měně a rozpočty se dál zadávají v korunách.',
+    currencyNoRate: 'Zatím chybí kurz ČNB, proto součty zůstávají v korunách.',
+    currencySaved: (name: string) => `Měna součtů: ${name}`,
+    manage: 'Správa',
+    categories: 'Názvy a ikony výdajů a příjmů',
+    data: 'Stáhnout nebo nahrát zálohu',
+    account: 'Přihlášení',
+    signedInAs: (name: string) => `Přihlášeno: ${name}`,
+  },
+  // Subfloor's DateField (its own words, in Czech).
+  dateField: {
+    open: 'Vybrat datum',
+    close: 'Zavřít',
+    previous: 'Předchozí měsíc',
+    next: 'Další měsíc',
+    today: 'Dnes',
+    clear: 'Vymazat',
+    invalid: 'Zadejte datum, například {example}.',
+  },
+  common: {
+    loading: 'Načítání…',
+    clearSearch: 'Vymazat hledání',
+    chooseFile: 'Vybrat soubor',
+    noFileChosen: 'Žádný soubor nevybrán',
+    close: 'Zavřít',
+    save: 'Uložit',
+    cancel: 'Zrušit',
+    archive: 'Archivovat',
+    unarchive: 'Obnovit',
+    archived: 'Archivované',
+    edit: 'Upravit',
+  },
+  money: {
+    estimated:
+      'Přepočteno posledním známým kurzem ČNB; kurz pro tento den zatím není.',
+    missingRate:
+      'Některý účet v cizí měně nejde přepočítat, protože zatím chybí kurz ČNB. Součet ho nezahrnuje.',
+  },
+  forms: {
+    invalid: 'Zkontrolujte zadané údaje.',
+    notFound: 'Záznam už neexistuje. Obnovte stránku.',
+    failed: 'Uložení se nepovedlo. Zkuste to znovu.',
+    nameRequired: 'Vyplňte název (nejvýš 80 znaků).',
+    amountInvalid: 'Zadejte částku jako 1\u00a0234,50.',
+    amountRange: 'Zadejte částku od {min} do {max}.',
+    dateInvalid: 'Zadejte platné datum.',
+    debtPositive: 'Dluh zadejte jako kladné číslo.',
+  },
+  quickAdd: {
+    newTitle: 'Nová transakce',
+    editTitle: 'Upravit transakci',
+    kind: 'Typ',
+    expense: 'Výdaj',
+    income: 'Příjem',
+    transfer: 'Převod',
+    amount: 'Částka',
+    backspace: 'Smazat číslici',
+    decimal: 'Desetinná čárka',
+    category: 'Kategorie',
+    moreCategories: 'Další…',
+    newCategory: '+ Nová',
+    newCategoryName: 'Název nové kategorie',
+    addCategory: 'Přidat',
+    noCategories: 'Zatím žádné kategorie. Přidejte první.',
+    singleCategories: 'Bez podkategorií',
+    account: 'Účet',
+    fromAccount: 'Z účtu',
+    toAccount: 'Na účet',
+    toAmount: (currency: string) => `Na cílový účet dorazilo (${currency})`,
+    toAmountHint:
+      'Účty mají různou měnu; zapište částku, kterou banka připsala.',
+    sameAccount: 'Vyberte dva různé účty.',
+    date: 'Datum',
+    today: 'Dnes',
+    yesterday: 'Včera',
+    pickDate: 'Jiný den',
+    what: 'Co (nepovinné)',
+    whatPlaceholder: 'např. Káva s Janou',
+    note: 'Poznámka (nepovinné)',
+    notePlaceholder: 'Cokoli, co si chcete zapamatovat',
+    saveExpense: 'Uložit výdaj',
+    saveIncome: 'Uložit příjem',
+    saveTransfer: 'Uložit převod',
+    saveChanges: 'Uložit změny',
+    delete: 'Smazat transakci',
+    noAccounts: 'Nejdřív si v Účtech založte účet.',
+    goToAccounts: 'Přejít na Účty',
+    saved: (amount: string, label: string) =>
+      label ? `Uloženo ${amount} · ${label}` : `Uloženo ${amount}`,
+    changesSaved: 'Změny uloženy',
+    deleted: (amount: string) => `Smazáno ${amount}`,
+    undo: 'Zpět',
+    undone: 'Vráceno zpět',
+  },
+  // Entries waiting on the device (R-5).
+  outbox: {
+    title: 'Čeká na odeslání',
+    offline:
+      'Jste offline. Nové záznamy se uloží v telefonu a odešlou se, až budete zase online.',
+    offlineWaiting: (n: number) =>
+      `Jste offline. Čeká na odeslání: ${entries(n)}.`,
+    serverWaiting: (n: number) =>
+      `Server teď neodpovídá, zkusíme to znovu. Čeká na odeslání: ${entries(n)}.`,
+    signedOut: (n: number) =>
+      `Přihlaste se, aby se záznamy odeslaly. Čeká: ${entries(n)}.`,
+    signIn: 'Přihlásit se',
+    refusedCount: (n: number) =>
+      `Server nepřijal ${entries(n)}. ${n === 1 ? 'Upravte ho, nebo ho smažte.' : 'Upravte je, nebo je smažte.'}`,
+    show: 'Zobrazit',
+    hint: 'Zatím jsou jen v tomto telefonu a nepočítají se do zůstatků ani rozpočtů.',
+    stored: (amount: string, label: string) =>
+      label
+        ? `Uloženo v telefonu: ${amount} · ${label}`
+        : `Uloženo v telefonu: ${amount}`,
+    refused:
+      'Server záznam nepřijal. Zkontrolujte účet, kategorii, datum a částku.',
+    needsConnection: 'Teď se to nepovedlo. Zkontrolujte připojení.',
+    pageTitle: 'Bez připojení',
+    pageLead:
+      'Novou transakci můžete zapsat i tak. Uloží se v telefonu a odešle se, až budete online.',
+    pageEmpty:
+      'Připojte se k internetu a otevřete moneyverse. Potom půjde zapisovat i bez připojení.',
+    retry: 'Zkusit znovu',
+    signOutTitle: 'Smazat neodeslané záznamy?',
+    signOutWarning: (n: number) =>
+      `V telefonu čeká na odeslání: ${entries(n)}. Odhlášením se ${n === 1 ? 'smaže' : 'smažou'}.`,
+    signOutConfirm: 'Smazat a odhlásit',
+    signOutFailed: 'Odhlášení se nepovedlo. Zkontrolujte připojení.',
+  },
+  transactions: {
+    title: 'Transakce',
+    all: 'Všechny transakce',
+    count: (n: number) =>
+      n === 1
+        ? '1 záznam'
+        : `${n.toLocaleString('cs-CZ')} ${n >= 2 && n <= 4 ? 'záznamy' : 'záznamů'}`,
+    empty: 'Zatím žádné transakce. Přidejte první tlačítkem +.',
+    today: 'Dnes',
+    yesterday: 'Včera',
+    transfer: 'Převod',
+    back: 'Zpět na Přehled',
+    filter: 'Účet',
+    allAccounts: 'Všechny účty',
+    search: 'Hledat v transakcích',
+    searchIn: 'Název, kategorie nebo poznámka',
+    nothingFound: 'Nic jsme nenašli.',
+    tryAnotherWord: 'Zkuste jiné slovo.',
+    tryAllAccounts: 'Zkuste jiné slovo, nebo vyberte všechny účty.',
+    columns: {
+      date: 'Datum',
+      name: 'Název',
+      category: 'Kategorie',
+      account: 'Účet',
+      amount: 'Částka',
+    },
+    /** In place of a day's total that cannot be converted to CZK. */
+    noRate: 'chybí kurz',
+    transfersNote: 'Převody mezi vlastními účty se nepočítají jako výdaje.',
+    monthTitle: (month: string) => `${month} v číslech`,
+    income: 'Příjmy',
+    spent: 'Výdaje',
+    saved: 'Ušetřeno',
+    entries: 'Záznamy',
+    inMonth: (what: string, month: string) =>
+      `${what} za ${month.toLocaleLowerCase('cs-CZ')}`,
+  },
+  month: {
+    /** A day of the month among the choices. */
+    day: (day: number) => `${day}.`,
+    title: 'Váš měsíc',
+    change: 'Změnit',
+    changeLabel: 'Změnit začátek měsíce',
+    intro:
+      'Vyberte den, kdy vám začíná měsíc, třeba podle výplaty. Změní se přehledy a grafy, transakce ani zadané hodnoty ne.',
+    starts: 'Začátek měsíce',
+    calendar: 'Kalendářní měsíc',
+    calendarHint: 'Od prvního do posledního dne',
+    setDay: 'Začíná v určitý den',
+    setDayHint: 'Každý měsíc stejný den',
+    startsOn: 'Začíná dne',
+    lastDay: 'Poslední den',
+    weekend: 'Když den vyjde na víkend, začátek se neposouvá.',
+    dayMissing: 'Vyberte den, kdy měsíc začíná.',
+    from: (day: number) => `Od ${day}. dne`,
+    fromLast: 'Od posledního dne',
+    current: (month: string) => `Teď běží ${month.toLocaleLowerCase('cs-CZ')}`,
+    dayOf: (day: number, all: number) => `Den ${day} z ${all}`,
+    valuesFrom: (day: string) => `Další hodnoty investic zadáte od ${day}.`,
+    saved: (name: string) => `Uloženo: ${name.toLocaleLowerCase('cs-CZ')}`,
+  },
+  values: {
+    title: 'Hodnoty investic',
+    enter: 'Zadat hodnoty',
+    enterShort: 'Zadat',
+    enterNow: 'Zadat teď',
+    enterNowFor: (name: string) => `Zadat teď: ${name}`,
+    notDue: 'Teď není na řadě',
+    intro:
+      'Zadejte hodnotu každého účtu v jeho měně, jak ji ukazuje broker, peněženka nebo penzijní společnost. Prázdné pole nechá poslední hodnotu.',
+    month: 'Měsíc',
+    due: (month: string, count: number) =>
+      `Je čas zadat hodnoty investic za ${month.toLocaleLowerCase('cs-CZ')}. ${
+        count === 1 ? 'U 1 účtu zatím chybí.' : `U ${count} účtů zatím chybí.`
+      }`,
+    stored: (value: string) => `Uloženo: ${value}`,
+    /** The value a month without its own keeps, with the month it was entered for. */
+    last: (month: string, value: string) => `${month}: ${value}`,
+    openingValue: (value: string) => `Počáteční hodnota: ${value}`,
+    endOf: (day: string) => `Hodnoty k ${day}`,
+    dueFrom: (day: string) => `Zadávají se od ${day}.`,
+    running: (month: string) => `${month} ještě běží`,
+    runningHint: 'Zadejte dnešní hodnotu, do konce měsíce ji můžete upravit.',
+    progress: (done: number, all: number) =>
+      `Zadáno ${done} ${/^([23467]|1[23467]|[23467]\d)$/.test(String(all)) ? 'ze' : 'z'} ${all}`,
+    save: (month: string) =>
+      `Uložit hodnoty za ${month.toLocaleLowerCase('cs-CZ')}`,
+    saved: (count: number, month: string) =>
+      count === 0
+        ? 'Beze změny'
+        : `Uloženo ${count === 1 ? '1 hodnota' : count <= 4 ? `${count} hodnoty` : `${count} hodnot`} za ${month.toLocaleLowerCase('cs-CZ')}`,
+    none: 'Zatím žádné investiční účty. Brokerský účet, kryptoměnu, podílový fond nebo penzijní spoření přidáte v Účtech.',
+    cardTitle: 'Měsíční hodnoty investic',
+    cardBody:
+      'Portfolio, fondy, kryptoměny a penzijní spoření zadáváte ručně, každé ve své měně.',
+    reminder: {
+      title: 'Připomínka hodnoty',
+      names: {
+        monthly: 'Měsíčně',
+        quarterly: 'Čtvrtletně',
+        half_yearly: 'Pololetně',
+        yearly: 'Ročně',
+        never: 'Nikdy',
+      },
+      saved: (name: string) =>
+        `Připomínka hodnoty: ${name.toLocaleLowerCase('cs-CZ')}`,
+      next: (month: string) => `další za ${month.toLocaleLowerCase('cs-CZ')}`,
+      nextValue: (month: string) =>
+        `Další hodnota je na řadě za ${month.toLocaleLowerCase('cs-CZ')}.`,
+      none: 'Bez připomínky',
+      monthlyHint: 'Hodnota je na řadě za každý měsíc, jakmile skončí.',
+      countedHint: 'Počítá se od poslední zadané hodnoty.',
+      neverHint: 'Účet si o hodnotu neřekne. Zadat ji můžete kdykoli.',
+    },
+    history: 'Měsíční hodnoty',
+    carriedMark: 'převzato',
+    notYet: 'Zatím nezadáno',
+    missing: (month: string) =>
+      `Chybí hodnota za ${month.toLocaleLowerCase('cs-CZ')}.`,
+    opening: 'počáteční hodnota',
+  },
+  data: {
+    title: 'Data',
+    subtitle: 'Záloha a obnovení',
+    exportTitle: 'Stáhnout všechna data',
+    exportBody:
+      'Jeden soubor JSON se všemi účty, kategoriemi, transakcemi, měsíčními hodnotami a rozpočty. Uložte si ho, kam chcete; dá se znovu nahrát.',
+    exportButton: 'Stáhnout soubor',
+    importTitle: 'Nahrát data ze souboru',
+    importBody:
+      'Nahraje soubor stažený z moneyverse. Jde to jen do prázdné aplikace (bez účtů, kategorií a transakcí), aby se data nezdvojila. Když je v souboru chyba, neuloží se nic.',
+    fileLabel: 'Soubor JSON',
+    importButton: 'Nahrát data',
+    noFile: 'Vyberte soubor.',
+    tooLarge: 'Soubor je větší než 5 MB.',
+    invalidFile:
+      'Tohle není platný soubor z moneyverse, nebo je poškozený. Nic se neuložilo.',
+    notEmpty:
+      'V aplikaci už jsou data. Nahrát soubor jde jen do prázdné aplikace, aby se nic nezdvojilo.',
+    imported: (s: {
+      accounts: number
+      categories: number
+      transactions: number
+      monthValues: number
+    }) =>
+      `Nahráno: ${count(s.accounts, 'účet', 'účty', 'účtů')}, ${count(s.categories, 'kategorie', 'kategorie', 'kategorií')}, ${count(s.transactions, 'transakce', 'transakce', 'transakcí')} a ${count(s.monthValues, 'měsíční hodnota', 'měsíční hodnoty', 'měsíčních hodnot')}.`,
+  },
+  error: {
+    title: 'Něco se pokazilo',
+    failed: 'Stránku se nepodařilo načíst',
+    body: 'Zkuste to znovu. Pokud chyba trvá, dejte vědět správci.',
+    retry: 'Zkusit znovu',
+    home: 'Zpět na přehled',
+    code: (digest: string) => `Kód chyby: ${digest}`,
+  },
+  notFound: {
+    title: 'Stránka neexistuje',
+    empty: 'Tady nic není',
+    body: 'Odkaz je neplatný, nebo záznam už byl odstraněn.',
+    home: 'Zpět na přehled',
+  },
+  overview: {
+    title: 'Přehled',
+    emptyTitle: 'Zatím tu nic není',
+    emptyBody:
+      'Až přidáte účty a první transakce, uvidíte tu čisté jmění, účty a výdaje za měsíc.',
+    accountsSoFar: (n: number) =>
+      `Zatím ${n === 1 ? '1 účet' : n <= 4 ? `${n} účty` : `${n} účtů`}`,
+    chartSoon: 'Graf se začne plnit příští měsíc.',
+    allAccounts: (n: number) => `Všechny (${n})`,
+    noEntries:
+      'Zatím žádné transakce. První přidáte tlačítkem +, zabere to asi pět vteřin.',
+    setup: {
+      title: 'První kroky',
+      lead: (done: number, all: number) =>
+        `Hotovo ${done} z ${all}. Pár minut teď vám později ušetří psaní.`,
+      done: 'Hotovo',
+      accounts: {
+        title: 'Přidejte účty',
+        hint: 'Běžný účet, spoření, karty',
+      },
+      investments: {
+        title: 'Přidejte investice',
+        hint: 'Portfolio, fondy, krypto, penze',
+      },
+      budgets: {
+        title: 'Nastavte rozpočty',
+        hint: 'Měsíční limit pro kategorii',
+      },
+      recurring: {
+        title: 'Přidejte pravidelné platby',
+        hint: 'Nájem, předplatné, výplata',
+      },
+    },
+  },
+  accounts: {
+    title: 'Účty',
+    summary: (n: number, currencies: string[]) =>
+      `${n === 1 ? '1 účet' : n <= 4 ? `${n} účty` : `${n} účtů`} · ${currencies.join(', ')}`,
+    emptyTitle: 'Zatím žádné účty',
+    emptyBody:
+      'Přidejte běžný účet, kartu, spoření i investice. Každý účet může být v CZK, EUR nebo USD.',
+    add: 'Přidat účet',
+    addTitle: 'Nový účet',
+    editTitle: 'Upravit účet',
+    detailTitle: 'Účet',
+    backToList: 'Zpět na Účty',
+    balanceTrend: 'Vývoj zůstatku',
+    valueTrend: 'Vývoj hodnoty',
+    balanceName: 'Zůstatek',
+    valueName: 'Hodnota',
+    netWorth: 'Čisté jmění',
+    assets: 'Majetek',
+    debts: 'Dluhy',
+    approx: (value: string) => `≈ ${value}`,
+    groups: {
+      everyday: 'Každodenní',
+      savings: 'Spoření',
+      investments: 'Investice',
+      retirement: 'Penzijní',
+    },
+    types: {
+      checking: 'Běžný účet',
+      credit_card: 'Kreditní karta',
+      savings: 'Spořicí účet',
+      brokerage: 'Brokerský účet',
+      crypto: 'Kryptoměna',
+      managed_fund: 'Podílový fond',
+      retirement: 'Penzijní spoření',
+    },
+    fields: {
+      name: 'Název',
+      namePlaceholder: 'Např. Běžný účet',
+      type: 'Typ',
+      currency: 'Měna',
+      opening: 'Počáteční zůstatek',
+      openingDebt: 'Počáteční dluh',
+      openingValue: 'Počáteční hodnota',
+      openingHint:
+        'Zůstatek ke dni níže. Pozdější pohyby přidáte jako transakce.',
+      openingDebtHint: 'Kolik na kartě dlužíte ke dni níže, jako kladné číslo.',
+      openingValueHint:
+        'Hodnota ke dni níže. Další hodnoty zadáte jednou měsíčně.',
+      openedOn: 'Ke dni',
+      fixedAfterCreate: 'Typ a měnu po založení změnit nejde.',
+      icon: 'Ikona',
+      color: 'Barva',
+      iconFrom: 'Ikona účtu',
+      iconSet: 'Ze sady',
+      iconWebsite: 'Z webu',
+      ownPicture: 'Nahrát',
+      website: 'Adresa webu',
+      websiteNote:
+        'Ikonu webu načteme jednou a uložíme si kopii. O vašem účtu se nic neodešle.',
+      websiteMissing: 'Zadejte adresu webu.',
+      websiteFailed: 'Ikonu se nepodařilo načíst. Nahrajte obrázek.',
+      websiteTooMany:
+        'Pro teď je pokusů dost. Zkuste to za hodinu, nebo nahrajte obrázek.',
+      loadIcon: 'Načíst ikonu',
+      iconOf: (website: string) => `Ikona z ${website}`,
+      picture: 'Obrázek, třeba logo banky',
+      choosePicture: 'Vybrat obrázek',
+      pictureInvalid: 'Obrázek se nepodařilo načíst. Zkuste PNG nebo JPEG.',
+      pictureOf: (name: string) => `Obrázek účtu ${name}`,
+      otherPictures: 'Z vašich dalších účtů',
+    },
+    icons: {
+      wallet: 'Peněženka',
+      piggy: 'Prasátko',
+      card: 'Platební karta',
+      trend: 'Růst',
+      pie: 'Koláč',
+      coin: 'Mince',
+      umbrella: 'Deštník',
+      home: 'Dům',
+      euro: 'Euro',
+      shield: 'Štít',
+      heart: 'Srdce',
+      bolt: 'Blesk',
+    },
+    colors: {
+      terra: 'Terakotová',
+      sage: 'Šalvějová',
+      ochre: 'Okrová',
+      plum: 'Švestková',
+      slate: 'Břidlicová',
+      clay: 'Hnědá',
+      stone: 'Šedá',
+    },
+    balance: 'Zůstatek dnes',
+    ofAssets: (share: string) => `${share} majetku`,
+    lessThan: (share: string) => `< ${share}`,
+    thisYear: (change: string) => `${change} letos`,
+    /** "Hodnota za říjen": an investment's value carried from an earlier month. */
+    valueOf: (month: string) =>
+      `Hodnota za ${month.toLocaleLowerCase('cs-CZ')}`,
+    transactionsTitle: 'Transakce',
+    noTransactions: 'Zatím žádné transakce. Přidejte první tlačítkem +.',
+    archivedNote:
+      'Do archivovaného účtu nejde zapisovat nové transakce. Historie zůstává a účet se dál počítá do čistého jmění.',
+  },
+  categories: {
+    title: 'Kategorie',
+    subtitle: 'Výdaje a příjmy',
+    expense: 'Výdaje',
+    income: 'Příjmy',
+    add: 'Přidat kategorii',
+    addTitle: 'Nová kategorie',
+    editTitle: 'Upravit kategorii',
+    kind: 'Druh',
+    name: 'Název',
+    namePlaceholder: 'Např. Potraviny',
+    icon: 'Ikona',
+    icons: {
+      tag: 'Štítek',
+      cart: 'Košík',
+      cup: 'Hrnek',
+      bag: 'Taška',
+      home: 'Dům',
+      bolt: 'Blesk',
+      train: 'Vlak',
+      globe: 'Zeměkoule',
+      ticket: 'Vstupenka',
+      heart: 'Srdce',
+      repeat: 'Opakování',
+      shield: 'Štít',
+      cash: 'Bankovka',
+    },
+    duplicate: 'Kategorie s tímto názvem už existuje.',
+    emptyExpense: 'Zatím žádné kategorie výdajů.',
+    emptyIncome: 'Zatím žádné kategorie příjmů.',
+    kindFixed: 'Druh kategorie po založení změnit nejde.',
+    parent: 'Patří pod',
+    noParent: 'Žádnou, je hlavní',
+    hasSubcategories: 'Má podkategorie, proto zůstává hlavní.',
+    archivedWith: (main: string) =>
+      `Je archivovaná s hlavní kategorií ${main}. Obnovíte je společně.`,
+    archiveAll: (n: number) =>
+      `${n >= 2 && n <= 4 ? 'Archivují' : 'Archivuje'} se i ${count(n, 'podkategorie', 'podkategorie', 'podkategorií')}. Transakce zůstanou.`,
+    archiveAllConfirm: 'Archivovat vše',
+  },
+  plan: {
+    title: 'Plán',
+    subtitle: 'Rozpočty a pravidelné platby',
+    view: 'Zobrazení plánu',
+    budgets: 'Rozpočty',
+    calendar: 'Kalendář',
+  },
+  recurring: {
+    previous: 'Předchozí měsíc',
+    next: 'Další měsíc',
+    weekdays: ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'],
+    dayPayments: (n: number) =>
+      n === 1 ? '1 platba' : n <= 4 ? `${n} platby` : `${n} plateb`,
+    legend: 'Platba',
+    unconfirmed: 'Nepotvrzeno',
+    confirmed: 'Potvrzeno',
+    skipped: 'Přeskočeno',
+    waiting: 'Čeká na potvrzení',
+    nothingOn: 'Na tento den nic nepřipadá.',
+    out: 'Platby a převody',
+    income: 'Příjmy',
+    missingRate:
+      'Některou částku v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Součet ji nezahrnuje.',
+    all: 'Pravidelné platby',
+    add: 'Přidat platbu',
+    emptyTitle: 'Zatím žádné pravidelné platby',
+    emptyBody:
+      'Přidejte nájem, předplatné, výplatu nebo převod na spoření. V den splatnosti je potvrdíte jedním klepnutím.',
+    noAccounts: 'Nejdřív si v Účtech založte účet.',
+    every: {
+      1: 'Každý měsíc',
+      3: 'Každé 3 měsíce',
+      6: 'Každých 6 měsíců',
+      12: 'Každý rok',
+    } as Record<number, string>,
+    dueOn: (day: string) => `Čeká od ${day}`,
+    nextOn: (day: string) => `Příště ${day}`,
+    confirm: 'Potvrdit',
+    other: 'Jiná částka',
+    skip: 'Tento měsíc přeskočit',
+    unskip: 'Vrátit',
+    /** After a button's own words, for screen readers: which payment it is about. */
+    about: (name: string, day: string) => ` ${name}, ${day}`,
+    archived:
+      'Účet nebo kategorie je v archivu. V Plánu u platby vyberte jiné, nebo ji ukončete.',
+    skippedToast: (name: string) => `Přeskočeno: ${name}`,
+    confirmTitle: 'Potvrdit platbu',
+    amount: (currency: string) => `Částka (${currency})`,
+    paidOn: 'Datum',
+    onlyThisTime: 'Změna platí jen pro tento měsíc.',
+    newTitle: 'Nová pravidelná platba',
+    editTitle: 'Upravit pravidelnou platbu',
+    name: 'Název',
+    namePlaceholder: 'Např. Nájem',
+    choose: 'Vyberte',
+    noCategories:
+      'Pro tento typ zatím nemáte kategorii. Přidejte ji v Kategoriích.',
+    repeat: 'Opakování',
+    firstOn: 'Poprvé',
+    nextDue: 'Příští termín',
+    dayHint: 'V kratším měsíci připadne na jeho poslední den.',
+    dateTooEarly: (day: string) => `Zadejte den od ${day}.`,
+    save: 'Uložit platbu',
+    saved: 'Platba uložena',
+    end: 'Ukončit platbu',
+    endHint: 'Potvrzené transakce zůstanou.',
+    ended: (name: string) => `Ukončeno: ${name}`,
+    upcoming: 'Nadcházející',
+    /** Účty: "+7 500 Kč každý měsíc", the transfers that arrive. */
+    everyMonth: (amount: string) => `${amount} každý měsíc`,
+  },
+  budgets: {
+    summary: (month: string) =>
+      `Rozpočet na ${month.toLocaleLowerCase('cs-CZ')}`,
+    /** "3 610 Kč / z 3 800 Kč". */
+    of: (budget: string) => `z ${budget}`,
+    spentOf: (budget: string) => `utraceno z ${budget}.`,
+    left: 'Zbývá',
+    leftFor: (days: number) =>
+      days === 0
+        ? 'na dnešek.'
+        : days === 1
+          ? 'do zítřka.'
+          : days <= 4
+            ? `na další ${days}\u00a0dny.`
+            : `na dalších ${days}\u00a0dní.`,
+    overBy: 'To je přes rozpočet o',
+    spentPercent: (percent: string) => `Utraceno ${percent}`,
+    monthPercent: (percent: string) => `Dnes: ${percent} měsíce`,
+    remaining: (amount: string) => `Zbývá ${amount}`,
+    daysToGo: (days: number) =>
+      days === 0
+        ? 'poslední den měsíce'
+        : `${days === 1 ? '1 den' : days <= 4 ? `${days} dny` : `${days} dní`} do konce`,
+    over: (amount: string) => `o ${amount} přes`,
+    fast: 'Rychlejší tempo',
+    byCategory: 'Podle kategorií',
+    editAll: 'Upravit rozpočty',
+    hint: 'Klepnutím na kategorii změníte její rozpočet. Útraty v eurech a dolarech se počítají denním kurzem ČNB.',
+    without: 'Bez rozpočtu',
+    withoutSpent: (amount: string) =>
+      `Utraceno ${amount}. Do rozpočtu se nepočítá.`,
+    outside: (amount: string) => `Mimo rozpočty: ${amount}`,
+    setOne: 'Nastavit rozpočet',
+    partly: 'Bez podkategorií s vlastním rozpočtem',
+    noLimit: 'bez limitu',
+    emptyTitle: 'Zatím žádné rozpočty',
+    emptyBody:
+      'Vyberte, kolik chcete za měsíc utratit v jednotlivých kategoriích. Uvidíte, co zbývá a kde utrácíte rychleji.',
+    set: 'Nastavit rozpočty',
+    noCategories:
+      'Rozpočet se nastavuje pro kategorii výdajů. Nejdřív nějakou přidejte.',
+    toCategories: 'Přidat kategorii',
+    editTitle: 'Měsíční rozpočty',
+    intro: (month: string) =>
+      `Částky v korunách platí od měsíce ${month.toLocaleLowerCase('cs-CZ')} dál, dřívější měsíce se nezmění. Prázdné pole znamená bez rozpočtu.`,
+    spentSoFar: (amount: string) => `Tento měsíc ${amount}`,
+    none: 'Bez rozpočtu',
+    negative: 'Rozpočet nemůže být záporný.',
+    save: 'Uložit rozpočty',
+    saved: 'Rozpočty uloženy',
+    same: 'Beze změny',
+    missingRate:
+      'Některé útraty v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Rozpočty je zatím nezahrnují.',
+    open: 'Rozpočty',
+  },
+  charts: {
+    monthColumn: 'Měsíc',
+    title: 'Grafy',
+    subtitle: 'Trendy a srovnání',
+    emptyTitle: 'Zatím není co kreslit',
+    emptyBody:
+      'Grafy čistého jmění, zůstatků a kategorií se objeví, až v Účtech přidáte první účet.',
+    range: 'Období',
+    all: 'Vše',
+    months: (n: number) =>
+      n === 1 ? '1 měsíc' : n <= 4 ? `${n} měsíce` : `${n} měsíců`,
+    covers: (n: number) =>
+      `Grafy zatím pokrývají ${n === 1 ? '1 měsíc' : n <= 4 ? `${n} měsíce` : `${n} měsíců`}.`,
+    netWorth: 'Čisté jmění',
+    composition: 'Složení čistého jmění',
+    debt: 'Dluhy',
+    change: (percent: string, months: string) => `${percent} za ${months}`,
+    share: (name: string, percent: string) => `${name} ${percent}`,
+    compositionNote: (currency: string) =>
+      `Podíly jsou z majetku bez dluhů. Měsíce bez zadané hodnoty investic používají poslední hodnotu. ${
+        currency === 'CZK'
+          ? 'Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.'
+          : `Částky v ${currency} jsou přepočtené kurzem ČNB ke konci každého měsíce, takže se mění i s kurzem.`
+      }`,
+    estimatedNote: 'Některé částky jsou přepočtené posledním známým kurzem.',
+    missingNote:
+      'Některé částky v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Součty a grafy je zatím nezahrnují.',
+    spendingByMonth: 'Výdaje po měsících',
+    spendingOf: (category: string) => `Výdaje po měsících: ${category}`,
+    category: 'Kategorie výdajů',
+    /** What went straight to a main category that has subcategories. */
+    direct: 'Bez podkategorie',
+    parts: (category: string) => `Podkategorie: ${category}`,
+    wholeCategory: 'Vše',
+    allSpending: 'Všechny výdaje',
+    spending: 'Výdaje',
+    average: (n: number) => `Průměr ${n === 1 ? '1 měsíce' : `${n} měsíců`}`,
+    averageIs: (average: string, value: string) => `${average}: ${value}`,
+    currentMonthNote: 'Poslední měsíc je zatím neúplný.',
+    vsAverage: (month: string) => `${month} vs. váš průměr`,
+    averageShort: (value: string) => `průměr ${value}`,
+    newSpending: 'nové',
+    noSpending: 'Tento měsíc zatím žádné výdaje.',
+    noSpendingYet: 'Zatím žádné výdaje.',
+    noHistory: 'Průměr se ukáže, až bude za sebou aspoň jeden celý měsíc.',
+    incomeVsSpending: 'Příjmy a výdaje',
+    income: 'Příjmy',
+    totalFor: (months: string) => `Celkem za ${months}`,
+    saved: 'Ušetřeno',
+    savedShare: (percent: string) => `, to je ${percent} příjmů.`,
+    overspent: 'Utraceno o',
+    overspentRest: 'víc, než přišlo.',
+    vsLastMonth: 'oproti konci minulého měsíce',
+    // "za listopad": the accusative equals the nominative for Czech month names, so the plain
+    // lower-case name is correct; the locative ("v říjnu") is not, so it is avoided.
+    spentIn: (month: string) => `Výdaje za ${month.toLocaleLowerCase('cs-CZ')}`,
+    seeCharts: 'Grafy',
+  },
+  auth: {
+    signInTitle: 'Přihlášení',
+    signInLead: 'Přihlaste se přístupovým klíčem uloženým v tomto zařízení.',
+    signInButton: 'Přihlásit se přístupovým klíčem',
+    signInFailed: 'Přihlášení se nepovedlo. Zkuste to znovu.',
+    inviteOnly: 'Nemáte účet? Moneyverse je jen na pozvánku.',
+    signOut: 'Odhlásit se',
+    inviteTitle: 'Pozvánka',
+    inviteHeading: 'Pozvánka do moneyverse',
+    inviteLead:
+      'Vytvořte si přístupový klíč. Uloží se v tomto zařízení (nebo ve správci hesel) a budete se jím přihlašovat místo hesla.',
+    inviteButton: 'Vytvořit přístupový klíč',
+    inviteFailed:
+      'Přístupový klíč se nepodařilo vytvořit. Pozvánka mohla vypršet nebo už byla použita.',
+    inviteIncomplete:
+      'Odkaz pozvánky je neúplný. Otevřete celý odkaz, který jste dostali.',
+  },
+}

@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-22 by Claude Code
+Updated: 2026-12-23 by Claude Code
 
 ## Goal
 
@@ -19,7 +19,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Sheet on Subfloor** (MON-40, PR #22, owner checked on a phone): a bottom sheet below 760 px, a centred dialog from it; swipe down to close on touch screens. Subfloor's colours come from ours in `globals.scss`. Focus rings hide after a tap or click and show after a key; text fields and selects keep theirs. Playwright's `iphone` project (WebKit) runs the sheet flows with its own invented user.
 - **Select on Subfloor** (MON-41, PR #23, owner checked on a phone): kept in the TextField's look until MON-43; its open list is Subfloor's where the browser can style it (current Chrome and Safari, on an iPhone too), with Moneyverse's accent. `e2e/accounts.spec.ts` checks the account type.
 - **Segmented on Subfloor** (MON-42, PR #24, owner checked on a phone): choices 44 px tall; the chosen one's gradient 15% deeper for 4.5:1.
-- **TextField on Subfloor** (MON-43, PR #25, owner checked on a phone): a new kit `DateField` (Czech words in `messages.ts`) takes the account form's day; the field look lives once in `src/ui/kit/_field.scss` for TextField, DateField and Select; field text is 16 px. Amounts as `NumberField` is MON-50; quick add's date picker goes with its chips (MON-48).
+- **TextField on Subfloor** (MON-43, PR #25, owner checked on a phone): a new kit `DateField` (its Czech words are in the list of texts) takes the account form's day; the field look lives once in `src/ui/kit/_field.scss` for TextField, DateField and Select; field text is 16 px. Amounts as `NumberField` is MON-50; quick add's date picker goes with its chips (MON-48).
 - **Toast on Subfloor** (MON-44, PR #26, owner checked on a phone): Subfloor's `Snackbar`, styled in `globals.scss`; Undo says "Vráceno zpět" in the same snackbar.
 - **Button on Subfloor** (MON-45, PR #27, owner checked on a phone): `Button`, `IconButton` and a new kit `ButtonLink` wrap Subfloor's; primary buttons are solid brand violet (owner, 2026-12-20); every button is 44 px tall. The theme toggle keeps its old look until MON-49; the final audit is MON-51.
 - **Banner and EmptyState on Subfloor** (MON-46, PR #28, owner checked on a phone): tones use Subfloor's words; a new kit `Note` takes the "nothing yet" lines and the charts' footnotes.
@@ -60,17 +60,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Account pictures from the device** (MON-57, PR #65, owner checked on a phone; R-29, [ADR 0013](decisions/0013-account-pictures.md)), kept in the export. Production has its migration `0010_account_picture` (owner, 2026-12-22).
 - **Account pictures from a website** (MON-57, PR #66): the icon is fetched once by the server within ADR 0013's limits (`src/server/web/`).
 - **Subcategories** (MON-64, PR #67): one level deep (R-32, [ADR 0014](decisions/0014-subcategories.md)), on Kategorie, in quick add and recurring payments, kept in the export. Production has its migration `0011_subcategories` (owner, 2026-12-22).
-- In review (branch `feat/subcategory-totals`, MON-65): main categories add their subcategories up in totals, averages, trends and budgets ([ADR 0015](decisions/0015-subcategory-totals.md)). No migration.
+- **Subcategories in totals** (MON-65, PR #68, owner checked on a phone): main categories add their subcategories up in totals, averages, trends and budgets ([ADR 0015](decisions/0015-subcategory-totals.md)).
+- In review (branch `feat/languages`, MON-61): the app can be shown in two languages ([ADR 0016](decisions/0016-languages.md)), prepared but not offered yet: it looks the same in Czech. English texts and the choice in Nastavení are MON-62, English as the default MON-63, English addresses MON-66. Migration `0012_language`.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-65; try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Back up, apply migration `0012_language` and merge MON-61; try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the owner picks from the backlog. The redesign release is complete.
+**Then:** MON-62, when the owner starts it.
 
 ## Blockers and open questions
 
@@ -83,7 +84,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 451 tests and the build; `pnpm e2e` passed (169 tests).
-- **Revision:** branch `feat/subcategory-totals`, from `main` at `9cacac1`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 496 tests and the build; `pnpm e2e` passed (174 tests). In Czech, 272 screenshots of the screens match `main`'s, text for text.
+- **Revision:** branch `feat/languages`, from `main` at `a3d8309`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone and Firefox.
+- **Not run:** a real phone, Firefox, and whether the deployed app's cache serves each language its own page.

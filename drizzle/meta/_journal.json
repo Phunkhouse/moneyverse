@@ -85,6 +85,13 @@
       "when": 1797975909743,
       "tag": "0011_subcategories",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797981962149,
+      "tag": "0012_language",
+      "breakpoints": true
     }
   ]
 }

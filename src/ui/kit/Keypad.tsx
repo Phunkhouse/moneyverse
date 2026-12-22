@@ -1,5 +1,6 @@
 'use client'
 
+import { useWords } from '#words'
 import styles from './Keypad.module.scss'
 
 export const KEYS = [
@@ -20,7 +21,7 @@ export type Key = (typeof KEYS)[number]
 
 /**
  * Applies a key to the typed amount: digits, one decimal comma with at most two decimals, and
- * backspace. Returns the new text ("" means zero). At most nine digits before the comma.
+ * backspace. The text keeps the comma in every language; only what is shown differs. Returns the new text ("" means zero). At most nine digits before the comma.
  */
 export function applyKey(amount: string, key: string): string {
   if (key === '⌫' || key === 'Backspace') return amount.slice(0, -1)
@@ -41,6 +42,7 @@ type Props = {
 
 /** The on-screen amount keypad (W-4): ready as soon as the sheet opens. */
 export function Keypad({ onKey, labels }: Props) {
+  const { decimalMark } = useWords()
   return (
     <div className={styles.keypad}>
       {KEYS.map((key) => (
@@ -57,7 +59,7 @@ export function Keypad({ onKey, labels }: Props) {
           }
           onClick={() => onKey(key)}
         >
-          {key}
+          {key === ',' ? decimalMark : key}
         </button>
       ))}
     </div>

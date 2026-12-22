@@ -18,7 +18,7 @@ export function shortNames(
   shown: readonly Choice[],
 ): Map<string, string> {
   const times = new Map<string, number>()
-  const key = (c: Choice) => c.name.toLocaleLowerCase('cs-CZ')
+  const key = (c: Choice) => c.name.toLowerCase()
   for (const c of shown) times.set(key(c), (times.get(key(c)) ?? 0) + 1)
   return new Map(
     shown.map((c) => [

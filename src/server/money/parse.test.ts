@@ -46,6 +46,25 @@ describe('parseAmount', () => {
     expect(() => parseAmount(text)).toThrow(),
   )
 
+  // English writes "1,234.50"; a comma before anything but three digits still starts the decimals.
+  it.each([
+    ['1,234', 123_400],
+    ['1,234.50', 123_450],
+    ['-12,345,678.9', -1_234_567_890],
+    ['1234,567', 123_456_700],
+    ['1,50', 150],
+    ['1,5', 150],
+    ['1 234.50', 123_450],
+    ['1234.5', 123_450],
+  ])('reads %j typed in English as %i minor units', (text, minor) => {
+    expect(parseAmount(text, 'en')).toBe(minor)
+  })
+
+  it.each(['1,2345', '1.234,567', '1,23,4', '1.234', ',5', '1,'])(
+    'refuses %j typed in English',
+    (text) => expect(() => parseAmount(text, 'en')).toThrow(),
+  )
+
   it('treats empty input as no amount', () => {
     expect(parseAmount('')).toBeNull()
     expect(parseAmount('   ')).toBeNull()

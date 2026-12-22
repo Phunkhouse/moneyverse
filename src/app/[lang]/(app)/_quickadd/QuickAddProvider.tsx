@@ -1,0 +1,197 @@
+'use client'
+
+import { unstable_rethrow } from 'next/navigation'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from 'react'
+import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
+import type { WaitingEntry } from '@/app/_outbox/entry.ts'
+import { remove, restore, start } from '@/app/_outbox/outbox.ts'
+import { prepareOffline } from '@/app/_outbox/prepare.ts'
+import { Sheet, Toast } from '@/ui/kit/index.ts'
+import { useWords } from '#words'
+import type { Messages } from '@/ui/messages/index.ts'
+import { refreshAction, undoAction } from './actions.ts'
+import { afterUndo, type Notice, type Shown } from './notice.ts'
+import { QuickAddForm, type SheetUndo } from './QuickAddForm.tsx'
+
+type Context = {
+  /** Null until the user's accounts and categories have loaded. */
+  data: QuickAddData | null
+  setData: (data: QuickAddData) => void
+  /** Opens the sheet for a new transaction, or to edit `edit`. */
+  open: (edit?: TransactionItem) => void
+  /** Opens the sheet to change an entry that waits on this device. */
+  openWaiting: (entry: WaitingEntry) => void
+  notify: (notice: Notice) => void
+  /** Closes the toast, before a sheet it would cover opens. */
+  dismiss: () => void
+  /** No sheet is open and no toast shows, so leaving the page interrupts nothing. */
+  idle: boolean
+}
+
+const QuickAddContext = createContext<Context | null>(null)
+
+export function useQuickAdd(): Context {
+  const context = useContext(QuickAddContext)
+  if (!context) throw new Error('useQuickAdd outside QuickAddProvider')
+  return context
+}
+
+/**
+ * Holds the quick add sheet and its toast for the whole app shell, and for the page shown when the
+ * app opens without a connection (`offlinePage`), which has no server data to refresh.
+ */
+export function QuickAddProvider({
+  offlinePage = false,
+  children,
+}: {
+  offlinePage?: boolean
+  children: ReactNode
+}) {
+  const { t } = useWords()
+
+  const [data, setData] = useState<QuickAddData | null>(null)
+  // `session` changes on every opening, so the form starts fresh with a new transaction id.
+  const [session, setSession] = useState<{
+    key: number
+    edit?: TransactionItem
+    waiting?: WaitingEntry
+  } | null>(null)
+  const [notice, setNotice] = useState<Shown | null>(null)
+  const [, startUndo] = useTransition()
+
+  const open = useCallback((edit?: TransactionItem) => {
+    setNotice(null)
+    setSession({ key: Date.now(), edit })
+  }, [])
+  const openWaiting = useCallback((waiting: WaitingEntry) => {
+    setNotice(null)
+    setSession({ key: Date.now(), waiting })
+  }, [])
+  const close = useCallback(() => setSession(null), [])
+  const dismiss = useCallback(() => setNotice(null), [])
+  // Each toast's own key, so a new one always opens afresh.
+  const lastId = useRef(0)
+  const notify = useCallback(
+    (next: Notice) => setNotice({ ...next, id: ++lastId.current }),
+    [],
+  )
+
+  // Entries waiting on this device are sent while the app is open (ADR 0012).
+  const userId = data?.userId
+  useEffect(
+    () =>
+      userId
+        ? // Cut off, the screen shows the entries when it next loads.
+          start(userId, () => {
+            if (!offlinePage) void refreshAction().catch(() => {})
+          })
+        : undefined,
+    [userId, offlinePage],
+  )
+
+  // The toast stays after Undo and says what happened; a failure is a new toast that stays.
+  const undo = () => {
+    const shown = notice
+    if (!shown?.undo) return
+    const run = shown.undo
+    startUndo(async () => {
+      let result
+      try {
+        result = await run()
+      } catch (error) {
+        unstable_rethrow(error)
+        result = { message: t.outbox.needsConnection, problem: true }
+      }
+      const nextId = ++lastId.current
+      setNotice((current) => afterUndo(current, shown.id, result, nextId))
+    })
+  }
+
+  const idle = session === null && notice === null
+  const value = useMemo(
+    () => ({ data, setData, open, openWaiting, notify, dismiss, idle }),
+    [data, open, openWaiting, notify, dismiss, idle],
+  )
+  return (
+    <QuickAddContext.Provider value={value}>
+      {children}
+      <Sheet
+        open={session !== null}
+        onClose={close}
+        title={
+          session?.edit || session?.waiting
+            ? t.quickAdd.editTitle
+            : t.quickAdd.newTitle
+        }
+      >
+        {session && data && (
+          <QuickAddForm
+            key={session.key}
+            data={data}
+            edit={session.edit}
+            waiting={session.waiting}
+            offlinePage={offlinePage}
+            onSaved={({ message, undo: op }) => {
+              close()
+              notify({
+                message,
+                undo: op && (() => undoSheet(t, op)),
+              })
+            }}
+          />
+        )}
+      </Sheet>
+      {notice && (
+        <Toast
+          key={notice.id}
+          message={notice.message}
+          tone={notice.problem ? 'problem' : 'done'}
+          action={
+            notice.undo ? { label: t.quickAdd.undo, onClick: undo } : undefined
+          }
+          onClose={() => setNotice(null)}
+        />
+      )}
+    </QuickAddContext.Provider>
+  )
+}
+
+async function undoSheet(t: Messages, op: SheetUndo) {
+  const undone = { message: t.quickAdd.undone }
+  if (op.type === 'requeue') {
+    await restore(op.entry)
+    return undone
+  }
+  if (op.type === 'withdraw' && (await remove(op.id).catch(() => false)))
+    return undone
+  const result = await undoAction(
+    op.type === 'withdraw' ? { type: 'delete', id: op.id } : op,
+  )
+  return result.status === 'ok'
+    ? undone
+    : { message: result.message, problem: true }
+}
+
+/**
+ * Rendered by the server inside <Suspense>: hands the loaded data to the provider, and keeps it on
+ * the device for opening the app without a connection.
+ */
+export function ProvideQuickAddData({ data }: { data: QuickAddData }) {
+  const { setData } = useQuickAdd()
+  const { language } = useWords()
+  useEffect(() => {
+    setData(data)
+    void prepareOffline(data, language)
+  }, [data, setData, language])
+  return null
+}

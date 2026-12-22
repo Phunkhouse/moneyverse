@@ -1,8 +1,8 @@
 import 'server-only'
+import { actionWords } from './action-words.ts'
 import { MoneyError } from '@/server/money/types.ts'
-import { cs } from '@/ui/messages.ts'
 
-/** What a form's server action returns to `useActionState`. Messages are Czech, for display. */
+/** What a form's server action returns to `useActionState`. Messages are for display, in the user's language. */
 export type FormState =
   | { status: 'idle' }
   | { status: 'ok' }
@@ -17,24 +17,25 @@ export type FormState =
 export const idle: FormState = { status: 'idle' }
 
 /** Maps a failure to a message the user can act on; unexpected errors are logged, not shown. */
-export function formError(
+export async function formError(
   error: unknown,
-  conflict: string = cs.forms.invalid,
-): FormState {
+  conflict?: string,
+): Promise<FormState> {
+  const { t } = await actionWords()
   if (error instanceof MoneyError) {
     const message =
       error.code === 'NOT_FOUND'
-        ? cs.forms.notFound
+        ? t.forms.notFound
         : error.code === 'CONFLICT'
-          ? conflict
-          : cs.forms.invalid
+          ? (conflict ?? t.forms.invalid)
+          : t.forms.invalid
     return { status: 'error', message }
   }
   console.error(
     'Form action failed:',
     error instanceof Error ? error.message : error,
   )
-  return { status: 'error', message: cs.forms.failed }
+  return { status: 'error', message: t.forms.failed }
 }
 
 /** Keeps the submitted text fields on an error, so the user does not retype them. */

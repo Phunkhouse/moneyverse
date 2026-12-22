@@ -18,6 +18,7 @@ import {
   listCategories,
   listTransactions,
   setDisplayCurrency,
+  setLanguage,
   setMonthStart,
   setMonthValue,
   updateCategory,
@@ -751,11 +752,34 @@ describe('the day a month starts on (R-31)', () => {
   })
 })
 
+describe('the language (R-25)', () => {
+  it("is empty until chosen, each user's own, and leaves the rest alone", async () => {
+    expect((await getSettings(db, me)).language).toBeNull()
+    await setMonthStart(db, me, 8)
+    await setLanguage(db, me, 'cs')
+    await setLanguage(db, me, 'en')
+    expect(await getSettings(db, me)).toEqual({
+      monthStart: 8,
+      displayCurrency: 'CZK',
+      language: 'en',
+    })
+    expect((await getSettings(db, other)).language).toBeNull()
+  })
+
+  it('refuses a language the app does not have', async () => {
+    await expect(setLanguage(db, me, 'de' as 'cs')).rejects.toMatchObject({
+      code: 'INVALID',
+    })
+    expect((await getSettings(db, me)).language).toBeNull()
+  })
+})
+
 describe('the currency totals are shown in (R-23)', () => {
   it("is crowns until chosen, each user's own, and apart from the month", async () => {
     expect(await getSettings(db, me)).toEqual({
       monthStart: 1,
       displayCurrency: 'CZK',
+      language: null,
     })
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'EUR')
@@ -763,6 +787,7 @@ describe('the currency totals are shown in (R-23)', () => {
     expect(await getSettings(db, me)).toEqual({
       monthStart: 8,
       displayCurrency: 'USD',
+      language: null,
     })
     expect((await getSettings(db, other)).displayCurrency).toBe('CZK')
   })

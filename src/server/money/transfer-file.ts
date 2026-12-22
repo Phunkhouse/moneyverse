@@ -4,6 +4,7 @@
 // nothing, with fresh ids and every row checked by the same ledger rules as the screens.
 import { and, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
+import { isLanguage, type Language } from '../language.ts'
 import {
   budget,
   category,
@@ -24,6 +25,7 @@ import {
   listTransactions,
   optionalText,
   setDisplayCurrency,
+  setLanguage,
   setMonthStart,
 } from './ledger.ts'
 import {
@@ -109,6 +111,8 @@ export type ExportFile = {
   monthStart?: MonthStart
   /** What totals are shown in (ADR 0011); every amount here stays in its account's currency. */
   displayCurrency?: Currency
+  /** The interface's language, if the user chose one (ADR 0016). */
+  language?: Language
   /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
   budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
@@ -215,7 +219,9 @@ export async function exportLedger(
         month: v.month,
         valueMinor: v.valueMinor,
       })),
-    ...settings,
+    monthStart: settings.monthStart,
+    displayCurrency: settings.displayCurrency,
+    ...(settings.language && { language: settings.language }),
     budgets: budgets
       .sort((a, b) =>
         a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0,
@@ -435,7 +441,7 @@ export function parseExportFile(text: string): ExportFile {
       valueMinor: int(v.valueMinor, `monthValues[${i}].valueMinor`),
     }
   })
-  const { monthStart, displayCurrency } = root
+  const { monthStart, displayCurrency, language } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
   if (
@@ -443,6 +449,7 @@ export function parseExportFile(text: string): ExportFile {
     !CURRENCIES.includes(displayCurrency as Currency)
   )
     throw invalid('displayCurrency')
+  if (language !== undefined && !isLanguage(language)) throw invalid('language')
   const budgetCategories = new Set(
     categories.filter((c) => c.kind === 'expense').map((c) => c.id),
   )
@@ -543,6 +550,7 @@ export function parseExportFile(text: string): ExportFile {
     ...(displayCurrency !== undefined && {
       displayCurrency: displayCurrency as Currency,
     }),
+    ...(language !== undefined && { language }),
     ...(budgets !== undefined && { budgets }),
     ...(recurring !== undefined && { recurring }),
   }
@@ -812,6 +820,7 @@ export async function importLedger(
       await setMonthStart(t, userId, file.monthStart)
     if (file.displayCurrency !== undefined)
       await setDisplayCurrency(t, userId, file.displayCurrency)
+    if (file.language !== undefined) await setLanguage(t, userId, file.language)
 
     const archivedAccounts = file.accounts
       .filter((a) => a.archived)

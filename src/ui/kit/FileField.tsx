@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { cs } from '@/ui/messages.ts'
+import { useWords } from '#words'
 import styles from './FileField.module.scss'
 
 type Props = {
@@ -19,17 +19,19 @@ type Props = {
 
 /**
  * Picks one file. Subfloor has no file field, and the browser's own speaks the browser's language:
- * here it lies unseen over Czech words, so a tap, a dropped file and the keyboard work as usual.
+ * here it lies unseen over the app's own words, so a tap, a dropped file and the keyboard work as usual.
  */
 export function FileField({
   label,
   name,
   accept,
-  choose = cs.common.chooseFile,
+  choose,
   lead,
   error,
   onPick,
 }: Props) {
+  const { t } = useWords()
+
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<string | null>(null)
@@ -65,8 +67,8 @@ export function FileField({
         />
         <span className={styles.shown} aria-hidden="true">
           {lead}
-          <span className={styles.choose}>{choose}</span>
-          <span className={styles.name}>{file ?? cs.common.noFileChosen}</span>
+          <span className={styles.choose}>{choose ?? t.common.chooseFile}</span>
+          <span className={styles.name}>{file ?? t.common.noFileChosen}</span>
         </span>
       </div>
       {error && (

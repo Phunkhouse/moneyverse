@@ -1,7 +1,7 @@
 'use client'
 
 import { TextField as SubfloorTextField } from '@subfloor/react'
-import { cs } from '@/ui/messages.ts'
+import { useWords } from '#words'
 import { SearchIcon } from './icons.tsx'
 import styles from './SearchField.module.scss'
 
@@ -17,6 +17,8 @@ type Props = {
 
 /** Filters what is under it as one types: Subfloor's search field, with its clear button. */
 export function SearchField({ className, ...rest }: Props) {
+  const { t } = useWords()
+
   return (
     <div className={[styles.search, className].filter(Boolean).join(' ')}>
       <SearchIcon />
@@ -24,7 +26,7 @@ export function SearchField({ className, ...rest }: Props) {
         {...rest}
         type="search"
         hideLabel
-        clearLabel={cs.common.clearSearch}
+        clearLabel={t.common.clearSearch}
         autoComplete="off"
         enterKeyHint="search"
         fieldClassName={styles.field}

@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { formatMoney } from '../src/ui/format.ts'
+import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_PARTS } from './env.ts'
+
+const { formatMoney } = formatsFor('cs')
 
 // Main categories add their subcategories up (ADR 0015), on a ledger of their own from
 // global-setup.ts: Jídlo 200, Restaurace 500, Potraviny 300 and Doprava 100 Kč this month.

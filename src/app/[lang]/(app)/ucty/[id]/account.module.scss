@@ -1,0 +1,99 @@
+@use '../../../../../ui/styles/breakpoints' as bp;
+
+// From where Přehled has its columns too, the list stands beside the figure and its chart.
+$columns: 1000px;
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+
+  @media (min-width: $columns) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  @include bp.wide {
+    padding: var(--sp-5);
+    border-radius: var(--r-card);
+    background: var(--panel);
+  }
+
+  // The list can be long: the chart stays in view, under the header.
+  @media (min-width: $columns) {
+    position: sticky;
+    top: 97px;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.label {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.figure {
+  margin-top: 6px;
+  font-size: var(--fs-2xl);
+  font-weight: var(--w-figure);
+  letter-spacing: var(--ls-figure);
+  word-spacing: var(--ws-figure);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.long {
+  font-size: clamp(28px, 8.5vw, 40px);
+}
+
+.debt {
+  color: var(--neg);
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.chart {
+  @include bp.narrow {
+    padding: var(--sp-4) var(--sp-3) var(--sp-3);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+}
+
+.archive {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.skeletonChart {
+  border-radius: 18px;
+}
+
+.round {
+  border-radius: 50%;
+}

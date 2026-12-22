@@ -14,7 +14,8 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { formatCompact, formatMoney, type Currency } from '../format.ts'
+import { useWords } from '#words'
+import type { Currency } from '../format.ts'
 import { FoldRow } from '../kit/FoldRow.tsx'
 import { axisRange, nearestIndex, niceTicks } from './scale.ts'
 import styles from './Chart.module.scss'
@@ -110,6 +111,8 @@ function Frame({
   onLeave: () => void
   children: ReactNode
 }) {
+  const { formatMoney, t } = useWords()
+
   const tableId = useId()
   const format = (v: number | null) =>
     v === null ? '—' : formatMoney(v, common.currency)
@@ -156,7 +159,7 @@ function Frame({
           <caption>{common.label}</caption>
           <thead>
             <tr>
-              <th scope="col">Měsíc</th>
+              <th scope="col">{t.charts.monthColumn}</th>
               {table.map((s) => (
                 <th key={s.name} scope="col">
                   {s.name}
@@ -197,6 +200,8 @@ function Axes({
   height: number
   currency: Currency
 }) {
+  const { formatCompact } = useWords()
+
   // Every other month past eight, and fewer where a long range would run together.
   const every = Math.max(
     labels.length > 8 ? 2 : 1,
@@ -630,6 +635,8 @@ function PairedBar({
   currency: Currency
   names: [string, string]
 }) {
+  const { formatMoney } = useWords()
+
   const track = (value: number, color: string) => (
     <i style={{ width: `${(value / max) * 100}%`, background: color }} />
   )

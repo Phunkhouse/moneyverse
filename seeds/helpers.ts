@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import sharp from 'sharp'
 import type { Db } from '../src/server/db/client.ts'
+import type { Language } from '../src/server/language.ts'
 import {
   budget,
   category,
@@ -17,6 +18,7 @@ import {
   createTransaction,
   nameKey,
   setDisplayCurrency,
+  setLanguage,
   setMonthStart,
   type NewAccount,
   type TransactionInput,
@@ -109,6 +111,7 @@ export type SeedLedger = {
   monthStart?: MonthStart
   /** Left out: crowns (R-23). */
   displayCurrency?: Currency
+  language?: Language
 }
 
 /** Writes one persona's ledger. Archiving comes last: archived rows take no new entries. */
@@ -209,6 +212,8 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
     await setMonthStart(db, userId, ledger.monthStart)
   if (ledger.displayCurrency !== undefined)
     await setDisplayCurrency(db, userId, ledger.displayCurrency)
+  if (ledger.language !== undefined)
+    await setLanguage(db, userId, ledger.language)
   for (const a of ledger.accounts.filter((x) => x.archived)) {
     await db.run(
       sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,

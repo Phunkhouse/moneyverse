@@ -48,6 +48,15 @@ for (const width of [375, 760, 900, 1440]) {
   })
 }
 
+// The page is prepared under the language's own path, which must not hide where one is (ADR 0016).
+test('a page opened by its address marks its tab', async ({ page }) => {
+  for (const { name, path } of tabs) {
+    await page.goto(path)
+    const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(name)
+  }
+})
+
 test('Přehled on a phone: the top bar adds a transaction and opens the list', async ({
   page,
 }) => {

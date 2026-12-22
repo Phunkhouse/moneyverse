@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { Dialog } from '@subfloor/react'
-import { cs } from '../messages.ts'
+import { useWords } from '#words'
 import styles from './Sheet.module.scss'
 
 type Props = {
@@ -33,6 +33,8 @@ const isWideOnServer = () => false
  * take focus with `data-autofocus` (React's autoFocus runs before the dialog opens).
  */
 export function Sheet({ open, onClose, title, children }: Props) {
+  const { t } = useWords()
+
   const wide = useSyncExternalStore(subscribe, isWide, isWideOnServer)
   return (
     <Dialog
@@ -43,7 +45,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
         if (!next) onClose()
       }}
       placement={wide ? 'center' : 'bottom'}
-      closeLabel={cs.common.close}
+      closeLabel={t.common.close}
       keepMounted={false}
     >
       {children}

@@ -1,0 +1,68 @@
+import type { Metadata, Viewport } from 'next'
+import { DM_Sans } from 'next/font/google'
+
+import { themeScript } from '@subfloor/core'
+import { LANGUAGES } from '@/server/language.ts'
+import { LanguageProvider } from '@/ui/use-words.client.tsx'
+import { getWords } from '@/ui/use-words.server.ts'
+import { THEME_STORAGE_KEY } from '@/ui/theme.ts'
+import { TrackInput } from '@/ui/TrackInput.tsx'
+import '@/app/globals.scss'
+// After globals.scss, which names the layer order (ADR 0007).
+import '@subfloor/core/base.css'
+
+// Self-hosted at build time by next/font; latin-ext carries the Czech letters. One variable file
+// holds every weight, and the optical size axis draws the large figures as the design does.
+const dmSans = DM_Sans({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['opsz'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
+
+export const generateStaticParams = () => LANGUAGES.map((lang) => ({ lang }))
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getWords()
+  const { name, description } = t.app
+  return {
+    title: { default: name, template: `%s · ${name}` },
+    description,
+    applicationName: name,
+    appleWebApp: { capable: true, title: name, statusBarStyle: 'default' },
+    formatDetection: { telephone: false },
+  }
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  // --bg of each theme in globals.scss: metadata cannot read a CSS variable, so change both.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f1ea' },
+    { media: '(prefers-color-scheme: dark)', color: '#1c1815' },
+  ],
+}
+
+/**
+ * The language is part of the route but never of the address: src/proxy.ts picks it, so pages for
+ * each are prepared at build time (ADR 0016).
+ */
+export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
+  const { language } = await getWords()
+  return (
+    <html lang={language} className={dmSans.variable} suppressHydrationWarning>
+      <head>
+        {/* Subfloor's: applies the saved theme before the first paint (ADR 0007). */}
+        <script
+          dangerouslySetInnerHTML={{ __html: themeScript(THEME_STORAGE_KEY) }}
+        />
+      </head>
+      <body>
+        <TrackInput />
+        <LanguageProvider language={language}>{children}</LanguageProvider>
+      </body>
+    </html>
+  )
+}

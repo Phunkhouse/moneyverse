@@ -7,14 +7,11 @@ import {
   monthOf,
   todayInPrague,
 } from '../src/server/money/calendar.ts'
-import {
-  formatDayMonth,
-  formatMoney,
-  formatMonthName,
-  formatPeriod,
-  type IsoDate,
-} from '../src/ui/format.ts'
+import { formatsFor, type IsoDate } from '../src/ui/format.ts'
 import { E2E_STATE_MONTH } from './env.ts'
+
+const { formatDayMonth, formatMoney, formatMonthName, formatPeriod } =
+  formatsFor('cs')
 
 test.use({ storageState: E2E_STATE_MONTH })
 

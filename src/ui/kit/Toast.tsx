@@ -1,7 +1,7 @@
 'use client'
 
 import { Snackbar } from '@subfloor/react'
-import { cs } from '../messages.ts'
+import { useWords } from '#words'
 
 type Props = {
   /** Shown as the words; change it to say in place what the action did. */
@@ -29,11 +29,13 @@ export function Toast({
   onClose,
   duration = 8000,
 }: Props) {
+  const { t } = useWords()
+
   return (
     <Snackbar
       tone={tone}
       timeout={duration}
-      closeLabel={cs.common.close}
+      closeLabel={t.common.close}
       action={action && { ...action, then: 'stay' }}
       onClose={() => onClose()}
     >

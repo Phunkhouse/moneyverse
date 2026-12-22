@@ -1,8 +1,10 @@
-import { cs } from '../messages.ts'
+import { useWords } from '#words'
 import styles from './Small.module.scss'
 
 /** The first month has one value, which makes no line yet: dots stand where the others will be. */
 export function ChartPlaceholder() {
+  const { t } = useWords()
+
   return (
     <>
       <svg
@@ -17,7 +19,7 @@ export function ChartPlaceholder() {
         <circle className={styles.placeholderSpot} cx={287} cy={31} r={16} />
         <circle className={styles.placeholderNow} cx={292} cy={36} r={4} />
       </svg>
-      <p className={styles.placeholderText}>{cs.overview.chartSoon}</p>
+      <p className={styles.placeholderText}>{t.overview.chartSoon}</p>
     </>
   )
 }

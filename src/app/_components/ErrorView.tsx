@@ -2,7 +2,7 @@
 
 import { Button } from '@/ui/kit/Button.tsx'
 import { ButtonLink } from '@/ui/kit/ButtonLink.tsx'
-import { cs } from '@/ui/messages.ts'
+import { useWords } from '#words'
 import { AuthPanel } from './AuthPanel.tsx'
 import { errorDigest } from './error-digest.ts'
 
@@ -17,18 +17,20 @@ export function ErrorView({
   error: unknown
   retry: () => void
 }) {
+  const { t } = useWords()
+
   const digest = errorDigest(error)
   return (
     <AuthPanel
-      title={cs.error.title}
-      lead={`${cs.error.failed}. ${cs.error.body}`}
-      foot={digest ? cs.error.code(digest) : undefined}
+      title={t.error.title}
+      lead={`${t.error.failed}. ${t.error.body}`}
+      foot={digest ? t.error.code(digest) : undefined}
     >
       <Button block onClick={retry}>
-        {cs.error.retry}
+        {t.error.retry}
       </Button>
       <ButtonLink href="/" variant="ghost" block>
-        {cs.error.home}
+        {t.error.home}
       </ButtonLink>
     </AuthPanel>
   )
