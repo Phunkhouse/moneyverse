@@ -14,8 +14,10 @@ import {
   changeThisYear,
   computeMonthlyFlows,
   convertFromCzk,
+  flowTotals,
   monthEndBalances,
   netWorthByMonth,
+  netWorthChange,
   spendingByCategory,
 } from './reports.ts'
 import type { AccountType, Currency } from './types.ts'
@@ -96,16 +98,23 @@ describe('credit card payment (AC-2)', () => {
 
     const spending = await spendingByCategory(db, me, { month: '2026-11' })
     expect(spending.categories).toEqual([
-      { categoryId: food.id, totalCzk: 100_000, averageCzk: null },
+      {
+        categoryId: food.id,
+        totalCzk: 100_000,
+        averageCzk: null,
+        changePercent: null,
+      },
     ])
   })
 })
 
 describe('net worth (AC-5)', () => {
-  it('counts all seven account types, debt negative, grouped by kind', async () => {
+  it('counts all seven account types, by group and with debts apart', async () => {
     await account('checking', 1_000_000)
     await account('savings', 2_000_000)
     await account('credit_card', -300_000)
+    // An overdraft is a debt too, not less of the group.
+    await account('checking', -50_000)
     await account('brokerage', 4_000_000)
     await account('crypto', 500_000)
     await account('managed_fund', 600_000)
@@ -115,12 +124,44 @@ describe('net worth (AC-5)', () => {
       to: '2026-11',
       today: '2026-11-27',
     })
-    expect(month.byGroup).toEqual({
-      cash: 3_000_000,
-      debt: -300_000,
-      investments: 5_800_000,
+    expect(month.assets).toEqual({
+      everyday: 1_000_000,
+      savings: 2_000_000,
+      investments: 5_100_000,
+      retirement: 700_000,
     })
-    expect(month.totalCzk).toBe(8_500_000)
+    expect(month.debtCzk).toBe(-350_000)
+    expect(month.totalCzk).toBe(8_450_000)
+  })
+})
+
+describe('net worth change (R-13)', () => {
+  const history = (...totals: number[]) =>
+    totals.map((totalCzk) => ({ totalCzk, missingRate: false }))
+
+  it('compares with the month that many months ago, or the first one', () => {
+    expect(netWorthChange(history(50, 100, 110, 125), 2)).toEqual({
+      months: 2,
+      tenths: 250,
+    })
+    expect(netWorthChange(history(100, 90), 12)).toEqual({
+      months: 1,
+      tenths: -100,
+    })
+    expect(netWorthChange(history(50, 60, 100))).toEqual({
+      months: 2,
+      tenths: 1000,
+    })
+  })
+
+  it('stays silent where a percentage would mislead', () => {
+    expect(netWorthChange(history(100))).toBeNull()
+    expect(netWorthChange(history(0, 100))).toBeNull()
+    expect(netWorthChange(history(-100, 100))).toBeNull()
+    expect(netWorthChange(history(100, -1))).toBeNull()
+    expect(netWorthChange(history(10, 110))).toBeNull()
+    const [start, now] = history(100, 110)
+    expect(netWorthChange([{ ...start, missingRate: true }, now])).toBeNull()
   })
 })
 
@@ -226,10 +267,50 @@ describe('spending by category (AC-9)', () => {
     // The history starts in September, so the average covers September and October.
     expect(report.monthsInAverage).toBe(2)
     expect(report.categories).toEqual([
-      { categoryId: food.id, totalCzk: 500_000, averageCzk: 350_000 },
+      {
+        categoryId: food.id,
+        totalCzk: 500_000,
+        averageCzk: 350_000,
+        changePercent: 43,
+      },
       // 1 000,01 Kč over two months is 500,005 Kč, rounded half away from zero.
-      { categoryId: fun.id, totalCzk: 0, averageCzk: 50_001 },
+      {
+        categoryId: fun.id,
+        totalCzk: 0,
+        averageCzk: 50_001,
+        changePercent: -100,
+      },
     ])
+    // (3 000 + 4 000 + 1 000,01) / 2
+    expect(report.averageCzk).toBe(400_001)
+  })
+
+  it('has nothing to compare without history, or for a new category', async () => {
+    const bank = await account('checking', 10_000_000)
+    const [food, fun] = await Promise.all(
+      ['Jídlo', 'Zábava'].map((name) =>
+        createCategory(db, me, { kind: 'expense', name }),
+      ),
+    )
+    const spend = (date: string, categoryId: string) =>
+      save({
+        kind: 'expense',
+        date,
+        accountId: bank.id,
+        amountMinor: 10_000,
+        categoryId,
+      })
+    await spend('2026-10-10', food.id)
+    await spend('2026-11-10', fun.id)
+    const october = await spendingByCategory(db, me, { month: '2026-10' })
+    expect(october).toMatchObject({ monthsInAverage: 0, averageCzk: null })
+    expect(october.categories[0].changePercent).toBeNull()
+    const november = await spendingByCategory(db, me, { month: '2026-11' })
+    expect(november.categories[0]).toMatchObject({
+      categoryId: fun.id,
+      averageCzk: 0,
+      changePercent: null,
+    })
   })
 })
 
@@ -439,6 +520,34 @@ describe('monthly flows (R-12)', () => {
       ['2026-10', 35_000, 0],
       ['2026-11', 0, 500_000],
     ])
+    expect(flows.map((f) => f.spentByCategory)).toEqual([
+      { [food.id]: 35_000 },
+      {},
+    ])
+  })
+})
+
+describe('income and spending over a range (R-13)', () => {
+  it('sums the months and gives the saved share of income', () => {
+    expect(
+      flowTotals([
+        { incomeCzk: 8_000_000, spentCzk: 5_842_000 },
+        { incomeCzk: 0, spentCzk: 0 },
+      ]),
+    ).toEqual({
+      incomeCzk: 8_000_000,
+      spentCzk: 5_842_000,
+      savedCzk: 2_158_000,
+      savedPercent: 27,
+    })
+  })
+
+  it('has no share when more was spent, or nothing came in', () => {
+    expect(flowTotals([{ incomeCzk: 100, spentCzk: 150 }])).toMatchObject({
+      savedCzk: -50,
+      savedPercent: null,
+    })
+    expect(flowTotals([])).toMatchObject({ savedCzk: 0, savedPercent: null })
   })
 })
 

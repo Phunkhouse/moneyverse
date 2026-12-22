@@ -9,6 +9,7 @@ import {
   Legend,
   LineChart,
   PairedBars,
+  StackedColumns,
 } from '@/ui/charts/Chart.tsx'
 import { formatDate, formatMoney } from '@/ui/format.ts'
 import {
@@ -361,9 +362,9 @@ export function KitGallery() {
       <section className={styles.section}>
         <h2>Grafy</h2>
         <div className={styles.grid}>
-          <Card title="Vrstvený graf s čárou">
-            <LineChart
-              label="Ukázkový vrstvený graf"
+          <Card title="Skládané sloupce s dluhem">
+            <StackedColumns
+              label="Ukázkové skládané sloupce"
               labels={['srp', 'zář', 'říj', 'lis']}
               tipLabels={[
                 'Srpen 2026',
@@ -372,38 +373,33 @@ export function KitGallery() {
                 'Listopad 2026',
               ]}
               currency="CZK"
-              series={[
-                {
-                  name: 'Hotovost',
-                  color: 'var(--s1)',
-                  values: [8_000_000, 9_000_000, 8_500_000, 9_600_000],
-                  stack: true,
-                },
+              total={{
+                name: 'Celkem',
+                values: [27_000_000, 29_000_000, 30_000_000, 30_600_000],
+              }}
+              parts={[
                 {
                   name: 'Investice',
-                  color: 'var(--s2)',
+                  color: 'var(--slate)',
                   values: [20_000_000, 21_000_000, 22_500_000, 22_000_000],
-                  stack: true,
                 },
                 {
-                  name: 'Celkem',
-                  color: 'var(--ink)',
-                  values: [27_000_000, 29_000_000, 30_000_000, 30_600_000],
-                  dash: true,
+                  name: 'Každodenní',
+                  color: 'var(--ochre)',
+                  values: [8_000_000, 9_000_000, 8_500_000, 9_600_000],
                 },
-              ]}
-              extraRows={[
                 {
                   name: 'Dluhy',
+                  color: 'var(--neg)',
                   values: [-1_000_000, -1_000_000, -1_000_000, -1_000_000],
                 },
               ]}
             />
             <Legend
               items={[
-                { name: 'Hotovost', color: 'var(--s1)' },
-                { name: 'Investice', color: 'var(--s2)' },
-                { name: 'Celkem', dash: true },
+                { name: 'Investice', color: 'var(--slate)' },
+                { name: 'Každodenní', color: 'var(--ochre)' },
+                { name: 'Dluhy', color: 'var(--neg)' },
               ]}
             />
           </Card>

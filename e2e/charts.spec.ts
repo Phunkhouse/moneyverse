@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_STATE_LIST } from './env.ts'
 
 // AC-7 and R-10 to R-12 with invented data from global-setup.ts.
 
@@ -43,34 +44,45 @@ test('the net worth chart covers 6 or 12 months on a wide screen, and 12 on a ph
   await expect(months).toHaveCount(all)
 })
 
-test('Grafy shows composition, spending and balances, with exact values on hover (AC-7)', async ({
+test('Grafy splits net worth into the account groups, with exact values on hover (AC-7)', async ({
   page,
 }) => {
   await page.goto('/grafy')
   const composition = page.getByRole('group', { name: 'Složení čistého jmění' })
   await expect(composition).toBeVisible()
 
-  // Hover: a tooltip with the month and the exact values by kind of account.
+  // Hover: a tooltip with the month, net worth and what it is made of.
   const box = (await composition.locator('svg').boundingBox())!
   await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2)
   const tip = composition.getByRole('status')
-  await expect(tip).toContainText('Hotovost a spoření')
-  await expect(tip).toContainText('Investice')
-  await expect(tip).toContainText('Dluhy')
+  for (const name of ['Čisté jmění', 'Každodenní', 'Investice', 'Dluhy'])
+    await expect(tip).toContainText(name)
 
   // Every value is also in a table for screen readers.
   await expect(composition.locator('table caption')).toHaveText(
     'Složení čistého jmění',
   )
 
-  await expect(
-    page.getByRole('group', { name: 'Výdaje po měsících' }),
-  ).toBeVisible()
-  await page.getByRole('radio', { name: 'Karta' }).click()
-  await expect(
-    page.getByRole('group', { name: 'Zůstatek účtu Karta' }),
-  ).toBeVisible()
-
+  // The range changes how many months every chart shows.
+  const spending = page.getByRole('group', { name: 'Výdaje po měsících' })
   await page.getByRole('radio', { name: '6 měsíců' }).check()
-  await expect(page.getByRole('radio', { name: '6 měsíců' })).toBeChecked()
+  for (const chart of [composition, spending])
+    await expect(chart.locator('tbody tr')).toHaveCount(6)
+  await expect(page.getByText('Celkem za 6 měsíců')).toBeVisible()
+})
+
+test.describe('Grafy’s spending', () => {
+  // This ledger is never changed by a test, so its sums can be checked.
+  test.use({ storageState: E2E_STATE_LIST })
+
+  test('compares this month with the average, and what came in with what went out', async ({
+    page,
+  }) => {
+    await page.goto('/grafy')
+    const food = page.getByRole('listitem').filter({ hasText: 'Jídlo' })
+    await expect(food).toContainText(/500\sKč/)
+    await expect(food).toContainText(/průměr \d+\sKč/)
+    await expect(food).toContainText(/\+[\d\s]+\s%/)
+    await expect(page.getByText(/^Ušetřeno/)).toHaveText(/příjmů\.$/)
+  })
 })

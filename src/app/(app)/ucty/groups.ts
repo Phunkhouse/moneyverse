@@ -1,4 +1,8 @@
-import type { AccountType, Month } from '@/server/money/types.ts'
+import {
+  ACCOUNT_GROUP,
+  type AccountType,
+  type Month,
+} from '@/server/money/types.ts'
 import { DISPLAY_GROUPS } from './view.ts'
 
 type Item = {
@@ -15,10 +19,8 @@ export function accountGroups<T extends Item>(items: T[]) {
   const assetsOf = (list: T[]) =>
     list.reduce((sum, i) => sum + Math.max(i.balance.czk ?? 0, 0), 0)
   const assets = assetsOf(items)
-  return DISPLAY_GROUPS.map(({ key, tint, types }) => {
-    const all = items.filter((i) =>
-      (types as readonly AccountType[]).includes(i.account.type),
-    )
+  return DISPLAY_GROUPS.map(({ key, tint }) => {
+    const all = items.filter((i) => ACCOUNT_GROUP[i.account.type] === key)
     const active = all.filter((i) => !i.account.archived)
     return {
       key,

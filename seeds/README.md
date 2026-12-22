@@ -52,6 +52,8 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
 | The first account without any transactions, one of two first steps done | `fresh-acc-checking` | Jana → Přehled | present |
+| Net worth in all four groups with a debt, and more than a year for "Vše" (R-13) | `acc-card`, `acc-pension` | Klára → Grafy | present |
+| Debts and hardly anything owned | `debt-acc-checking` | Dana → Grafy | present |
 | Only a few days of data | `first-acc-checking` | Petr → Grafy | present |
 | Overdrawn current account | `debt-acc-checking` | Dana → Účty | present |
 | Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Účty → Kryptopeněženka | present |

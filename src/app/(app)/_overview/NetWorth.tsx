@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { InsightsData } from '@/app/_lib/money.ts'
+import type { ChartRange, InsightsData } from '@/app/_lib/money.ts'
 import { LineChart } from '@/ui/charts/Chart.tsx'
 import { ChartPlaceholder } from '@/ui/charts/ChartPlaceholder.tsx'
 import {
@@ -15,19 +15,17 @@ import { ChartsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import styles from './overview.module.scss'
 
-type Range = '6' | '12' | 'all'
-
 /** Přehled's key figure: net worth now, the change against last month, and its chart (R-10). */
 export function NetWorth({
   history,
   accountCount,
 }: {
   /** Never empty: insightsData covers at least the current month. */
-  history: InsightsData['history']
+  history: Pick<InsightsData['netWorth'][number], 'month' | 'total'>[]
   accountCount: number
 }) {
   // The choice is offered on wide screens only (the boards); a phone keeps 12 months.
-  const [range, setRange] = useState<Range>('12')
+  const [range, setRange] = useState<ChartRange>('12')
   const now = history.at(-1)!
   const before = history.at(-2)
   const delta = before ? now.total - before.total : null
@@ -67,7 +65,7 @@ export function NetWorth({
         </div>
         {history.length > 6 && (
           <div className={styles.range}>
-            <Segmented<Range>
+            <Segmented<ChartRange>
               label={cs.charts.range}
               value={range}
               onChange={setRange}
