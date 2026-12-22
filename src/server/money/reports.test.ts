@@ -6,6 +6,8 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  listAccounts,
+  listTransactions,
   setMonthValue,
   type TransactionInput,
 } from './ledger.ts'
@@ -20,7 +22,7 @@ import {
   netWorthChange,
   spendingByCategory,
 } from './reports.ts'
-import type { AccountType, Currency } from './types.ts'
+import { CALENDAR_MONTH, type AccountType, type Currency } from './types.ts'
 
 // Invented accounts, amounts and rates only (public repository).
 let db: Db
@@ -89,6 +91,7 @@ describe('credit card payment (AC-2)', () => {
       from: '2026-10',
       to: '2026-11',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     const byId = new Map(series.map((s) => [s.account.id, s.months]))
     expect(byId.get(bank.id)!.map((m) => m.minor)).toEqual([
@@ -96,7 +99,10 @@ describe('credit card payment (AC-2)', () => {
     ])
     expect(byId.get(card.id)!.map((m) => m.minor)).toEqual([0, 0])
 
-    const spending = await spendingByCategory(db, me, { month: '2026-11' })
+    const spending = await spendingByCategory(db, me, {
+      month: '2026-11',
+      monthStart: CALENDAR_MONTH,
+    })
     expect(spending.categories).toEqual([
       {
         categoryId: food.id,
@@ -123,6 +129,7 @@ describe('net worth (AC-5)', () => {
       from: '2026-11',
       to: '2026-11',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     expect(month.assets).toEqual({
       everyday: 1_000_000,
@@ -201,6 +208,7 @@ describe('month-end balances (AC-8)', () => {
       from: '2026-08',
       to: '2026-12',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     expect(series.months.map((m) => [m.month, m.minor])).toEqual([
       ['2026-09', 5_000_000],
@@ -221,6 +229,7 @@ describe('month-end balances (AC-8)', () => {
       from: '2026-08',
       to: '2026-11',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     expect(series.months.map((m) => [m.month, m.minor, m.carried])).toEqual([
       ['2026-08', 900_000, false],
@@ -263,7 +272,10 @@ describe('spending by category (AC-9)', () => {
       toAccountId: savings.id,
     })
 
-    const report = await spendingByCategory(db, me, { month: '2026-11' })
+    const report = await spendingByCategory(db, me, {
+      month: '2026-11',
+      monthStart: CALENDAR_MONTH,
+    })
     // The history starts in September, so the average covers September and October.
     expect(report.monthsInAverage).toBe(2)
     expect(report.categories).toEqual([
@@ -302,10 +314,16 @@ describe('spending by category (AC-9)', () => {
       })
     await spend('2026-10-10', food.id)
     await spend('2026-11-10', fun.id)
-    const october = await spendingByCategory(db, me, { month: '2026-10' })
+    const october = await spendingByCategory(db, me, {
+      month: '2026-10',
+      monthStart: CALENDAR_MONTH,
+    })
     expect(october).toMatchObject({ monthsInAverage: 0, averageCzk: null })
     expect(october.categories[0].changePercent).toBeNull()
-    const november = await spendingByCategory(db, me, { month: '2026-11' })
+    const november = await spendingByCategory(db, me, {
+      month: '2026-11',
+      monthStart: CALENDAR_MONTH,
+    })
     expect(november.categories[0]).toMatchObject({
       categoryId: fun.id,
       averageCzk: 0,
@@ -332,7 +350,10 @@ describe('foreign currency (AC-15)', () => {
     })
     expect(tx.amountMinor).toBe(1_000)
 
-    const report = await spendingByCategory(db, me, { month: '2026-11' })
+    const report = await spendingByCategory(db, me, {
+      month: '2026-11',
+      monthStart: CALENDAR_MONTH,
+    })
     expect(report.categories[0].totalCzk).toBe(24_000)
     expect(report.estimated).toBe(false)
   })
@@ -351,7 +372,10 @@ describe('foreign currency (AC-15)', () => {
       amountMinor: 1_000,
       categoryId: food.id,
     })
-    const report = await spendingByCategory(db, me, { month: '2026-11' })
+    const report = await spendingByCategory(db, me, {
+      month: '2026-11',
+      monthStart: CALENDAR_MONTH,
+    })
     expect(report.categories[0].totalCzk).toBe(24_000)
     expect(report.estimated).toBe(true)
   })
@@ -372,6 +396,7 @@ describe('foreign currency (AC-15)', () => {
       from: '2026-10',
       to: '2026-10',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     const eurOctober = series.find((s) => s.account.id === eur.id)!.months[0]
     // 101,50 EUR × 24,5 = 2 486,75 Kč at the month's last rate
@@ -391,6 +416,7 @@ describe('foreign currency (AC-15)', () => {
       from: '2026-11',
       to: '2026-11',
       today: '2026-11-27',
+      monthStart: CALENDAR_MONTH,
     })
     expect(month).toMatchObject({ totalCzk: 1_000_000, missingRate: true })
   })
@@ -433,6 +459,7 @@ describe('monthly flows (R-12)', () => {
       await listTransactions(db, me),
       await loadRateBook(db),
       ['2026-11'],
+      CALENDAR_MONTH,
     )
     // Only the CZK expense is counted; the EUR one is flagged, not guessed.
     expect(november).toMatchObject({
@@ -462,6 +489,7 @@ describe('monthly flows (R-12)', () => {
       await listTransactions(db, me),
       await loadRateBook(db),
       ['2026-11'],
+      CALENDAR_MONTH,
     )
     expect(november).toMatchObject({
       spentCzk: 25_000,
@@ -514,6 +542,7 @@ describe('monthly flows (R-12)', () => {
       await listTransactions(db, me),
       await loadRateBook(db),
       ['2026-10', '2026-11'],
+      CALENDAR_MONTH,
     )
     expect(flows.map((f) => [f.month, f.spentCzk, f.incomeCzk])).toEqual([
       // 100 Kč + 10 EUR × 25 Kč
@@ -558,8 +587,11 @@ describe('change this year (R-28)', () => {
       from: '2025-12',
       to: '2026-11',
       today,
+      monthStart: CALENDAR_MONTH,
     })
-    return series.map((one) => changeThisYear(one, today)?.tenths ?? null)
+    return series.map(
+      (one) => changeThisYear(one, today, CALENDAR_MONTH)?.tenths ?? null,
+    )
   }
   const income = async (accountId: string, date: string, amount: number) => {
     const pay = await createCategory(db, me, {
@@ -634,8 +666,12 @@ describe('change this year (R-28)', () => {
       from: '2025-12',
       to: '2026-11',
       today,
+      monthStart: CALENDAR_MONTH,
     })
-    expect(changeThisYear(one, today)).toEqual({ minor: 29_900, tenths: 299 })
+    expect(changeThisYear(one, today, CALENDAR_MONTH)).toEqual({
+      minor: 29_900,
+      tenths: 299,
+    })
   })
 
   it('stays silent where a percentage would mislead', async () => {
@@ -645,5 +681,93 @@ describe('change this year (R-28)', () => {
     await income(small.id, '2026-02-01', 1_000)
     await account('checking', 5_000, 'CZK', '2027-01-01')
     expect(await changes()).toEqual([null, null, null, null])
+  })
+})
+
+describe('a month that starts on a set day (R-31, ADR 0008)', () => {
+  const today = '2026-12-10'
+  const options = { from: '2026-10', to: '2026-12', today, monthStart: 8 }
+
+  it("groups spending and flows by the user's month", async () => {
+    const bank = await account('checking', 1_000_000)
+    const food = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    const spend = (date: string, amountMinor: number) =>
+      save({
+        kind: 'expense',
+        date,
+        accountId: bank.id,
+        amountMinor,
+        categoryId: food.id,
+      })
+    await spend('2026-11-07', 1_000) // October
+    await spend('2026-11-08', 2_000) // November, to 7 December
+    await spend('2026-12-07', 4_000)
+    await spend('2026-12-08', 8_000) // December
+    const report = await spendingByCategory(db, me, {
+      month: '2026-12',
+      monthStart: 8,
+    })
+    expect(report).toMatchObject({ monthsInAverage: 2, averageCzk: 3_500 })
+    expect(report.categories[0].totalCzk).toBe(8_000)
+    const flows = computeMonthlyFlows(
+      await listAccounts(db, me),
+      await listTransactions(db, me),
+      await loadRateBook(db),
+      ['2026-10', '2026-11', '2026-12'],
+      8,
+    )
+    expect(flows.map((f) => f.spentCzk)).toEqual([1_000, 6_000, 8_000])
+    // The balance is taken on the month's own last day, and today for the current one.
+    const [series] = await monthEndBalances(db, me, options)
+    expect(series.months.map((m) => m.minor)).toEqual([
+      999_000, 993_000, 985_000,
+    ])
+  })
+
+  it('keeps entered values under their month and converts on its last day', async () => {
+    const fund = await account('managed_fund', 500, 'EUR', '2026-11-03')
+    await storeEurRate('2026-11-30', 20_000)
+    await storeEurRate('2026-12-07', 25_000)
+    await setMonthValue(db, me, {
+      accountId: fund.id,
+      month: '2026-11',
+      valueMinor: 1_000,
+    })
+    const [series] = await monthEndBalances(db, me, options)
+    // Opened on 3 November, which is still October here.
+    expect(series.months.map((m) => [m.month, m.minor, m.carried])).toEqual([
+      ['2026-10', 500, false],
+      ['2026-11', 1_000, false],
+      ['2026-12', 1_000, true],
+    ])
+    expect(series.months[1].czk).toBe(25_000)
+  })
+
+  it("counts this year from the end of the user's December", async () => {
+    const bank = await account('checking', 10_000, 'CZK', '2025-06-01')
+    const pay = await createCategory(db, me, { kind: 'income', name: 'Mzda' })
+    for (const date of ['2026-01-07', '2026-01-08'])
+      await save({
+        kind: 'income',
+        date,
+        accountId: bank.id,
+        amountMinor: 10_000,
+        categoryId: pay.id,
+      })
+    // On 5 January 2027 the user's month is still December 2026.
+    for (const day of ['2026-12-10', '2027-01-05']) {
+      const [one] = await monthEndBalances(db, me, {
+        ...options,
+        from: '2025-12',
+        today: day,
+      })
+      expect(changeThisYear(one, day, 8)).toEqual({
+        minor: 10_000,
+        tenths: 500,
+      })
+    }
   })
 })

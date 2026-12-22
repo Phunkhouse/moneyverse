@@ -5,7 +5,9 @@ import { ButtonLink, Card } from '@/ui/kit/index.ts'
 import { ListIcon } from '@/ui/kit/icons.tsx'
 import { formatDayLong, todayInPrague } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
+import { monthStartOf } from '../_lib/money.ts'
 import { requireUser } from '../_lib/session.ts'
+import { MonthStartSetting } from './_month/MonthStartSetting.tsx'
 import { Overview } from './_overview/Overview.tsx'
 import { OverviewSkeleton } from './_overview/OverviewSkeleton.tsx'
 import { Screen } from './_shell/Screen.tsx'
@@ -44,6 +46,9 @@ export default function OverviewPage() {
       >
         <div className={styles.settings}>
           <ThemeSwitch />
+          <Suspense fallback={null}>
+            <MonthStartRow />
+          </Suspense>
           <Suspense
             fallback={<p className={styles.muted}>{cs.common.loading}</p>}
           >
@@ -59,6 +64,12 @@ async function Today() {
   // The date is per request, not baked into the static shell.
   await connection()
   return <>{formatDayLong(todayInPrague())}</>
+}
+
+async function MonthStartRow() {
+  const user = await requireUser()
+  const monthStart = await monthStartOf(user.id)
+  return <MonthStartSetting monthStart={monthStart} today={todayInPrague()} />
 }
 
 async function Account() {

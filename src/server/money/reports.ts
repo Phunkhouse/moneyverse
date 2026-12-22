@@ -20,6 +20,7 @@ import {
   type Currency,
   type Day,
   type Month,
+  type MonthStart,
 } from './types.ts'
 
 /** A converted amount, with how sure the conversion is. */
@@ -76,11 +77,11 @@ export type AccountMonth = Converted & {
 
 export type AccountSeries = { account: Account; months: AccountMonth[] }
 
-type Range = { from: Month; to: Month; today: Day }
+type Range = { from: Month; to: Month; today: Day; monthStart: MonthStart }
 
 /** The day a month's balance is taken: its last day, or today for the current month. */
-function balanceDay(month: Month, today: Day): Day {
-  const last = lastDayOf(month)
+function balanceDay(month: Month, today: Day, monthStart: MonthStart): Day {
+  const last = lastDayOf(month, monthStart)
   return last < today ? last : today
 }
 
@@ -89,12 +90,13 @@ export function computeMonthEndBalances(
   transactions: Transaction[],
   values: MonthValue[],
   book: RateBook,
-  { from, to, today }: Range,
+  { from, to, today, monthStart }: Range,
 ): AccountSeries[] {
-  const lastMonth = to < monthOf(today) ? to : monthOf(today)
+  const current = monthOf(today, monthStart)
+  const lastMonth = to < current ? to : current
   const months = from <= lastMonth ? monthsBetween(from, lastMonth) : []
   return accounts.map((account) => {
-    const opened = monthOf(account.openedOn)
+    const opened = monthOf(account.openedOn, monthStart)
     const flows = transactions
       .map((tx) => ({ date: tx.date, amount: flowFor(tx, account.id) }))
       .filter((f) => f.amount !== 0)
@@ -106,7 +108,7 @@ export function computeMonthEndBalances(
     let balance = account.openingBalanceMinor
     let next = 0
     for (const month of months) {
-      const day = balanceDay(month, today)
+      const day = balanceDay(month, today, monthStart)
       while (next < flows.length && flows[next].date <= day)
         balance += flows[next++].amount
       if (month < opened) continue
@@ -144,17 +146,19 @@ export type YearChange = {
 /**
  * How much an account's balance changed this year (R-28). It compares today with the end of last
  * year, or with the opening balance of an account opened this year, in the account's own currency,
- * so exchange rates never move it. Money added or taken out counts as change. Null when a
+ * so exchange rates never move it. The year is the user's own: its January to its December (ADR 0008). Money added or taken out counts as change. Null when a
  * percentage would mislead: no money at the start, a debt at either end, or tenfold growth and more.
  */
 export function changeThisYear(
   { account, months }: AccountSeries,
   today: Day,
+  monthStart: MonthStart,
 ): YearChange | null {
-  const year = today.slice(0, 4)
-  const now = months.find((m) => m.month === monthOf(today))
+  const current = monthOf(today, monthStart)
+  const year = current.slice(0, 4)
+  const now = months.find((m) => m.month === current)
   const start =
-    account.openedOn.slice(0, 4) === year
+    monthOf(account.openedOn, monthStart).slice(0, 4) === year
       ? account.openingBalanceMinor
       : months.find((m) => m.month === `${Number(year) - 1}-12`)?.minor
   if (!now || start === undefined || start <= 0 || now.minor < 0) return null
@@ -243,8 +247,8 @@ export function netWorthChange(
 
 export async function netWorthByMonth(db: Db, userId: string, range: Range) {
   const series = await monthEndBalances(db, userId, range)
-  const lastMonth =
-    range.to < monthOf(range.today) ? range.to : monthOf(range.today)
+  const current = monthOf(range.today, range.monthStart)
+  const lastMonth = range.to < current ? range.to : current
   return computeNetWorth(
     series,
     range.from <= lastMonth ? monthsBetween(range.from, lastMonth) : [],
@@ -272,6 +276,12 @@ export type SpendingReport = {
   missingRate: boolean
 }
 
+type SpendingOptions = {
+  month: Month
+  previousMonths?: number
+  monthStart: MonthStart
+}
+
 /**
  * Expenses per category this month next to the average of up to `previousMonths` earlier months,
  * counted from the first month with any transaction. Transfers never count as spending (AC-2, AC-9).
@@ -280,14 +290,14 @@ export function computeSpending(
   accounts: Account[],
   transactions: Transaction[],
   book: RateBook,
-  { month, previousMonths = 6 }: { month: Month; previousMonths?: number },
+  { month, previousMonths = 6, monthStart }: SpendingOptions,
 ): SpendingReport {
   const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
-  const firstMonth = transactions.reduce<Month | null>(
-    (first, tx) =>
-      first === null || monthOf(tx.date) < first ? monthOf(tx.date) : first,
+  const firstDay = transactions.reduce<Day | null>(
+    (first, tx) => (first === null || tx.date < first ? tx.date : first),
     null,
   )
+  const firstMonth = firstDay && monthOf(firstDay, monthStart)
   let windowStart = addMonths(month, -previousMonths)
   if (firstMonth && firstMonth > windowStart) windowStart = firstMonth
   const windowEnd = addMonths(month, -1)
@@ -300,7 +310,7 @@ export function computeSpending(
   let missingRate = false
   for (const tx of transactions) {
     if (tx.kind !== 'expense' || !tx.categoryId) continue
-    const txMonth = monthOf(tx.date)
+    const txMonth = monthOf(tx.date, monthStart)
     const target =
       txMonth === month
         ? current
@@ -354,7 +364,7 @@ export function computeSpending(
 export async function spendingByCategory(
   db: Db,
   userId: string,
-  options: { month: Month; previousMonths?: number },
+  options: SpendingOptions,
 ) {
   const [accounts, transactions, book] = await Promise.all([
     listAccounts(db, userId),
@@ -382,6 +392,7 @@ export function computeMonthlyFlows(
   transactions: Transaction[],
   book: RateBook,
   months: Month[],
+  monthStart: MonthStart,
 ): MonthFlow[] {
   const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
   const byMonth = new Map(
@@ -399,7 +410,7 @@ export function computeMonthlyFlows(
   )
   for (const tx of transactions) {
     if (tx.kind === 'transfer') continue
-    const entry = byMonth.get(monthOf(tx.date))
+    const entry = byMonth.get(monthOf(tx.date, monthStart))
     if (!entry) continue
     const converted = convertToCzk(
       book,

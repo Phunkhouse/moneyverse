@@ -44,8 +44,9 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-27 | Each account has an icon and a colour from a set |
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account icon can be uploaded or taken from a website; a task of its own after R-27, after a decision record and a security review |
+| R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 
-**After the redesign, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), skipping one month of a recurring payment (R-30, approved by the owner on 2026-12-21 for when the calendar is built), a custom month start ("Your month", MON-32), history import (R-19), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
+**After the redesign, in the backlog (proposal, owner orders them):** budgets (R-14), recurring calendar and confirm (R-15, R-16), skipping one month of a recurring payment (R-30, approved by the owner on 2026-12-21 for when the calendar is built), a month that starts when the salary arrives (left out of R-31), history import (R-19), several users (R-20), self-hosting (R-21). Each is a task in the Vikunja queue (`MON`), the only backlog.
 
 **Out of scope (non-goals):** bank connections (R-22); trading, prices or holdings per security (A-4); public sign-up (C-5); native apps (C-3).
 

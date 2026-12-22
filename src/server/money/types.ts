@@ -16,6 +16,14 @@ export const ACCOUNT_TYPES = [
 ] as const
 export type AccountType = (typeof ACCOUNT_TYPES)[number]
 
+/**
+ * The day a user's month starts on (R-31, ADR 0008): 1 is the calendar month, 2 to 28 a set day,
+ * and LAST_DAY the last day of every month.
+ */
+export type MonthStart = number
+export const CALENDAR_MONTH: MonthStart = 1
+export const LAST_DAY: MonthStart = 31
+
 /** The groups Účty shows and net worth is split into (owner, MON-18). */
 export type AccountGroup = 'everyday' | 'savings' | 'investments' | 'retirement'
 

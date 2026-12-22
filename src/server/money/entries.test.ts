@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CALENDAR_MONTH } from './types.ts'
 import { dayTotals, monthInNumbers, type Entry } from './entries.ts'
 
 const entry = (part: Partial<Entry>): Entry => ({
@@ -93,6 +94,7 @@ describe('monthInNumbers', () => {
           entry({ date: '2027-01-01' }),
         ],
         '2026-12',
+        CALENDAR_MONTH,
       ),
     ).toEqual({
       month: '2026-12',
@@ -106,7 +108,9 @@ describe('monthInNumbers', () => {
   })
 
   it('says when an entry has no rate', () => {
-    expect(monthInNumbers([euro({ czk: null })], '2026-12')).toMatchObject({
+    expect(
+      monthInNumbers([euro({ czk: null })], '2026-12', CALENDAR_MONTH),
+    ).toMatchObject({
       spentCzk: 0,
       entries: 1,
       missingRate: true,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { divideRounded, fromCzk, toCzk } from './arithmetic.ts'
+import { CALENDAR_MONTH } from './types.ts'
 import {
   addDays,
   addMonths,
@@ -65,9 +66,9 @@ describe('conversion', () => {
 
 describe('calendar', () => {
   it('knows month lengths and leap years', () => {
-    expect(lastDayOf('2026-02')).toBe('2026-02-28')
-    expect(lastDayOf('2028-02')).toBe('2028-02-29')
-    expect(lastDayOf('2026-12')).toBe('2026-12-31')
+    expect(lastDayOf('2026-02', CALENDAR_MONTH)).toBe('2026-02-28')
+    expect(lastDayOf('2028-02', CALENDAR_MONTH)).toBe('2028-02-29')
+    expect(lastDayOf('2026-12', CALENDAR_MONTH)).toBe('2026-12-31')
   })
 
   it('moves across year ends', () => {

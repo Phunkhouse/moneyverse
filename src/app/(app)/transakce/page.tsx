@@ -4,6 +4,7 @@ import { transactionsOverview } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import type { MonthInNumbers } from '@/server/money/entries.ts'
 import { formatMonthName } from '@/ui/format.ts'
+import { periodOf } from '../_month/period.ts'
 import {
   Banner,
   Card,
@@ -75,9 +76,8 @@ async function Count() {
 
 async function Transactions() {
   const user = await requireUser()
-  const { items, totals, accounts, month, today } = await transactionsOverview(
-    user.id,
-  )
+  const { items, totals, accounts, month, monthStart, today } =
+    await transactionsOverview(user.id)
   if (items.length === 0) {
     return (
       <Card>
@@ -89,7 +89,7 @@ async function Transactions() {
   }
   return (
     <>
-      <Month month={month} />
+      <Month month={month} period={periodOf(month.month, monthStart)} />
       <FilteredTransactions
         items={items}
         totals={totals}
@@ -102,7 +102,13 @@ async function Transactions() {
 }
 
 /** This month in numbers, over all accounts; on a computer only, as on the board. */
-function Month({ month }: { month: MonthInNumbers }) {
+function Month({
+  month,
+  period,
+}: {
+  month: MonthInNumbers
+  period: string | null
+}) {
   const name = formatMonthName(month.month)
   const label = (what: string) => cs.transactions.inMonth(what, name)
   const money = (minor: number, income = false) => (
@@ -118,6 +124,7 @@ function Month({ month }: { month: MonthInNumbers }) {
   const { income, spent, saved, entries, monthTitle } = cs.transactions
   return (
     <section className={styles.month} aria-label={monthTitle(name)}>
+      {period && <p className={styles.period}>{period}</p>}
       <Card tint="sage">
         <div className={styles.label}>{label(income)}</div>
         <div className={styles.number}>{money(month.incomeCzk, true)}</div>

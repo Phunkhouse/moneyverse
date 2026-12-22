@@ -7,6 +7,7 @@ import {
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
 import { formatMonthName } from '@/ui/format.ts'
+import { periodOf } from '../_month/period.ts'
 import {
   Card,
   EmptyState,
@@ -131,6 +132,7 @@ function Spending({
   data: Awaited<ReturnType<typeof insightsData>>
 }) {
   const month = formatMonthName(data.months.at(-1)!)
+  const period = periodOf(data.months.at(-1)!, data.monthStart)
   const spending = data.ranges[6].spending
   const average = cs.charts.average(spending.monthsInAverage)
   return (
@@ -140,6 +142,7 @@ function Spending({
       title={cs.charts.spentIn(month)}
       action={<Link href="/grafy">{cs.charts.seeCharts}</Link>}
     >
+      {period && <p className={styles.muted}>{period}</p>}
       <div className={styles.spent}>
         <span className={styles.spentFigure}>
           <Money minor={data.flows.at(-1)?.spent ?? 0} currency="CZK" />

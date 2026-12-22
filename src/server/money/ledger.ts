@@ -8,13 +8,15 @@ import {
   moneyAccount,
   moneyTransaction,
   monthValue,
+  userSetting,
 } from '../db/schema.ts'
 import { assertMinor } from './arithmetic.ts'
-import { assertDay, assertMonth } from './calendar.ts'
+import { assertDay, assertMonth, assertMonthStart } from './calendar.ts'
 import {
   ACCOUNT_COLORS,
   ACCOUNT_ICONS,
   ACCOUNT_TYPES,
+  CALENDAR_MONTH,
   CATEGORY_ICONS,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
@@ -29,6 +31,7 @@ import {
   type Currency,
   type Day,
   type Month,
+  type MonthStart,
 } from './types.ts'
 
 export type Account = typeof moneyAccount.$inferSelect
@@ -568,4 +571,29 @@ export async function deleteMonthValue(
 
 export async function listMonthValues(db: Db, userId: string) {
   return db.select().from(monthValue).where(eq(monthValue.userId, userId))
+}
+
+// ---- Settings ----
+
+/** The day the user's month starts on (R-31); the calendar month until they choose. */
+export async function getMonthStart(
+  db: Db,
+  userId: string,
+): Promise<MonthStart> {
+  const [found] = await db
+    .select({ monthStart: userSetting.monthStart })
+    .from(userSetting)
+    .where(eq(userSetting.userId, userId))
+  return found?.monthStart ?? CALENDAR_MONTH
+}
+
+export async function setMonthStart(db: Db, userId: string, input: MonthStart) {
+  const monthStart = assertMonthStart(input, 'monthStart')
+  await db
+    .insert(userSetting)
+    .values({ userId, monthStart })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { monthStart, updatedAt: new Date() },
+    })
 }

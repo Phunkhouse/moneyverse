@@ -26,7 +26,7 @@ With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, a
 | Nový Uživatel | `usr-new` | Empty states and first steps; an empty ledger to import an export into. |
 | Jana Čerstvá | `usr-no-entries` | One account opened today, no transactions or categories. |
 | Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history. |
-| Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder. |
+| Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder, a month that starts on payday, the 9th. |
 | Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates. |
 
 ## Inventory
@@ -69,5 +69,6 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
 | Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Kategorie | present |
 | A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Účty | present |
+| A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Přehled, the month's days under Výdaje and Váš měsíc in Nastavení | present |
 | Value reminder frequency (R-9) | none | | comes with MON-15 |
 | Budgets (R-14) and recurring payments (R-15, R-16) | none | | comes with MON-33, MON-34 |

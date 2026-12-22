@@ -40,7 +40,7 @@ export const PERSONAS = [
     id: 'usr-in-debt',
     name: 'Dana Dlužná',
     email: 'in-debt@example.test',
-    shows: 'Záporné čisté jmění, hodnoty investic zadané',
+    shows: 'Záporné čisté jmění, měsíc začíná výplatou devátého',
   },
   {
     id: 'usr-edge',

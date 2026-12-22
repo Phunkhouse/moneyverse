@@ -2,7 +2,13 @@
 // month in numbers on Transakce. Transfers between own accounts are neither spending nor income.
 import { toSafeNumber } from './arithmetic.ts'
 import { monthOf } from './calendar.ts'
-import type { Currency, Day, Month, TransactionKind } from './types.ts'
+import type {
+  Currency,
+  Day,
+  Month,
+  MonthStart,
+  TransactionKind,
+} from './types.ts'
 
 export type Entry = {
   kind: TransactionKind
@@ -90,6 +96,7 @@ export type MonthInNumbers = {
 export function monthInNumbers(
   entries: readonly Entry[],
   month: Month,
+  monthStart: MonthStart,
 ): MonthInNumbers {
   let income = 0n
   let spent = 0n
@@ -97,7 +104,7 @@ export function monthInNumbers(
   let estimated = false
   let missingRate = false
   for (const entry of entries) {
-    if (monthOf(entry.date) !== month) continue
+    if (monthOf(entry.date, monthStart) !== month) continue
     count += 1
     if (entry.kind === 'transfer') continue
     if (entry.czk === null) {

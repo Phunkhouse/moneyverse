@@ -12,7 +12,7 @@ import {
   updateAccount,
   updateCategory,
 } from '../src/server/money/ledger.ts'
-import { todayInPrague } from '../src/server/money/calendar.ts'
+import { addDays, todayInPrague } from '../src/server/money/calendar.ts'
 import {
   E2E_DB_FILE,
   E2E_ENV,
@@ -21,6 +21,7 @@ import {
   E2E_STATE_EMPTY,
   E2E_STATE_FIRST,
   E2E_STATE_LIST,
+  E2E_STATE_MONTH,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -133,6 +134,46 @@ export default async function globalSetup() {
   )
   await seedList(listUser.id)
   await writeState(E2E_STATE_LIST, await signedSession(listUser.id))
+
+  // One expense yesterday and one today: a month that starts today leaves out the first.
+  const monthUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-month@example.test',
+      name: 'Uživatel s výplatou',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const monthBank = await createAccount(db, monthUser.id, {
+    name: 'Běžný účet',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  await createAccount(db, monthUser.id, {
+    name: 'Fond',
+    type: 'managed_fund',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  const monthFood = await createCategory(db, monthUser.id, {
+    kind: 'expense',
+    name: 'Jídlo',
+  })
+  for (const [daysAgo, amountMinor] of [
+    [1, 30_000],
+    [0, 10_000],
+  ])
+    await createTransaction(db, monthUser.id, crypto.randomUUID(), {
+      kind: 'expense',
+      date: addDays(todayInPrague(), -daysAgo),
+      accountId: monthBank.id,
+      amountMinor,
+      categoryId: monthFood.id,
+    })
+  await writeState(E2E_STATE_MONTH, await signedSession(monthUser.id))
 
   async function seedList(userId: string) {
     const [bank, card, euro] = await Promise.all(

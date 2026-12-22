@@ -163,7 +163,7 @@ async function AccountContent(props: Params) {
 
 /** The balance, its change this year (R-28) and, for a foreign account, its value in crowns. */
 function KeyFigure({
-  detail: { account, balance, changeThisYear, today },
+  detail: { account, balance, changeThisYear, month: current },
 }: {
   detail: Detail
 }) {
@@ -174,7 +174,7 @@ function KeyFigure({
       <div className={styles.label}>
         {VALUE_TRACKED.has(account.type)
           ? cs.accounts.valueOf(
-              month.slice(0, 4) === today.slice(0, 4)
+              month.slice(0, 4) === current.slice(0, 4)
                 ? formatMonthName(month)
                 : formatMonthLong(month),
             )

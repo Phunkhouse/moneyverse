@@ -12,6 +12,7 @@ import {
 import {
   createTransaction,
   nameKey,
+  setMonthStart,
   type NewAccount,
   type TransactionInput,
 } from '../src/server/money/ledger.ts'
@@ -22,6 +23,7 @@ import {
   type CategoryKind,
   type Day,
   type Month,
+  type MonthStart,
 } from '../src/server/money/types.ts'
 
 /** The app needs UUIDs, the seed readable names: the same name always gives the same UUID. */
@@ -69,6 +71,8 @@ export type SeedLedger = {
   categories: SeedCategory[]
   transactions: SeedTransaction[]
   values: SeedValue[]
+  /** Left out: the calendar month (R-31). */
+  monthStart?: MonthStart
 }
 
 /** Writes one persona's ledger. Archiving comes last: archived rows take no new entries. */
@@ -125,6 +129,8 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
       })),
     )
   }
+  if (ledger.monthStart !== undefined)
+    await setMonthStart(db, userId, ledger.monthStart)
   for (const a of ledger.accounts.filter((x) => x.archived)) {
     await db.run(
       sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,

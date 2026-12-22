@@ -18,6 +18,7 @@ import {
   Banner,
   Button,
   Card,
+  ChoiceCards,
   ChoiceChips,
   Disclosure,
   EmptyState,
@@ -83,6 +84,7 @@ export function KitGallery() {
   const [period, setPeriod] = useState<'month' | 'quarter' | 'year'>('month')
   const [busy, setBusy] = useState(false)
   const [chip, setChip] = useState('karta')
+  const [card, setCard] = useState<'a' | 'b'>('a')
   const [icon, setIcon] = useState<CategoryIcon>('cart')
   const [look, setLook] = useState(defaultAccountLook('brokerage', 'USD'))
   const [sheet, setSheet] = useState(false)
@@ -200,6 +202,17 @@ export function KitGallery() {
                 disabled
               />
             </div>
+          </Card>
+          <Card title="Karty s vysvětlením">
+            <ChoiceCards
+              label="Začátek měsíce"
+              options={[
+                { value: 'a', label: 'Kalendářní měsíc', hint: 'Od prvního' },
+                { value: 'b', label: 'Určitý den', hint: 'Třeba výplata' },
+              ]}
+              value={card}
+              onValueChange={setCard}
+            />
           </Card>
           <Card title="Čipy">
             <div className={styles.stack}>

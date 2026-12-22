@@ -284,6 +284,26 @@ export const monthValue = sqliteTable(
   ],
 )
 
+// Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
+// the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
+export const userSetting = sqliteTable(
+  'user_setting',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    monthStart: integer('month_start').notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    check(
+      'user_setting_month_start',
+      sql`${table.monthStart} between 1 and 28 or ${table.monthStart} = 31`,
+    ),
+  ],
+)
+
 // ČNB daily rates, shared by all users (public data). `rateMilli` is CZK in thousandths for
 // `amount` units of the currency, exactly as ČNB publishes it (three decimals).
 export const exchangeRate = sqliteTable(

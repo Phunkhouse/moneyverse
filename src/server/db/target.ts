@@ -119,6 +119,7 @@ export const EXPECTED_TABLES = [
   'category',
   'money_transaction',
   'month_value',
+  'user_setting',
   'exchange_rate',
   'exchange_rate_day',
 ] as const

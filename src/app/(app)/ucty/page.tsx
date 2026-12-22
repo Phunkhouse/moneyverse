@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { accountsOverview, monthValuesData } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { addMonths, monthOf } from '@/server/money/calendar.ts'
+import { addMonths } from '@/server/money/calendar.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
 import { Sparkline } from '@/ui/charts/Sparkline.tsx'
 import {
@@ -95,7 +95,7 @@ async function HeaderAdd() {
 
 async function Accounts() {
   const user = await requireUser()
-  const [{ items, today }, values] = await Promise.all([
+  const [{ items, today, month, monthEnd }, values] = await Promise.all([
     accountsOverview(user.id),
     monthValuesData(user.id),
   ])
@@ -113,7 +113,7 @@ async function Accounts() {
     )
   }
   const archived = items.filter((i) => i.account.archived)
-  const totals = accountTotals(items, today)
+  const totals = accountTotals(items, monthEnd)
   const groups = accountGroups(items)
   const due = values.dueCount > 0
   return (
@@ -127,7 +127,7 @@ async function Accounts() {
         {groups
           .filter((group) => group.items.length > 0)
           .map((group) => (
-            <GroupCard key={group.key} group={group} today={today} />
+            <GroupCard key={group.key} group={group} month={month} />
           ))}
       </div>
       {!due && values.accounts.length > 0 && (
@@ -146,7 +146,7 @@ async function Accounts() {
           <Disclosure title={cs.common.archived} count={archived.length}>
             <RowList>
               {archived.map((item) => (
-                <AccountRow key={item.account.id} item={item} today={today} />
+                <AccountRow key={item.account.id} item={item} month={month} />
               ))}
             </RowList>
           </Disclosure>
@@ -224,7 +224,7 @@ function Dot({ tint }: { tint: Group['tint'] }) {
   return <i className={styles.dot} style={{ background: `var(--${tint})` }} />
 }
 
-function GroupCard({ group, today }: { group: Group; today: string }) {
+function GroupCard({ group, month }: { group: Group; month: string }) {
   return (
     <Card tint={group.tint} className={styles.group}>
       <div className={styles.groupHead}>
@@ -244,7 +244,7 @@ function GroupCard({ group, today }: { group: Group; today: string }) {
       </div>
       <RowList tinted>
         {group.items.map((item) => (
-          <AccountRow key={item.account.id} item={item} today={today} raised />
+          <AccountRow key={item.account.id} item={item} month={month} raised />
         ))}
       </RowList>
     </Card>
@@ -252,9 +252,9 @@ function GroupCard({ group, today }: { group: Group; today: string }) {
 }
 
 /** Where an investment's carried value comes from, marked once it is older than last month's. */
-function CarriedFrom({ month, today }: { month: string; today: string }) {
-  const due = month < addMonths(monthOf(today), -1)
-  const sameYear = month.slice(0, 4) === today.slice(0, 4)
+function CarriedFrom({ month, current }: { month: string; current: string }) {
+  const due = month < addMonths(current, -1)
+  const sameYear = month.slice(0, 4) === current.slice(0, 4)
   return (
     <span className={due ? styles.carried : undefined}>
       {cs.accounts.valueOf(
@@ -266,11 +266,11 @@ function CarriedFrom({ month, today }: { month: string; today: string }) {
 
 function AccountRow({
   item: { account, balance, changeThisYear },
-  today,
+  month,
   raised,
 }: {
   item: Item
-  today: string
+  month: string
   raised?: boolean
 }) {
   const converted = account.currency !== 'CZK' && balance.czk !== null
@@ -283,7 +283,7 @@ function AccountRow({
         title={account.name}
         meta={
           balance.carriedFrom ? (
-            <CarriedFrom month={balance.carriedFrom} today={today} />
+            <CarriedFrom month={balance.carriedFrom} current={month} />
           ) : (
             `${cs.accounts.types[account.type]} · ${account.currency}`
           )

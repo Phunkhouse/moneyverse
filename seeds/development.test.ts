@@ -13,6 +13,7 @@ import {
 import { listMonthValues } from '../src/server/money/ledger.ts'
 import { loadRateBook } from '../src/server/money/rates.ts'
 import { netWorthByMonth } from '../src/server/money/reports.ts'
+import { CALENDAR_MONTH } from '../src/server/money/types.ts'
 import { createTestDb } from '../src/server/test/database.ts'
 import { seedDevelopment } from './development.ts'
 import { uid } from './helpers.ts'
@@ -76,10 +77,15 @@ describe('development seed', { timeout: 30_000 }, () => {
   it('shows the states that depend on dates, rates and values', async () => {
     const now = new Date('2026-12-21T10:00:00Z')
     const today = todayInPrague(now)
-    const current = monthOf(today)
+    const current = monthOf(today, CALENDAR_MONTH)
     const { db, cleanup } = await seeded(now)
     try {
-      const range = { from: addMonths(current, -11), to: current, today }
+      const range = {
+        from: addMonths(current, -11),
+        to: current,
+        today,
+        monthStart: CALENDAR_MONTH,
+      }
       const full = await netWorthByMonth(db, 'usr-full', range)
       expect(full).toHaveLength(12)
       expect(full.every((m) => m.totalCzk > 0 && !m.missingRate)).toBe(true)
