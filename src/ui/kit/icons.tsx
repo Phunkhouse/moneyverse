@@ -100,3 +100,15 @@ export const CheckIcon = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 )
+
+export const GearIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="6.4" />
+    <circle cx="12" cy="12" r="2.4" />
+    <path
+      strokeWidth={2.8}
+      strokeLinecap="butt"
+      d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.35 5.35l2.1 2.1M16.55 16.55l2.1 2.1M5.35 18.65l2.1-2.1M16.55 7.45l2.1-2.1"
+    />
+  </svg>
+)

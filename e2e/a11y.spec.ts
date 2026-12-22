@@ -37,6 +37,7 @@ const screens = [
   '/plan',
   '/grafy',
   '/data',
+  '/nastaveni',
 ]
 
 // The two sheets, for every size and theme below.
