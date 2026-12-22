@@ -6,6 +6,7 @@ import { Card, EmptyState } from '@/ui/kit/index.ts'
 import { ChartsIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { Insights } from '../_insights/Insights.tsx'
+import { InsightsSkeleton } from '../_insights/InsightsSkeleton.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 
 export const metadata: Metadata = { title: cs.charts.title }
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: cs.charts.title }
 export default function ChartsPage() {
   return (
     <Screen title={cs.charts.title} subtitle={cs.charts.subtitle}>
-      <Suspense fallback={<p>{cs.common.loading}</p>}>
+      <Suspense fallback={<InsightsSkeleton />}>
         <Charts />
       </Suspense>
     </Screen>
@@ -23,7 +24,7 @@ export default function ChartsPage() {
 async function Charts() {
   const user = await requireUser()
   const data = await insightsData(user.id)
-  if (data.accounts.length === 0) {
+  if (!data.hasAccounts) {
     return (
       <Card>
         <EmptyState icon={<ChartsIcon />} title={cs.charts.emptyTitle}>

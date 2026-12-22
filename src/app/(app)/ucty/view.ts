@@ -1,21 +1,15 @@
-import type { AccountType } from '@/server/money/types.ts'
+import type { AccountGroup, AccountType } from '@/server/money/types.ts'
 import type { Tint } from '@/ui/kit/Card.tsx'
-import { cs } from '@/ui/messages.ts'
 
-/** The Účty screen's groups (prototype), not the net worth kinds. */
+/** The account groups in the order Účty shows them; ACCOUNT_GROUP says which account is where. */
 export const DISPLAY_GROUPS = [
-  { key: 'everyday', tint: 'ochre', types: ['checking', 'credit_card'] },
-  { key: 'savings', tint: 'sage', types: ['savings'] },
-  {
-    key: 'investments',
-    tint: 'slate',
-    types: ['brokerage', 'crypto', 'managed_fund'],
-  },
-  { key: 'retirement', tint: 'plum', types: ['retirement'] },
+  { key: 'everyday', tint: 'ochre' },
+  { key: 'savings', tint: 'sage' },
+  { key: 'investments', tint: 'slate' },
+  { key: 'retirement', tint: 'plum' },
 ] as const satisfies readonly {
-  key: keyof typeof cs.accounts.groups
+  key: AccountGroup
   tint: Tint
-  types: readonly AccountType[]
 }[]
 
 /** The opening balance as the form shows it: a card's debt as a positive number. */

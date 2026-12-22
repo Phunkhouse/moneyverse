@@ -72,7 +72,7 @@ When the month turns, the app shows that values are due. One screen lists every 
 The dashboard shows net worth and its trend and this month's spending; from there the owner drills into composition, balance over time and category comparisons. With little history, charts say how many months they cover.
 
 - [ ] **AC-7** Net worth shows per month for the last 12 months, split by kind of account, with exact values on hover or tap; walkthrough against hand-calculated totals (R-10)
-- [x] **AC-8** Each account shows its month-end balance over time; test (R-11) — Covered by `reports.test.ts` (month-end balances); shown on Grafy since PR #11.
+- [x] **AC-8** Each account shows its month-end balance over time; test (R-11) — Covered by `reports.test.ts` (month-end balances); shown on each account's page since PR #48 (on Grafy from PR #11 to MON-31).
 - [x] **AC-9** Spending per category this month is shown next to the average of the previous months; transfers are excluded; test (R-12) — Covered by `reports.test.ts` (category vs. average, transfers excluded); shown on Přehled and Grafy since PR #11.
 
 ### All screens

@@ -10,6 +10,7 @@ const screens = [
   // Both cards are always there, so their headings are real from the start.
   { path: '/kategorie', title: 'Kategorie', headings: ['Výdaje', 'Příjmy'] },
   { path: '/transakce', title: 'Transakce', headings: [] },
+  { path: '/grafy', title: 'Grafy', headings: [] },
 ]
 
 test.describe('before the data arrives', () => {
@@ -30,7 +31,7 @@ test.describe('before the data arrives', () => {
   }
 })
 
-for (const path of ['/ucty', '/kategorie', '/transakce']) {
+for (const path of ['/ucty', '/kategorie', '/transakce', '/grafy']) {
   test(`${path} replaces the skeleton with its content`, async ({ page }) => {
     await page.goto(path)
     const main = page.getByRole('main')

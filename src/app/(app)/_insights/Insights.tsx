@@ -1,253 +1,378 @@
 'use client'
 
 import { useState } from 'react'
-import type { InsightsData } from '@/app/_lib/money.ts'
+import type { ChartRange, InsightsData } from '@/app/_lib/money.ts'
 import {
   ColumnChart,
   Legend,
   LineChart,
-  PairedBars,
+  StackedColumns,
 } from '@/ui/charts/Chart.tsx'
 import {
   formatMoney,
   formatMonthLong,
   formatMonthName,
+  formatMonthNumeric,
   formatMonthShort,
+  formatPercent,
 } from '@/ui/format.ts'
-import { Banner, Card, ChoiceChips, Note, Segmented } from '@/ui/kit/index.ts'
+import {
+  Banner,
+  Card,
+  ChoiceChips,
+  Money,
+  Note,
+  Row,
+  RowList,
+  Segmented,
+  SpotIcon,
+} from '@/ui/kit/index.ts'
+import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
+import { DISPLAY_GROUPS } from '../ucty/view.ts'
 import styles from './insights.module.scss'
 
-type Range = 6 | 12
+/** The part of the data the chosen range shows, with its month labels. */
+type Shown = {
+  data: InsightsData
+  /** What the server computed for the range. */
+  sums: InsightsData['ranges'][ChartRange]
+  /** The index of the range's first month. */
+  from: number
+  labels: string[]
+  tipLabels: string[]
+}
 
-/** The Grafy screen: composition, spending, comparison and balances (AC-7, R-10 to R-12). */
+const whole = (minor: number) =>
+  formatMoney(minor, 'CZK', { decimals: 'never' })
+
+/** The Grafy screen: net worth, spending, comparison and income (AC-7, R-10, R-12, R-13). */
 export function Insights({ data }: { data: InsightsData }) {
-  const [range, setRange] = useState<Range>(12)
-  const [accountId, setAccountId] = useState(data.accounts[0]?.id ?? '')
-  const from = Math.max(0, data.months.length - range)
-  const months = data.months.slice(from)
-  const labels = months.map(formatMonthShort)
-  const tipLabels = months.map(formatMonthLong)
-  // data.months always holds at least the current month (monthsBetween(from, current) with
-  // from <= current), so the `.at(-1)!` below cannot be undefined.
-  const nw = data.netWorth.slice(from)
-  const flows = data.flows.slice(from)
-  const comparison = data.comparison[range]
-  const account =
-    data.accounts.find((a) => a.id === accountId) ?? data.accounts[0]
-  const current = formatMonthName(data.months.at(-1)!)
-  // The dashed line averages the earlier months shown here; the per-category comparison uses
-  // computeSpending's own window (up to 5 or 11 months from the first transaction). Both are
-  // labelled with their month counts, so the two averages may differ without either being wrong.
-  const previousSpent = flows.slice(0, -1).map((f) => f.spent)
-  const averageSpent = previousSpent.length
-    ? Math.round(
-        previousSpent.reduce((a, b) => a + b, 0) / previousSpent.length,
-      )
-    : null
-  const saved = flows.reduce((sum, f) => sum + f.income - f.spent, 0)
-
+  const [range, setRange] = useState<ChartRange>('12')
+  const all = data.months.length
+  const months = range === 'all' ? data.months : data.months.slice(-range)
+  const shown: Shown = {
+    data,
+    sums: data.ranges[range],
+    from: all - months.length,
+    // Past a year, a month's name alone would repeat.
+    labels: months.map(
+      months.length > 12 ? formatMonthNumeric : formatMonthShort,
+    ),
+    tipLabels: months.map(formatMonthLong),
+  }
   return (
     <>
-      <div className={styles.toolbar}>
-        <Segmented
+      {/* A shorter history looks the same in every range. */}
+      {all > 6 && (
+        <Segmented<ChartRange>
           label={cs.charts.range}
-          value={String(range) as '6' | '12'}
-          onChange={(value) => setRange(Number(value) as Range)}
+          value={range}
+          onChange={setRange}
           options={[
             { value: '6', label: cs.charts.months(6) },
             { value: '12', label: cs.charts.months(12) },
+            ...(all > 12
+              ? [{ value: 'all' as const, label: cs.charts.all }]
+              : []),
           ]}
         />
-        {data.months.length < range && (
-          <span className={styles.muted}>
-            {cs.charts.covers(data.months.length)}
-          </span>
-        )}
-      </div>
-
-      {(nw.some((m) => m.missingRate) || flows.some((f) => f.missingRate)) && (
+      )}
+      {range !== 'all' && all < Number(range) && (
+        <Note>{cs.charts.covers(all)}</Note>
+      )}
+      {[...data.netWorth, ...data.flows]
+        .filter((m) => m.month >= months[0])
+        .some((m) => m.missingRate) && (
         <Banner tone="attention">{cs.charts.missingNote}</Banner>
       )}
-
       <div className={styles.grid}>
-        <Card
-          className={styles.span}
-          title={cs.charts.composition}
-          action={
-            <span className={styles.figure}>
-              {formatMoney(nw.at(-1)!.total, 'CZK', { decimals: 'never' })}
-            </span>
-          }
-        >
-          <LineChart
-            label={cs.charts.composition}
-            labels={labels}
-            tipLabels={tipLabels}
-            currency="CZK"
-            height={200}
-            series={[
-              {
-                name: cs.charts.cash,
-                color: 'var(--s1)',
-                values: nw.map((m) => m.cash),
-                stack: true,
-              },
-              {
-                name: cs.charts.investments,
-                color: 'var(--s2)',
-                values: nw.map((m) => m.investments),
-                stack: true,
-              },
-              {
-                name: cs.charts.netWorthAfterDebt,
-                color: 'var(--ink)',
-                values: nw.map((m) => m.total),
-                dash: true,
-              },
-            ]}
-            extraRows={[
-              { name: cs.charts.debt, values: nw.map((m) => m.debt) },
-            ]}
-          />
-          <Legend
-            items={[
-              { name: cs.charts.cash, color: 'var(--s1)' },
-              { name: cs.charts.investments, color: 'var(--s2)' },
-              { name: cs.charts.netWorthAfterDebt, dash: true },
-            ]}
-          />
-          <Note className={styles.note}>
-            {cs.charts.compositionNote}
-            {nw.some((m) => m.estimated) && ` ${cs.charts.estimatedNote}`}
-          </Note>
-        </Card>
-
-        <Card title={cs.charts.spendingByMonth}>
-          <ColumnChart
-            label={cs.charts.spendingByMonth}
-            name={cs.charts.spending}
-            labels={labels}
-            tipLabels={tipLabels}
-            currency="CZK"
-            values={flows.map((f) => f.spent)}
-            reference={
-              averageSpent !== null
-                ? {
-                    value: averageSpent,
-                    label: cs.charts.average(previousSpent.length),
-                  }
-                : undefined
-            }
-          />
-          <Note className={styles.note}>{cs.charts.currentMonthNote}</Note>
-        </Card>
-
-        <Card title={cs.charts.vsAverage(current, comparison.monthsInAverage)}>
-          {comparison.categories.length === 0 ? (
-            <Note>{cs.charts.noSpending}</Note>
-          ) : (
-            <>
-              <Legend
-                items={[
-                  { name: current, color: 'var(--s1)' },
-                  ...(comparison.monthsInAverage > 0
-                    ? [
-                        {
-                          name: cs.charts.average(comparison.monthsInAverage),
-                          color: 'var(--s2)',
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-              <div className={styles.gap} />
-              <PairedBars
-                currency="CZK"
-                names={[current, cs.charts.average(comparison.monthsInAverage)]}
-                rows={comparison.categories.map((c) => ({
-                  id: c.id,
-                  label: c.name,
-                  a: c.total,
-                  b: c.average,
-                }))}
-              />
-              {comparison.monthsInAverage === 0 && (
-                <Note className={styles.note}>{cs.charts.noHistory}</Note>
-              )}
-            </>
-          )}
-        </Card>
-
-        {account && (
-          <Card title={cs.charts.balances}>
-            <ChoiceChips
-              label={cs.charts.balances}
-              hideLabel
-              options={data.accounts.map((a) => ({
-                value: a.id,
-                label: a.name,
-              }))}
-              value={account.id}
-              onValueChange={setAccountId}
-            />
-            <div className={styles.gap} />
-            <LineChart
-              key={account.id}
-              label={cs.charts.balanceOf(account.name)}
-              labels={labels}
-              tipLabels={tipLabels}
-              currency={account.currency}
-              zero
-              series={[
-                {
-                  name: account.name,
-                  color: 'var(--ink)',
-                  values: account.balances.slice(from),
-                  area: 'var(--s3)',
-                },
-              ]}
-            />
-          </Card>
-        )}
-
-        <Card
-          title={cs.charts.incomeVsSpending}
-          action={
-            <span className={styles.muted}>
-              {cs.charts.saved(
-                formatMoney(saved, 'CZK', { decimals: 'never' }),
-              )}
-            </span>
-          }
-        >
-          <LineChart
-            label={cs.charts.incomeVsSpending}
-            labels={labels}
-            tipLabels={tipLabels}
-            currency="CZK"
-            zero
-            series={[
-              {
-                name: cs.charts.income,
-                color: 'var(--s1)',
-                values: flows.map((f) => f.income),
-              },
-              {
-                name: cs.charts.spending,
-                color: 'var(--s2)',
-                values: flows.map((f) => f.spent),
-              },
-            ]}
-          />
-          <Legend
-            items={[
-              { name: cs.charts.income, color: 'var(--s1)' },
-              { name: cs.charts.spending, color: 'var(--s2)' },
-            ]}
-          />
-        </Card>
+        <NetWorth {...shown} />
+        <Spending {...shown} />
+        <Comparison {...shown} />
+        <IncomeAndSpending {...shown} />
       </div>
     </>
   )
+}
+
+function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
+  const months = data.netWorth.slice(from)
+  const now = months.at(-1)!
+  const groups = DISPLAY_GROUPS.map(({ key, tint }) => ({
+    name: cs.accounts.groups[key],
+    color: `var(--${tint})`,
+    values: months.map((m) => m.assets[key]),
+    now: now.assets[key],
+  }))
+    .filter((group) => group.values.some((value) => value !== 0))
+    // The largest at the bottom of the columns and first in the legend.
+    .sort((a, b) => b.now - a.now)
+  const debts = months.map((m) => m.debt)
+  const parts = [
+    ...groups,
+    ...(debts.some((debt) => debt !== 0)
+      ? [{ name: cs.charts.debt, color: 'var(--neg)', values: debts }]
+      : []),
+  ]
+  const assets = groups.reduce((sum, group) => sum + group.now, 0)
+  return (
+    <Card
+      className={`${styles.plain} ${styles.span}`}
+      icon={<ChartsIcon />}
+      title={cs.charts.netWorth}
+    >
+      <div className={styles.worth}>
+        <span className={styles.figure}>{whole(now.total)}</span>
+        {sums.change && (
+          <span
+            className={styles.change}
+            data-trend={trendOf(sums.change.tenths)}
+          >
+            {cs.charts.change(
+              formatPercent(sums.change.tenths / 1000, { signed: true }),
+              cs.charts.months(sums.change.months),
+            )}
+          </span>
+        )}
+      </div>
+      <div className={styles.chart}>
+        <StackedColumns
+          label={cs.charts.composition}
+          labels={labels}
+          tipLabels={tipLabels}
+          currency="CZK"
+          total={{
+            name: cs.charts.netWorth,
+            values: months.map((m) => m.total),
+          }}
+          parts={parts}
+        />
+      </div>
+      <Legend
+        items={[
+          ...groups.map(({ name, color, now }) => ({
+            name:
+              assets > 0
+                ? cs.charts.share(
+                    name,
+                    formatPercent(now / assets, { digits: 0 }),
+                  )
+                : name,
+            color,
+          })),
+          ...parts.slice(groups.length),
+        ]}
+      />
+      <Note className={styles.note}>
+        {cs.charts.compositionNote}
+        {months.some((m) => m.estimated) && ` ${cs.charts.estimatedNote}`}
+      </Note>
+    </Card>
+  )
+}
+
+const ALL = 'all'
+
+function Spending({ data, sums, from, labels, tipLabels }: Shown) {
+  const [chosen, setChosen] = useState(ALL)
+  const category = data.categories.find((c) => c.id === chosen)
+  const { monthsInAverage, categories, average: averageOfAll } = sums.spending
+  const average =
+    monthsInAverage === 0
+      ? null
+      : category
+        ? (categories.find((c) => c.id === category.id)?.average ?? 0)
+        : averageOfAll
+  const averageLabel = cs.charts.average(monthsInAverage)
+  return (
+    <Card
+      className={styles.plain}
+      icon={<ListIcon />}
+      title={cs.charts.spendingByMonth}
+    >
+      {data.categories.length === 0 ? (
+        <Note>{cs.charts.noSpendingYet}</Note>
+      ) : (
+        <>
+          {data.categories.length > 1 && (
+            <ChoiceChips
+              label={cs.charts.category}
+              hideLabel
+              scroll
+              className={styles.chips}
+              options={[
+                { value: ALL, label: cs.charts.allSpending },
+                ...data.categories.map((c) => ({ value: c.id, label: c.name })),
+              ]}
+              value={category?.id ?? ALL}
+              onValueChange={setChosen}
+            />
+          )}
+          <div className={styles.chart}>
+            <ColumnChart
+              label={
+                category
+                  ? cs.charts.spendingOf(category.name)
+                  : cs.charts.spendingByMonth
+              }
+              name={category?.name ?? cs.charts.spending}
+              labels={labels}
+              tipLabels={tipLabels}
+              currency="CZK"
+              values={
+                category
+                  ? category.spent.slice(from)
+                  : data.flows.slice(from).map((f) => f.spent)
+              }
+              reference={
+                average === null
+                  ? undefined
+                  : { value: average, label: averageLabel }
+              }
+            />
+          </div>
+          {average !== null && (
+            <Legend
+              items={[
+                {
+                  name: cs.charts.averageIs(averageLabel, whole(average)),
+                  dash: true,
+                },
+              ]}
+            />
+          )}
+          <Note className={styles.note}>{cs.charts.currentMonthNote}</Note>
+        </>
+      )}
+    </Card>
+  )
+}
+
+/** This month per category against the average, each with the difference in percent (AC-9). */
+function Comparison({ data, sums }: Shown) {
+  const { categories, monthsInAverage } = sums.spending
+  return (
+    <Card
+      className={`${styles.plain} ${styles.tall}`}
+      icon={<TagIcon />}
+      title={cs.charts.vsAverage(formatMonthName(data.months.at(-1)!))}
+    >
+      {categories.length === 0 ? (
+        <Note>{cs.charts.noSpending}</Note>
+      ) : (
+        <>
+          <RowList>
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Row
+                  lead={<SpotIcon name={c.icon} />}
+                  title={c.name}
+                  meta={
+                    c.average !== null &&
+                    cs.charts.averageShort(whole(c.average))
+                  }
+                  trail={
+                    <span className={styles.compared}>
+                      <Money minor={c.total} currency="CZK" decimals="never" />
+                      {c.average !== null && (
+                        <span
+                          className={styles.delta}
+                          data-trend={trendOf(-(c.changePercent ?? 0))}
+                        >
+                          {c.changePercent === null
+                            ? cs.charts.newSpending
+                            : formatPercent(c.changePercent / 100, {
+                                signed: true,
+                                digits: 0,
+                              })}
+                        </span>
+                      )}
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+          </RowList>
+          <Note className={styles.note}>
+            {monthsInAverage === 0
+              ? cs.charts.noHistory
+              : `${cs.charts.average(monthsInAverage)}. ${cs.charts.currentMonthNote}`}
+          </Note>
+        </>
+      )}
+    </Card>
+  )
+}
+
+function IncomeAndSpending({ data, sums, from, labels, tipLabels }: Shown) {
+  const flows = data.flows.slice(from)
+  return (
+    <Card
+      className={styles.plain}
+      icon={<AccountsIcon />}
+      title={cs.charts.incomeVsSpending}
+    >
+      <p className={styles.period}>
+        {cs.charts.totalFor(cs.charts.months(flows.length))}
+      </p>
+      <dl className={styles.tiles}>
+        <div className={styles.income}>
+          <dt>{cs.charts.income}</dt>
+          <dd>{whole(sums.income)}</dd>
+        </div>
+        <div>
+          <dt>{cs.charts.spending}</dt>
+          <dd>{whole(sums.spent)}</dd>
+        </div>
+      </dl>
+      {sums.saved < 0 ? (
+        <p className={styles.saved}>
+          {cs.charts.overspent} <b>{whole(-sums.saved)}</b>{' '}
+          {cs.charts.overspentRest}
+        </p>
+      ) : (
+        sums.savedPercent !== null && (
+          <p className={styles.saved}>
+            {cs.charts.saved} <b>{whole(sums.saved)}</b>
+            {cs.charts.savedShare(
+              formatPercent(sums.savedPercent / 100, { digits: 0 }),
+            )}
+          </p>
+        )
+      )}
+      <div className={styles.chart}>
+        <LineChart
+          label={cs.charts.incomeVsSpending}
+          labels={labels}
+          tipLabels={tipLabels}
+          currency="CZK"
+          zero
+          series={[
+            {
+              name: cs.charts.income,
+              color: 'var(--s3)',
+              values: flows.map((f) => f.income),
+            },
+            {
+              name: cs.charts.spending,
+              color: 'var(--s2)',
+              values: flows.map((f) => f.spent),
+            },
+          ]}
+        />
+      </div>
+      <Legend
+        items={[
+          { name: cs.charts.income, color: 'var(--s3)' },
+          { name: cs.charts.spending, color: 'var(--s2)' },
+        ]}
+      />
+    </Card>
+  )
+}
+
+/** Whether a change is good news, for its colour; the sign always says it too. */
+function trendOf(change: number) {
+  return change > 0 ? 'good' : change < 0 ? 'bad' : undefined
 }

@@ -57,7 +57,10 @@ export async function Overview() {
   return (
     <div className={styles.grid}>
       <div className={due ? styles.two : styles.all}>
-        <NetWorth history={data.history} accountCount={active.length} />
+        <NetWorth
+          history={data.netWorth.map(({ month, total }) => ({ month, total }))}
+          accountCount={active.length}
+        />
       </div>
       {due && <ValuesReminder data={values} beside />}
       {steps && (
@@ -128,7 +131,7 @@ function Spending({
   data: Awaited<ReturnType<typeof insightsData>>
 }) {
   const month = formatMonthName(data.months.at(-1)!)
-  const spending = data.comparison[6]
+  const spending = data.ranges[6].spending
   const average = cs.charts.average(spending.monthsInAverage)
   return (
     <Card

@@ -1,4 +1,4 @@
-import type { AccountType } from '@/server/money/types.ts'
+import { ACCOUNT_GROUP, type AccountType } from '@/server/money/types.ts'
 import { DISPLAY_GROUPS } from '../ucty/view.ts'
 
 type Item = {
@@ -16,9 +16,7 @@ export function previewAccounts<T extends Item>(items: T[], count = 6): T[] {
     size(b) - size(a) || a.account.name.localeCompare(b.account.name, 'cs')
   const groups = DISPLAY_GROUPS.map((group) =>
     items
-      .filter((i) =>
-        (group.types as readonly AccountType[]).includes(i.account.type),
-      )
+      .filter((i) => ACCOUNT_GROUP[i.account.type] === group.key)
       .sort(bySize),
   )
   const chosen = new Set(

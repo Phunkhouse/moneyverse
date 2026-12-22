@@ -20,6 +20,8 @@ import {
   computeMonthlyFlows,
   computeNetWorth,
   computeSpending,
+  flowTotals,
+  netWorthChange,
   convertToCzk,
   monthEndBalances,
 } from '@/server/money/reports.ts'
@@ -30,6 +32,7 @@ import {
 } from '@/server/money/usage.ts'
 import type {
   AccountColor,
+  AccountGroup,
   AccountIcon,
   CategoryIcon,
 } from '@/server/money/types.ts'
@@ -355,51 +358,64 @@ export const accountDetail = cache(async (userId: string, id: string) => {
 
 // ---- Dashboard and charts (AC-7, R-10 to R-12) ----
 
+export type ChartRange = '6' | '12' | 'all'
+
 export type InsightsData = {
   today: string
-  /** The months the charts cover: the last 12, from the first month any account existed. */
+  /** Every month since the first account opened, this one last; the charts show their end. */
   months: string[]
-  /** Net worth of every month since the first account opened, for "Vše" (R-13). */
-  history: { month: string; total: number }[]
+  /** Whether there is an active account, so anything to draw. */
+  hasAccounts: boolean
   /** The day of the earliest transaction; null before the first one. */
   firstEntry: string | null
+  /** One per month. */
   netWorth: {
     month: string
     total: number
-    cash: number
-    investments: number
+    /** What is owned, by Účty's groups; with the debt (zero or negative) it makes the total. */
+    assets: Record<AccountGroup, number>
     debt: number
-    carried: boolean
     estimated: boolean
     missingRate: boolean
   }[]
+  /** One per month. */
   flows: {
     month: string
     spent: number
     income: number
-    estimated: boolean
     /** Some EUR or USD entry had no rate at all and is left out of this month's sums. */
     missingRate: boolean
   }[]
-  /** Active accounts' month-end balances in their own currency (null before they opened). */
-  accounts: {
+  /** Spending of every category that has any, one value per month; the largest of the year first. */
+  categories: {
     id: string
     name: string
-    currency: 'CZK' | 'EUR' | 'USD'
-    balances: (number | null)[]
+    icon: CategoryIcon
+    spent: number[]
   }[]
-  /** This month per category against the average of the previous 5 or 11 months. */
-  comparison: Record<
-    6 | 12,
+  /** What the server computes over the last 6 or 12 months, or all of them. */
+  ranges: Record<
+    ChartRange,
     {
-      monthsInAverage: number
-      categories: {
-        id: string
-        name: string
-        icon: CategoryIcon
-        total: number
+      /** Net worth against `months` ago; null when a percentage would mislead. */
+      change: { months: number; tenths: number } | null
+      /** This month against the average of the range's earlier months. */
+      spending: {
+        monthsInAverage: number
         average: number | null
-      }[]
+        categories: {
+          id: string
+          name: string
+          icon: CategoryIcon
+          total: number
+          average: number | null
+          changePercent: number | null
+        }[]
+      }
+      income: number
+      spent: number
+      saved: number
+      savedPercent: number | null
     }
   >
 }
@@ -423,74 +439,78 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     null,
   )
   const from = firstOpened && firstOpened < current ? firstOpened : current
-  const allMonths = monthsBetween(from, current)
-  const months = allMonths.slice(-12)
-  const range = { from, to: current, today }
-  const series = computeMonthEndBalances(
-    accounts,
-    transactions,
-    values,
-    book,
-    range,
-  )
-  const allNetWorth = computeNetWorth(series, allMonths)
-  const netWorth = allNetWorth.slice(-12).map((m) => ({
-    month: m.month,
-    total: m.totalCzk,
-    cash: m.byGroup.cash,
-    investments: m.byGroup.investments,
-    debt: m.byGroup.debt,
-    carried: m.carried,
-    estimated: m.estimated,
-    missingRate: m.missingRate,
-  }))
-  const flows = computeMonthlyFlows(accounts, transactions, book, months).map(
-    (f) => ({
-      month: f.month,
-      spent: f.spentCzk,
-      income: f.incomeCzk,
-      estimated: f.estimated,
-      missingRate: f.missingRate,
-    }),
-  )
+  const months = monthsBetween(from, current)
+  const series = computeMonthEndBalances(accounts, transactions, values, book, {
+    from,
+    to: current,
+    today,
+  })
+  const netWorth = computeNetWorth(series, months)
+  const flows = computeMonthlyFlows(accounts, transactions, book, months)
   const categoryById = new Map(categories.map((c) => [c.id, c]))
-  const compare = (previousMonths: number) => {
+  const look = (id: string) => ({
+    id,
+    name: categoryById.get(id)?.name ?? '',
+    icon: categoryById.get(id)?.icon ?? 'tag',
+  })
+  const rangeOf = (span: number) => {
     const report = computeSpending(accounts, transactions, book, {
       month: current,
-      previousMonths,
+      previousMonths: span - 1,
     })
+    const totals = flowTotals(flows.slice(-span))
     return {
-      monthsInAverage: report.monthsInAverage,
-      categories: report.categories.map((c) => ({
-        id: c.categoryId,
-        name: categoryById.get(c.categoryId)?.name ?? '',
-        icon: categoryById.get(c.categoryId)?.icon ?? 'tag',
-        total: c.totalCzk,
-        average: c.averageCzk,
-      })),
+      change: netWorthChange(netWorth, span),
+      spending: {
+        monthsInAverage: report.monthsInAverage,
+        average: report.averageCzk,
+        categories: report.categories.map((c) => ({
+          ...look(c.categoryId),
+          total: c.totalCzk,
+          average: c.averageCzk,
+          changePercent: c.changePercent,
+        })),
+      },
+      income: totals.incomeCzk,
+      spent: totals.spentCzk,
+      saved: totals.savedCzk,
+      savedPercent: totals.savedPercent,
     }
   }
+  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0)
+  const spentIds = new Set(flows.flatMap((f) => Object.keys(f.spentByCategory)))
   return {
     today,
     months,
-    history: allNetWorth.map((m) => ({ month: m.month, total: m.totalCzk })),
+    hasAccounts: accounts.some((a) => !a.archived),
     firstEntry: transactions.reduce<string | null>(
       (first, t) => (first === null || t.date < first ? t.date : first),
       null,
     ),
-    netWorth,
-    flows,
-    accounts: series
-      .filter(({ account }) => !account.archived)
-      .sort((a, b) => a.account.name.localeCompare(b.account.name, 'cs'))
-      .map(({ account, months: accountMonths }) => ({
-        id: account.id,
-        name: account.name,
-        currency: account.currency,
-        balances: months.map(
-          (m) => accountMonths.find((x) => x.month === m)?.minor ?? null,
-        ),
-      })),
-    comparison: { 6: compare(5), 12: compare(11) },
+    netWorth: netWorth.map((m) => ({
+      month: m.month,
+      total: m.totalCzk,
+      assets: m.assets,
+      debt: m.debtCzk,
+      estimated: m.estimated,
+      missingRate: m.missingRate,
+    })),
+    flows: flows.map((f) => ({
+      month: f.month,
+      spent: f.spentCzk,
+      income: f.incomeCzk,
+      missingRate: f.missingRate,
+    })),
+    categories: [...spentIds]
+      .map((id) => ({
+        ...look(id),
+        spent: flows.map((f) => f.spentByCategory[id] ?? 0),
+      }))
+      .sort(
+        (a, b) =>
+          sum(b.spent.slice(-12)) - sum(a.spent.slice(-12)) ||
+          a.name.localeCompare(b.name, 'cs'),
+      ),
+    ranges: { 6: rangeOf(6), 12: rangeOf(12), all: rangeOf(months.length) },
   }
 }

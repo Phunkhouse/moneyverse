@@ -389,31 +389,35 @@ export const cs = {
       `Grafy zatím pokrývají ${n === 1 ? '1 měsíc' : n <= 4 ? `${n} měsíce` : `${n} měsíců`}.`,
     netWorth: 'Čisté jmění',
     composition: 'Složení čistého jmění',
-    cash: 'Hotovost a spoření',
-    investments: 'Investice',
     debt: 'Dluhy',
-    netWorthAfterDebt: 'Čisté jmění po odečtení dluhů',
+    change: (percent: string, months: string) => `${percent} za ${months}`,
+    share: (name: string, percent: string) => `${name} ${percent}`,
     compositionNote:
-      'Měsíce bez zadané hodnoty investic používají poslední hodnotu. Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.',
+      'Podíly jsou z majetku bez dluhů. Měsíce bez zadané hodnoty investic používají poslední hodnotu. Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.',
     estimatedNote: 'Některé částky jsou přepočtené posledním známým kurzem.',
     missingNote:
       'Některé částky v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Součty a grafy je zatím nezahrnují.',
     spendingByMonth: 'Výdaje po měsících',
+    spendingOf: (category: string) => `Výdaje po měsících: ${category}`,
+    category: 'Kategorie výdajů',
+    allSpending: 'Všechny výdaje',
     spending: 'Výdaje',
     average: (n: number) => `Průměr ${n === 1 ? '1 měsíce' : `${n} měsíců`}`,
-    currentMonthNote:
-      'Poslední měsíc je zatím neúplný. Čárkovaně: průměr předchozích měsíců.',
-    vsAverage: (month: string, n: number) =>
-      n === 0
-        ? month
-        : `${month} vs. průměr ${n === 1 ? '1 měsíce' : `${n} měsíců`}`,
+    averageIs: (average: string, value: string) => `${average}: ${value}`,
+    currentMonthNote: 'Poslední měsíc je zatím neúplný.',
+    vsAverage: (month: string) => `${month} vs. váš průměr`,
+    averageShort: (value: string) => `průměr ${value}`,
+    newSpending: 'nové',
     noSpending: 'Tento měsíc zatím žádné výdaje.',
+    noSpendingYet: 'Zatím žádné výdaje.',
     noHistory: 'Průměr se ukáže, až bude za sebou aspoň jeden celý měsíc.',
-    balances: 'Zůstatky účtů',
-    balanceOf: (name: string) => `Zůstatek účtu ${name}`,
     incomeVsSpending: 'Příjmy a výdaje',
     income: 'Příjmy',
-    saved: (amount: string) => `Ušetřeno ${amount}`,
+    totalFor: (months: string) => `Celkem za ${months}`,
+    saved: 'Ušetřeno',
+    savedShare: (percent: string) => `, to je ${percent} příjmů.`,
+    overspent: 'Utraceno o',
+    overspentRest: 'víc, než přišlo.',
     vsLastMonth: 'oproti konci minulého měsíce',
     // "za listopad": the accusative equals the nominative for Czech month names, so the plain
     // lower-case name is correct; the locative ("v říjnu") is not, so it is avoided.

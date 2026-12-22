@@ -16,17 +16,17 @@ export const ACCOUNT_TYPES = [
 ] as const
 export type AccountType = (typeof ACCOUNT_TYPES)[number]
 
-/** Kinds of account for net worth composition (R-10). */
-export type AccountGroup = 'cash' | 'debt' | 'investments'
+/** The groups Účty shows and net worth is split into (owner, MON-18). */
+export type AccountGroup = 'everyday' | 'savings' | 'investments' | 'retirement'
 
 export const ACCOUNT_GROUP: Record<AccountType, AccountGroup> = {
-  checking: 'cash',
-  savings: 'cash',
-  credit_card: 'debt',
+  checking: 'everyday',
+  credit_card: 'everyday',
+  savings: 'savings',
   brokerage: 'investments',
   crypto: 'investments',
   managed_fund: 'investments',
-  retirement: 'investments',
+  retirement: 'retirement',
 }
 
 /**

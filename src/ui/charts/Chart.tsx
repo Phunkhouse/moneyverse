@@ -1,6 +1,6 @@
 'use client'
 
-// Own SVG charts (ADR 0002): line, area, stacked area and columns, drawn at the container's true
+// Own SVG charts (ADR 0002): line, area, columns and stacked columns, drawn at the container's true
 // pixel width. Exact values on hover, tap or arrow keys, with a crosshair and a tooltip (AC-7);
 // a visually hidden table gives screen readers every value.
 import {
@@ -28,9 +28,6 @@ export type Series = {
    * drawn thinner, with a spot on its last value.
    */
   area?: string
-  dash?: boolean
-  /** Stacked series are drawn as areas on top of each other, in order. */
-  stack?: boolean
 }
 
 type Common = {
@@ -246,36 +243,22 @@ function points(
   return runs.filter((r) => r.length > 0)
 }
 
-/** Lines, an area under a line, or stacked areas, with a crosshair and tooltip (AC-7). */
+/** Lines, or an area under a line, with a crosshair and tooltip (AC-7). */
 export function LineChart({
   series,
-  extraRows = [],
   zero = false,
   ...common
 }: Common & {
   series: Series[]
-  /** Values shown in the tooltip and table only, such as the card debt under a stack. */
-  extraRows?: { name: string; values: (number | null)[] }[]
   /** Always include zero on the axis. */
   zero?: boolean
 }) {
   const { ref, width } = useWidth()
   const height = common.height ?? 170
   const n = common.labels.length
-  const stacked = series.filter((s) => s.stack)
-  const lines = series.filter((s) => !s.stack)
-  const cumulative = stacked.map((_, i) =>
-    common.labels.map((__, j) =>
-      stacked.slice(0, i + 1).reduce((sum, s) => sum + (s.values[j] ?? 0), 0),
-    ),
-  )
-  const all = [
-    ...cumulative.flat(),
-    ...lines.flatMap((s) => s.values.filter((v): v is number => v !== null)),
-  ]
   const [min, max] = axisRange(
-    all,
-    zero || stacked.length > 0 || lines.some((s) => s.area),
+    series.flatMap((s) => s.values.filter((v): v is number => v !== null)),
+    zero || series.some((s) => s.area),
   )
   const ticks = niceTicks(min, max, 4)
   const y0 = ticks[0]
@@ -297,14 +280,13 @@ export function LineChart({
       xs={xs}
       onKey={onKey}
       onLeave={() => setActive(null)}
-      rows={(i) => [
-        ...series
+      rows={(i) =>
+        series
           .slice()
           .reverse()
-          .map((s) => ({ name: s.name, color: s.color, value: s.values[i] })),
-        ...extraRows.map((r) => ({ name: r.name, value: r.values[i] })),
-      ]}
-      table={[...series, ...extraRows]}
+          .map((s) => ({ name: s.name, color: s.color, value: s.values[i] }))
+      }
+      table={series}
     >
       <svg
         className={styles.chart}
@@ -325,23 +307,7 @@ export function LineChart({
           height={height}
           currency={common.currency}
         />
-        {stacked.map((s, i) => {
-          const top = cumulative[i].map((v, j) => `${x(j)},${y(v)}`)
-          const bottom = (i ? cumulative[i - 1] : cumulative[0].map(() => 0))
-            .map((v, j) => `${x(j)},${y(v)}`)
-            .reverse()
-          return (
-            <polygon
-              key={s.name}
-              points={[...top, ...bottom].join(' ')}
-              fill={s.color}
-              stroke="var(--surface)"
-              strokeWidth={1.5}
-              strokeLinejoin="round"
-            />
-          )
-        })}
-        {lines.map((s) =>
+        {series.map((s) =>
           points(s.values, x, y).map((run, r) => (
             <g key={`${s.name}-${r}`}>
               {s.area && (
@@ -358,12 +324,11 @@ export function LineChart({
                 strokeWidth={s.area ? 1.5 : 2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
-                strokeDasharray={s.dash ? '5 4' : undefined}
               />
             </g>
           )),
         )}
-        {lines.map((s) => {
+        {series.map((s) => {
           const last = s.values.at(-1)
           return last === null || last === undefined ? null : (
             <g key={s.name}>
@@ -395,6 +360,10 @@ export function LineChart({
   )
 }
 
+/** A column's width in its month's band: with a gap, and never into the next one. */
+const columnWidth = (band: number) =>
+  Math.min(44, band > 12 ? band - 6 : band * 0.7)
+
 /** Monthly columns with an optional dashed reference line (such as the average). */
 export function ColumnChart({
   name,
@@ -413,7 +382,7 @@ export function ColumnChart({
   const ticks = niceTicks(0, max, 4)
   const y1 = ticks.at(-1)!
   const band = (width - PAD.left - PAD.right) / Math.max(1, n)
-  const barWidth = Math.max(4, band - 6)
+  const barWidth = columnWidth(band)
   const x = (i: number) => PAD.left + i * band + band / 2
   const y = (v: number) =>
     PAD.top + (height - PAD.top - PAD.bottom) * (1 - v / y1)
@@ -479,6 +448,117 @@ export function ColumnChart({
             strokeDasharray="4 3"
           />
         )}
+        {active !== null && (
+          <line
+            className={styles.crosshair}
+            x1={xs[active]}
+            x2={xs[active]}
+            y1={PAD.top}
+            y2={height - PAD.bottom}
+          />
+        )}
+      </svg>
+    </Frame>
+  )
+}
+
+/**
+ * Monthly columns made of parts, such as net worth by account group: positive values stand on
+ * zero in order, negative ones (debts) hang under it. The tooltip starts with the `total`.
+ */
+export function StackedColumns({
+  parts,
+  total,
+  ...common
+}: Common & {
+  parts: { name: string; color: string; values: number[] }[]
+  total: { name: string; values: number[] }
+}) {
+  const { ref, width } = useWidth()
+  const height = common.height ?? 200
+  const n = common.labels.length
+  const columns = common.labels.map((_, i) => {
+    let above = 0
+    let below = 0
+    const segments = parts.map(({ color, values }) => {
+      const value = values[i]
+      const from = value < 0 ? below : above
+      if (value < 0) below += value
+      else above += value
+      return { color, from, to: from + value }
+    })
+    return { above, below, segments }
+  })
+  // The axis ends at the largest debt itself: a whole step for a small one would stand empty.
+  const y0 = Math.min(0, ...columns.map((c) => c.below))
+  const ticks = niceTicks(
+    y0,
+    Math.max(0, ...columns.map((c) => c.above)),
+    4,
+  ).filter((tick) => tick >= y0)
+  const y1 = ticks.at(-1)!
+  const band = (width - PAD.left - PAD.right) / Math.max(1, n)
+  const barWidth = columnWidth(band)
+  const x = (i: number) => PAD.left + i * band + band / 2
+  const y = (v: number) =>
+    PAD.top + (height - PAD.top - PAD.bottom) * (1 - (v - y0) / (y1 - y0))
+  const xs = columns.map((_, i) => x(i))
+  const { active, setActive, onPointer, onKey } = useActive(n, xs)
+
+  return (
+    <Frame
+      common={common}
+      width={width}
+      frameRef={ref}
+      active={active}
+      xs={xs}
+      onKey={onKey}
+      onLeave={() => setActive(null)}
+      rows={(i) => [
+        { name: total.name, value: total.values[i] },
+        ...parts.map((p) => ({
+          name: p.name,
+          color: p.color,
+          value: p.values[i],
+        })),
+      ]}
+      table={[total, ...parts]}
+    >
+      <svg
+        className={styles.chart}
+        viewBox={`0 0 ${width} ${height}`}
+        aria-hidden="true"
+        onPointerMove={onPointer}
+        onPointerDown={onPointer}
+        onPointerLeave={(event) =>
+          event.pointerType === 'mouse' && setActive(null)
+        }
+      >
+        <Axes
+          ticks={ticks}
+          y={y}
+          width={width}
+          labels={common.labels}
+          x={x}
+          height={height}
+          currency={common.currency}
+        />
+        {columns.map(({ segments }, i) => (
+          <g key={i} opacity={i === n - 1 || i === active ? 1 : 0.5}>
+            {segments.map(({ color, from, to }, s) =>
+              from === to ? null : (
+                <rect
+                  key={s}
+                  x={x(i) - barWidth / 2}
+                  y={y(Math.max(from, to))}
+                  width={barWidth}
+                  height={y(Math.min(from, to)) - y(Math.max(from, to))}
+                  fill={color}
+                />
+              ),
+            )}
+          </g>
+        ))}
         {active !== null && (
           <line
             className={styles.crosshair}
