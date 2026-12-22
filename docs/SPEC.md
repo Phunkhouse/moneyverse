@@ -36,7 +36,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 
 | ID | Requirement |
 | --- | --- |
-| R-5 | Log entries without a connection, also when the app is opened offline, and send them later (scope: owner, 2026-12-22, MON-14; [ADR 0012](decisions/0012-offline-entry.md)). Built: entries wait on the device while the app is open. Next: opening the app offline |
+| R-5 | Log entries without a connection, also when the app is opened offline, and send them later (scope: owner, 2026-12-22, MON-14; [ADR 0012](decisions/0012-offline-entry.md)) |
 | R-6 | Find transactions by text (name, category or note) and account, with how many were found and their total (owner, 2026-12-22, MON-13) |
 | R-9 | Remind in the app when investment values are due, with a frequency per account: monthly, every 3 months, twice a year, yearly or never; counted from the last value entered, no push notifications (owner, 2026-12-22, MON-15) |
 | R-13 | Show spending trends per category over 6 and 12 months; charts can also show the whole history ("Vše") |
@@ -95,7 +95,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 
 - **Stored:** the owner's accounts, categories, transactions, monthly investment values, exchange rates and sign-in data (users, passkeys, sessions, hashed invites, rate-limit counters). No bank credentials, ever (RK-1). Personal financial data: every query is scoped to the signed-in user on the server, and an owner id is on every record (A-9).
 - **Money:** amounts are integer minor units in the account's own currency; totals, conversions and net worth are computed on the server ([ADR 0003](decisions/0003-money-and-currencies.md)). Saving a transaction is idempotent, so a double tap cannot create two.
-- **On the device:** new entries the server has not confirmed yet, in the browser's IndexedDB, unencrypted, per user, and cleared by signing out ([ADR 0012](decisions/0012-offline-entry.md)). They are sent to `POST /api/entries`, which checks the session and applies every ledger check again.
+- **On the device:** in the browser's IndexedDB, unencrypted and cleared by signing out: new entries the server has not confirmed yet, per user, and the names, currencies and icons quick add needs, with no balances or history ([ADR 0012](decisions/0012-offline-entry.md)). They are sent to `POST /api/entries`, which checks the session and applies every ledger check again.
 - **External input:** daily ČNB exchange rates, fetched by a daily Vercel Cron secured with `CRON_SECRET`, parsed and validated on the server ([ADR 0005](decisions/0005-ledger-data-model.md)). Form input is validated on the server. Sign-in: passkeys only, invites single use and hashed, rate limits on the auth API, security headers on every response ([ADR 0004](decisions/0004-invite-only-passkey-sign-in.md)).
 - **Public repository:** only invented data in seeds, fixtures, tests and CI output (see `AGENTS.md`).
 
@@ -109,7 +109,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 | Sign-in | Better Auth with passkeys, invite-only; invites from `pnpm invite:create` | decided, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md) |
 | UI | Own component kit with SCSS Modules; own SVG charts | decided, [ADR 0002](decisions/0002-custom-ui-kit.md) |
 | Language | Czech only: a typed message catalogue plus `Intl` formatters for `cs-CZ`; no i18n library yet | decided by the owner, 2026-11-26 |
-| PWA | Web manifest and icons; a small service worker comes with the second part of offline entry (R-5) | decided by the owner, 2026-11-26 and 2026-12-22, [ADR 0012](decisions/0012-offline-entry.md) |
+| PWA | Web manifest and icons, and a small service worker (`public/sw.js`) that only shows `/offline` when a page cannot be loaded (R-5) | decided by the owner, 2026-11-26 and 2026-12-22, [ADR 0012](decisions/0012-offline-entry.md) |
 | Exchange rates | ČNB JSON API, fetched daily by Vercel Cron, stored per day | decided, [ADR 0005](decisions/0005-ledger-data-model.md) |
 | Tests | Vitest, with database tests on a migrated libSQL file each; Playwright with axe from the quick-add flow on | Both in use; Playwright and axe since PR #7 (`pnpm e2e`, CI job `e2e`) |
 | Checks | `pnpm verify` locally; the `check` job in CI on every PR | decided, see `AGENTS.md` |

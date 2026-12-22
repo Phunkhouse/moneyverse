@@ -33,7 +33,7 @@ export function WaitingEntries() {
     getState,
     getServerState,
   )
-  const { openWaiting, dismiss } = useQuickAdd()
+  const { dismiss } = useQuickAdd()
   const [listed, setListed] = useState(false)
   const notice = noticeOf(entries, trouble)
   return (
@@ -73,22 +73,36 @@ export function WaitingEntries() {
       >
         <div className={styles.waitingList}>
           <Note>{cs.outbox.hint}</Note>
-          <RowList>
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <WaitingRow
-                  entry={entry}
-                  onClick={() => {
-                    setListed(false)
-                    openWaiting(entry)
-                  }}
-                />
-              </li>
-            ))}
-          </RowList>
+          <WaitingList entries={entries} onOpen={() => setListed(false)} />
         </div>
       </Sheet>
     </>
+  )
+}
+
+/** The waiting entries as rows; a tap opens one to change or delete it. */
+export function WaitingList({
+  entries,
+  onOpen,
+}: {
+  entries: WaitingEntry[]
+  onOpen?: () => void
+}) {
+  const { openWaiting } = useQuickAdd()
+  return (
+    <RowList>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <WaitingRow
+            entry={entry}
+            onClick={() => {
+              onOpen?.()
+              openWaiting(entry)
+            }}
+          />
+        </li>
+      ))}
+    </RowList>
   )
 }
 

@@ -11,7 +11,13 @@ import {
   type EntryPayload,
   type WaitingEntry,
 } from './entry.ts'
-import { addEntry, allEntries, changeEntry, clearEntries } from './store.ts'
+import {
+  addEntry,
+  allEntries,
+  changeEntry,
+  clearEntries,
+  clearForm,
+} from './store.ts'
 
 // The queue of new entries on this device (R-5, ADR 0012): stored first, then sent, and removed
 // only when the server has confirmed them. One per page, outside React, so it keeps sending while
@@ -286,6 +292,7 @@ export async function countWaiting(): Promise<number> {
 export async function clearDevice() {
   try {
     await clearEntries()
+    await clearForm()
   } catch {
     // No storage, so nothing was stored.
   }

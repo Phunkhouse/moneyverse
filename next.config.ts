@@ -23,7 +23,11 @@ const securityHeaders = [
   },
 ]
 
+// Names the service worker's files (public/sw.js), so every build brings its own.
+const buildVersion = process.env.VERCEL_DEPLOYMENT_ID ?? Date.now().toString(36)
+
 const nextConfig: NextConfig = {
+  env: { BUILD_VERSION: buildVersion },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
