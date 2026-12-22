@@ -14,7 +14,7 @@ import {
   todayInPrague,
 } from '@/server/money/calendar.ts'
 import {
-  budgetsFor,
+  activeBudgetsFor,
   computeBudgets,
   listBudgets,
   type BudgetReport,
@@ -618,11 +618,7 @@ export const budgetsOverview = cache(
       monthStart,
     )
     const spending = categories.filter((c) => c.kind === 'expense')
-    // An archived category takes no new entries, so its budget no longer counts.
-    const active = new Set(spending.filter((c) => !c.archived).map((c) => c.id))
-    const budgets = new Map(
-      [...budgetsFor(stored, month)].filter(([id]) => active.has(id)),
-    )
+    const budgets = activeBudgetsFor(stored, spending, month)
     const mainOf = mainCategoryOf(categories)
     const {
       categories: used,

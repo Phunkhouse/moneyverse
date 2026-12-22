@@ -83,7 +83,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 450 tests and the build; `pnpm e2e` passed (169 tests).
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 451 tests and the build; `pnpm e2e` passed (169 tests).
 - **Revision:** branch `feat/subcategory-totals`, from `main` at `9cacac1`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone and Firefox.

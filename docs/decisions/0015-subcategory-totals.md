@@ -17,7 +17,7 @@ This extends [ADR 0009](0009-budgets.md), whose other rules stay.
 **Totals**
 
 - **A main category's total, average and trend include its subcategories.** Sums are made in CZK at each day's rate, then shown in the chosen currency (ADR 0011), for the main category and for each part.
-- **Money entered straight to a main category** has its own line, "Bez podkategorie", beside its subcategories, so the parts add up to the whole. Each shown amount is rounded on its own, so whole crowns can differ by one.
+- **Money entered straight to a main category** has its own line, "Bez podkategorie", beside its subcategories, so the parts add up to the whole. Each shown amount is rounded on its own, so in whole crowns the parts can differ from the whole by a crown or more, the more parts the more.
 - **Today's structure counts for every month.** Moving a category moves its past spending to the new main category's totals too. The total of all spending never changes.
 
 **Budgets**
@@ -25,6 +25,7 @@ This extends [ADR 0009](0009-budgets.md), whose other rules stay.
 - **A main category's budget** covers all spending under it, archived subcategories included.
 - **A subcategory's budget** covers its own spending. While its main category has a budget too, it is a limit inside that one and is not added to the month's total. Otherwise it counts in the total by itself.
 - **Spending outside budgets** is everything no budget covers. A main category without a budget is listed there with what its subcategories' own budgets do not cover.
+- **Archiving a main category** ends the counting of its subcategories' budgets as well as its own, as they are archived with it. The group's spending is then outside budgets.
 - **Parts may add up to more than the main budget.** The app does not stop it.
 - Storage does not change: a row per category and month, as before.
 

@@ -34,6 +34,21 @@ export function budgetsFor(
   )
 }
 
+/**
+ * The budgets that count now. An archived category takes no new entries, so its budget does not; a
+ * subcategory is archived with its main one (ADR 0014).
+ */
+export function activeBudgetsFor(
+  budgets: Parameters<typeof budgetsFor>[0],
+  categories: { id: string; archived: boolean }[],
+  month: Month,
+): Map<string, number> {
+  const active = new Set(categories.filter((c) => !c.archived).map((c) => c.id))
+  return new Map(
+    [...budgetsFor(budgets, month)].filter(([id]) => active.has(id)),
+  )
+}
+
 /** A month's own rows before a save, to put back: an amount, or null where there was no row. */
 export type BudgetsBefore = { categoryId: string; amountMinor: number | null }[]
 
