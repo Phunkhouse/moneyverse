@@ -17,3 +17,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0009 Monthly budgets per category](0009-budgets.md) | accepted |
 | [0010 Recurring payments confirmed by the user](0010-recurring-payments.md) | accepted |
 | [0011 Totals shown in EUR or USD](0011-display-currency.md) | accepted |
+| [0012 Entry without a connection](0012-offline-entry.md) | accepted |

@@ -504,6 +504,42 @@ export async function updateTransaction(
   return updated
 }
 
+/**
+ * Records an entry that waited on a device (ADR 0012). It may arrive more than once, when an
+ * answer got lost. An unchanged one that is already here counts as saved, and what is here stays:
+ * it may have been edited since. `revised` means it was changed on the device after a first try,
+ * so the version it brings is the one to keep.
+ */
+export async function receiveTransaction(
+  db: Db,
+  userId: string,
+  id: string,
+  input: TransactionInput,
+  { revised }: { revised: boolean },
+): Promise<Transaction> {
+  const txId = assertId(id, 'id')
+  const [existing] = await db
+    .select()
+    .from(moneyTransaction)
+    .where(
+      and(eq(moneyTransaction.id, txId), eq(moneyTransaction.userId, userId)),
+    )
+  if (!existing) return createTransaction(db, userId, txId, input)
+  return revised ? updateTransaction(db, userId, txId, input) : existing
+}
+
+/** Takes back an entry deleted on the device after a first try; one never recorded is fine. */
+export async function withdrawTransaction(db: Db, userId: string, id: string) {
+  await db
+    .delete(moneyTransaction)
+    .where(
+      and(
+        eq(moneyTransaction.id, assertId(id, 'id')),
+        eq(moneyTransaction.userId, userId),
+      ),
+    )
+}
+
 /** Deletes a transaction; returns it so the caller can offer Undo by saving it again. */
 export async function deleteTransaction(db: Db, userId: string, id: string) {
   const [deleted] = await db

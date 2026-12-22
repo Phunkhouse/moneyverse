@@ -96,3 +96,19 @@
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
+
+// The notice about entries waiting on this device. Empty, it takes no gap in the screen's column.
+.waiting:empty {
+  position: absolute;
+}
+
+.waitingList {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.problem {
+  display: block;
+  color: var(--neg);
+  white-space: normal;
+}

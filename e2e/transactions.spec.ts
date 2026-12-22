@@ -44,7 +44,7 @@ test('search finds by name, category and note, and adds up what it found (R-6)',
   await page.goto('/transakce')
   const main = page.getByRole('main')
   const search = main.getByRole('searchbox', { name: 'Hledat v transakcích' })
-  const result = main.locator('[aria-live="polite"]')
+  const result = main.locator('p[aria-live="polite"]')
   const entry = (name: RegExp) => main.getByRole('button', { name })
 
   // By category, without its accent. Crowns and euros have no common total without a rate.

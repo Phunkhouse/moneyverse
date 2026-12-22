@@ -6,6 +6,8 @@ function count(n: number, one: string, few: string, many: string) {
   return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`
 }
 
+const entries = (n: number) => count(n, 'záznam', 'záznamy', 'záznamů')
+
 export const cs = {
   app: {
     name: 'moneyverse',
@@ -128,6 +130,35 @@ export const cs = {
     deleted: (amount: string) => `Smazáno ${amount}`,
     undo: 'Zpět',
     undone: 'Vráceno zpět',
+  },
+  // Entries waiting on the device (R-5).
+  outbox: {
+    title: 'Čeká na odeslání',
+    offline:
+      'Jste offline. Nové záznamy se uloží v telefonu a odešlou se, až budete zase online.',
+    offlineWaiting: (n: number) =>
+      `Jste offline. Čeká na odeslání: ${entries(n)}.`,
+    serverWaiting: (n: number) =>
+      `Server teď neodpovídá, zkusíme to znovu. Čeká na odeslání: ${entries(n)}.`,
+    signedOut: (n: number) =>
+      `Přihlaste se, aby se záznamy odeslaly. Čeká: ${entries(n)}.`,
+    signIn: 'Přihlásit se',
+    refusedCount: (n: number) =>
+      `Server nepřijal ${entries(n)}. ${n === 1 ? 'Upravte ho, nebo ho smažte.' : 'Upravte je, nebo je smažte.'}`,
+    show: 'Zobrazit',
+    hint: 'Zatím jsou jen v tomto telefonu a nepočítají se do zůstatků ani rozpočtů.',
+    stored: (amount: string, label: string) =>
+      label
+        ? `Uloženo v telefonu: ${amount} · ${label}`
+        : `Uloženo v telefonu: ${amount}`,
+    refused:
+      'Server záznam nepřijal. Zkontrolujte účet, kategorii, datum a částku.',
+    needsConnection: 'Teď se to nepovedlo. Zkontrolujte připojení.',
+    signOutTitle: 'Smazat neodeslané záznamy?',
+    signOutWarning: (n: number) =>
+      `V telefonu čeká na odeslání: ${entries(n)}. Odhlášením se ${n === 1 ? 'smaže' : 'smažou'}.`,
+    signOutConfirm: 'Smazat a odhlásit',
+    signOutFailed: 'Odhlášení se nepovedlo. Zkontrolujte připojení.',
   },
   transactions: {
     title: 'Transakce',

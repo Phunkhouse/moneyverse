@@ -197,6 +197,8 @@ export { todayInPrague }
 // ---- Quick add and the transaction list ----
 
 export type QuickAddData = {
+  /** Whose data this is; entries waiting on the device are kept per user. */
+  userId: string
   today: string
   accounts: {
     id: string
@@ -230,6 +232,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
   ])
   const scores = categoryScores(transactions)
   return {
+    userId,
     today: todayInPrague(),
     accounts: accounts
       .filter((a) => !a.archived)

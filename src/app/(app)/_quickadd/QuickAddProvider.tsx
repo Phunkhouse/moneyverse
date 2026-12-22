@@ -1,5 +1,6 @@
 'use client'
 
+import { unstable_rethrow } from 'next/navigation'
 import {
   createContext,
   useCallback,
@@ -12,11 +13,13 @@ import {
   type ReactNode,
 } from 'react'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
+import type { WaitingEntry } from '@/app/_outbox/entry.ts'
+import { remove, restore, start } from '@/app/_outbox/outbox.ts'
 import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
-import { undoAction } from './actions.ts'
+import { refreshAction, undoAction } from './actions.ts'
 import { afterUndo, type Notice, type Shown } from './notice.ts'
-import { QuickAddForm } from './QuickAddForm.tsx'
+import { QuickAddForm, type SheetUndo } from './QuickAddForm.tsx'
 
 type Context = {
   /** Null until the user's accounts and categories have loaded. */
@@ -24,7 +27,11 @@ type Context = {
   setData: (data: QuickAddData) => void
   /** Opens the sheet for a new transaction, or to edit `edit`. */
   open: (edit?: TransactionItem) => void
+  /** Opens the sheet to change an entry that waits on this device. */
+  openWaiting: (entry: WaitingEntry) => void
   notify: (notice: Notice) => void
+  /** Closes the toast, before a sheet it would cover opens. */
+  dismiss: () => void
 }
 
 const QuickAddContext = createContext<Context | null>(null)
@@ -42,6 +49,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<{
     key: number
     edit?: TransactionItem
+    waiting?: WaitingEntry
   } | null>(null)
   const [notice, setNotice] = useState<Shown | null>(null)
   const [, startUndo] = useTransition()
@@ -50,12 +58,28 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     setNotice(null)
     setSession({ key: Date.now(), edit })
   }, [])
+  const openWaiting = useCallback((waiting: WaitingEntry) => {
+    setNotice(null)
+    setSession({ key: Date.now(), waiting })
+  }, [])
   const close = useCallback(() => setSession(null), [])
+  const dismiss = useCallback(() => setNotice(null), [])
   // Each toast's own key, so a new one always opens afresh.
   const lastId = useRef(0)
   const notify = useCallback(
     (next: Notice) => setNotice({ ...next, id: ++lastId.current }),
     [],
+  )
+
+  // Entries waiting on this device are sent while the app is open (ADR 0012).
+  const userId = data?.userId
+  useEffect(
+    () =>
+      userId
+        ? // Cut off, the screen shows the entries when it next loads.
+          start(userId, () => void refreshAction().catch(() => {}))
+        : undefined,
+    [userId],
   )
 
   // The toast stays after Undo and says what happened; a failure is a new toast that stays.
@@ -64,15 +88,21 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     if (!shown?.undo) return
     const run = shown.undo
     startUndo(async () => {
-      const result = await run()
+      let result
+      try {
+        result = await run()
+      } catch (error) {
+        unstable_rethrow(error)
+        result = { message: cs.outbox.needsConnection, problem: true }
+      }
       const nextId = ++lastId.current
       setNotice((current) => afterUndo(current, shown.id, result, nextId))
     })
   }
 
   const value = useMemo(
-    () => ({ data, setData, open, notify }),
-    [data, open, notify],
+    () => ({ data, setData, open, openWaiting, notify, dismiss }),
+    [data, open, openWaiting, notify, dismiss],
   )
   return (
     <QuickAddContext.Provider value={value}>
@@ -80,23 +110,23 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
       <Sheet
         open={session !== null}
         onClose={close}
-        title={session?.edit ? cs.quickAdd.editTitle : cs.quickAdd.newTitle}
+        title={
+          session?.edit || session?.waiting
+            ? cs.quickAdd.editTitle
+            : cs.quickAdd.newTitle
+        }
       >
         {session && data && (
           <QuickAddForm
             key={session.key}
             data={data}
             edit={session.edit}
+            waiting={session.waiting}
             onSaved={({ message, undo: op }) => {
               close()
               notify({
                 message,
-                undo: async () => {
-                  const result = await undoAction(op)
-                  return result.status === 'ok'
-                    ? { message: cs.quickAdd.undone }
-                    : { message: result.message, problem: true }
-                },
+                undo: op && (() => undoSheet(op)),
               })
             }}
           />
@@ -115,6 +145,22 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
       )}
     </QuickAddContext.Provider>
   )
+}
+
+async function undoSheet(op: SheetUndo) {
+  const undone = { message: cs.quickAdd.undone }
+  if (op.type === 'requeue') {
+    await restore(op.entry)
+    return undone
+  }
+  if (op.type === 'withdraw' && (await remove(op.id).catch(() => false)))
+    return undone
+  const result = await undoAction(
+    op.type === 'withdraw' ? { type: 'delete', id: op.id } : op,
+  )
+  return result.status === 'ok'
+    ? undone
+    : { message: result.message, problem: true }
 }
 
 /** Rendered by the server inside <Suspense>: hands the loaded data to the provider. */

@@ -55,17 +55,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Dependency alerts** (MON-58, PR #59): all closed on GitHub on 2026-12-22.
 - **Screens without a design** (MON-36, PR #60, owner checked on a phone): sign-in, invite, Kategorie, Data, error and missing pages. Every screen has the new look.
 - **Search** (MON-13, PR #61): Transakce finds entries by name, category and note, with their count and total (R-6).
-- In review (branch `feat/value-reminders`, MON-15): each investment says how often it asks for its value (R-9). Migration `0009_value_reminder` adds one column.
+- **Value reminders** (MON-15, PR #62, production migrated): each investment says how often it asks for its value (R-9).
+- In review (branch `feat/offline-entry`, MON-14): offline entry (R-5, [ADR 0012](decisions/0012-offline-entry.md), approved by the owner 2026-12-22), first of two parts: new entries are stored on the device, sent when there is a connection, listed while they wait, and signing out warns about them. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-15; back up and migrate production, then merge.
+1. Review MON-14's first part. Then its second: the service worker and the `/offline` page, so the app opens without a signal.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** offline entry (MON-14), the last feature the owner moved into the redesign; it starts with a decision record.
+**Then:** the owner picks from the backlog; MON-14 is the last feature of the redesign release.
 
 ## Blockers and open questions
 
@@ -74,11 +75,11 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
   - The `e2e` check is required in branch protection (optional).
 - **On 2026-12-27:** check H-3's idle rule and read Vercel Hobby's limits.
 - **Waiting for the owner or H-4:** O-14.
-- **Open questions:** Q-1, Q-3 and Q-6 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
+- **Open questions:** Q-1, Q-3, Q-6 and Q-8 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 328 tests and the build; `pnpm e2e` passed (125 tests).
-- **Revision:** branch `feat/value-reminders`, from `main` at `987c67b`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 353 tests and the build; `pnpm e2e` passed (143 tests).
+- **Revision:** branch `feat/offline-entry`, from `main` at `1567cb7`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** an installed app on a real phone, and Firefox.
+- **Not run:** an installed app on a real phone (offline entry in airplane mode included), and Firefox.

@@ -1,8 +1,19 @@
 'use client'
 
 import Link from 'next/link'
+import { unstable_rethrow } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
+import type {
+  EntryLook,
+  EntryPayload,
+  WaitingEntry,
+} from '@/app/_outbox/entry.ts'
+import {
+  remove as removeWaiting,
+  saveChanged,
+  saveNew,
+} from '@/app/_outbox/outbox.ts'
 import {
   DEFAULT_CATEGORY_ICON,
   type CategoryIcon,
@@ -27,8 +38,7 @@ import { cs } from '@/ui/messages.ts'
 import {
   createCategoryInlineAction,
   deleteTransactionAction,
-  saveTransactionAction,
-  type TransactionPayload,
+  updateTransactionAction,
   type UndoOp,
 } from './actions.ts'
 import styles from './quickadd.module.scss'
@@ -57,42 +67,61 @@ function textToMinor(text: string) {
   return Number(whole || '0') * 100 + Number(fraction.padEnd(2, '0'))
 }
 
+/** How the toast's Undo reverses what the sheet did. */
+export type SheetUndo =
+  | UndoOp
+  /** A new entry: taken back on the device or, once sent, on the server. */
+  | { type: 'withdraw'; id: string }
+  /** A waiting entry that was deleted. */
+  | { type: 'requeue'; entry: WaitingEntry }
+
 type Props = {
   data: QuickAddData
+  /** A saved transaction to change. */
   edit?: TransactionItem
-  onSaved: (notice: { message: string; undo: UndoOp }) => void
+  /** An entry still waiting on this device to change. */
+  waiting?: WaitingEntry
+  onSaved: (notice: { message: string; undo?: SheetUndo }) => void
+}
+
+/** A saved transaction as the sheet's fields. */
+function fieldsOf(item: TransactionItem): EntryPayload {
+  return {
+    ...item,
+    amount: minorToText(item.amountMinor),
+    toAmount: item.toAmountMinor ? String(item.toAmountMinor / 100) : null,
+  }
 }
 
 /** The quick add sheet (W-4): keypad first, recent categories, last account and today filled in. */
-export function QuickAddForm({ data, edit, onSaved }: Props) {
+export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
+  const from = edit ? fieldsOf(edit) : waiting?.payload
   const cashAccounts = data.accounts.filter((a) => !a.valueTracked)
   const defaultAccount =
     cashAccounts.find((a) => a.id === data.lastAccountId)?.id ??
     cashAccounts[0]?.id ??
     ''
 
-  const [id] = useState(() => edit?.id ?? crypto.randomUUID())
-  const [kind, setKind] = useState<Kind>(edit?.kind ?? 'expense')
-  const [amount, setAmount] = useState(
-    edit ? minorToText(edit.amountMinor) : '',
-  )
+  const [id] = useState(() => edit?.id ?? waiting?.id ?? crypto.randomUUID())
+  const [kind, setKind] = useState<Kind>(from?.kind ?? 'expense')
+  const [amount, setAmount] = useState(from?.amount ?? '')
   const [categoryId, setCategoryId] = useState<string | null>(
-    edit?.categoryId ?? null,
+    from?.categoryId ?? null,
   )
-  const [accountId, setAccountId] = useState(edit?.accountId ?? defaultAccount)
+  const [accountId, setAccountId] = useState(from?.accountId ?? defaultAccount)
   const [toAccountId, setToAccountId] = useState(
-    edit?.toAccountId ??
-      data.accounts.find((a) => a.id !== (edit?.accountId ?? defaultAccount))
+    from?.toAccountId ??
+      data.accounts.find((a) => a.id !== (from?.accountId ?? defaultAccount))
         ?.id ??
       '',
   )
   // The number shown in the field; the server gets it as text and parses it into minor units.
   const [toAmount, setToAmount] = useState<number | null>(
-    edit?.toAmountMinor ? edit.toAmountMinor / 100 : null,
+    from?.toAmount ? Number(from.toAmount) : null,
   )
-  const [date, setDate] = useState(edit?.date ?? data.today)
-  const [what, setWhat] = useState(edit?.what ?? '')
-  const [note, setNote] = useState(edit?.note ?? '')
+  const [date, setDate] = useState(from?.date ?? data.today)
+  const [what, setWhat] = useState(from?.what ?? '')
+  const [note, setNote] = useState(from?.note ?? '')
   const [showAll, setShowAll] = useState(false)
   const [newCategory, setNewCategory] = useState<string | null>(null)
   // null: the default icon of the entry's kind.
@@ -133,7 +162,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         (!crossCurrency || (toAmount ?? 0) > 0)
       : !!selected)
 
-  const verb = edit
+  const verb = from
     ? cs.quickAdd.saveChanges
     : kind === 'transfer'
       ? cs.quickAdd.saveTransfer
@@ -141,11 +170,22 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         ? cs.quickAdd.saveIncome
         : cs.quickAdd.saveExpense
 
+  /** Runs what needs the server; without a connection the sheet stays open and says so. */
+  function run(work: () => Promise<void>) {
+    setError(null)
+    startTransition(async () => {
+      try {
+        await work()
+      } catch (error) {
+        unstable_rethrow(error)
+        setError(cs.outbox.needsConnection)
+      }
+    })
+  }
+
   function save() {
     if (!valid || pending) return
-    const payload: TransactionPayload = {
-      id,
-      mode: edit ? 'update' : 'create',
+    const payload: EntryPayload = {
       kind,
       date,
       accountId,
@@ -156,28 +196,54 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
       what,
       note,
     }
-    setError(null)
-    startTransition(async () => {
-      const result = await saveTransactionAction(payload)
+    const category =
+      kind === 'transfer' ? cs.transactions.transfer : (selected?.name ?? '')
+    const look: EntryLook = {
+      amountMinor: minor,
+      currency,
+      category,
+      account:
+        kind === 'transfer'
+          ? `${account?.name} → ${toAccount?.name}`
+          : (account?.name ?? ''),
+    }
+    run(async () => {
+      if (!edit) {
+        const outcome = waiting
+          ? await saveChanged(id, payload, look)
+          : await saveNew({ id, payload, look })
+        // Null: it was sent while the sheet was open, so it is changed like any saved one.
+        if (outcome) {
+          if (outcome.status === 'refused') return setError(outcome.message)
+          if (outcome.status === 'failed') return setError(cs.forms.failed)
+          const label = what.trim() || category
+          const words = formatMoney(minor, currency)
+          return onSaved({
+            message:
+              outcome.status === 'waiting'
+                ? cs.outbox.stored(words, label)
+                : cs.quickAdd.saved(words, label),
+            undo: waiting ? undefined : { type: 'withdraw', id },
+          })
+        }
+      }
+      const result = await updateTransactionAction(id, payload)
       if (result.status === 'error') return setError(result.message)
-      const label =
-        what.trim() ||
-        (kind === 'transfer'
-          ? cs.transactions.transfer
-          : (selected?.name ?? ''))
-      onSaved({
-        message: edit
-          ? cs.quickAdd.changesSaved
-          : cs.quickAdd.saved(result.amount, label),
-        undo: result.undo,
-      })
+      onSaved({ message: cs.quickAdd.changesSaved, undo: result.undo })
     })
   }
 
   function remove() {
-    if (!edit || pending) return
-    startTransition(async () => {
-      const result = await deleteTransactionAction(edit.id)
+    if (!from || pending) return
+    run(async () => {
+      if (waiting && (await removeWaiting(id)))
+        return onSaved({
+          message: cs.quickAdd.deleted(
+            formatMoney(waiting.look.amountMinor, waiting.look.currency),
+          ),
+          undo: { type: 'requeue', entry: waiting },
+        })
+      const result = await deleteTransactionAction(id)
       if (result.status === 'error') return setError(result.message)
       onSaved({
         message: cs.quickAdd.deleted(result.amount),
@@ -189,7 +255,7 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
   function addCategory() {
     const name = newCategory?.trim()
     if (!name || kind === 'transfer' || pending) return
-    startTransition(async () => {
+    run(async () => {
       const result = await createCategoryInlineAction(
         kind,
         name,
@@ -200,7 +266,6 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
       setCategoryId(result.category.id)
       setNewCategory(null)
       setNewIcon(null)
-      setError(null)
     })
   }
 
@@ -437,10 +502,15 @@ export function QuickAddForm({ data, edit, onSaved }: Props) {
         autoComplete="off"
       />
 
+      {!error && waiting?.problem && (
+        <Banner tone="problem" alert={false}>
+          {waiting.problem}
+        </Banner>
+      )}
       {error && <Banner tone="problem">{error}</Banner>}
 
       <div className={styles.foot}>
-        {edit && (
+        {from && (
           <Button variant="danger" onClick={remove} disabled={pending}>
             {cs.quickAdd.delete}
           </Button>
