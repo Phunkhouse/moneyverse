@@ -11,11 +11,12 @@ import {
   setMonthValue,
   type TransactionInput,
 } from './ledger.ts'
+import { displayIn } from './display.ts'
 import { loadRateBook } from './rates.ts'
 import {
   changeThisYear,
   computeMonthlyFlows,
-  convertFromCzk,
+  computeSpending,
   flowTotals,
   monthEndBalances,
   netWorthByMonth,
@@ -106,8 +107,8 @@ describe('credit card payment (AC-2)', () => {
     expect(spending.categories).toEqual([
       {
         categoryId: food.id,
-        totalCzk: 100_000,
-        averageCzk: null,
+        total: 100_000,
+        average: null,
         changePercent: null,
       },
     ])
@@ -144,7 +145,7 @@ describe('net worth (AC-5)', () => {
 
 describe('net worth change (R-13)', () => {
   const history = (...totals: number[]) =>
-    totals.map((totalCzk) => ({ totalCzk, missingRate: false }))
+    totals.map((total) => ({ total, missingRate: false }))
 
   it('compares with the month that many months ago, or the first one', () => {
     expect(netWorthChange(history(50, 100, 110, 125), 2)).toEqual({
@@ -281,20 +282,20 @@ describe('spending by category (AC-9)', () => {
     expect(report.categories).toEqual([
       {
         categoryId: food.id,
-        totalCzk: 500_000,
-        averageCzk: 350_000,
+        total: 500_000,
+        average: 350_000,
         changePercent: 43,
       },
       // 1 000,01 Kč over two months is 500,005 Kč, rounded half away from zero.
       {
         categoryId: fun.id,
-        totalCzk: 0,
-        averageCzk: 50_001,
+        total: 0,
+        average: 50_001,
         changePercent: -100,
       },
     ])
     // (3 000 + 4 000 + 1 000,01) / 2
-    expect(report.averageCzk).toBe(400_001)
+    expect(report.average).toBe(400_001)
   })
 
   it('has nothing to compare without history, or for a new category', async () => {
@@ -318,7 +319,7 @@ describe('spending by category (AC-9)', () => {
       month: '2026-10',
       monthStart: CALENDAR_MONTH,
     })
-    expect(october).toMatchObject({ monthsInAverage: 0, averageCzk: null })
+    expect(october).toMatchObject({ monthsInAverage: 0, average: null })
     expect(october.categories[0].changePercent).toBeNull()
     const november = await spendingByCategory(db, me, {
       month: '2026-11',
@@ -326,7 +327,7 @@ describe('spending by category (AC-9)', () => {
     })
     expect(november.categories[0]).toMatchObject({
       categoryId: fun.id,
-      averageCzk: 0,
+      average: 0,
       changePercent: null,
     })
   })
@@ -354,7 +355,7 @@ describe('foreign currency (AC-15)', () => {
       month: '2026-11',
       monthStart: CALENDAR_MONTH,
     })
-    expect(report.categories[0].totalCzk).toBe(24_000)
+    expect(report.categories[0].total).toBe(24_000)
     expect(report.estimated).toBe(false)
   })
 
@@ -376,7 +377,7 @@ describe('foreign currency (AC-15)', () => {
       month: '2026-11',
       monthStart: CALENDAR_MONTH,
     })
-    expect(report.categories[0].totalCzk).toBe(24_000)
+    expect(report.categories[0].total).toBe(24_000)
     expect(report.estimated).toBe(true)
   })
 
@@ -421,13 +422,43 @@ describe('foreign currency (AC-15)', () => {
     expect(month).toMatchObject({ totalCzk: 1_000_000, missingRate: true })
   })
 
-  it('shows CZK totals in EUR at the day’s rate', async () => {
-    await storeEurRate('2026-11-20', 24_455)
-    const book = await loadRateBook(db)
-    expect(convertFromCzk(book, 244_550, 'EUR', '2026-11-20')).toEqual({
-      minor: 10_000,
-      estimated: false,
+  it("shows each month's spending at its own rate (R-23)", async () => {
+    await storeEurRate('2026-10-30', 20_000, ['2026-10-31'])
+    await storeEurRate('2026-11-30', 25_000)
+    const bank = await account('checking', 1_000_000)
+    const food = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Jídlo',
     })
+    for (const date of ['2026-10-10', '2026-11-10'])
+      await save({
+        kind: 'expense',
+        date,
+        accountId: bank.id,
+        amountMinor: 100_000,
+        categoryId: food.id,
+      })
+    const display = displayIn(
+      'EUR',
+      await loadRateBook(db),
+      '2026-11-30',
+      CALENDAR_MONTH,
+    )
+    const report = computeSpending(
+      await listAccounts(db, me),
+      await listTransactions(db, me),
+      await loadRateBook(db),
+      {
+        month: '2026-11',
+        monthStart: CALENDAR_MONTH,
+        show: display.inMonth,
+      },
+    )
+    // The same crowns, but a stronger euro: 40 € against 50 €.
+    expect(report).toMatchObject({ monthsInAverage: 1, average: 5_000 })
+    expect(report.categories).toEqual([
+      { categoryId: food.id, total: 4_000, average: 5_000, changePercent: -20 },
+    ])
   })
 })
 
@@ -560,23 +591,23 @@ describe('income and spending over a range (R-13)', () => {
   it('sums the months and gives the saved share of income', () => {
     expect(
       flowTotals([
-        { incomeCzk: 8_000_000, spentCzk: 5_842_000 },
-        { incomeCzk: 0, spentCzk: 0 },
+        { income: 8_000_000, spent: 5_842_000 },
+        { income: 0, spent: 0 },
       ]),
     ).toEqual({
-      incomeCzk: 8_000_000,
-      spentCzk: 5_842_000,
-      savedCzk: 2_158_000,
+      income: 8_000_000,
+      spent: 5_842_000,
+      saved: 2_158_000,
       savedPercent: 27,
     })
   })
 
   it('has no share when more was spent, or nothing came in', () => {
-    expect(flowTotals([{ incomeCzk: 100, spentCzk: 150 }])).toMatchObject({
-      savedCzk: -50,
+    expect(flowTotals([{ income: 100, spent: 150 }])).toMatchObject({
+      saved: -50,
       savedPercent: null,
     })
-    expect(flowTotals([])).toMatchObject({ savedCzk: 0, savedPercent: null })
+    expect(flowTotals([])).toMatchObject({ saved: 0, savedPercent: null })
   })
 })
 
@@ -710,8 +741,8 @@ describe('a month that starts on a set day (R-31, ADR 0008)', () => {
       month: '2026-12',
       monthStart: 8,
     })
-    expect(report).toMatchObject({ monthsInAverage: 2, averageCzk: 3_500 })
-    expect(report.categories[0].totalCzk).toBe(8_000)
+    expect(report).toMatchObject({ monthsInAverage: 2, average: 3_500 })
+    expect(report.categories[0].total).toBe(8_000)
     const flows = computeMonthlyFlows(
       await listAccounts(db, me),
       await listTransactions(db, me),

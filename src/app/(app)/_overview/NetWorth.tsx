@@ -18,10 +18,12 @@ import styles from './overview.module.scss'
 /** Přehled's key figure: net worth now, the change against last month, and its chart (R-10). */
 export function NetWorth({
   history,
+  currency,
   accountCount,
 }: {
   /** Never empty: insightsData covers at least the current month. */
   history: Pick<InsightsData['netWorth'][number], 'month' | 'total'>[]
+  currency: InsightsData['currency']
   accountCount: number
 }) {
   // The choice is offered on wide screens only (the boards); a phone keeps 12 months.
@@ -46,7 +48,7 @@ export function NetWorth({
             {cs.charts.netWorth}
           </h2>
           <div className={styles.worthFigure}>
-            {formatMoney(now.total, 'CZK', { decimals: 'never' })}
+            {formatMoney(now.total, currency, { decimals: 'never' })}
           </div>
           {delta === null ? (
             <p className={styles.delta}>
@@ -56,7 +58,7 @@ export function NetWorth({
             <div className={styles.delta}>
               <Tag tone={delta >= 0 ? 'done' : 'problem'}>
                 {delta >= 0 ? '▲' : '▼'}{' '}
-                {formatMoney(Math.abs(delta), 'CZK', { decimals: 'never' })}
+                {formatMoney(Math.abs(delta), currency, { decimals: 'never' })}
                 {percent && ` · ${percent} %`}
               </Tag>
               <span>{cs.charts.vsLastMonth}</span>
@@ -91,7 +93,7 @@ export function NetWorth({
               months.length > 12 ? formatMonthNumeric : formatMonthShort,
             )}
             tipLabels={months.map(formatMonthLong)}
-            currency="CZK"
+            currency={currency}
             height={190}
             series={[
               {

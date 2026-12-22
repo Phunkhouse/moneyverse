@@ -71,7 +71,7 @@ $columns: 800px;
 
   // The day stays whole; a long total wraps between its two currencies.
   > :first-child,
-  .czk {
+  .total {
     white-space: nowrap;
   }
 

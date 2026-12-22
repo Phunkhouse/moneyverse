@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { BudgetsData } from '@/app/_lib/money.ts'
-import type { BudgetUse } from '@/server/money/budgets.ts'
+import type { BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import { formatMoney } from '@/ui/format.ts'
 import { categoryTint, Money, SpotIcon } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
@@ -18,7 +17,7 @@ export function SpendingGauge({
   total,
   data,
 }: {
-  total: BudgetUse
+  total: ShownBudget
   data: BudgetsData
 }) {
   const top = data.budgeted
@@ -48,7 +47,9 @@ export function SpendingGauge({
     x: 150 + radius * Math.cos(angle),
     y: 140 - radius * Math.sin(angle),
   })
-  const spent = formatMoney(total.spentCzk, 'CZK', { decimals: 'never' })
+  const spent = formatMoney(total.shown.spent, data.currency, {
+    decimals: 'never',
+  })
   const left = data.days - data.day
   return (
     <>
@@ -80,12 +81,15 @@ export function SpendingGauge({
         </text>
         <text x="150" y="138">
           {cs.budgets.of(
-            formatMoney(total.budgetCzk, 'CZK', { decimals: 'never' }),
+            formatMoney(total.shown.budget, data.currency, {
+              decimals: 'never',
+            }),
           )}
         </text>
       </svg>
       <p className="sr-only">
-        {spent} {cs.budgets.spentOf(formatMoney(total.budgetCzk, 'CZK'))}
+        {spent}{' '}
+        {cs.budgets.spentOf(formatMoney(total.shown.budget, data.currency))}
       </p>
       <ul className={styles.top4}>
         {top.map((c) => (
@@ -93,7 +97,7 @@ export function SpendingGauge({
             <SpotIcon name={c.icon} />
             <span>{c.name}</span>
             <strong>
-              <Money minor={c.spentCzk} currency="CZK" />
+              <Money minor={c.shown.spent} currency={data.currency} />
             </strong>
             <i
               style={
@@ -106,7 +110,7 @@ export function SpendingGauge({
       </ul>
       <p className={styles.foot}>
         <strong className={styles.pos}>
-          {cs.budgets.remaining(formatMoney(total.leftCzk, 'CZK'))}
+          {cs.budgets.remaining(formatMoney(total.shown.left, data.currency))}
         </strong>
         <span>{cs.budgets.daysToGo(left)}</span>
       </p>

@@ -14,6 +14,7 @@ describe('accountTotals', () => {
       monthEnd,
     )
     expect(totals).toEqual({
+      netWorth: 1000,
       assets: 1_000,
       debts: 0,
       estimated: false,

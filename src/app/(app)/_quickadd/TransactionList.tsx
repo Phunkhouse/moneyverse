@@ -87,7 +87,7 @@ export function TransactionList({
 }
 
 function Total({
-  total: { czk, foreign, converted, estimated },
+  total: { total, foreign, converted, estimated },
 }: {
   total: DayTotal
 }) {
@@ -100,17 +100,12 @@ function Total({
           signed={foreign.minor > 0}
         />
       )}
-      {foreign && czk !== null && ' · '}
-      {!foreign && czk === null && cs.transactions.noRate}
-      {czk !== null && (
-        <span className={styles.czk}>
+      {foreign && total !== null && ' · '}
+      {!foreign && total === null && cs.transactions.noRate}
+      {total !== null && (
+        <span className={styles.total}>
           {converted && '≈ '}
-          <Money
-            minor={czk}
-            currency="CZK"
-            signed={czk > 0}
-            estimated={estimated}
-          />
+          <Money {...total} signed={total.minor > 0} estimated={estimated} />
         </span>
       )}
     </>
@@ -200,10 +195,9 @@ function TransactionRow({
           tone={gain ? 'signed' : 'plain'}
           signed={gain}
         />
-        {item.currency !== 'CZK' && !isTransfer && item.czk !== null && (
+        {!isTransfer && item.converted && (
           <span className={styles.converted}>
-            ≈{' '}
-            <Money minor={item.czk} currency="CZK" estimated={item.estimated} />
+            ≈ <Money {...item.converted} />
           </span>
         )}
       </span>

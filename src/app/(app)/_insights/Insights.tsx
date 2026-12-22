@@ -44,8 +44,8 @@ type Shown = {
   tipLabels: string[]
 }
 
-const whole = (minor: number) =>
-  formatMoney(minor, 'CZK', { decimals: 'never' })
+const wholeIn = (currency: InsightsData['currency']) => (minor: number) =>
+  formatMoney(minor, currency, { decimals: 'never' })
 
 /** The Grafy screen: net worth, spending, comparison and income (AC-7, R-10, R-12, R-13). */
 export function Insights({ data }: { data: InsightsData }) {
@@ -98,6 +98,7 @@ export function Insights({ data }: { data: InsightsData }) {
 }
 
 function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
+  const whole = wholeIn(data.currency)
   const months = data.netWorth.slice(from)
   const now = months.at(-1)!
   const groups = DISPLAY_GROUPS.map(({ key, tint }) => ({
@@ -142,7 +143,7 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
           label={cs.charts.composition}
           labels={labels}
           tipLabels={tipLabels}
-          currency="CZK"
+          currency={data.currency}
           total={{
             name: cs.charts.netWorth,
             values: months.map((m) => m.total),
@@ -166,7 +167,7 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
         ]}
       />
       <Note className={styles.note}>
-        {cs.charts.compositionNote}
+        {cs.charts.compositionNote(data.currency)}
         {months.some((m) => m.estimated) && ` ${cs.charts.estimatedNote}`}
       </Note>
     </Card>
@@ -176,6 +177,7 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
 const ALL = 'all'
 
 function Spending({ data, sums, from, labels, tipLabels }: Shown) {
+  const whole = wholeIn(data.currency)
   const [chosen, setChosen] = useState(ALL)
   const category = data.categories.find((c) => c.id === chosen)
   const { monthsInAverage, categories, average: averageOfAll } = sums.spending
@@ -220,7 +222,7 @@ function Spending({ data, sums, from, labels, tipLabels }: Shown) {
               name={category?.name ?? cs.charts.spending}
               labels={labels}
               tipLabels={tipLabels}
-              currency="CZK"
+              currency={data.currency}
               values={
                 category
                   ? category.spent.slice(from)
@@ -252,6 +254,7 @@ function Spending({ data, sums, from, labels, tipLabels }: Shown) {
 
 /** This month per category against the average, each with the difference in percent (AC-9). */
 function Comparison({ data, sums }: Shown) {
+  const whole = wholeIn(data.currency)
   const { categories, monthsInAverage } = sums.spending
   const period = periodOf(data.months.at(-1)!, data.monthStart)
   return (
@@ -277,7 +280,11 @@ function Comparison({ data, sums }: Shown) {
                   }
                   trail={
                     <span className={styles.compared}>
-                      <Money minor={c.total} currency="CZK" decimals="never" />
+                      <Money
+                        minor={c.total}
+                        currency={data.currency}
+                        decimals="never"
+                      />
                       {c.average !== null && (
                         <span
                           className={styles.delta}
@@ -309,6 +316,7 @@ function Comparison({ data, sums }: Shown) {
 }
 
 function IncomeAndSpending({ data, sums, from, labels, tipLabels }: Shown) {
+  const whole = wholeIn(data.currency)
   const flows = data.flows.slice(from)
   return (
     <Card
@@ -349,7 +357,7 @@ function IncomeAndSpending({ data, sums, from, labels, tipLabels }: Shown) {
           label={cs.charts.incomeVsSpending}
           labels={labels}
           tipLabels={tipLabels}
-          currency="CZK"
+          currency={data.currency}
           zero
           series={[
             {

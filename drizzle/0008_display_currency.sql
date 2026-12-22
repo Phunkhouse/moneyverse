@@ -1,0 +1,1 @@
+ALTER TABLE `user_setting` ADD `display_currency` text DEFAULT 'CZK' NOT NULL;

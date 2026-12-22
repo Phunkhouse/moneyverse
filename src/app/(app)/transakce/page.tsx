@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { transactionsOverview } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import type { MonthInNumbers } from '@/server/money/entries.ts'
 import { formatMonthName } from '@/ui/format.ts'
 import { periodOf } from '../_month/period.ts'
 import {
@@ -106,7 +105,7 @@ function Month({
   month,
   period,
 }: {
-  month: MonthInNumbers
+  month: Awaited<ReturnType<typeof transactionsOverview>>['month']
   period: string | null
 }) {
   const name = formatMonthName(month.month)
@@ -114,7 +113,7 @@ function Month({
   const money = (minor: number, income = false) => (
     <Money
       minor={minor}
-      currency="CZK"
+      currency={month.currency}
       decimals="never"
       estimated={month.estimated}
       tone={income ? 'signed' : 'plain'}
@@ -127,15 +126,15 @@ function Month({
       {period && <p className={styles.period}>{period}</p>}
       <Card tint="sage">
         <div className={styles.label}>{label(income)}</div>
-        <div className={styles.number}>{money(month.incomeCzk, true)}</div>
+        <div className={styles.number}>{money(month.income, true)}</div>
       </Card>
       <Card tint="terra">
         <div className={styles.label}>{label(spent)}</div>
-        <div className={styles.number}>{money(month.spentCzk)}</div>
+        <div className={styles.number}>{money(month.spent)}</div>
       </Card>
       <Card tint="slate">
         <div className={styles.label}>{label(saved)}</div>
-        <div className={styles.number}>{money(month.savedCzk)}</div>
+        <div className={styles.number}>{money(month.saved)}</div>
       </Card>
       <Card tint="plum">
         <div className={styles.label}>{label(entries)}</div>

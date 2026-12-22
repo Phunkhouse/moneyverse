@@ -87,6 +87,7 @@ export function Budgets({
                 >
                   <BudgetLine
                     budget={budget}
+                    currency={data.currency}
                     monthPercent={data.monthPercent}
                   />
                 </button>
@@ -99,7 +100,7 @@ export function Budgets({
       {data.others.length > 0 && (
         <Card icon={<ListIcon />} title={cs.budgets.without}>
           <p className={styles.muted}>
-            {cs.budgets.withoutSpent(formatMoney(data.otherCzk, 'CZK'))}
+            {cs.budgets.withoutSpent(formatMoney(data.other, data.currency))}
           </p>
           <RowList>
             {data.others.map((c) => (
@@ -108,7 +109,7 @@ export function Budgets({
                   lead={<SpotIcon name={c.icon} />}
                   title={c.name}
                   meta={c.archived ? cs.common.archived : cs.budgets.setOne}
-                  trail={<Money minor={c.spentCzk} currency="CZK" />}
+                  trail={<Money minor={c.spent} currency={data.currency} />}
                   onClick={c.archived ? undefined : () => edit(c.id)}
                 />
               </li>

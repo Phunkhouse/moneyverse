@@ -2,6 +2,7 @@
 // month in numbers on Transakce. Transfers between own accounts are neither spending nor income.
 import { toSafeNumber } from './arithmetic.ts'
 import { monthOf } from './calendar.ts'
+import { IN_CZK, type Display } from './display.ts'
 import type {
   Currency,
   Day,
@@ -22,9 +23,9 @@ export type Entry = {
 }
 
 export type DayTotal = {
-  /** Income less expenses in CZK; null when a rate is missing. */
-  czk: number | null
-  /** The same in the day's own currency, when all its entries share one and it is not CZK. */
+  /** Income less expenses in the currency shown; null when a rate is missing. */
+  total: { minor: number; currency: Currency } | null
+  /** The same in the day's own currency, when all its entries share one and it is another. */
   foreign: { minor: number; currency: Currency } | null
   /** Some of it was converted from another currency. */
   converted: boolean
@@ -35,6 +36,7 @@ export type DayTotal = {
 export function dayTotals(
   entries: readonly Entry[],
   accountId?: string,
+  display: Display = IN_CZK,
 ): Record<Day, DayTotal> {
   const days = new Map<
     Day,
@@ -65,16 +67,24 @@ export function dayTotals(
   return Object.fromEntries(
     [...days].map(([date, { czk, own, currencies, estimated }]) => {
       const [currency] = currencies
+      const shared = currencies.size === 1
+      // Entries already in the currency shown are summed as they are, without any rate.
+      const exact = shared && currency === display.currency
       return [
         date,
         {
-          czk: czk === null ? null : toSafeNumber(czk),
+          total: exact
+            ? { minor: toSafeNumber(own), currency }
+            : czk === null
+              ? null
+              : {
+                  minor: display.onDay(toSafeNumber(czk), date),
+                  currency: display.currency,
+                },
           foreign:
-            currencies.size === 1 && currency !== 'CZK'
-              ? { minor: toSafeNumber(own), currency }
-              : null,
-          converted: currencies.size > 1 || currency !== 'CZK',
-          estimated,
+            shared && !exact ? { minor: toSafeNumber(own), currency } : null,
+          converted: !exact,
+          estimated: !exact && (estimated || display.estimatedOn(date)),
         },
       ]
     }),

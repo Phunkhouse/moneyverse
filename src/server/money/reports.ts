@@ -2,7 +2,7 @@
 // (AC-9), all converted to CZK on the server at the rate of the day (ADR 0003, AC-15). Volumes
 // are small (about 1,500 rows a year), so rows are loaded once and summed in memory.
 import type { Db } from '../db/client.ts'
-import { fromCzk, toCzk, divideRounded, toSafeNumber } from './arithmetic.ts'
+import { toCzk, divideRounded, toSafeNumber } from './arithmetic.ts'
 import { addMonths, lastDayOf, monthOf, monthsBetween } from './calendar.ts'
 import {
   listAccounts,
@@ -40,18 +40,6 @@ export function convertToCzk(
   const rate = book.lookup(currency, day)
   if (!rate) return { czk: null, estimated: false }
   return { czk: toCzk(minor, rate), estimated: rate.estimated }
-}
-
-/** A CZK total shown in EUR or USD (R-23), at the rate of `day`. */
-export function convertFromCzk(
-  book: RateBook,
-  czkMinor: number,
-  currency: Currency,
-  day: Day,
-): { minor: number | null; estimated: boolean } {
-  const rate = book.lookup(currency, day)
-  if (!rate) return { minor: null, estimated: false }
-  return { minor: fromCzk(czkMinor, rate), estimated: rate.estimated }
 }
 
 /** How a transaction changes one account's balance, in that account's currency. */
@@ -227,9 +215,10 @@ export function computeNetWorth(
  * How net worth changed over the last `span` months, or since the first one when there are fewer:
  * this month against the end of the month `months` earlier. Null when a percentage would mislead
  * (nothing or a debt at the start, a debt now, tenfold growth) or a rate is missing at either end.
+ * In the currency shown, so in EUR or USD the change of the rate is part of it (ADR 0011).
  */
 export function netWorthChange(
-  history: Pick<NetWorthMonth, 'totalCzk' | 'missingRate'>[],
+  history: { total: number; missingRate: boolean }[],
   span = Infinity,
 ): { months: number; tenths: number } | null {
   const months = Math.min(span, history.length - 1)
@@ -237,10 +226,10 @@ export function netWorthChange(
   const now = history.at(-1)!
   const start = history.at(-1 - months)!
   if (now.missingRate || start.missingRate) return null
-  if (start.totalCzk <= 0 || now.totalCzk < 0) return null
+  if (start.total <= 0 || now.total < 0) return null
   const tenths = divideRounded(
-    BigInt(now.totalCzk - start.totalCzk) * 1000n,
-    BigInt(start.totalCzk),
+    BigInt(now.total - start.total) * 1000n,
+    BigInt(start.total),
   )
   return tenths < MAX_CHANGE ? { months, tenths: toSafeNumber(tenths) } : null
 }
@@ -257,10 +246,10 @@ export async function netWorthByMonth(db: Db, userId: string, range: Range) {
 
 export type CategorySpending = {
   categoryId: string
-  /** This month, CZK minor units. */
-  totalCzk: number
-  /** Average of the previous months in the window, CZK minor units; null without history. */
-  averageCzk: number | null
+  /** This month, in the currency shown. */
+  total: number
+  /** Average of the previous months in the window; null without history. */
+  average: number | null
   /** This month against the average, in whole percent; null without an average to compare with. */
   changePercent: number | null
 }
@@ -271,7 +260,7 @@ export type SpendingReport = {
   /** How many previous months the average covers (charts say so with little history). */
   monthsInAverage: number
   /** The average of all spending in those months; null without history. */
-  averageCzk: number | null
+  average: number | null
   estimated: boolean
   missingRate: boolean
 }
@@ -280,6 +269,8 @@ type SpendingOptions = {
   month: Month
   previousMonths?: number
   monthStart: MonthStart
+  /** Converts a month's CZK sum to the currency shown (`Display.inMonth`); CZK without it. */
+  show?: (czkMinor: number, month: Month) => number
 }
 
 /**
@@ -290,7 +281,12 @@ export function computeSpending(
   accounts: Account[],
   transactions: Transaction[],
   book: RateBook,
-  { month, previousMonths = 6, monthStart }: SpendingOptions,
+  {
+    month,
+    previousMonths = 6,
+    monthStart,
+    show = (czkMinor) => czkMinor,
+  }: SpendingOptions,
 ): SpendingReport {
   const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
   const firstDay = transactions.reduce<Day | null>(
@@ -304,20 +300,15 @@ export function computeSpending(
   const monthsInAverage =
     windowStart <= windowEnd ? monthsBetween(windowStart, windowEnd).length : 0
 
-  const current = new Map<string, bigint>()
-  const previous = new Map<string, bigint>()
+  /** CZK by month and category: each month is converted on its own. */
+  const sums = new Map<Month, Map<string, bigint>>()
   let estimated = false
   let missingRate = false
   for (const tx of transactions) {
     if (tx.kind !== 'expense' || !tx.categoryId) continue
     const txMonth = monthOf(tx.date, monthStart)
-    const target =
-      txMonth === month
-        ? current
-        : txMonth >= windowStart && txMonth <= windowEnd
-          ? previous
-          : null
-    if (!target) continue
+    if (txMonth !== month && (txMonth < windowStart || txMonth > windowEnd))
+      continue
     const converted = convertToCzk(
       book,
       tx.amountMinor,
@@ -329,33 +320,53 @@ export function computeSpending(
       missingRate = true
       continue
     }
-    target.set(
+    const byCategory = sums.get(txMonth) ?? new Map<string, bigint>()
+    sums.set(txMonth, byCategory)
+    byCategory.set(
       tx.categoryId,
-      (target.get(tx.categoryId) ?? 0n) + BigInt(converted.czk),
+      (byCategory.get(tx.categoryId) ?? 0n) + BigInt(converted.czk),
     )
   }
-  const ids = new Set([...current.keys(), ...previous.keys()])
+  const shown = (czk: bigint, inMonth: Month) =>
+    BigInt(show(toSafeNumber(czk), inMonth))
+  const earlier = [...sums].filter(([m]) => m !== month)
+  const ids = new Set([...sums.values()].flatMap((m) => [...m.keys()]))
   const averageOf = (sum: bigint) =>
     monthsInAverage === 0 ? null : divideRounded(sum, BigInt(monthsInAverage))
   const categories = [...ids].map((categoryId) => {
-    const total = current.get(categoryId) ?? 0n
-    const average = averageOf(previous.get(categoryId) ?? 0n)
+    const total = shown(sums.get(month)?.get(categoryId) ?? 0n, month)
+    const average = averageOf(
+      earlier.reduce(
+        (all, [m, of]) => all + shown(of.get(categoryId) ?? 0n, m),
+        0n,
+      ),
+    )
     return {
       categoryId,
-      totalCzk: toSafeNumber(total),
-      averageCzk: average === null ? null : toSafeNumber(average),
+      total: toSafeNumber(total),
+      average: average === null ? null : toSafeNumber(average),
       changePercent: average
         ? toSafeNumber(divideRounded((total - average) * 100n, average))
         : null,
     }
   })
-  const average = averageOf([...previous.values()].reduce((a, b) => a + b, 0n))
-  categories.sort((a, b) => b.totalCzk - a.totalCzk)
+  const average = averageOf(
+    earlier.reduce(
+      (all, [m, of]) =>
+        all +
+        shown(
+          [...of.values()].reduce((a, b) => a + b, 0n),
+          m,
+        ),
+      0n,
+    ),
+  )
+  categories.sort((a, b) => b.total - a.total)
   return {
     month,
     categories,
     monthsInAverage,
-    averageCzk: average === null ? null : toSafeNumber(average),
+    average: average === null ? null : toSafeNumber(average),
     estimated,
     missingRate,
   }
@@ -446,25 +457,23 @@ export function computeMonthlyFlows(
 }
 
 /** Income, spending and what was left of them over several months. */
-export function flowTotals(
-  flows: Pick<MonthFlow, 'spentCzk' | 'incomeCzk'>[],
-): {
-  incomeCzk: number
-  spentCzk: number
+export function flowTotals(flows: { spent: number; income: number }[]): {
+  income: number
+  spent: number
   /** Income less spending: negative when more was spent. */
-  savedCzk: number
+  saved: number
   /** The saved share of income in whole percent; null when nothing was saved. */
   savedPercent: number | null
 } {
   const sum = (of: (flow: (typeof flows)[number]) => number) =>
     flows.reduce((total, flow) => total + BigInt(of(flow)), 0n)
-  const income = sum((f) => f.incomeCzk)
-  const spent = sum((f) => f.spentCzk)
+  const income = sum((f) => f.income)
+  const spent = sum((f) => f.spent)
   const saved = income - spent
   return {
-    incomeCzk: toSafeNumber(income),
-    spentCzk: toSafeNumber(spent),
-    savedCzk: toSafeNumber(saved),
+    income: toSafeNumber(income),
+    spent: toSafeNumber(spent),
+    saved: toSafeNumber(saved),
     savedPercent:
       saved > 0n ? toSafeNumber(divideRounded(saved * 100n, income)) : null,
   }

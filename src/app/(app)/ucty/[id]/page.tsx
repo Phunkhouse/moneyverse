@@ -161,9 +161,9 @@ async function AccountContent(props: Params) {
   )
 }
 
-/** The balance, its change this year (R-28) and, for a foreign account, its value in crowns. */
+/** The balance, its change this year (R-28) and, for an account in another currency, its value in the one shown. */
 function KeyFigure({
-  detail: { account, balance, changeThisYear, month: current },
+  detail: { account, balance, converted, changeThisYear, month: current },
 }: {
   detail: Detail
 }) {
@@ -200,14 +200,9 @@ function KeyFigure({
             )}
           </Tag>
         )}
-        {account.currency !== 'CZK' && balance.czk !== null && (
+        {converted && (
           <span>
-            ≈{' '}
-            <Money
-              minor={balance.czk}
-              currency="CZK"
-              estimated={balance.estimated}
-            />
+            ≈ <Money {...converted} />
           </span>
         )}
       </div>
@@ -316,7 +311,7 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
 
 async function Transactions({
   userId,
-  detail: { account, today },
+  detail: { account, today, display },
 }: {
   userId: string
   detail: Detail
@@ -330,7 +325,7 @@ async function Transactions({
         <TransactionList
           label={cs.accounts.transactionsTitle}
           items={items}
-          totals={dayTotals(items, account.id)}
+          totals={dayTotals(items, account.id, display)}
           today={today}
           accountId={account.id}
         />

@@ -16,6 +16,7 @@ import {
   ACCOUNT_COLORS,
   ACCOUNT_ICONS,
   ACCOUNT_TYPES,
+  BASE_CURRENCY,
   CALENDAR_MONTH,
   CATEGORY_ICONS,
   CURRENCIES,
@@ -575,16 +576,18 @@ export async function listMonthValues(db: Db, userId: string) {
 
 // ---- Settings ----
 
-/** The day the user's month starts on (R-31); the calendar month until they choose. */
-export async function getMonthStart(
-  db: Db,
-  userId: string,
-): Promise<MonthStart> {
+export type Settings = { monthStart: MonthStart; displayCurrency: Currency }
+
+/** What the user set; the calendar month (R-31) and crowns (R-23) until they choose. */
+export async function getSettings(db: Db, userId: string): Promise<Settings> {
   const [found] = await db
-    .select({ monthStart: userSetting.monthStart })
+    .select({
+      monthStart: userSetting.monthStart,
+      displayCurrency: userSetting.displayCurrency,
+    })
     .from(userSetting)
     .where(eq(userSetting.userId, userId))
-  return found?.monthStart ?? CALENDAR_MONTH
+  return found ?? { monthStart: CALENDAR_MONTH, displayCurrency: BASE_CURRENCY }
 }
 
 export async function setMonthStart(db: Db, userId: string, input: MonthStart) {
@@ -595,5 +598,21 @@ export async function setMonthStart(db: Db, userId: string, input: MonthStart) {
     .onConflictDoUpdate({
       target: userSetting.userId,
       set: { monthStart, updatedAt: new Date() },
+    })
+}
+
+export async function setDisplayCurrency(
+  db: Db,
+  userId: string,
+  input: Currency,
+) {
+  if (!CURRENCIES.includes(input))
+    throw new MoneyError('INVALID', 'displayCurrency is not known')
+  await db
+    .insert(userSetting)
+    .values({ userId, displayCurrency: input })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { displayCurrency: input, updatedAt: new Date() },
     })
 }

@@ -30,6 +30,8 @@ export function noEntriesLedger(today: Day): SeedLedger {
 /** usr-first-days: one account opened five days ago, so averages have no history. */
 export function firstDaysLedger(today: Day): SeedLedger {
   return {
+    // Thinks in euros (R-23).
+    displayCurrency: 'EUR',
     accounts: [
       {
         key: 'first-acc-checking',
@@ -160,6 +162,7 @@ export function edgeLedger(today: Day): SeedLedger {
     'Dlouhý název účtu, který se na úzkou obrazovku telefonu v žádném případě nevejde'
   const start = `${addMonths(monthOf(today, CALENDAR_MONTH), -2)}-01`
   return {
+    displayCurrency: 'USD',
     accounts: [
       {
         key: 'edge-acc-long-name',

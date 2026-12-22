@@ -28,7 +28,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-12 | Spending by category compared between months |
 | R-17 | Login required; nobody can sign up without an invite |
 | R-18 | Export all data as a file at any time |
-| R-23 | Each account holds CZK, EUR or USD; totals, budgets and charts convert to CZK by default and can be shown in EUR or USD |
+| R-23 | Each account holds CZK, EUR or USD; totals, budgets and charts convert to CZK by default and can be shown in EUR or USD, each month at its own rate (owner, 2026-12-22, MON-60, [ADR 0011](decisions/0011-display-currency.md)) |
 | R-24 | Installable on a phone home screen; layout for phone and desktop |
 | R-25 | Czech interface, with Czech number, date and currency formats |
 

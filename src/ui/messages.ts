@@ -33,6 +33,12 @@ export const cs = {
     back: 'Zpět na Přehled',
     backTo: 'Zpět na Nastavení',
     display: 'Zobrazení',
+    currency: 'Měna součtů',
+    currencies: { CZK: 'Koruny', EUR: 'Eura', USD: 'Dolary' },
+    currencyHint:
+      'Součty, rozpočty a grafy. Účty a transakce zůstávají ve své měně a rozpočty se dál zadávají v korunách.',
+    currencyNoRate: 'Zatím chybí kurz ČNB, proto součty zůstávají v korunách.',
+    currencySaved: (name: string) => `Měna součtů: ${name}`,
     manage: 'Správa',
     categories: 'Názvy a ikony výdajů a příjmů',
     data: 'Stáhnout nebo nahrát zálohu',
@@ -546,8 +552,12 @@ export const cs = {
     debt: 'Dluhy',
     change: (percent: string, months: string) => `${percent} za ${months}`,
     share: (name: string, percent: string) => `${name} ${percent}`,
-    compositionNote:
-      'Podíly jsou z majetku bez dluhů. Měsíce bez zadané hodnoty investic používají poslední hodnotu. Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.',
+    compositionNote: (currency: string) =>
+      `Podíly jsou z majetku bez dluhů. Měsíce bez zadané hodnoty investic používají poslední hodnotu. ${
+        currency === 'CZK'
+          ? 'Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.'
+          : `Částky v ${currency} jsou přepočtené kurzem ČNB ke konci každého měsíce, takže se mění i s kurzem.`
+      }`,
     estimatedNote: 'Některé částky jsou přepočtené posledním známým kurzem.',
     missingNote:
       'Některé částky v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Součty a grafy je zatím nezahrnují.',

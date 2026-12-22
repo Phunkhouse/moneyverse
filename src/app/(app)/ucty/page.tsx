@@ -7,6 +7,7 @@ import {
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { addMonths } from '@/server/money/calendar.ts'
+import type { Currency } from '@/server/money/types.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
 import { Sparkline } from '@/ui/charts/Sparkline.tsx'
 import {
@@ -100,7 +101,7 @@ async function HeaderAdd() {
 
 async function Accounts() {
   const user = await requireUser()
-  const [{ items, today, month, monthEnd }, values, recurring] =
+  const [{ items, today, month, monthEnd, display }, values, recurring] =
     await Promise.all([
       accountsOverview(user.id),
       monthValuesData(user.id),
@@ -120,8 +121,11 @@ async function Accounts() {
     )
   }
   const archived = items.filter((i) => i.account.archived)
-  const totals = accountTotals(items, monthEnd)
-  const groups = accountGroups(items)
+  const show = (czkMinor: number, inMonth = month) =>
+    display.inMonth(czkMinor, inMonth)
+  const { currency } = display
+  const totals = accountTotals(items, monthEnd, show)
+  const groups = accountGroups(items, show)
   const due = values.dueCount > 0
   const arriving = monthlyArrivals(recurring.payments)
   return (
@@ -130,7 +134,12 @@ async function Accounts() {
         <Banner tone="attention">{cs.money.missingRate}</Banner>
       )}
       <div className={styles.columns}>
-        <NetWorth totals={totals} groups={groups} />
+        <NetWorth
+          totals={totals}
+          groups={groups}
+          currency={currency}
+          estimated={totals.estimated || display.estimatedIn(month)}
+        />
         {due && <ValuesReminder data={values} />}
         {groups
           .filter((group) => group.items.length > 0)
@@ -138,6 +147,7 @@ async function Accounts() {
             <GroupCard
               key={group.key}
               group={group}
+              currency={currency}
               month={month}
               arriving={arriving}
             />
@@ -177,26 +187,28 @@ function shareText(share: number) {
 }
 
 function NetWorth({
-  totals: { assets, debts, estimated },
+  totals: { netWorth, assets, debts },
   groups,
+  currency,
+  estimated,
 }: {
   totals: ReturnType<typeof accountTotals>
   groups: Group[]
+  currency: Currency
+  estimated: boolean
 }) {
   const shares = groups.filter((g) => g.share > 0)
   return (
     <Card hero>
       <h2 className={styles.eyebrow}>{cs.accounts.netWorth}</h2>
-      <div
-        className={`${styles.worth} ${assets + debts < 0 ? styles.down : ''}`}
-      >
-        {formatMoney(assets + debts, 'CZK', { decimals: 'never' })}
+      <div className={`${styles.worth} ${netWorth < 0 ? styles.down : ''}`}>
+        {formatMoney(netWorth, currency, { decimals: 'never' })}
       </div>
       <dl className={styles.sides}>
         <div>
           <dt>{cs.accounts.assets}</dt>
           <dd>
-            <Money minor={assets} currency="CZK" estimated={estimated} />
+            <Money minor={assets} currency={currency} estimated={estimated} />
           </dd>
         </div>
         <div>
@@ -204,7 +216,7 @@ function NetWorth({
           <dd>
             <Money
               minor={debts}
-              currency="CZK"
+              currency={currency}
               tone="debt"
               estimated={estimated}
             />
@@ -216,7 +228,7 @@ function NetWorth({
           <Donut
             parts={shares}
             label={cs.accounts.assets}
-            value={formatCompact(assets, 'CZK')}
+            value={formatCompact(assets, currency)}
           />
           <ul>
             {shares.map((group) => (
@@ -239,10 +251,12 @@ function Dot({ tint }: { tint: Group['tint'] }) {
 
 function GroupCard({
   group,
+  currency,
   month,
   arriving,
 }: {
   group: Group
+  currency: Currency
   month: string
   arriving: Map<string, number>
 }) {
@@ -258,7 +272,7 @@ function GroupCard({
         )}
       </div>
       <div className={styles.groupTotal}>
-        <Money minor={group.total} currency="CZK" tone="debt" />
+        <Money minor={group.total} currency={currency} tone="debt" />
       </div>
       <div className={styles.trend}>
         <Sparkline values={group.trend} tint={group.tint} />
@@ -292,7 +306,7 @@ function CarriedFrom({ month, current }: { month: string; current: string }) {
 }
 
 function AccountRow({
-  item: { account, balance, changeThisYear },
+  item: { account, balance, converted, changeThisYear },
   month,
   arriving,
   raised,
@@ -303,7 +317,6 @@ function AccountRow({
   arriving?: number
   raised?: boolean
 }) {
-  const converted = account.currency !== 'CZK' && balance.czk !== null
   return (
     <li>
       <Row
@@ -336,12 +349,7 @@ function AccountRow({
             <>
               {converted && (
                 <span className={styles.line}>
-                  ≈{' '}
-                  <Money
-                    minor={balance.czk!}
-                    currency="CZK"
-                    estimated={balance.estimated}
-                  />
+                  ≈ <Money {...converted} />
                 </span>
               )}
               {!!changeThisYear?.tenths && (
