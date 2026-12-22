@@ -1,0 +1,1 @@
+ALTER TABLE `money_account` ADD `value_reminder` text DEFAULT 'monthly' NOT NULL;

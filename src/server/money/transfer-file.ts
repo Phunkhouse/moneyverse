@@ -49,10 +49,12 @@ import {
   type CategoryIcon,
   type Currency,
   type MonthStart,
+  VALUE_REMINDERS,
+  type ValueReminder,
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours, the month's start, budgets and recurring payments came later without a new
+// Icons, account colours, value reminders, the month's start, budgets and recurring payments came later without a new
 // version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
@@ -69,6 +71,7 @@ export type ExportFile = {
     openedOn: string
     icon: AccountIcon
     color: AccountColor
+    valueReminder: ValueReminder
     archived: boolean
   }[]
   categories: {
@@ -155,6 +158,7 @@ export async function exportLedger(
       openedOn: a.openedOn,
       icon: a.icon,
       color: a.color,
+      valueReminder: a.valueReminder,
       archived: a.archived,
     })),
     categories: categories.sort(byDate).map((c) => ({
@@ -306,6 +310,14 @@ export function parseExportFile(text: string): ExportFile {
         a.color === undefined
           ? look.color
           : oneOf(a.color, ACCOUNT_COLORS, `accounts[${i}].color`),
+      valueReminder:
+        a.valueReminder === undefined
+          ? 'monthly'
+          : oneOf(
+              a.valueReminder,
+              VALUE_REMINDERS,
+              `accounts[${i}].valueReminder`,
+            ),
       archived: bool(a.archived, `accounts[${i}].archived`),
     }
   })
@@ -562,6 +574,7 @@ export async function importLedger(
         openedOn: a.openedOn,
         icon: a.icon,
         color: a.color,
+        valueReminder: a.valueReminder,
       })
       accountMap.set(a.id, {
         id: created.id,

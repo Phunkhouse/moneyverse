@@ -6,8 +6,8 @@ import {
   recurringOverview,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { addMonths } from '@/server/money/calendar.ts'
-import type { Currency } from '@/server/money/types.ts'
+import { nextValueMonth } from '@/server/money/reminders.ts'
+import type { Currency, ValueReminder } from '@/server/money/types.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
 import { Sparkline } from '@/ui/charts/Sparkline.tsx'
 import {
@@ -292,15 +292,27 @@ function GroupCard({
   )
 }
 
-/** Where an investment's carried value comes from, marked once it is older than last month's. */
-function CarriedFrom({ month, current }: { month: string; current: string }) {
-  const due = month < addMonths(current, -1)
+/** Where an investment's carried value comes from, marked once last month's is due (R-9). */
+function CarriedFrom({
+  month,
+  current,
+  reminder,
+}: {
+  month: string
+  current: string
+  reminder: ValueReminder
+}) {
+  const next = nextValueMonth(reminder, month)
+  const due = next !== null && next < current
   const sameYear = month.slice(0, 4) === current.slice(0, 4)
   return (
     <span className={due ? styles.carried : undefined}>
       {cs.accounts.valueOf(
         sameYear ? formatMonthName(month) : formatMonthLong(month),
       )}
+      {reminder !== 'monthly' &&
+        reminder !== 'never' &&
+        ` · ${cs.values.reminder.names[reminder].toLocaleLowerCase('cs-CZ')}`}
     </span>
   )
 }
@@ -326,7 +338,11 @@ function AccountRow({
         title={account.name}
         meta={
           balance.carriedFrom ? (
-            <CarriedFrom month={balance.carriedFrom} current={month} />
+            <CarriedFrom
+              month={balance.carriedFrom}
+              current={month}
+              reminder={account.valueReminder}
+            />
           ) : arriving ? (
             <span className={styles.arriving}>
               {cs.recurring.everyMonth(

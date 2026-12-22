@@ -38,7 +38,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | --- | --- |
 | R-5 | Log entries without a connection and sync them later; built last, after its own decision record |
 | R-6 | Find transactions by text (name, category or note) and account, with how many were found and their total (owner, 2026-12-22, MON-13) |
-| R-9 | Remind when monthly values are due, with a frequency per account: monthly, every 3 months, twice a year, yearly or never |
+| R-9 | Remind in the app when investment values are due, with a frequency per account: monthly, every 3 months, twice a year, yearly or never; counted from the last value entered, no push notifications (owner, 2026-12-22, MON-15) |
 | R-13 | Show spending trends per category over 6 and 12 months; charts can also show the whole history ("Vše") |
 | R-26 | Each category has an icon from a set |
 | R-27 | Each account has an icon and a colour from a set |

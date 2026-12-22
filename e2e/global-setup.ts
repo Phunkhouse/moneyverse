@@ -9,12 +9,17 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  setMonthValue,
   updateAccount,
   updateCategory,
 } from '../src/server/money/ledger.ts'
 import { saveBudgets } from '../src/server/money/budgets.ts'
 import { exchangeRate, exchangeRateDay } from '../src/server/db/schema.ts'
-import { addDays, todayInPrague } from '../src/server/money/calendar.ts'
+import {
+  addDays,
+  addMonths,
+  todayInPrague,
+} from '../src/server/money/calendar.ts'
 import {
   E2E_DB_FILE,
   E2E_ENV,
@@ -27,6 +32,7 @@ import {
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
   E2E_STATE_RECURRING,
+  E2E_STATE_REMINDERS,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -126,6 +132,36 @@ export default async function globalSetup() {
   })
   await updateCategory(db, currencyUser.id, cinema.id, { archived: true })
   await writeState(E2E_STATE_CURRENCY, await signedSession(currencyUser.id))
+
+  // Investments that ask for their values at different times (R-9).
+  const remindersUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-reminders@example.test',
+      name: 'Uživatel s investicemi',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  for (const [name, valueReminder] of [
+    ['Fond měsíční', 'monthly'],
+    ['Penzijní spoření', 'half_yearly'],
+    ['Sbírka mincí', 'never'],
+  ] as const) {
+    const { id } = await createAccount(db, remindersUser.id, {
+      name,
+      type: 'managed_fund',
+      currency: 'CZK',
+      openingBalanceMinor: 1_000_000,
+      openedOn: '2026-01-01',
+      valueReminder,
+    })
+    await setMonthValue(db, remindersUser.id, {
+      accountId: id,
+      month: addMonths(todayInPrague().slice(0, 7), -2),
+      valueMinor: 1_100_000,
+    })
+  }
+  await writeState(E2E_STATE_REMINDERS, await signedSession(remindersUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
   // an older day in euros, and one in both currencies.

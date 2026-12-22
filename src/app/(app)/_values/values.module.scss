@@ -105,3 +105,23 @@
     font-weight: var(--w-head);
   }
 }
+
+// Accounts whose reminder does not ask for this month's value.
+.rest {
+  h3 {
+    padding-bottom: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-head);
+    color: var(--ink-2);
+  }
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.reminder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}

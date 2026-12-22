@@ -100,6 +100,7 @@ export function inDebtLedger(today: Day): SeedLedger {
         currency: 'CZK',
         openingBalanceMinor: 3_000_00,
         openedOn: start,
+        valueReminder: 'never',
       },
     ],
     categories: [
@@ -211,7 +212,9 @@ export function edgeLedger(today: Day): SeedLedger {
         type: 'managed_fund',
         currency: 'CZK',
         openingBalanceMinor: 7_500_00,
-        openedOn: start,
+        // Four months ago, so its first value every three months is already due (R-9).
+        openedOn: `${addMonths(monthOf(today, CALENDAR_MONTH), -4)}-01`,
+        valueReminder: 'quarterly',
       },
     ],
     categories: [
