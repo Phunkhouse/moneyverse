@@ -2,7 +2,15 @@
 
 import { useState, useTransition } from 'react'
 import type { MonthValuesData } from '@/app/_lib/money.ts'
-import { formatAmount, formatMoney, formatMonthName } from '@/ui/format.ts'
+import { lastDayOf } from '@/server/money/calendar.ts'
+import {
+  formatAmount,
+  formatDayMonth,
+  formatMoney,
+  formatMonthLong,
+  formatMonthName,
+  type IsoDate,
+} from '@/ui/format.ts'
 import {
   AmountField,
   Banner,
@@ -10,7 +18,10 @@ import {
   ChoiceChips,
   Note,
   Sheet,
+  SpotIcon,
+  Tag,
 } from '@/ui/kit/index.ts'
+import { ClockIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import {
   saveMonthValuesAction,
@@ -89,6 +100,30 @@ function MonthValuesForm({
   const accounts = data.accounts.filter((a) => a.values[month] !== undefined)
   const valueOf = (accountId: string) => typed[month]?.[accountId] ?? null
 
+  // Entered now or before; text that is not an amount (NaN) does not count.
+  const done = accounts.filter((a) => {
+    const value = valueOf(a.id)
+    return value === null
+      ? a.values[month].stored !== null
+      : !Number.isNaN(value)
+  }).length
+
+  // The other month starts without this one's errors, and without text that is not an amount: the
+  // field could not show it again, yet it would stop the save.
+  function switchMonth(next: string) {
+    setTyped((all) => ({
+      ...all,
+      [month]: Object.fromEntries(
+        Object.entries(all[month] ?? {}).filter(
+          ([, value]) => !Number.isNaN(value),
+        ),
+      ),
+    }))
+    setErrors({})
+    setMessage(null)
+    setMonth(next)
+  }
+
   function save() {
     const entries = accounts.map((a) => ({
       accountId: a.id,
@@ -128,40 +163,89 @@ function MonthValuesForm({
           label: formatMonthName(m),
         }))}
         value={month}
-        onValueChange={setMonth}
+        onValueChange={switchMonth}
       />
-      {accounts.map((account, index) => {
-        const value = account.values[month]
-        const shown = formatMoney(value.shown, account.currency)
-        return (
-          <AmountField
-            key={`${month}-${account.id}`}
-            label={`${account.name} (${account.currency})`}
-            hint={
-              value.stored !== null
-                ? cs.values.stored(shown)
-                : cs.values.carried(shown)
-            }
-            error={errors[account.id]}
-            autoComplete="off"
-            placeholder={formatAmount(value.shown)}
-            value={valueOf(account.id)}
-            onValueChange={(next) =>
-              setTyped((all) => ({
-                ...all,
-                [month]: { ...all[month], [account.id]: next },
-              }))
-            }
-            data-autofocus={index === 0 ? '' : undefined}
-          />
-        )
-      })}
+      <div className={styles.period}>
+        <ClockIcon />
+        <p>
+          {month === data.months[0] ? (
+            <>
+              <b>
+                {cs.values.endOf(formatDayMonth(lastDayOf(month) as IsoDate))}
+              </b>
+              {cs.values.dueFrom(
+                formatDayMonth(`${data.months[1]}-01` as IsoDate),
+              )}
+            </>
+          ) : (
+            <>
+              <b>{cs.values.running(monthName)}</b>
+              {cs.values.runningHint}
+            </>
+          )}
+        </p>
+      </div>
+      <ul className={styles.accounts}>
+        {accounts.map((account, index) => (
+          <li key={`${month}-${account.id}`}>
+            <SpotIcon name={account.icon} tint={account.color} />
+            <AmountField
+              inline
+              className={styles.field}
+              label={
+                <>
+                  {account.name}
+                  {account.currency !== 'CZK' && (
+                    <>
+                      {' '}
+                      <Tag>{account.currency}</Tag>
+                    </>
+                  )}
+                </>
+              }
+              hint={lastValue(account, month)}
+              error={errors[account.id]}
+              autoComplete="off"
+              placeholder={formatAmount(account.values[month].shown)}
+              value={valueOf(account.id)}
+              onValueChange={(next) =>
+                setTyped((all) => ({
+                  ...all,
+                  [month]: { ...all[month], [account.id]: next },
+                }))
+              }
+              data-autofocus={index === 0 ? '' : undefined}
+            />
+          </li>
+        ))}
+      </ul>
       {message && <Banner tone="problem">{message}</Banner>}
       <div className={styles.foot}>
+        <p className={styles.progress}>
+          {cs.values.progress(done, accounts.length)}
+        </p>
         <Button type="submit" block busy={pending}>
           {cs.values.save(monthName)}
         </Button>
       </div>
     </form>
+  )
+}
+
+/** The value that counts for the month so far, and where it comes from. */
+function lastValue(
+  { values, currency }: MonthValuesData['accounts'][number],
+  month: string,
+) {
+  const { stored, shown, from } = values[month]
+  const value = formatMoney(shown, currency)
+  if (stored !== null) return cs.values.stored(value)
+  if (from === null) return cs.values.openingValue(value)
+  return cs.values.last(
+    // The year only where it is another one.
+    from.slice(0, 4) === month.slice(0, 4)
+      ? formatMonthName(from)
+      : formatMonthLong(from),
+    value,
   )
 }

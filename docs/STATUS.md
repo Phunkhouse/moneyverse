@@ -44,13 +44,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **An account's page** (MON-26, PR #48, owner checked on a phone): its change this year, a 12-month chart, a reminder for a missing value and the monthly values; editing and archiving are behind the pencil in its top bar.
 - **Account icons and colours** (MON-27, PR #49): chosen in the account's form (R-27), kept in the export. Production has its migration `0004_account_look` (owner, 2026-12-21).
 - **Transakce's layout** (MON-28, PR #50, owner checked on a phone): signed day totals, a filter by account, and on a computer a table and the month in numbers. Search is R-6's own task.
-- In review (branch `feat/quick-add-sheet`, MON-29): quick add with category icons in its chips and the amount over an ochre spot; the keypad stays under the amount for entry speed.
+- **Quick add** (MON-29, PR #51): category icons in its chips and the amount over an ochre spot; the keypad stays under the amount for entry speed (owner).
+- In review (branch `feat/month-values-sheet`, MON-30): the investment values sheet with a row per account, the day the values are for, and progress.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the PR for MON-29 (no migration).
+1. Review and merge the PR for MON-30 (no migration).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -67,7 +68,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 242 tests and the build; `pnpm e2e` passed (91 tests). Quick add of two seeded people looked at in Chromium from 320 to 1440 px, light and dark, with axe.
-- **Revision:** branch `feat/quick-add-sheet`, from `main` at `f8c50c9`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 242 tests and the build; `pnpm e2e` passed (91 tests). The investment values sheet of two seeded people looked at in Chromium from 320 to 1280 px, light and dark, with axe.
+- **Revision:** branch `feat/month-values-sheet`, from `main` at `59813bc`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

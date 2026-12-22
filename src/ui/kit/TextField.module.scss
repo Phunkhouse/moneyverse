@@ -8,3 +8,46 @@
 .control {
   @include field.control;
 }
+
+// AmountField in a list: words at the left, the amount at the right, an error under both.
+.inline {
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 0 var(--sp-3);
+
+  > * {
+    grid-column: 1;
+  }
+
+  > :global(.sf-field__label) {
+    align-self: end;
+    font-size: var(--fs-md);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  > :global(.sf-field__hint) {
+    align-self: start;
+    grid-row: 2;
+    font-size: var(--fs-xs);
+  }
+
+  > :global(.sf-number) {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+
+  > :global(.sf-field__error) {
+    grid-column: 1 / -1;
+    padding-top: 5px;
+  }
+
+  .control {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    // Something is filled in: ink, as on the board.
+    &:not(:placeholder-shown, [aria-invalid='true'], :focus-visible) {
+      border-color: var(--ink);
+    }
+  }
+}

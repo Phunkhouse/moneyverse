@@ -5,7 +5,7 @@ import {
   NumberField as SubfloorNumberField,
   type NumberFieldProps,
 } from '@subfloor/react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { cs } from '../messages.ts'
 import styles from './TextField.module.scss'
 
@@ -28,9 +28,11 @@ type Props = Omit<
   | 'step'
   | 'buttons'
 > & {
-  label: string
+  label: ReactNode
   hint?: string
   error?: string
+  /** The label and hint at the left, the amount at the right, for a list of amounts. */
+  inline?: boolean
 }
 
 /**
@@ -42,6 +44,7 @@ type Props = Omit<
  */
 export function AmountField({
   className,
+  inline,
   min = -AMOUNT_LIMIT,
   max = AMOUNT_LIMIT,
   value,
@@ -67,7 +70,9 @@ export function AmountField({
       max={max}
       invalidMessage={cs.forms.amountInvalid}
       rangeMessage={cs.forms.amountRange}
-      fieldClassName={[styles.field, className].filter(Boolean).join(' ')}
+      fieldClassName={[styles.field, inline && styles.inline, className]
+        .filter(Boolean)
+        .join(' ')}
       className={styles.control}
     />
   )

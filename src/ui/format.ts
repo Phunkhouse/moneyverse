@@ -190,6 +190,11 @@ export function formatDayShort(day: IsoDate, today: IsoDate): string {
   }`
 }
 
+/** `2026-11-30` → "30. listopadu", for a day inside a sentence. */
+export function formatDayMonth(day: IsoDate): string {
+  return dayMonth.format(parseIsoDate(day))
+}
+
 const monthNameFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   timeZone: 'UTC',
