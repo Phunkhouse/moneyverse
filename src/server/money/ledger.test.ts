@@ -14,6 +14,7 @@ import {
   findAccount,
   getSettings,
   openingFromForm,
+  receiveTransaction,
   listCategories,
   listTransactions,
   setDisplayCurrency,
@@ -22,6 +23,7 @@ import {
   updateCategory,
   updateAccount,
   updateTransaction,
+  withdrawTransaction,
 } from './ledger.ts'
 import {
   ACCOUNT_TYPES,
@@ -627,5 +629,85 @@ describe('the currency totals are shown in (R-23)', () => {
     await expect(
       setDisplayCurrency(db, me, 'GBP' as never),
     ).rejects.toMatchObject({ code: 'INVALID' })
+  })
+})
+
+describe('entries that waited on a device (ADR 0012)', () => {
+  const entry = async (userId = me) => {
+    const account = await checking(userId)
+    const food = await createCategory(db, userId, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    return {
+      account,
+      input: {
+        kind: 'expense' as const,
+        date: '2026-12-20',
+        accountId: account.id,
+        amountMinor: 12_900,
+        categoryId: food.id,
+      },
+    }
+  }
+  const saved = async (userId = me) =>
+    (await listTransactions(db, userId)).map((tx) => tx.amountMinor)
+
+  it('records an entry once, however many times it arrives', async () => {
+    const { input } = await entry()
+    const txId = id()
+    await receiveTransaction(db, me, txId, input, { revised: false })
+    await receiveTransaction(db, me, txId, input, { revised: false })
+    expect(await saved()).toEqual([12_900])
+  })
+
+  it('keeps a later edit when the unchanged entry arrives again', async () => {
+    const { input } = await entry()
+    const txId = id()
+    await receiveTransaction(db, me, txId, input, { revised: false })
+    await updateTransaction(db, me, txId, { ...input, amountMinor: 15_000 })
+    await receiveTransaction(db, me, txId, input, { revised: false })
+    expect(await saved()).toEqual([15_000])
+  })
+
+  it('takes the version changed on the device, whether or not the first one arrived', async () => {
+    const { input } = await entry()
+    const [arrived, lost] = [id(), id()]
+    await receiveTransaction(db, me, arrived, input, { revised: false })
+    const changed = { ...input, amountMinor: 20_000 }
+    for (const txId of [arrived, lost])
+      await receiveTransaction(db, me, txId, changed, { revised: true })
+    expect(await saved()).toEqual([20_000, 20_000])
+  })
+
+  it('applies the same checks as online entry', async () => {
+    const { account, input } = await entry()
+    await updateAccount(db, me, account.id, { archived: true })
+    await expect(
+      receiveTransaction(db, me, id(), input, { revised: false }),
+    ).rejects.toThrow('archived')
+    expect(await saved()).toEqual([])
+  })
+
+  it("neither changes nor deletes another user's entry", async () => {
+    const theirs = await entry(other)
+    const mine = await entry()
+    const txId = id()
+    await createTransaction(db, other, txId, theirs.input)
+    for (const revised of [true, false])
+      await expect(
+        receiveTransaction(db, me, txId, mine.input, { revised }),
+      ).rejects.toMatchObject({ code: 'CONFLICT' })
+    await withdrawTransaction(db, me, txId)
+    expect(await saved(other)).toEqual([12_900])
+  })
+
+  it('takes an entry back, and accepts one that never arrived', async () => {
+    const { input } = await entry()
+    const txId = id()
+    await receiveTransaction(db, me, txId, input, { revised: false })
+    await withdrawTransaction(db, me, txId)
+    await withdrawTransaction(db, me, txId)
+    expect(await saved()).toEqual([])
   })
 })

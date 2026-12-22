@@ -3,6 +3,7 @@ import { Mark } from '@/ui/brand/Brand.tsx'
 import { BackIcon, GearIcon } from '@/ui/kit/icons.tsx'
 import { ButtonLink } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
+import { WaitingEntries } from '../_quickadd/WaitingEntries.tsx'
 import { AddPill } from './Nav.tsx'
 import styles from './Screen.module.scss'
 
@@ -66,7 +67,10 @@ export function Screen({
           {home && <AddPill />}
         </div>
       </header>
-      <main className={styles.body}>{children}</main>
+      <main className={styles.body}>
+        <WaitingEntries />
+        {children}
+      </main>
     </>
   )
 }

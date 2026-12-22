@@ -31,6 +31,7 @@ import {
   E2E_STATE_FIRST,
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
+  E2E_STATE_OFFLINE,
   E2E_STATE_RECURRING,
   E2E_STATE_REMINDERS,
   E2E_STATE_IPHONE,
@@ -249,6 +250,25 @@ export default async function globalSetup() {
     })
   }
   await writeState(E2E_STATE_BUDGETS, await signedSession(budgetUser.id))
+
+  // An account and a category, for entries made without a connection.
+  const offlineUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-offline@example.test',
+      name: 'Uživatel bez signálu',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, offlineUser.id, {
+    name: 'Karta',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  await createCategory(db, offlineUser.id, { kind: 'expense', name: 'Jídlo' })
+  await writeState(E2E_STATE_OFFLINE, await signedSession(offlineUser.id))
 
   // An account and a category, and no recurring payment yet.
   const recurringUser = await internalAdapter.createUser(

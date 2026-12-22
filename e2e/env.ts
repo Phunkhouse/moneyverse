@@ -24,6 +24,8 @@ export const E2E_STATE_RECURRING = '.data/e2e-state-recurring.json'
 export const E2E_STATE_DISPLAY = '.data/e2e-state-display.json'
 /** A user of their own with investments that ask for values at different times. */
 export const E2E_STATE_REMINDERS = '.data/e2e-state-reminders.json'
+/** A user of their own for entries made without a connection. */
+export const E2E_STATE_OFFLINE = '.data/e2e-state-offline.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

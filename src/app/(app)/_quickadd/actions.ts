@@ -10,8 +10,7 @@ import {
   updateTransaction,
   type TransactionInput,
 } from '@/server/money/ledger.ts'
-import { parseAmount } from '@/server/money/parse.ts'
-import { MoneyError, type CategoryIcon } from '@/server/money/types.ts'
+import type { CategoryIcon } from '@/server/money/types.ts'
 import { toInput } from '@/server/money/usage.ts'
 import { formatMoney } from '@/ui/format.ts'
 import { cs } from '@/ui/messages.ts'
@@ -19,21 +18,8 @@ import { getDb } from '../../_lib/db.ts'
 import type { QuickAddData } from '../../_lib/money.ts'
 import { formError } from '../../_lib/forms.ts'
 import { requireUser } from '../../_lib/session.ts'
-
-/** What the sheet sends. Amounts are the text typed on the keypad; the server parses them. */
-export type TransactionPayload = {
-  id: string
-  mode: 'create' | 'update'
-  kind: 'expense' | 'income' | 'transfer'
-  date: string
-  accountId: string
-  amount: string
-  categoryId?: string | null
-  toAccountId?: string | null
-  toAmount?: string | null
-  what?: string | null
-  note?: string | null
-}
+import { toLedgerInput } from '../../_lib/entry-input.ts'
+import type { EntryPayload } from '../../_outbox/entry.ts'
 
 /** How to reverse the last change (AC-3). Applied by undoAction, validated again on the server. */
 export type UndoOp =
@@ -50,65 +36,35 @@ export type SaveResult =
     }
   | { status: 'error'; message: string }
 
-function amountOf(text: string | null | undefined): number {
-  const minor = parseAmount(text ?? '')
-  if (minor === null || minor <= 0)
-    throw new MoneyError('INVALID', 'Amount must be positive')
-  return minor
+/**
+ * Shows the screen's new state after the device's queue recorded entries. An action and not
+ * `router.refresh()`, whose request turns into a full page load when it is cut off: on a weak
+ * signal that would replace the app with the browser's error page.
+ */
+export async function refreshAction(): Promise<void> {
+  await requireUser()
+  refresh()
 }
 
-async function toLedgerInput(
-  userId: string,
-  p: TransactionPayload,
-): Promise<TransactionInput> {
-  const common = {
-    date: p.date,
-    accountId: p.accountId,
-    amountMinor: amountOf(p.amount),
-    what: p.what,
-    note: p.note,
-  }
-  if (p.kind === 'transfer') {
-    const [from, to] = await Promise.all([
-      findAccount(getDb(), userId, p.accountId),
-      findAccount(getDb(), userId, p.toAccountId),
-    ])
-    return {
-      ...common,
-      kind: 'transfer',
-      toAccountId: to.id,
-      // Same currency: one amount. Different: the amount that arrived, as typed.
-      toAmountMinor:
-        from.currency === to.currency ? undefined : amountOf(p.toAmount),
-    }
-  }
-  return { ...common, kind: p.kind, categoryId: p.categoryId ?? '' }
-}
-
-export async function saveTransactionAction(
-  payload: TransactionPayload,
+/** Changes a saved entry. A new one goes through the device's queue (src/app/_outbox). */
+export async function updateTransactionAction(
+  id: string,
+  payload: EntryPayload,
 ): Promise<SaveResult> {
   const user = await requireUser()
   const db = getDb()
   try {
     const input = await toLedgerInput(user.id, payload)
     const account = await findAccount(db, user.id, input.accountId)
-    let undo: UndoOp
-    if (payload.mode === 'update') {
-      // Read, then update, without a lock: two edits at the same moment could leave Undo with
-      // the older version. Acceptable for one user in the MVP; revisit with shared ledgers (R-20).
-      const previous = await getTransaction(db, user.id, payload.id)
-      await updateTransaction(db, user.id, payload.id, input)
-      undo = { type: 'restore', id: previous.id, input: toInput(previous) }
-    } else {
-      const created = await createTransaction(db, user.id, payload.id, input)
-      undo = { type: 'delete', id: created.id }
-    }
+    // Read, then update, without a lock: two edits at the same moment could leave Undo with
+    // the older version. Acceptable for one user in the MVP; revisit with shared ledgers (R-20).
+    const previous = await getTransaction(db, user.id, id)
+    await updateTransaction(db, user.id, id, input)
     refresh()
     return {
       status: 'ok',
       amount: formatMoney(input.amountMinor, account.currency),
-      undo,
+      undo: { type: 'restore', id: previous.id, input: toInput(previous) },
     }
   } catch (error) {
     const state = formError(error)

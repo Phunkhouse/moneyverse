@@ -1,0 +1,261 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { E2E_STATE_OFFLINE } from './env.ts'
+
+// R-5, ADR 0012: entries made without a connection wait on the device and are recorded once. Each
+// test names its entries anew, so a retry or the other browser's run does not count them.
+test.use({ storageState: E2E_STATE_OFFLINE })
+
+const unique = (word: string) => `${word} ${crypto.randomUUID().slice(0, 8)}`
+
+async function open(page: Page) {
+  await page.goto('/transakce')
+  await expect(
+    page
+      .getByRole('navigation')
+      .getByRole('button', { name: 'Přidat transakci' }),
+  ).not.toHaveAttribute('aria-disabled', 'true')
+}
+
+async function add(page: Page, what: string) {
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Přidat transakci' })
+    .click()
+  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  for (const digit of '129')
+    await sheet.getByRole('button', { name: digit, exact: true }).click()
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+  await sheet.getByLabel('Co (nepovinné)').fill(what)
+  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  return sheet
+}
+
+const toast = (page: Page, words: string | RegExp) =>
+  page.getByRole('status').filter({ hasText: words })
+/** The entry in Transakce's list, as the server has it. */
+const recorded = (page: Page, what: string) =>
+  page
+    .getByRole('table', { name: 'Transakce' })
+    .getByRole('button', { name: what })
+const recordedRow = (page: Page, what: string) =>
+  page
+    .getByRole('table', { name: 'Transakce' })
+    .getByRole('row')
+    .filter({ hasText: what })
+const waitingList = (page: Page) =>
+  page.getByRole('dialog', { name: 'Čeká na odeslání' })
+
+test('keeps an entry offline, lets it be changed, and sends it once when back online', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await context.setOffline(true)
+  await expect(page.getByText(/Jste offline\. Nové záznamy/)).toBeVisible()
+
+  const what = unique('Káva')
+  const sheet = await add(page, what)
+  await expect(toast(page, 'Uloženo v telefonu')).toBeVisible()
+  await expect(sheet).toBeHidden()
+  await expect(
+    page.getByText('Jste offline. Čeká na odeslání: 1 záznam.'),
+  ).toBeVisible()
+  await expect(recorded(page, what)).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Zobrazit' }).click()
+  await waitingList(page).getByRole('button', { name: what }).click()
+  const edit = page.getByRole('dialog', { name: 'Upravit transakci' })
+  await expect(edit.getByLabel('Co (nepovinné)')).toHaveValue(what)
+  await edit.getByRole('button', { name: '5', exact: true }).click()
+  await edit.getByRole('button', { name: /Uložit změny/ }).click()
+  await expect(edit).toBeHidden()
+
+  await context.setOffline(false)
+  await expect(recorded(page, what)).toHaveCount(1)
+  await expect(recordedRow(page, what)).toContainText(/1\s295/)
+  await expect(page.getByText(/Čeká na odeslání:/)).toHaveCount(0)
+})
+
+test('keeps waiting entries when the app is closed, and sends them when it opens', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await context.setOffline(true)
+  const what = unique('Oběd')
+  await add(page, what)
+  await expect(toast(page, 'Uloženo v telefonu')).toBeVisible()
+  await page.close()
+
+  await context.setOffline(false)
+  const again = await context.newPage()
+  await open(again)
+  await expect(recorded(again, what)).toHaveCount(1)
+})
+
+test('records an entry once when the answer got lost, and keeps a change made meanwhile', async ({
+  page,
+}) => {
+  await open(page)
+  const what = unique('Lístek')
+  let lost = 0
+  // The server gets the entry; the device never hears back.
+  await page.route('**/api/entries', async (route) => {
+    lost += 1
+    await route.fetch()
+    await route.abort('connectionreset')
+  })
+  await add(page, what)
+  await expect(toast(page, 'Uloženo v telefonu')).toBeVisible()
+  expect(lost).toBe(1)
+
+  await page.getByRole('button', { name: 'Zobrazit' }).click()
+  await waitingList(page).getByRole('button', { name: what }).click()
+  const edit = page.getByRole('dialog', { name: 'Upravit transakci' })
+  await edit.getByRole('button', { name: '5', exact: true }).click()
+  await page.unroute('**/api/entries')
+  await edit.getByRole('button', { name: /Uložit změny/ }).click()
+
+  await expect(recorded(page, what)).toHaveCount(1)
+  await expect(recordedRow(page, what)).toContainText(/1\s295/)
+})
+
+test('stays open when the connection drops right after an entry was sent', async ({
+  page,
+}) => {
+  await open(page)
+  const what = unique('Jízdenka')
+  // The entry gets through; loading the screen's new state does not.
+  let cut = 0
+  await page.route('**/transakce*', async (route) => {
+    cut += 1
+    await route.abort('connectionreset')
+  })
+  await add(page, what)
+  await expect(toast(page, `129 Kč · ${what}`)).toBeVisible()
+  await expect.poll(() => cut).toBeGreaterThan(0)
+  await expect(
+    page.getByRole('heading', { name: 'Transakce', level: 1 }),
+  ).toBeVisible()
+  await page.unroute('**/transakce*')
+  await open(page)
+  await expect(recorded(page, what)).toHaveCount(1)
+})
+
+test('takes an entry back with Undo, waiting or sent', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await context.setOffline(true)
+  const waiting = unique('Zmrzlina')
+  await add(page, waiting)
+  await toast(page, 'Uloženo v telefonu')
+    .getByRole('button', { name: 'Zpět' })
+    .click()
+  await expect(toast(page, 'Vráceno zpět')).toBeVisible()
+  await expect(page.getByText(/Čeká na odeslání:/)).toHaveCount(0)
+  await context.setOffline(false)
+
+  const sent = unique('Kniha')
+  await add(page, sent)
+  await expect(recorded(page, sent)).toHaveCount(1)
+  await toast(page, sent).getByRole('button', { name: 'Zpět' }).click()
+  await expect(recorded(page, sent)).toHaveCount(0)
+  await expect(recorded(page, waiting)).toHaveCount(0)
+})
+
+test('keeps an entry the server refuses, with the reason, until it is deleted', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await context.setOffline(true)
+  const what = unique('Taxi')
+  await add(page, what)
+  await expect(toast(page, 'Uloženo v telefonu')).toBeVisible()
+  // As if its account had been archived on another device: the real endpoint gets an unknown one.
+  await page.route('**/api/entries', async (route) => {
+    const message = route.request().postDataJSON()
+    if (message.action === 'save')
+      message.payload.accountId = crypto.randomUUID()
+    await route.continue({ postData: JSON.stringify(message) })
+  })
+  await context.setOffline(false)
+
+  await expect(page.getByText(/Server nepřijal 1 záznam/)).toBeVisible()
+  await page.getByRole('button', { name: 'Zobrazit' }).click()
+  await waitingList(page).getByRole('button', { name: what }).click()
+  const edit = page.getByRole('dialog', { name: 'Upravit transakci' })
+  await expect(edit.getByText(/Server záznam nepřijal/)).toBeVisible()
+  await edit.getByRole('button', { name: 'Smazat transakci' }).click()
+  await expect(page.getByText(/Server nepřijal/)).toHaveCount(0)
+  await expect(recorded(page, what)).toHaveCount(0)
+})
+
+test('says so when a saved transaction cannot be changed offline', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  const what = unique('Chléb')
+  await add(page, what)
+  await expect(recorded(page, what)).toHaveCount(1)
+  await context.setOffline(true)
+  await recorded(page, what).click()
+  const edit = page.getByRole('dialog', { name: 'Upravit transakci' })
+  await edit.getByRole('button', { name: /Uložit změny/ }).click()
+  await expect(edit.getByText(/Zkontrolujte připojení/)).toBeVisible()
+})
+
+test('warns before signing out deletes waiting entries', async ({ page }) => {
+  // The server is out of reach for entries only, so signing out itself works. The answer is made
+  // up, so the other browser's run keeps its session.
+  await page.route('**/api/entries', (route) => route.abort())
+  await page.route('**/api/auth/sign-out', (route) =>
+    route.fulfill({ json: { success: true } }),
+  )
+  await open(page)
+  await add(page, unique('Dárek'))
+  await expect(toast(page, 'Uloženo v telefonu')).toBeVisible()
+
+  await page.goto('/nastaveni')
+  await page.getByRole('button', { name: 'Odhlásit se' }).click()
+  const warning = page.getByRole('dialog', {
+    name: 'Smazat neodeslané záznamy?',
+  })
+  await expect(warning).toContainText('1 záznam')
+  await warning.getByRole('button', { name: 'Zrušit' }).click()
+  await expect(warning).toBeHidden()
+  await expect(page.getByText(/Čeká na odeslání: 1 záznam/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Odhlásit se' }).click()
+  await warning.getByRole('button', { name: 'Smazat a odhlásit' }).click()
+  await expect(page).toHaveURL(/\/prihlaseni/)
+  await open(page)
+  await expect(page.getByText(/Čeká na odeslání:/)).toHaveCount(0)
+})
+
+test('the notice and the waiting list have no accessibility problems', async ({
+  page,
+  context,
+}) => {
+  await open(page)
+  await context.setOffline(true)
+  await add(page, unique('Sešit'))
+  await page.getByRole('button', { name: 'Zobrazit' }).click()
+  await expect(waitingList(page)).toBeVisible()
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== 'running' ||
+          !(a.timeline instanceof DocumentTimeline) ||
+          a.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  )
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations).toEqual([])
+})

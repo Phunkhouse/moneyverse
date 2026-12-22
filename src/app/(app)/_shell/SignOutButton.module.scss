@@ -1,0 +1,10 @@
+.confirm {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

@@ -38,6 +38,7 @@ describe('proxy matcher', () => {
     '/api/other',
     '/iconsX',
     '/api/cronx',
+    '/api/entriesx',
   ])('runs on %s', (path) => expect(matches(path)).toBe(true))
 
   it.each([
@@ -45,6 +46,7 @@ describe('proxy matcher', () => {
     '/pozvanka',
     '/api/auth/get-session',
     '/api/cron/rates',
+    '/api/entries',
     '/_next/static/chunks/app.js',
     '/icon.svg',
     '/apple-icon.png',

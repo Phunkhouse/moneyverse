@@ -42,6 +42,7 @@ export default defineConfig({
         'quick-add.spec.ts',
         'month-values.spec.ts',
         'accounts.spec.ts',
+        'offline-entry.spec.ts',
       ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },
