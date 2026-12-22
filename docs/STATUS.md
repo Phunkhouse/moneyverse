@@ -51,13 +51,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Budgets** (MON-33, PR #55): a monthly limit per category (R-14, AC-10, [ADR 0009](decisions/0009-budgets.md)) on Plán, with a gauge and a first step on Přehled. Production has its migration `0006_budget` (owner, 2026-12-22).
 - **Recurring payments** (MON-34, PR #56; R-15, R-16, R-30, AC-11, [ADR 0010](decisions/0010-recurring-payments.md)), confirmed by a tap in Plán's calendar or on Přehled. Production has its migration `0007_recurring` (owner, 2026-12-22).
 - **Nastavení** (MON-35, PR #57, owner checked on a phone): opened by a gear in every screen's top bar, with the theme, Váš měsíc, Kategorie, Data and sign-out. The top bar's theme button is gone.
-- In review (branch `feat/display-currency`, MON-60): totals, budgets and charts in EUR or USD (R-23, [ADR 0011](decisions/0011-display-currency.md)), chosen in Nastavení. **Migration `0008_display_currency` must run in production before the merge.**
+- **Totals in EUR or USD** (MON-60, PR #58, owner checked on a phone): totals, budgets and charts (R-23, [ADR 0011](decisions/0011-display-currency.md)), chosen in Nastavení. Production has its migration `0008_display_currency` (owner, 2026-12-22).
+- In review (branch `chore/dependency-alerts`, MON-58): `cross-spawn` 7.1.2 and `minimatch` 11.0.20 in the lockfile, for four Dependabot alerts in development tools. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. MON-60: back up, run migration `0008_display_currency`, then merge.
+1. Review and merge MON-58 (no migration).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -74,7 +75,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 309 tests and the build; `pnpm e2e` passed 103 of 104 tests; the new `display-currency` spec failed on an ambiguous locator, was fixed and then passed on its own. Every main screen looked at in Chromium from 320 to 1280 px with totals in euros or dollars, some light and some dark, with axe.
-- **Revision:** branch `feat/display-currency`, from `main` at `6d150ba`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 309 tests and the build; `pnpm e2e` passed (104 tests); `pnpm audit` found no known vulnerabilities.
+- **Revision:** branch `chore/dependency-alerts`, from `main` at `88b2d26`, with this commit's lockfile.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.
