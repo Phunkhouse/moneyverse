@@ -378,8 +378,48 @@ export function fullLedger(today: Day): SeedLedger {
     ),
   )
 
+  add(
+    expense(
+      'tx-car-fuel',
+      `${months[1]}-18`,
+      'acc-checking',
+      'cat-car-fuel',
+      1_340 * CZK,
+      { what: 'Tankování' },
+    ),
+  )
+
   // Hand-written examples near today.
   const yesterday = addDays(today, -1)
+  add(
+    expense(
+      'tx-food-main',
+      addDays(today, -3),
+      'acc-cash',
+      'cat-food',
+      240 * CZK,
+      { what: 'Trh' },
+    ),
+  )
+  add(
+    expense(
+      'tx-food-other',
+      addDays(today, -3),
+      'acc-cash',
+      'cat-food-other',
+      85 * CZK,
+    ),
+  )
+  add(
+    expense(
+      'tx-transport-other',
+      addDays(today, -2),
+      'acc-cash',
+      'cat-transport-other',
+      60 * CZK,
+      { what: 'Úschovna kol' },
+    ),
+  )
   add(
     expense(
       'tx-eur-recent',
@@ -540,9 +580,27 @@ export function fullLedger(today: Day): SeedLedger {
       },
     ],
     categories: [
-      cat('cat-groceries', 'Potraviny', 'cart'),
-      cat('cat-restaurants', 'Restaurace a kavárny', 'cup'),
+      // Subcategories (ADR 0014): a main one also used by itself, and one name under two of them.
+      cat('cat-food', 'Jídlo', 'cart'),
+      { ...cat('cat-groceries', 'Potraviny', 'cart'), parent: 'cat-food' },
+      {
+        ...cat('cat-restaurants', 'Restaurace a kavárny', 'cup'),
+        parent: 'cat-food',
+      },
+      { ...cat('cat-food-other', 'Ostatní', 'cart'), parent: 'cat-food' },
       cat('cat-transport', 'Doprava', 'train'),
+      {
+        ...cat('cat-transport-other', 'Ostatní', 'train'),
+        parent: 'cat-transport',
+      },
+      // Archived with its main one: "Mytí" was archived before, so restoring brings back "Benzín".
+      { ...cat('cat-car', 'Auto', 'train'), archived: true },
+      { ...cat('cat-car-fuel', 'Benzín', 'bolt'), parent: 'cat-car' },
+      {
+        ...cat('cat-car-wash', 'Mytí', 'bag'),
+        parent: 'cat-car',
+        archived: true,
+      },
       cat('cat-housing', 'Bydlení', 'home'),
       cat('cat-energy', 'Energie', 'bolt'),
       cat('cat-household', 'Domácnost', 'bag'),

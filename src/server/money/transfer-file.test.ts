@@ -247,6 +247,56 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(JSON.stringify(old))).toThrow('icon')
   })
 
+  it('carries subcategories, each with its own archived state (ADR 0014)', async () => {
+    const add = (name: string, parentId?: string) =>
+      createCategory(db, me, { kind: 'expense', name, parentId })
+    const car = await add('Auto')
+    const food = await add('Jídlo')
+    const fuel = await add('Ostatní', car.id)
+    await add('Ostatní', food.id)
+    // Moved under a category created after it, so the file lists it first.
+    const late = await add('Doprava')
+    await updateCategory(db, me, fuel.id, { parentId: late.id })
+    const wash = await add('Mytí', car.id)
+    await add('Benzín', car.id)
+    await updateCategory(db, me, wash.id, { archived: true })
+    await updateCategory(db, me, car.id, { archived: true })
+    const file = parseExportFile(JSON.stringify(await exportLedger(db, me)))
+    await importLedger(db, other, file)
+    const shape = async (userId: string) =>
+      (await listCategories(db, userId))
+        .map((c) => [c.fullName, c.archived, c.ownArchived])
+        .sort()
+    expect(await shape(other)).toEqual(await shape(me))
+    expect(await shape(other)).toContainEqual(['Auto · Benzín', true, false])
+  })
+
+  it('refuses a file whose subcategories break the rules', async () => {
+    await seed(me)
+    const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    const [food, pay, gone] = ['Jídlo', 'Mzda', 'Kouření'].map((name) =>
+      file.categories.find((c: { name: string }) => c.name === name),
+    )
+    const read = (parents: [{ parentId?: unknown }, unknown][]) => {
+      for (const [c, parentId] of parents) c.parentId = parentId
+      return () => parseExportFile(JSON.stringify(file))
+    }
+    for (const bad of ['neznámá', pay.id, food.id, 7, null])
+      expect(read([[food, bad]]), String(bad)).toThrow('parentId')
+    expect(
+      read([
+        [food, gone.id],
+        [gone, food.id],
+      ]),
+    ).toThrow('parentId')
+    expect(
+      read([
+        [food, gone.id],
+        [gone, undefined],
+      ]),
+    ).not.toThrow()
+  })
+
   it('imports a file from before account icons, colours and value reminders, with the defaults', async () => {
     await seed(me)
     const old = JSON.parse(JSON.stringify(await exportLedger(db, me)))

@@ -12,6 +12,7 @@ import {
   Row,
   RowList,
   Segmented,
+  Select,
   Sheet,
   SpotIcon,
   TextField,
@@ -35,14 +36,21 @@ type Category = {
   id: string
   kind: Kind
   name: string
+  /** With its main category's name. */
+  fullName: string
   icon: CategoryIcon
+  parentId: string | null
+  /** Also when only its main category is. */
   archived: boolean
 }
+
+/** A category another one can go under. */
+type Main = Pick<Category, 'id' | 'kind' | 'name' | 'icon'>
 
 const idle: FormState = { status: 'idle' }
 
 /** The top bar's button and its sheet. */
-export function AddCategory() {
+export function AddCategory({ mains }: { mains: Main[] }) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -55,7 +63,7 @@ export function AddCategory() {
         onClose={() => setOpen(false)}
         title={cs.categories.addTitle}
       >
-        <AddForm onDone={() => setOpen(false)} />
+        <AddForm mains={mains} onDone={() => setOpen(false)} />
       </Sheet>
     </>
   )
@@ -64,6 +72,14 @@ export function AddCategory() {
 export function Categories({ categories }: { categories: Category[] }) {
   const [editing, setEditing] = useState<Category | null>(null)
   const archived = categories.filter((c) => c.archived)
+  const row = (category: Category) => (
+    <Row
+      raised
+      lead={<SpotIcon name={category.icon} />}
+      title={category.name}
+      onClick={() => setEditing(category)}
+    />
+  )
   return (
     <>
       <div className={styles.columns}>
@@ -84,16 +100,25 @@ export function Categories({ categories }: { categories: Category[] }) {
                 </Note>
               ) : (
                 <RowList tinted>
-                  {list.map((category) => (
-                    <li key={category.id}>
-                      <Row
-                        raised
-                        lead={<SpotIcon name={category.icon} />}
-                        title={category.name}
-                        onClick={() => setEditing(category)}
-                      />
-                    </li>
-                  ))}
+                  {list
+                    .filter((c) => !c.parentId)
+                    .map((main) => {
+                      const subs = list.filter((c) => c.parentId === main.id)
+                      return (
+                        <li key={main.id}>
+                          {row(main)}
+                          {subs.length > 0 && (
+                            <div className={styles.subs}>
+                              <RowList tinted>
+                                {subs.map((sub) => (
+                                  <li key={sub.id}>{row(sub)}</li>
+                                ))}
+                              </RowList>
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
                 </RowList>
               )}
             </Card>
@@ -108,7 +133,7 @@ export function Categories({ categories }: { categories: Category[] }) {
                 <li key={category.id}>
                   <Row
                     lead={<SpotIcon name={category.icon} />}
-                    title={category.name}
+                    title={category.fullName}
                     meta={cs.categories[category.kind]}
                     onClick={() => setEditing(category)}
                   />
@@ -124,7 +149,11 @@ export function Categories({ categories }: { categories: Category[] }) {
         title={cs.categories.editTitle}
       >
         {editing && (
-          <EditForm category={editing} onDone={() => setEditing(null)} />
+          <EditForm
+            category={editing}
+            categories={categories}
+            onDone={() => setEditing(null)}
+          />
         )}
       </Sheet>
     </>
@@ -137,12 +166,48 @@ function useDone(state: FormState, onDone: () => void) {
   }, [state, onDone])
 }
 
-function AddForm({ onDone }: { onDone: () => void }) {
+/**
+ * Which main category it goes under. React resets a form after its action, and a select to the option
+ * it began with, so after a problem a new one begins with what was sent (as in the account form).
+ */
+function ParentSelect({
+  mains,
+  initial = '',
+  state,
+  onValueChange,
+}: {
+  mains: Pick<Category, 'id' | 'name'>[]
+  initial?: string
+  state: FormState
+  onValueChange?: (value: string) => void
+}) {
+  const sent = state.status === 'error' ? state.values?.parentId : undefined
+  return (
+    <Select
+      key={sent}
+      label={cs.categories.parent}
+      name="parentId"
+      defaultValue={sent ?? initial}
+      onValueChange={onValueChange}
+      options={[
+        { value: '', label: cs.categories.noParent },
+        ...mains.map((c) => ({ value: c.id, label: c.name })),
+      ]}
+    />
+  )
+}
+
+function AddForm({ mains, onDone }: { mains: Main[]; onDone: () => void }) {
   const [state, action, pending] = useActionState(createCategoryAction, idle)
   const [kind, setKind] = useState<Kind>('expense')
-  // Follows the kind until one is chosen.
+  const [parentId, setParentId] = useState('')
+  const choices = mains.filter((c) => c.kind === kind)
+  // Follows the main category, or the kind, until one is chosen.
   const [chosen, setChosen] = useState<CategoryIcon | null>(null)
-  const icon = chosen ?? DEFAULT_CATEGORY_ICON[kind]
+  const icon =
+    chosen ??
+    choices.find((c) => c.id === parentId)?.icon ??
+    DEFAULT_CATEGORY_ICON[kind]
   useDone(state, onDone)
   return (
     <form action={action} className={styles.form} noValidate>
@@ -151,7 +216,10 @@ function AddForm({ onDone }: { onDone: () => void }) {
       <Segmented
         label={cs.categories.kind}
         value={kind}
-        onChange={setKind}
+        onChange={(next) => {
+          setKind(next)
+          setParentId('')
+        }}
         options={[
           { value: 'expense', label: cs.categories.expense },
           { value: 'income', label: cs.categories.income },
@@ -167,6 +235,15 @@ function AddForm({ onDone }: { onDone: () => void }) {
         data-autofocus
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
+      {choices.length > 0 && (
+        <ParentSelect
+          // Another kind has other main categories.
+          key={kind}
+          mains={choices}
+          state={state}
+          onValueChange={setParentId}
+        />
+      )}
       <IconPicker value={icon} onValueChange={setChosen} />
       {state.status === 'error' && !state.fields && (
         <Banner tone="problem">{state.message}</Banner>
@@ -180,16 +257,39 @@ function AddForm({ onDone }: { onDone: () => void }) {
 
 function EditForm({
   category,
+  categories,
   onDone,
 }: {
   category: Category
+  categories: Category[]
   onDone: () => void
 }) {
   const [state, action, pending] = useActionState(editCategoryAction, idle)
   const [icon, setIcon] = useState(category.icon)
+  const subs = categories.filter((c) => c.parentId === category.id)
+  const main = categories.find((c) => c.id === category.parentId)
+  // An archived main category takes no others, but one already there may stay.
+  const mains = categories.filter(
+    (c) =>
+      c.kind === category.kind &&
+      !c.parentId &&
+      c.id !== category.id &&
+      (!c.archived || c === main),
+  )
+  const goingToo = subs.filter((c) => !c.archived).length
+  const [confirming, setConfirming] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [archiveError, setArchiveError] = useState<string | null>(null)
   useDone(state, onDone)
+  const archive = () =>
+    startArchiving(async () => {
+      const result = await setCategoryArchivedAction(
+        category.id,
+        !category.archived,
+      )
+      if (result.status === 'error') setArchiveError(result.message)
+      else onDone()
+    })
   return (
     <form action={action} className={styles.form} noValidate>
       <input type="hidden" name="id" value={category.id} />
@@ -205,12 +305,20 @@ function EditForm({
         autoComplete="off"
         error={state.status === 'error' ? state.fields?.name : undefined}
       />
+      {subs.length === 0 && mains.length > 0 && (
+        <ParentSelect
+          mains={mains}
+          initial={category.parentId ?? ''}
+          state={state}
+        />
+      )}
       <IconPicker value={icon} onValueChange={setIcon} />
       <Note>
         {category.kind === 'expense'
           ? cs.categories.expense
           : cs.categories.income}
         . {cs.categories.kindFixed}
+        {subs.length > 0 && ` ${cs.categories.hasSubcategories}`}
       </Note>
       {state.status === 'error' && !state.fields && (
         <Banner tone="problem">{state.message}</Banner>
@@ -219,23 +327,29 @@ function EditForm({
       <Button type="submit" block busy={pending}>
         {cs.common.save}
       </Button>
-      <Button
-        variant="ghost"
-        block
-        busy={archiving}
-        onClick={() =>
-          startArchiving(async () => {
-            const result = await setCategoryArchivedAction(
-              category.id,
-              !category.archived,
-            )
-            if (result.status === 'error') setArchiveError(result.message)
-            else onDone()
-          })
-        }
-      >
-        {category.archived ? cs.common.unarchive : cs.common.archive}
-      </Button>
+      {main?.archived ? (
+        <Note>{cs.categories.archivedWith(main.name)}</Note>
+      ) : confirming ? (
+        <>
+          <Banner tone="attention">{cs.categories.archiveAll(goingToo)}</Banner>
+          <Button variant="ghost" block busy={archiving} onClick={archive}>
+            {cs.categories.archiveAllConfirm}
+          </Button>
+        </>
+      ) : (
+        <Button
+          variant="ghost"
+          block
+          busy={archiving}
+          onClick={() =>
+            category.archived || goingToo === 0
+              ? archive()
+              : setConfirming(true)
+          }
+        >
+          {category.archived ? cs.common.unarchive : cs.common.archive}
+        </Button>
+      )}
     </form>
   )
 }

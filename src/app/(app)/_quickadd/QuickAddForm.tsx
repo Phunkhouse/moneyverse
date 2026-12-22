@@ -2,7 +2,19 @@
 
 import Link from 'next/link'
 import { unstable_rethrow } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
+import {
+  fullNameOf,
+  groupCategories,
+  shortNames,
+} from '@/app/_lib/category-choices.ts'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import type {
   EntryLook,
@@ -31,6 +43,7 @@ import {
   Keypad,
   Note,
   Segmented,
+  Select,
   SpotIcon,
   TextField,
 } from '@/ui/kit/index.ts'
@@ -132,7 +145,8 @@ export function QuickAddForm({
   const [note, setNote] = useState(from?.note ?? '')
   const [showAll, setShowAll] = useState(false)
   const [newCategory, setNewCategory] = useState<string | null>(null)
-  // null: the default icon of the entry's kind.
+  const [newParentId, setNewParentId] = useState('')
+  // null: its main category's icon, or the default of the entry's kind.
   const [newIcon, setNewIcon] = useState<CategoryIcon | null>(null)
   const [extraCategories, setExtraCategories] = useState<
     QuickAddData['categories']
@@ -149,6 +163,14 @@ export function QuickAddForm({
   }, [data.categories, extraCategories, kind])
   const selected = categories.find((c) => c.id === categoryId)
   const top = showAll ? categories : categories.slice(0, SHOWN_CATEGORIES)
+  // Everything at once is easier to go through under the main categories.
+  const { groups, single } = groupCategories(showAll ? categories : [])
+  const mains = categories.filter((c) => !c.parentId)
+  const newMain = mains.find((c) => c.id === newParentId)
+  const iconOfNew =
+    newIcon ??
+    newMain?.icon ??
+    DEFAULT_CATEGORY_ICON[kind === 'income' ? 'income' : 'expense']
   // The selected category stays visible even when it is not among the top ones.
   const shown = selected && !top.includes(selected) ? [...top, selected] : top
 
@@ -205,7 +227,11 @@ export function QuickAddForm({
       note,
     }
     const category =
-      kind === 'transfer' ? cs.transactions.transfer : (selected?.name ?? '')
+      kind === 'transfer'
+        ? cs.transactions.transfer
+        : selected
+          ? fullNameOf(categories, selected)
+          : ''
     const look: EntryLook = {
       amountMinor: minor,
       currency,
@@ -267,13 +293,15 @@ export function QuickAddForm({
       const result = await createCategoryInlineAction(
         kind,
         name,
-        newIcon ?? DEFAULT_CATEGORY_ICON[kind],
+        iconOfNew,
+        newMain?.id ?? null,
       )
       if (result.status === 'error') return setError(result.message)
       setExtraCategories((list) => [...list, result.category])
       setCategoryId(result.category.id)
       setNewCategory(null)
       setNewIcon(null)
+      setNewParentId('')
     })
   }
 
@@ -319,6 +347,23 @@ export function QuickAddForm({
         <p>{cs.quickAdd.noAccounts}</p>
         <Link href="/ucty">{cs.quickAdd.goToAccounts}</Link>
       </div>
+    )
+  }
+
+  /** Chips for one choice of a category; several groups share the choice. */
+  const categoryChips = (label: string, options: typeof categories) => {
+    const names = shortNames(categories, options)
+    return (
+      <ChoiceChips
+        label={label}
+        options={options.map((c) => ({
+          value: c.id,
+          label: names.get(c.id)!,
+          icon: <SpotIcon name={c.icon} />,
+        }))}
+        value={options.some((c) => c.id === categoryId) ? categoryId! : ''}
+        onValueChange={setCategoryId}
+      />
     )
   }
 
@@ -403,16 +448,19 @@ export function QuickAddForm({
       ) : (
         <>
           <div className={styles.field}>
-            <ChoiceChips
-              label={cs.quickAdd.category}
-              options={shown.map((c) => ({
-                value: c.id,
-                label: c.name,
-                icon: <SpotIcon name={c.icon} />,
-              }))}
-              value={categoryId ?? ''}
-              onValueChange={setCategoryId}
-            />
+            {groups.length === 0 ? (
+              categoryChips(cs.quickAdd.category, shown)
+            ) : (
+              <div className={styles.groups}>
+                {groups.map(({ main, items }) => (
+                  <Fragment key={main.id}>
+                    {categoryChips(main.name, items)}
+                  </Fragment>
+                ))}
+                {single.length > 0 &&
+                  categoryChips(cs.quickAdd.singleCategories, single)}
+              </div>
+            )}
             {((!showAll && categories.length > SHOWN_CATEGORIES) ||
               (newCategory === null && !offlinePage)) && (
               <div className={styles.actions}>
@@ -441,15 +489,18 @@ export function QuickAddForm({
                   autoComplete="off"
                   autoFocus
                 />
-                <IconPicker
-                  value={
-                    newIcon ??
-                    DEFAULT_CATEGORY_ICON[
-                      kind === 'income' ? 'income' : 'expense'
-                    ]
-                  }
-                  onValueChange={setNewIcon}
-                />
+                {mains.length > 0 && (
+                  <Select
+                    label={cs.categories.parent}
+                    value={newParentId}
+                    onValueChange={setNewParentId}
+                    options={[
+                      { value: '', label: cs.categories.noParent },
+                      ...mains.map((c) => ({ value: c.id, label: c.name })),
+                    ]}
+                  />
+                )}
+                <IconPicker value={iconOfNew} onValueChange={setNewIcon} />
                 <Button variant="ghost" onClick={addCategory} busy={pending}>
                   {cs.quickAdd.addCategory}
                 </Button>

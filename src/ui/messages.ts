@@ -102,6 +102,7 @@ export const cs = {
     newCategoryName: 'Název nové kategorie',
     addCategory: 'Přidat',
     noCategories: 'Zatím žádné kategorie. Přidejte první.',
+    singleCategories: 'Bez podkategorií',
     account: 'Účet',
     fromAccount: 'Z účtu',
     toAccount: 'Na účet',
@@ -496,6 +497,14 @@ export const cs = {
     emptyExpense: 'Zatím žádné kategorie výdajů.',
     emptyIncome: 'Zatím žádné kategorie příjmů.',
     kindFixed: 'Druh kategorie po založení změnit nejde.',
+    parent: 'Patří pod',
+    noParent: 'Žádnou, je hlavní',
+    hasSubcategories: 'Má podkategorie, proto zůstává hlavní.',
+    archivedWith: (main: string) =>
+      `Je archivovaná s hlavní kategorií ${main}. Obnovíte je společně.`,
+    archiveAll: (n: number) =>
+      `${n >= 2 && n <= 4 ? 'Archivují' : 'Archivuje'} se i ${count(n, 'podkategorie', 'podkategorie', 'podkategorií')}. Transakce zůstanou.`,
+    archiveAllConfirm: 'Archivovat vše',
   },
   plan: {
     title: 'Plán',

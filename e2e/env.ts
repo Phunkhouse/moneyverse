@@ -29,6 +29,8 @@ export const E2E_STATE_REMINDERS = '.data/e2e-state-reminders.json'
 export const E2E_STATE_OFFLINE = '.data/e2e-state-offline.json'
 /** A user of their own for accounts with their own picture. */
 export const E2E_STATE_PICTURES = '.data/e2e-state-pictures.json'
+/** A user of their own with subcategories. */
+export const E2E_STATE_SUBCATEGORIES = '.data/e2e-state-subcategories.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

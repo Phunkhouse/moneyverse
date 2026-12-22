@@ -48,6 +48,8 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Účty → Archivované | present |
 | Archived investment account | `acc-old-fund` | Klára → Účty → Archivované; not in Hodnoty investic | present |
 | Archived categories with entries | `cat-daycare`, `cat-scholarship`, `tx-scholarship` | Klára → Kategorie → Archivované | present |
+| Subcategories (R-32): a main category also used by itself, and one name under two main ones | `cat-food`, `cat-food-other`, `cat-transport-other`, `tx-food-main`, `tx-food-other`, `tx-transport-other` | Klára → Kategorie; Transakce, two and three days ago; + → Další… | present |
+| An archived main category with one subcategory archived earlier | `cat-car`, `cat-car-fuel`, `cat-car-wash`, `tx-car-fuel` | Klára → Kategorie → Archivované | present |
 | Category never used | `cat-unused` | Klára → + → Další… | present |
 | Search (R-6): "káva" by name, "kava" also the category "Restaurace a kavárny", "účtenka" by note, "převod" for transfers, in several currencies | `tx-with-note`, `tx-eur-recent` and the regular entries | Klára → Transakce, search | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transakce, yesterday | present |

@@ -19,3 +19,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0011 Totals shown in EUR or USD](0011-display-currency.md) | accepted |
 | [0012 Entry without a connection](0012-offline-entry.md) | accepted |
 | [0013 Account pictures from an upload or a website](0013-account-pictures.md) | accepted |
+| [0014 Categories with one level of subcategories](0014-subcategories.md) | accepted |

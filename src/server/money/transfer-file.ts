@@ -87,6 +87,9 @@ export type ExportFile = {
     kind: 'expense' | 'income'
     name: string
     icon: CategoryIcon
+    /** The main category of a subcategory (ADR 0014); left out for a main one. */
+    parentId?: string
+    /** Its own state, whatever its main category's is. */
     archived: boolean
   }[]
   transactions: {
@@ -186,7 +189,8 @@ export async function exportLedger(
       kind: c.kind,
       name: c.name,
       icon: c.icon,
-      archived: c.archived,
+      ...(c.parentId !== null && { parentId: c.parentId }),
+      archived: c.ownArchived,
     })),
     transactions: transactions
       .sort((a, b) =>
@@ -367,6 +371,9 @@ export function parseExportFile(text: string): ExportFile {
         c.icon === undefined
           ? DEFAULT_CATEGORY_ICON[kind]
           : oneOf(c.icon, CATEGORY_ICONS, `categories[${i}].icon`),
+      ...(c.parentId !== undefined && {
+        parentId: str(c.parentId, `categories[${i}].parentId`),
+      }),
       archived: bool(c.archived, `categories[${i}].archived`),
     }
   })
@@ -375,6 +382,13 @@ export function parseExportFile(text: string): ExportFile {
   if (accountIds.size !== accounts.length) throw invalid('repeated account id')
   if (categoryIds.size !== categories.length)
     throw invalid('repeated category id')
+  const mains = new Map(
+    categories.filter((c) => !c.parentId).map((c) => [c.id, c.kind]),
+  )
+  categories.forEach((c, i) => {
+    if (c.parentId !== undefined && mains.get(c.parentId) !== c.kind)
+      throw invalid(`categories[${i}].parentId`)
+  })
 
   const transactions = list(root.transactions, 'transactions').map((raw, i) => {
     const t = object(raw, `transactions[${i}]`)
@@ -629,12 +643,16 @@ export async function importLedger(
       string,
       { id: string; kind: 'expense' | 'income' }
     >()
-    for (const c of file.categories) {
+    // Main categories first, as the others point at them.
+    for (const c of file.categories.toSorted(
+      (a, b) => Number(!!a.parentId) - Number(!!b.parentId),
+    )) {
       try {
         const created = await createCategory(t, userId, {
           kind: c.kind,
           name: c.name,
           icon: c.icon,
+          parentId: c.parentId && categoryMap.get(c.parentId)!.id,
         })
         categoryMap.set(c.id, { id: created.id, kind: created.kind })
       } catch (error) {

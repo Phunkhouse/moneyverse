@@ -591,6 +591,148 @@ describe('categories and monthly values', () => {
   })
 })
 
+describe('subcategories (ADR 0014)', () => {
+  const add = (
+    name: string,
+    parentId?: string,
+    { userId = me, kind = 'expense' as 'expense' | 'income' } = {},
+  ) => createCategory(db, userId, { kind, name, parentId })
+  const spend = async (categoryId: string) => {
+    const account = await checking()
+    return {
+      kind: 'expense' as const,
+      date: '2026-11-26',
+      accountId: account.id,
+      amountMinor: 100,
+      categoryId,
+    }
+  }
+  const listed = async (categoryId: string) =>
+    (await listCategories(db, me)).find((c) => c.id === categoryId)!
+  const INVALID = { code: 'INVALID' }
+
+  it('go one level deep, under a main category of the same user and kind', async () => {
+    const food = await add('Jídlo')
+    const lunch = await add('Obědy', food.id)
+    expect(lunch.parentId).toBe(food.id)
+    expect(await listed(lunch.id)).toMatchObject({
+      name: 'Obědy',
+      fullName: 'Jídlo · Obědy',
+    })
+    expect((await listed(food.id)).fullName).toBe('Jídlo')
+
+    const pay = await add('Mzda', undefined, { kind: 'income' })
+    const theirs = await add('Jídlo', undefined, { userId: other })
+    await expect(add('Hlouběji', lunch.id)).rejects.toMatchObject(INVALID)
+    await expect(add('Jiný druh', pay.id)).rejects.toMatchObject(INVALID)
+    await expect(add('Cizí', theirs.id)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(add('Neznámá', id())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    expect(await listCategories(db, me)).toHaveLength(3)
+  })
+
+  it('move under another main category, and become main ones, with the same checks', async () => {
+    const food = await add('Jídlo')
+    const fun = await add('Zábava')
+    const coffee = await add('Káva', food.id)
+    const entry = await spend(coffee.id)
+    const txId = id()
+    await createTransaction(db, me, txId, entry)
+    const move = (categoryId: string, parentId: string | null) =>
+      updateCategory(db, me, categoryId, { parentId })
+
+    expect((await move(coffee.id, fun.id)).parentId).toBe(fun.id)
+    expect((await listTransactions(db, me))[0].categoryId).toBe(coffee.id)
+    expect((await move(coffee.id, null)).parentId).toBeNull()
+
+    await move(coffee.id, food.id)
+    const pay = await add('Mzda', undefined, { kind: 'income' })
+    const theirs = await add('Jejich', undefined, { userId: other })
+    await expect(move(food.id, fun.id)).rejects.toMatchObject(INVALID)
+    await expect(move(fun.id, coffee.id)).rejects.toMatchObject(INVALID)
+    await expect(move(fun.id, fun.id)).rejects.toMatchObject(INVALID)
+    await expect(move(fun.id, pay.id)).rejects.toMatchObject(INVALID)
+    await expect(move(fun.id, theirs.id)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+    await expect(
+      updateCategory(db, other, coffee.id, { parentId: null }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('never get two levels when two moves start at once', async () => {
+    const a = await add('A')
+    const b = await add('B')
+    const results = await Promise.allSettled([
+      updateCategory(db, me, a.id, { parentId: b.id }),
+      updateCategory(db, me, b.id, { parentId: a.id }),
+    ])
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    const under = (await listCategories(db, me)).filter((c) => c.parentId)
+    expect(under).toHaveLength(1)
+  })
+
+  it('may share a name under different main categories, not under one', async () => {
+    const food = await add('Jídlo')
+    const car = await add('Auto')
+    const foodRest = await add('Ostatní', food.id)
+    await add('Ostatní', car.id)
+    const main = await add('Ostatní')
+    const conflict = { code: 'CONFLICT' }
+    await expect(add('OSTATNÍ', food.id)).rejects.toMatchObject(conflict)
+    await expect(add('ostatní')).rejects.toMatchObject(conflict)
+    await expect(
+      updateCategory(db, me, main.id, { parentId: car.id }),
+    ).rejects.toMatchObject(conflict)
+    await expect(
+      updateCategory(db, me, foodRest.id, { parentId: null }),
+    ).rejects.toMatchObject(conflict)
+  })
+
+  it('are archived and restored with their main category', async () => {
+    const car = await add('Auto')
+    const fuel = await add('Benzín', car.id)
+    const wash = await add('Mytí', car.id)
+    const entry = await spend(fuel.id)
+    const txId = id()
+    await createTransaction(db, me, txId, entry)
+    await updateCategory(db, me, wash.id, { archived: true })
+    await updateCategory(db, me, car.id, { archived: true })
+    expect(await listed(fuel.id)).toMatchObject({
+      archived: true,
+      ownArchived: false,
+    })
+
+    await expect(createTransaction(db, me, id(), entry)).rejects.toThrow(
+      'archived',
+    )
+    // An old entry can still be corrected.
+    await updateTransaction(db, me, txId, { ...entry, amountMinor: 200 })
+    await expect(add('Pneumatiky', car.id)).rejects.toMatchObject(INVALID)
+    await expect(
+      updateCategory(db, me, wash.id, { archived: false }),
+    ).rejects.toMatchObject(INVALID)
+    // Staying where it is, a name can change.
+    await updateCategory(db, me, fuel.id, { name: 'Nafta', parentId: car.id })
+
+    await updateCategory(db, me, car.id, { archived: false })
+    expect((await listed(fuel.id)).archived).toBe(false)
+    expect((await listed(wash.id)).archived).toBe(true)
+    await createTransaction(db, me, id(), entry)
+  })
+
+  it('leave out of an archived main category by becoming main or moving', async () => {
+    const car = await add('Auto')
+    const fuel = await add('Benzín', car.id)
+    await updateCategory(db, me, car.id, { archived: true })
+    await updateCategory(db, me, fuel.id, { parentId: null })
+    expect((await listed(fuel.id)).archived).toBe(false)
+  })
+})
+
 describe('the day a month starts on (R-31)', () => {
   it("is the calendar month until chosen, and each user's own", async () => {
     expect((await getSettings(db, me)).monthStart).toBe(1)

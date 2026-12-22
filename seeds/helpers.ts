@@ -75,6 +75,8 @@ export type SeedCategory = {
   name: string
   /** Left out: the default of the kind, as when none is chosen. */
   icon?: CategoryIcon
+  /** The key of its main category (ADR 0014). */
+  parent?: string
   archived?: boolean
 }
 export type SeedTransaction = { key: string; input: TransactionInput }
@@ -147,6 +149,7 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         name: c.name,
         nameKey: nameKey(c.name),
         icon: c.icon ?? DEFAULT_CATEGORY_ICON[c.kind],
+        parentId: c.parent ? uid(c.parent) : null,
       })),
     )
   }
