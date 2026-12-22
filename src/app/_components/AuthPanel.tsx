@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Brand } from '@/ui/brand/Brand.tsx'
-import { Card } from '@/ui/kit/Card.tsx'
 import styles from './AuthPanel.module.scss'
 
 type Props = {
@@ -10,17 +9,17 @@ type Props = {
   children: ReactNode
 }
 
-/** The centred card for sign-in and invites, outside the app shell. */
+/** A screen outside the app shell, straight on the page: sign-in, invites, errors. */
 export function AuthPanel({ title, lead, foot, children }: Props) {
   return (
     <main className={styles.page}>
       <div className={styles.panel}>
-        <Brand />
-        <Card className={styles.card}>
+        <Brand size={72} fontSize="28px" />
+        <div className={styles.text}>
           <h1>{title}</h1>
-          <p className={styles.lead}>{lead}</p>
-          {children}
-        </Card>
+          <p>{lead}</p>
+        </div>
+        <div className={styles.actions}>{children}</div>
         {foot && <p className={styles.foot}>{foot}</p>}
       </div>
     </main>

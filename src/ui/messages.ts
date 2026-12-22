@@ -57,7 +57,8 @@ export const cs = {
   },
   common: {
     loading: 'Načítání…',
-    comingLater: 'Připravujeme',
+    chooseFile: 'Vybrat soubor',
+    noFileChosen: 'Žádný soubor nevybrán',
     close: 'Zavřít',
     save: 'Uložit',
     cancel: 'Zrušit',
@@ -247,13 +248,15 @@ export const cs = {
   },
   error: {
     title: 'Něco se pokazilo',
-    body: 'Stránku se nepodařilo načíst. Zkuste to znovu; pokud chyba trvá, pošlete správci kód níže.',
+    failed: 'Stránku se nepodařilo načíst',
+    body: 'Zkuste to znovu. Pokud chyba trvá, dejte vědět správci.',
     retry: 'Zkusit znovu',
     home: 'Zpět na přehled',
     code: (digest: string) => `Kód chyby: ${digest}`,
   },
   notFound: {
     title: 'Stránka neexistuje',
+    empty: 'Tady nic není',
     body: 'Odkaz je neplatný, nebo záznam už byl odstraněn.',
     home: 'Zpět na přehled',
   },

@@ -72,7 +72,11 @@ test('a transfer into another currency saves the amount that arrived', async ({
   const travel = page.getByRole('link', { name: /Cesty/ })
   await expect(travel).toContainText(/4,05\s€/)
   // The tests' database has no ČNB rates, so euros really cannot be converted (MON-55).
-  await expect(page.getByText(/zatím chybí kurz ČNB/)).toBeVisible()
+  // Only what is visible: while a page streams in, React may briefly hold a second, hidden copy of
+  // its content, which text locators also find (role locators do not).
+  await expect(
+    page.getByText(/zatím chybí kurz ČNB/).filter({ visible: true }),
+  ).toBeVisible()
 
   // Only an account's own page gives the transfer a direction (MON-56).
   const row = page

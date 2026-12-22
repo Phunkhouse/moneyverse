@@ -13,18 +13,31 @@
   }
 }
 
-// The icon on a soft tile, the picture Subfloor leaves to the project.
+// The picture Subfloor leaves to the project: a line icon over an offset spot, as SpotIcon draws it.
 .icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  width: 64px;
+  height: 64px;
+  color: var(--ink);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--terra);
+    opacity: 0.55;
+  }
 
   svg {
-    width: 26px;
-    height: 26px;
+    position: relative;
+    width: 36px;
+    height: 36px;
+    stroke-width: 1.5;
   }
 }

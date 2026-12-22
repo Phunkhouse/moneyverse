@@ -112,3 +112,28 @@ export const GearIcon = () => (
     />
   </svg>
 )
+
+export const SearchIcon = () => (
+  <svg {...base}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+)
+
+export const AlertIcon = () => (
+  <svg {...base}>
+    <path d="M12 4l9 16H3zM12 10v4.5M12 17.2v.1" />
+  </svg>
+)
+
+export const DownloadIcon = () => (
+  <svg {...base}>
+    <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16" />
+  </svg>
+)
+
+export const UploadIcon = () => (
+  <svg {...base}>
+    <path d="M12 15.5V4.5M7.5 9L12 4.5 16.5 9M4 20h16" />
+  </svg>
+)

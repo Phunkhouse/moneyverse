@@ -1,9 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { Button } from '@/ui/kit/Button.tsx'
+import { ButtonLink } from '@/ui/kit/ButtonLink.tsx'
 import { cs } from '@/ui/messages.ts'
 import { AuthPanel } from './AuthPanel.tsx'
+import { errorDigest } from './error-digest.ts'
 
 /**
  * The Czech error screen. Server errors reach the browser without their message (Next hides it
@@ -16,22 +17,19 @@ export function ErrorView({
   error: unknown
   retry: () => void
 }) {
-  const digest =
-    error instanceof Error &&
-    'digest' in error &&
-    typeof error.digest === 'string'
-      ? error.digest
-      : null
+  const digest = errorDigest(error)
   return (
     <AuthPanel
       title={cs.error.title}
-      lead={cs.error.body}
+      lead={`${cs.error.failed}. ${cs.error.body}`}
       foot={digest ? cs.error.code(digest) : undefined}
     >
       <Button block onClick={retry}>
         {cs.error.retry}
       </Button>
-      <Link href="/">{cs.error.home}</Link>
+      <ButtonLink href="/" variant="ghost" block>
+        {cs.error.home}
+      </ButtonLink>
     </AuthPanel>
   )
 }

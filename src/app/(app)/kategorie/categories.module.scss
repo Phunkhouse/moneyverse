@@ -1,15 +1,5 @@
 @use '../../../ui/styles/breakpoints' as bp;
 
-.toolbar {
-  display: flex;
-  justify-content: flex-end;
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
 .columns {
   display: grid;
   gap: var(--sp-4);

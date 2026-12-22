@@ -1,0 +1,25 @@
+@use '../../../ui/styles/breakpoints' as bp;
+
+// In the top bar: a pill with its words, or on a phone a round button with only the plus.
+.add {
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @include bp.narrow {
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+
+    > span:not(:has(svg)),
+    span > span {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

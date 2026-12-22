@@ -22,21 +22,31 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   }
 
   await page.goto('/')
-  await expect(page.getByText('Zatím tu nic není')).toBeVisible()
+  await expect(
+    page.getByText('Zatím tu nic není').filter({ visible: true }),
+  ).toBeVisible()
   await expect(steps).toContainText('Hotovo 0 z 4')
   await steps.getByRole('link', { name: /Přidejte účty/ }).click()
   await expect(page).toHaveURL('/ucty')
   await addAccount('První účet', 'Běžný účet')
 
   await expect(steps).toContainText('Hotovo 1 z 4')
-  await expect(page.getByText('Zatím 1 účet')).toBeVisible()
-  await expect(page.getByText('Graf se začne plnit')).toBeVisible()
-  await expect(page.getByText('Zatím žádné transakce')).toBeVisible()
+  await expect(
+    page.getByText('Zatím 1 účet').filter({ visible: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('Graf se začne plnit').filter({ visible: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('Zatím žádné transakce').filter({ visible: true }),
+  ).toBeVisible()
   await steps.getByRole('link', { name: /Přidejte investice/ }).click()
   await expect(page).toHaveURL('/ucty')
   await addAccount('První portfolio', 'Brokerský účet')
 
-  await expect(page.getByText('Zatím 2 účty')).toBeVisible()
+  await expect(
+    page.getByText('Zatím 2 účty').filter({ visible: true }),
+  ).toBeVisible()
   await expect(steps).toContainText('Hotovo 2 z 4')
   await steps.getByRole('link', { name: /Nastavte rozpočty/ }).click()
   await expect(page).toHaveURL('/plan')
@@ -63,7 +73,9 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await payment.getByRole('button', { name: 'Uložit platbu' }).click()
   await expect(payment).toBeHidden()
   await page.goto('/')
-  await expect(page.getByText('Zatím 2 účty')).toBeVisible()
+  await expect(
+    page.getByText('Zatím 2 účty').filter({ visible: true }),
+  ).toBeVisible()
   await expect(steps).toHaveCount(0)
   await page.getByRole('link', { name: 'Všechny (2)' }).click()
   await expect(page).toHaveURL('/ucty')

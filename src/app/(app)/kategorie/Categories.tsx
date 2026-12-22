@@ -16,18 +16,19 @@ import {
   SpotIcon,
   TextField,
 } from '@/ui/kit/index.ts'
-import { PlusIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import {
   DEFAULT_CATEGORY_ICON,
   type CategoryIcon,
 } from '@/server/money/types.ts'
+import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
 import {
   createCategoryAction,
   editCategoryAction,
   setCategoryArchivedAction,
 } from './actions.ts'
 import styles from './categories.module.scss'
+import { KIND_TINT } from './tint.ts'
 
 type Kind = 'expense' | 'income'
 type Category = {
@@ -40,29 +41,40 @@ type Category = {
 
 const idle: FormState = { status: 'idle' }
 
+/** The top bar's button and its sheet. */
+export function AddCategory() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <HeaderAddButton
+        label={cs.categories.add}
+        onClick={() => setOpen(true)}
+      />
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={cs.categories.addTitle}
+      >
+        <AddForm onDone={() => setOpen(false)} />
+      </Sheet>
+    </>
+  )
+}
+
 export function Categories({ categories }: { categories: Category[] }) {
-  const [adding, setAdding] = useState<Kind | null>(null)
   const [editing, setEditing] = useState<Category | null>(null)
   const archived = categories.filter((c) => c.archived)
   return (
     <>
-      <div className={styles.toolbar}>
-        <Button onClick={() => setAdding('expense')}>
-          <PlusIcon />
-          {cs.categories.add}
-        </Button>
-      </div>
       <div className={styles.columns}>
         {(['expense', 'income'] as const).map((kind) => {
           const list = categories.filter((c) => c.kind === kind && !c.archived)
           return (
             <Card
               key={kind}
-              title={
-                kind === 'expense'
-                  ? cs.categories.expense
-                  : cs.categories.income
-              }
+              tint={KIND_TINT[kind]}
+              title={cs.categories[kind]}
+              action={list.length > 0 && list.length}
             >
               {list.length === 0 ? (
                 <Note>
@@ -71,10 +83,11 @@ export function Categories({ categories }: { categories: Category[] }) {
                     : cs.categories.emptyIncome}
                 </Note>
               ) : (
-                <RowList>
+                <RowList tinted>
                   {list.map((category) => (
                     <li key={category.id}>
                       <Row
+                        raised
                         lead={<SpotIcon name={category.icon} />}
                         title={category.name}
                         onClick={() => setEditing(category)}
@@ -96,11 +109,7 @@ export function Categories({ categories }: { categories: Category[] }) {
                   <Row
                     lead={<SpotIcon name={category.icon} />}
                     title={category.name}
-                    meta={
-                      category.kind === 'expense'
-                        ? cs.categories.expense
-                        : cs.categories.income
-                    }
+                    meta={cs.categories[category.kind]}
                     onClick={() => setEditing(category)}
                   />
                 </li>
@@ -109,16 +118,6 @@ export function Categories({ categories }: { categories: Category[] }) {
           </Disclosure>
         </Card>
       )}
-      <Sheet
-        open={adding !== null}
-        onClose={() => setAdding(null)}
-        title={cs.categories.addTitle}
-      >
-        <AddForm
-          initialKind={adding ?? 'expense'}
-          onDone={() => setAdding(null)}
-        />
-      </Sheet>
       <Sheet
         open={editing !== null}
         onClose={() => setEditing(null)}
@@ -138,15 +137,9 @@ function useDone(state: FormState, onDone: () => void) {
   }, [state, onDone])
 }
 
-function AddForm({
-  initialKind,
-  onDone,
-}: {
-  initialKind: Kind
-  onDone: () => void
-}) {
+function AddForm({ onDone }: { onDone: () => void }) {
   const [state, action, pending] = useActionState(createCategoryAction, idle)
-  const [kind, setKind] = useState<Kind>(initialKind)
+  const [kind, setKind] = useState<Kind>('expense')
   // Follows the kind until one is chosen.
   const [chosen, setChosen] = useState<CategoryIcon | null>(null)
   const icon = chosen ?? DEFAULT_CATEGORY_ICON[kind]

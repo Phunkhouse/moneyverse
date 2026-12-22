@@ -12,30 +12,6 @@
   gap: var(--sp-3);
 }
 
-// In the top bar: a pill with its words, or on a phone a round button with only the plus.
-.headerAdd {
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  @include bp.narrow {
-    width: 44px;
-    padding: 0;
-    border-radius: 50%;
-
-    > span:not(:has(svg)),
-    span > span {
-      position: absolute;
-      overflow: hidden;
-      width: 1px;
-      height: 1px;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-}
-
 // One under another on a phone; from 760 px two columns of even height, read down then across.
 .columns {
   > * + * {
@@ -166,13 +142,6 @@ section.group {
   font-size: var(--fs-sm);
   font-weight: var(--w-name);
   color: var(--ink-2);
-}
-
-.hero {
-  font-size: var(--fs-xl);
-  font-weight: var(--w-text);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
 }
 
 .carried {

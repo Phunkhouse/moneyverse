@@ -38,10 +38,45 @@ const screens = [
   '/grafy',
   '/data',
   '/nastaveni',
+  // Someone else's or a deleted account: the "not found" screen inside the app.
+  '/ucty/neexistuje',
+  // An address the app does not have.
+  '/nic-tu-neni',
 ]
 
-// The two sheets, for every size and theme below.
+// Without a session: sign-in, and an invite with and without its token.
+const signedOut = [
+  { path: '/prihlaseni', shows: 'Přihlásit se přístupovým klíčem' },
+  { path: '/pozvanka#ukazkovy-token', shows: 'Vytvořit přístupový klíč' },
+  { path: '/pozvanka', shows: 'Odkaz pozvánky je neúplný.' },
+]
+
+function signedOutTests() {
+  test.describe('signed out', () => {
+    test.use({ storageState: { cookies: [], origins: [] } })
+
+    for (const { path, shows } of signedOut) {
+      test(`${path} has no axe violations`, async ({ page }) => {
+        await page.goto(path)
+        await expect(page.getByText(shows)).toBeVisible()
+        await expectNoViolations(page)
+      })
+    }
+  })
+}
+
+// An account's page and the two sheets, for every size and theme below.
 function sheetTests() {
+  test("an account's page has no axe violations", async ({ page }) => {
+    await page.goto('/ucty')
+    await page.getByRole('link', { name: /Běžný účet/ }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
+    ).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await expectNoViolations(page)
+  })
+
   test('the monthly values sheet has no axe violations', async ({ page }) => {
     await page.goto('/ucty')
     await page.getByRole('button', { name: /^Zadat/ }).click()
@@ -77,6 +112,7 @@ for (const width of [375, 1280]) {
     }
 
     sheetTests()
+    signedOutTests()
   })
 }
 
@@ -92,6 +128,7 @@ test.describe('dark theme', () => {
   }
 
   sheetTests()
+  signedOutTests()
 })
 
 test.describe('on a phone', () => {
@@ -113,9 +150,8 @@ test.describe('on a phone', () => {
 test.describe('signed out', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test('the sign-in page has no axe violations', async ({ page }) => {
+  test('the app leads to sign-in', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveURL(/\/prihlaseni$/)
-    await expectNoViolations(page)
   })
 })

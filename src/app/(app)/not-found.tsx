@@ -1,5 +1,5 @@
-import Link from 'next/link'
-import { Card, EmptyState } from '@/ui/kit/index.ts'
+import { ButtonLink, Card, EmptyState } from '@/ui/kit/index.ts'
+import { SearchIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { Screen } from './_shell/Screen.tsx'
 
@@ -9,8 +9,9 @@ export default function AppNotFound() {
     <Screen title={cs.notFound.title}>
       <Card>
         <EmptyState
-          title={cs.notFound.title}
-          action={<Link href="/">{cs.notFound.home}</Link>}
+          icon={<SearchIcon />}
+          title={cs.notFound.empty}
+          action={<ButtonLink href="/">{cs.notFound.home}</ButtonLink>}
         >
           {cs.notFound.body}
         </EmptyState>
