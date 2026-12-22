@@ -1,16 +1,22 @@
+import type { QuickAddData } from '../_lib/money.ts'
 import type { WaitingEntry } from './entry.ts'
 
-// The device's own database (ADR 0012): entries waiting to be sent, and nothing else.
+// The device's own database (ADR 0012): entries waiting to be sent, and the names quick add needs
+// when the app opens without a connection. No balances, totals or history.
 const NAME = 'moneyverse'
 const ENTRIES = 'entries'
+const FORM = 'form'
 
 let opened: Promise<IDBDatabase> | null = null
 
 function open(): Promise<IDBDatabase> {
   opened ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(NAME, 1)
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore(ENTRIES, { keyPath: 'id' })
+    const request = indexedDB.open(NAME, 2)
+    request.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1)
+        request.result.createObjectStore(ENTRIES, { keyPath: 'id' })
+      if (oldVersion < 2) request.result.createObjectStore(FORM)
+    }
     request.onsuccess = () => {
       const db = request.result
       // The browser may close it, and another tab may need to upgrade it: open again next time.
@@ -32,15 +38,16 @@ function open(): Promise<IDBDatabase> {
 /** Runs `work` in one transaction and resolves only once it is safely stored. */
 async function run<T>(
   mode: IDBTransactionMode,
-  work: (entries: IDBObjectStore, done: (value: T) => void) => void,
+  work: (store: IDBObjectStore, done: (value: T) => void) => void,
+  name = ENTRIES,
 ): Promise<T> {
   const db = await open()
   return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(ENTRIES, mode)
+    const tx = db.transaction(name, mode)
     let value: T
     tx.oncomplete = () => resolve(value)
     tx.onabort = () => reject(tx.error)
-    work(tx.objectStore(ENTRIES), (result) => (value = result))
+    work(tx.objectStore(name), (result) => (value = result))
   })
 }
 
@@ -75,3 +82,20 @@ export const changeEntry = (
 
 export const clearEntries = () =>
   run<void>('readwrite', (entries) => void entries.clear())
+
+/** The last signed-in user's accounts and categories, as quick add shows them. */
+export const readForm = () =>
+  run<QuickAddData | undefined>(
+    'readonly',
+    (form, done) => {
+      const request = form.get(FORM)
+      request.onsuccess = () => done(request.result)
+    },
+    FORM,
+  )
+
+export const writeForm = (data: QuickAddData) =>
+  run<void>('readwrite', (form) => void form.put(data, FORM), FORM)
+
+export const clearForm = () =>
+  run<void>('readwrite', (form) => void form.clear(), FORM)

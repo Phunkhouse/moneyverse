@@ -81,6 +81,8 @@ type Props = {
   edit?: TransactionItem
   /** An entry still waiting on this device to change. */
   waiting?: WaitingEntry
+  /** On the offline page: without what always needs a connection. */
+  offlinePage?: boolean
   onSaved: (notice: { message: string; undo?: SheetUndo }) => void
 }
 
@@ -94,7 +96,13 @@ function fieldsOf(item: TransactionItem): EntryPayload {
 }
 
 /** The quick add sheet (W-4): keypad first, recent categories, last account and today filled in. */
-export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
+export function QuickAddForm({
+  data,
+  edit,
+  waiting,
+  offlinePage = false,
+  onSaved,
+}: Props) {
   const from = edit ? fieldsOf(edit) : waiting?.payload
   const cashAccounts = data.accounts.filter((a) => !a.valueTracked)
   const defaultAccount =
@@ -406,14 +414,14 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
               onValueChange={setCategoryId}
             />
             {((!showAll && categories.length > SHOWN_CATEGORIES) ||
-              newCategory === null) && (
+              (newCategory === null && !offlinePage)) && (
               <div className={styles.actions}>
                 {!showAll && categories.length > SHOWN_CATEGORIES && (
                   <ActionChip onClick={() => setShowAll(true)}>
                     {cs.quickAdd.moreCategories}
                   </ActionChip>
                 )}
-                {newCategory === null && (
+                {newCategory === null && !offlinePage && (
                   <ActionChip onClick={() => setNewCategory('')}>
                     {cs.quickAdd.newCategory}
                   </ActionChip>

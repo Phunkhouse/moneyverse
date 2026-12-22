@@ -154,6 +154,12 @@ export const cs = {
     refused:
       'Server záznam nepřijal. Zkontrolujte účet, kategorii, datum a částku.',
     needsConnection: 'Teď se to nepovedlo. Zkontrolujte připojení.',
+    pageTitle: 'Bez připojení',
+    pageLead:
+      'Novou transakci můžete zapsat i tak. Uloží se v telefonu a odešle se, až budete online.',
+    pageEmpty:
+      'Připojte se k internetu a otevřete moneyverse. Potom půjde zapisovat i bez připojení.',
+    retry: 'Zkusit znovu',
     signOutTitle: 'Smazat neodeslané záznamy?',
     signOutWarning: (n: number) =>
       `V telefonu čeká na odeslání: ${entries(n)}. Odhlášením se ${n === 1 ? 'smaže' : 'smažou'}.`,

@@ -37,6 +37,8 @@ describe('proxy matcher', () => {
     '/pozvankaXYZ',
     '/api/other',
     '/iconsX',
+    '/offlineX',
+    '/swxjs',
     '/api/cronx',
     '/api/entriesx',
   ])('runs on %s', (path) => expect(matches(path)).toBe(true))
@@ -53,5 +55,7 @@ describe('proxy matcher', () => {
     '/favicon.ico',
     '/icons/icon-192.png',
     '/manifest.webmanifest',
+    '/offline',
+    '/sw.js',
   ])('skips %s', (path) => expect(matches(path)).toBe(false))
 })

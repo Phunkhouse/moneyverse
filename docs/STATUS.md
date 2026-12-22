@@ -56,13 +56,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Screens without a design** (MON-36, PR #60, owner checked on a phone): sign-in, invite, Kategorie, Data, error and missing pages. Every screen has the new look.
 - **Search** (MON-13, PR #61): Transakce finds entries by name, category and note, with their count and total (R-6).
 - **Value reminders** (MON-15, PR #62, production migrated): each investment says how often it asks for its value (R-9).
-- In review (branch `feat/offline-entry`, MON-14): offline entry (R-5, [ADR 0012](decisions/0012-offline-entry.md), approved by the owner 2026-12-22), first of two parts: new entries are stored on the device, sent when there is a connection, listed while they wait, and signing out warns about them. No migration.
+- **Entries without a connection** (MON-14, PR #63; R-5, [ADR 0012](decisions/0012-offline-entry.md)): stored on the device, sent when there is a connection, listed while they wait; signing out warns about them.
+- In review (branch `feat/offline-open`, MON-14): the app opens without a connection, with quick add and the waiting entries (`/offline`, `public/sw.js`). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-14's first part. Then its second: the service worker and the `/offline` page, so the app opens without a signal.
+1. Review MON-14's second part, then try it on a phone in airplane mode: open, log, close, reconnect, open again.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -79,7 +80,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 353 tests and the build; `pnpm e2e` passed (143 tests).
-- **Revision:** branch `feat/offline-entry`, from `main` at `1567cb7`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 357 tests and the build; `pnpm e2e` passed (153 tests).
+- **Revision:** branch `feat/offline-open`, from `main` at `b4dda0a`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone (offline entry in airplane mode included), and Firefox.

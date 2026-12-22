@@ -62,6 +62,24 @@ Check a deploy by opening the site and signing in.
 
 In Vercel, promote the previous production deployment (Deployments → ⋯ → Promote to Production). Unverified. A rollback does not undo a database migration: migrations must stay compatible with the previous release, or the rollback needs a new migration.
 
+The service worker below survives a rollback: a phone keeps the offline page it last stored until a page from a deployment with `public/sw.js` replaces it.
+
+## Offline page
+
+`public/sw.js` shows `/offline` when a page cannot be loaded ([ADR 0012](decisions/0012-offline-entry.md)). Each deployment replaces it once the app has been opened with a connection. If it misbehaves, switch it off by deploying this as the whole of `public/sw.js`; phones pick it up when they next open the app. **Unverified.** Entries waiting on a phone are not touched.
+
+```js
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      .then(() => self.registration.unregister()),
+  )
+})
+```
+
 ## Invites and lost passkeys
 
 - New user: `pnpm invite:create --email <email> --name <name>`.

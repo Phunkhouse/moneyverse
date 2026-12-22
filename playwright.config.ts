@@ -23,6 +23,8 @@ export default defineConfig({
     locale: 'cs-CZ',
     timezoneId: 'Europe/Prague',
     trace: 'retain-on-failure',
+    // Requests a service worker answers bypass page.route(); offline-open.spec.ts allows it.
+    serviceWorkers: 'block',
   },
   projects: [
     {
@@ -43,6 +45,7 @@ export default defineConfig({
         'month-values.spec.ts',
         'accounts.spec.ts',
         'offline-entry.spec.ts',
+        'offline-open.spec.ts',
       ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },

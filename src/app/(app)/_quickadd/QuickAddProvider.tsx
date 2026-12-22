@@ -15,6 +15,7 @@ import {
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import type { WaitingEntry } from '@/app/_outbox/entry.ts'
 import { remove, restore, start } from '@/app/_outbox/outbox.ts'
+import { prepareOffline } from '@/app/_outbox/prepare.ts'
 import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import { refreshAction, undoAction } from './actions.ts'
@@ -32,6 +33,8 @@ type Context = {
   notify: (notice: Notice) => void
   /** Closes the toast, before a sheet it would cover opens. */
   dismiss: () => void
+  /** No sheet is open and no toast shows, so leaving the page interrupts nothing. */
+  idle: boolean
 }
 
 const QuickAddContext = createContext<Context | null>(null)
@@ -42,8 +45,17 @@ export function useQuickAdd(): Context {
   return context
 }
 
-/** Holds the quick add sheet and its toast for the whole app shell. */
-export function QuickAddProvider({ children }: { children: ReactNode }) {
+/**
+ * Holds the quick add sheet and its toast for the whole app shell, and for the page shown when the
+ * app opens without a connection (`offlinePage`), which has no server data to refresh.
+ */
+export function QuickAddProvider({
+  offlinePage = false,
+  children,
+}: {
+  offlinePage?: boolean
+  children: ReactNode
+}) {
   const [data, setData] = useState<QuickAddData | null>(null)
   // `session` changes on every opening, so the form starts fresh with a new transaction id.
   const [session, setSession] = useState<{
@@ -77,9 +89,11 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     () =>
       userId
         ? // Cut off, the screen shows the entries when it next loads.
-          start(userId, () => void refreshAction().catch(() => {}))
+          start(userId, () => {
+            if (!offlinePage) void refreshAction().catch(() => {})
+          })
         : undefined,
-    [userId],
+    [userId, offlinePage],
   )
 
   // The toast stays after Undo and says what happened; a failure is a new toast that stays.
@@ -100,9 +114,10 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  const idle = session === null && notice === null
   const value = useMemo(
-    () => ({ data, setData, open, openWaiting, notify, dismiss }),
-    [data, open, openWaiting, notify, dismiss],
+    () => ({ data, setData, open, openWaiting, notify, dismiss, idle }),
+    [data, open, openWaiting, notify, dismiss, idle],
   )
   return (
     <QuickAddContext.Provider value={value}>
@@ -122,6 +137,7 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
             data={data}
             edit={session.edit}
             waiting={session.waiting}
+            offlinePage={offlinePage}
             onSaved={({ message, undo: op }) => {
               close()
               notify({
@@ -163,9 +179,15 @@ async function undoSheet(op: SheetUndo) {
     : { message: result.message, problem: true }
 }
 
-/** Rendered by the server inside <Suspense>: hands the loaded data to the provider. */
+/**
+ * Rendered by the server inside <Suspense>: hands the loaded data to the provider, and keeps it on
+ * the device for opening the app without a connection.
+ */
 export function ProvideQuickAddData({ data }: { data: QuickAddData }) {
   const { setData } = useQuickAdd()
-  useEffect(() => setData(data), [data, setData])
+  useEffect(() => {
+    setData(data)
+    void prepareOffline(data)
+  }, [data, setData])
   return null
 }

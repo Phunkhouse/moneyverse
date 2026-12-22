@@ -47,7 +47,7 @@ What it builds on:
 
 ### The service worker
 
-- Written by hand, small, at `/sw.js`. It answers only when a page cannot be loaded: then it serves `/offline`, a static page with quick add and the waiting list, and that page's scripts, styles and fonts.
+- Written by hand, small, at `/sw.js`. It answers only when a page cannot be loaded: then it serves `/offline`, a static page with quick add and the waiting list, and that page's scripts, styles and fonts. A page that gets no answer for 10 seconds counts as one that cannot be loaded.
 - It **never stores a page or an answer with a user's data**. `/offline` holds none; it reads the names from the device. Both addresses are open without signing in.
 - Every deployment brings a new version, which replaces the old files. To switch it off, a version that removes itself is deployed; the runbook gets the steps.
 

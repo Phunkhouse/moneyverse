@@ -1,0 +1,192 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { E2E_STATE_OFFLINE } from './env.ts'
+
+// R-5, ADR 0012: the app opens without a connection, with quick add and the waiting entries.
+test.use({ storageState: E2E_STATE_OFFLINE, serviceWorkers: 'allow' })
+
+const unique = (word: string) => `${word} ${crypto.randomUUID().slice(0, 8)}`
+const heading = (page: Page) =>
+  page.getByRole('heading', { name: 'Bez připojení', level: 1 })
+
+/** Opens the app once with a connection, until it is ready to open without one. */
+async function visit(page: Page) {
+  await page.goto('/transakce')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+    if (!navigator.serviceWorker.controller)
+      await new Promise((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, {
+          once: true,
+        }),
+      )
+  })
+}
+
+/** A new window without a connection, as when the app is opened from the home screen. */
+async function openOffline(page: Page, context: BrowserContext, path = '/') {
+  await page.close()
+  await context.setOffline(true)
+  const opened = await context.newPage()
+  await opened.goto(path)
+  await expect(heading(opened)).toBeVisible()
+  return opened
+}
+
+async function add(page: Page, what: string) {
+  await page.getByRole('button', { name: 'Přidat transakci' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  for (const digit of '129')
+    await sheet.getByRole('button', { name: digit, exact: true }).click()
+  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+  // Needs the server, so it is not offered here.
+  await expect(sheet.getByRole('button', { name: '+ Nová' })).toHaveCount(0)
+  await sheet.getByLabel('Co (nepovinné)').fill(what)
+  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  await expect(sheet).toBeHidden()
+}
+
+test('opens without a connection, takes an entry and sends it when back online', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  const offline = await openOffline(page, context)
+  const what = unique('Trajekt')
+  await add(offline, what)
+  await expect(offline.getByRole('button', { name: what })).toBeVisible()
+
+  // Closed and opened again, still without a connection.
+  const again = await openOffline(offline, context, '/transakce')
+  await expect(again.getByRole('button', { name: what })).toBeVisible()
+
+  // Back online it returns to the app by itself, which sends the entry.
+  await context.setOffline(false)
+  await expect(
+    again.getByRole('navigation').getByRole('button', {
+      name: 'Přidat transakci',
+    }),
+  ).toBeVisible({ timeout: 20_000 })
+  await again.goto('/transakce')
+  await expect(
+    again
+      .getByRole('table', { name: 'Transakce' })
+      .getByRole('button', { name: what }),
+  ).toHaveCount(1)
+})
+
+test('a newer build replaces the stored files, and the page still opens', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  const names = await page.evaluate(async () => {
+    const before = await caches.keys()
+    await navigator.serviceWorker.register('/sw.js?v=next-build')
+    while ((await caches.keys()).join() !== 'moneyverse-offline-next-build')
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    return before
+  })
+  expect(names).toHaveLength(1)
+  await openOffline(page, context)
+})
+
+test('shows the offline page when the connection hangs', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Only Chromium lets a test hold back a service worker's own request.
+  test.skip(browserName === 'webkit', 'cannot hold back the request')
+  await visit(page)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await context.route('**/ucty', async (route) => {
+    await held
+    await route.abort()
+  })
+  await page.goto('/ucty')
+  await expect(page).toHaveURL(/\/offline$/)
+  await expect(heading(page)).toBeVisible()
+  release()
+})
+
+test('keeps no page or answer with financial data on the device', async ({
+  page,
+}) => {
+  await visit(page)
+  await page.goto('/')
+  await page.goto('/ucty')
+  const stored = await page.evaluate(async () => {
+    const urls: string[] = []
+    for (const name of await caches.keys())
+      for (const request of await (await caches.open(name)).keys())
+        urls.push(new URL(request.url).pathname)
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('moneyverse')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const form = await new Promise<Record<string, unknown>>((resolve) => {
+      const request = db.transaction('form').objectStore('form').get('form')
+      request.onsuccess = () => resolve(request.result)
+    })
+    db.close()
+    const accounts = form.accounts as Record<string, unknown>[]
+    return {
+      urls,
+      form: Object.keys(form).sort(),
+      account: Object.keys(accounts[0]).sort(),
+    }
+  })
+  expect(stored.urls).toContain('/offline')
+  expect(stored.urls.some((url) => url.endsWith('.woff2'))).toBe(true)
+  expect(
+    stored.urls.filter(
+      (url) => url !== '/offline' && !url.startsWith('/_next/static/'),
+    ),
+  ).toEqual([])
+  expect(stored.form).toEqual([
+    'accounts',
+    'categories',
+    'lastAccountId',
+    'today',
+    'userId',
+  ])
+  expect(stored.account).toEqual(['currency', 'id', 'name', 'valueTracked'])
+})
+
+test('after signing out, offers nothing of the last user', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // In WebKit a page with a service worker sends the real request, which would end the session.
+  test.skip(browserName === 'webkit', 'the sign-out answer cannot be made up')
+  await context.route('**/api/auth/sign-out', (route) =>
+    route.fulfill({ json: { success: true } }),
+  )
+  await visit(page)
+  await page.goto('/nastaveni')
+  await page.getByRole('button', { name: 'Odhlásit se' }).click()
+  await expect(page).toHaveURL(/\/prihlaseni/)
+
+  const offline = await openOffline(page, context)
+  await expect(offline.getByText(/Připojte se k internetu/)).toBeVisible()
+  await expect(
+    offline.getByRole('button', { name: 'Přidat transakci' }),
+  ).toHaveCount(0)
+})
+
+test('the offline page has no accessibility problems', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  const offline = await openOffline(page, context)
+  await add(offline, unique('Mapa'))
+  await offline.getByRole('button', { name: 'Zavřít' }).click()
+  await expect(offline.getByRole('status')).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page: offline }).analyze()
+  expect(violations).toEqual([])
+})

@@ -1,6 +1,7 @@
 // Environment for the end-to-end tests: a separate database file and a test-only secret.
 // Never production values. Invented data only (public repository).
-export const E2E_PORT = 3100
+/** Set E2E_PORT when another project's server already uses 3100. */
+export const E2E_PORT = Number(process.env.E2E_PORT ?? 3100)
 export const E2E_URL = `http://localhost:${E2E_PORT}`
 export const E2E_DB_FILE = '.data/e2e.db'
 export const E2E_STATE = '.data/e2e-state.json'
