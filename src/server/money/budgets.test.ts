@@ -3,6 +3,7 @@ import type { Db } from '../db/client.ts'
 import { exchangeRate, exchangeRateDay } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
+  activeBudgetsFor,
   budgetsFor,
   computeBudgets,
   listBudgets,
@@ -14,11 +15,12 @@ import {
   createCategory,
   createTransaction,
   listAccounts,
+  listCategories,
   listTransactions,
   updateCategory,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import { computeMonthlyFlows } from './reports.ts'
+import { computeMonthlyFlows, mainCategoryOf } from './reports.ts'
 
 // Invented data only (public repository).
 const flow = (spentByCategory: Record<string, number>, month = '2026-11') => ({
@@ -101,6 +103,36 @@ describe('computeBudgets', () => {
     expect(report).toMatchObject({ day: 26, days: 30, monthPercent: 87 })
   })
 
+  it('takes a subcategory’s budget as a part of its main one’s (ADR 0015)', () => {
+    const mainOf = (id: string) => (id.startsWith('food') ? 'food' : id)
+    const spending = flow({
+      food: 20_000,
+      'food-out': 290_000,
+      'food-shop': 410_000,
+      gifts: 5_000,
+    })
+    const report = (...budgets: [string, number][]) =>
+      computeBudgets(new Map(budgets), spending, '2026-11-26', 1, mainOf)
+
+    const both = report(['food', 1_000_000], ['food-out', 280_000])
+    expect(both.categories).toMatchObject([
+      { categoryId: 'food', spentCzk: 720_000, within: null },
+      { categoryId: 'food-out', spentCzk: 290_000, within: 'food' },
+    ])
+    expect(both.categories[1].state).toBe('over')
+    expect(both.total).toMatchObject({
+      budgetCzk: 1_000_000,
+      spentCzk: 720_000,
+    })
+    expect(both.otherCzk).toBe(5_000)
+
+    // Without the main one's, it counts by itself, and the rest of the group is outside.
+    const part = report(['food-out', 280_000])
+    expect(part.categories).toMatchObject([{ within: null }])
+    expect(part.total).toMatchObject({ budgetCzk: 280_000, spentCzk: 290_000 })
+    expect(part.otherCzk).toBe(435_000)
+  })
+
   it('counts the days of a month that starts on a set day', () => {
     expect(
       computeBudgets(new Map(), flow({ c: 5 }), '2026-12-07', 8),
@@ -128,6 +160,45 @@ describe('saved budgets', () => {
     fun = await add('Zábava')
   })
   afterEach(() => cleanup())
+
+  it('stop counting for a subcategory too when its main one is archived', async () => {
+    const out = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Restaurace',
+      parentId: food,
+    })
+    await saveBudgets(db, me, '2026-11', [
+      { categoryId: food, amountMinor: 500_000 },
+      { categoryId: out.id, amountMinor: 200_000 },
+      { categoryId: fun, amountMinor: 100_000 },
+    ])
+    const report = async () => {
+      const categories = await listCategories(db, me)
+      return computeBudgets(
+        activeBudgetsFor(await listBudgets(db, me), categories, '2026-11'),
+        flow({ [food]: 10_000, [out.id]: 30_000, [fun]: 5_000 }),
+        '2026-11-26',
+        1,
+        mainCategoryOf(categories),
+      )
+    }
+    expect(await report()).toMatchObject({
+      total: { budgetCzk: 600_000, spentCzk: 45_000 },
+      otherCzk: 0,
+    })
+
+    await updateCategory(db, me, food, { archived: true })
+    const archived = await report()
+    expect(archived.categories.map((c) => c.categoryId)).toEqual([fun])
+    expect(archived).toMatchObject({
+      total: { budgetCzk: 100_000, spentCzk: 5_000 },
+      otherCzk: 40_000,
+    })
+
+    // Restored, both count again.
+    await updateCategory(db, me, food, { archived: false })
+    expect((await report()).total?.budgetCzk).toBe(600_000)
+  })
 
   const stored = async (month: string) =>
     Object.fromEntries(budgetsFor(await listBudgets(db, me), month))

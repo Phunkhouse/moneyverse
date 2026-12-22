@@ -59,13 +59,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Offline entry** (MON-14, PRs #63 and #64, owner checked on a phone; R-5, [ADR 0012](decisions/0012-offline-entry.md)): entries wait on the device until they are sent, and the app opens without a connection (`/offline`, `public/sw.js`).
 - **Account pictures from the device** (MON-57, PR #65, owner checked on a phone; R-29, [ADR 0013](decisions/0013-account-pictures.md)), kept in the export. Production has its migration `0010_account_picture` (owner, 2026-12-22).
 - **Account pictures from a website** (MON-57, PR #66): the icon is fetched once by the server within ADR 0013's limits (`src/server/web/`).
-- In review (branch `feat/subcategories`, MON-64): subcategories, one level deep (R-32, [ADR 0014](decisions/0014-subcategories.md)), on Kategorie, in quick add and recurring payments, kept in the export. Needs the migration `0011_subcategories`.
+- **Subcategories** (MON-64, PR #67): one level deep (R-32, [ADR 0014](decisions/0014-subcategories.md)), on Kategorie, in quick add and recurring payments, kept in the export. Production has its migration `0011_subcategories` (owner, 2026-12-22).
+- In review (branch `feat/subcategory-totals`, MON-65): main categories add their subcategories up in totals, averages, trends and budgets ([ADR 0015](decisions/0015-subcategory-totals.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-64, back up, run its migration, merge. Then MON-65 counts subcategories in totals and budgets; try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review and merge MON-65; try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -82,7 +83,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 448 tests and the build; `pnpm e2e` passed (166 tests).
-- **Revision:** branch `feat/subcategories`, from `main` at `6885038`, with this commit's changes.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 451 tests and the build; `pnpm e2e` passed (169 tests).
+- **Revision:** branch `feat/subcategory-totals`, from `main` at `9cacac1`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, and the migration on Turso.
+- **Not run:** a real phone and Firefox.

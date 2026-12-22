@@ -79,6 +79,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Value reminders (R-9): monthly and due, every 3 months and overdue, twice a year and once a year not due yet, never | `acc-fund`, `edge-acc-never-valued`, `acc-pension`, `acc-crypto`, `debt-acc-crypto` | Klára, Okrajové and Dana → Účty, the account and Hodnoty investic | present |
 | Budgets (R-14): over, too fast (until the last days of a month), with room, raised this month, ended | `cat-fun`, `cat-restaurants`, `cat-energy`, `cat-groceries`, `cat-household` | Klára → Plán, Přehled | present |
 | The whole budget overspent, in a month that starts on the 9th | `debt-cat-living` | Dana → Přehled, Plán | present |
+| Limits inside a main category's budget, and a budget on a subcategory only (ADR 0015) | `cat-food`, `cat-groceries`, `cat-restaurants`; `cat-kids`, `cat-kids-clubs`, `tx-kids-shoes`, `tx-kids-clubs`, `tx-kids-clubs-before` | Klára → Plán, Přehled, Grafy | present |
 | Categories without any budget | `first-cat-transport` | Petr → Plán | present |
 | Recurring payments (R-15, R-16): confirmed every month, a few days late, due today in euros, every three months, once a year | `rec-rent`, `rec-phone`, `rec-hosting`, `rec-insurance`, `rec-domain` | Klára → Plán → Kalendář, Přehled | present |
 | Recurring income and transfers, one into dollars; what arrives every month in Účty | `rec-salary`, `rec-to-savings`, `rec-to-brokerage` | Klára → Plán → Kalendář, Účty | present |

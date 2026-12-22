@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
+import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 import { formatMoney, formatPercent } from '@/ui/format.ts'
 import { categoryTint, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
@@ -92,7 +92,7 @@ export function BudgetLine({
   currency,
   monthPercent,
 }: {
-  budget: BudgetsData['budgeted'][number]
+  budget: Pick<BudgetPart, 'id' | 'name' | 'icon'> & ShownBudget
   currency: BudgetsData['currency']
   monthPercent: number
 }) {

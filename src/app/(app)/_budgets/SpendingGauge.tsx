@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import type { BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
+import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import { formatMoney } from '@/ui/format.ts'
-import { categoryTint, Money, SpotIcon } from '@/ui/kit/index.ts'
+import { categoryTint, FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './budgets.module.scss'
 
@@ -51,6 +51,28 @@ export function SpendingGauge({
     decimals: 'never',
   })
   const left = data.days - data.day
+  const folds = top.some((c) => c.parts.length > 0)
+  const line = (
+    { icon }: Pick<BudgetPart, 'icon'>,
+    name: string,
+    spent: number,
+    inArc: boolean,
+  ) => (
+    <span className={styles.topRow}>
+      <SpotIcon name={icon} />
+      <span>{name}</span>
+      <strong>
+        <Money minor={spent} currency={data.currency} />
+      </strong>
+      {/* The colour of its part of the arc. */}
+      {inArc && (
+        <i
+          style={{ '--tint': `var(--${categoryTint(icon)})` } as CSSProperties}
+          aria-hidden="true"
+        />
+      )}
+    </span>
+  )
   return (
     <>
       <svg className={styles.gauge} viewBox="0 0 300 152" aria-hidden="true">
@@ -94,17 +116,22 @@ export function SpendingGauge({
       <ul className={styles.top4}>
         {top.map((c) => (
           <li key={c.id}>
-            <SpotIcon name={c.icon} />
-            <span>{c.name}</span>
-            <strong>
-              <Money minor={c.shown.spent} currency={data.currency} />
-            </strong>
-            <i
-              style={
-                { '--tint': `var(--${categoryTint(c.icon)})` } as CSSProperties
-              }
-              aria-hidden="true"
-            />
+            <FoldRow aligned={folds} row={line(c, c.name, c.shown.spent, true)}>
+              {c.parts.length > 0 && (
+                <ul>
+                  {c.parts.map((part) => (
+                    <li key={part.id}>
+                      {line(
+                        part,
+                        part.id === c.id ? cs.charts.direct : part.name,
+                        part.spent,
+                        false,
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </FoldRow>
           </li>
         ))}
       </ul>

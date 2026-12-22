@@ -1,5 +1,6 @@
 // Prepares the end-to-end run: a fresh migrated database, an invented user with a session (the
 // passkey ceremony itself cannot run headless), and a few invented accounts and categories.
+import type { CategoryIcon } from '../src/server/money/types.ts'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { createAuth } from '../src/server/auth/auth.ts'
@@ -36,6 +37,7 @@ import {
   E2E_STATE_RECURRING,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
+  E2E_STATE_PARTS,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -328,6 +330,46 @@ export default async function globalSetup() {
     E2E_STATE_SUBCATEGORIES,
     await signedSession(subcategoriesUser.id),
   )
+
+  // Spending straight in a main category and in its subcategories, this month and the last one.
+  const partsUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-parts@example.test',
+      name: 'Uživatel se součty',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const partsBank = await createAccount(db, partsUser.id, {
+    name: 'Karta',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  const partsCategory = (name: string, icon: CategoryIcon, parentId?: string) =>
+    createCategory(db, partsUser.id, { kind: 'expense', name, icon, parentId })
+  const partsFood = await partsCategory('Jídlo', 'cart')
+  const partsOut = await partsCategory('Restaurace', 'cup', partsFood.id)
+  const partsShop = await partsCategory('Potraviny', 'cart', partsFood.id)
+  const partsRide = await partsCategory('Doprava', 'train')
+  const partsToday = todayInPrague()
+  const partsBefore = addDays(`${partsToday.slice(0, 7)}-01`, -1)
+  for (const [category, crowns, date] of [
+    [partsFood, 200, partsToday],
+    [partsOut, 500, partsToday],
+    [partsShop, 300, partsToday],
+    [partsRide, 100, partsToday],
+    [partsOut, 400, partsBefore],
+  ] as const)
+    await createTransaction(db, partsUser.id, crypto.randomUUID(), {
+      kind: 'expense',
+      date,
+      accountId: partsBank.id,
+      amountMinor: crowns * 100,
+      categoryId: category.id,
+    })
+  await writeState(E2E_STATE_PARTS, await signedSession(partsUser.id))
 
   // An account and a category, and no recurring payment yet.
   const recurringUser = await internalAdapter.createUser(

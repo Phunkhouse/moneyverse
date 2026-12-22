@@ -1,0 +1,32 @@
+// The row keeps its place in the list: no padding, and no fill under a mouse (as in Disclosure).
+.fold {
+  --sf-disclosure-padding: 0;
+  --sf-disclosure-summary-hover-bg: transparent;
+  // The row's own colours, as in the rows beside it.
+  --sf-disclosure-title-color: currentcolor;
+}
+
+.row {
+  flex: 1;
+  min-width: 0;
+}
+
+// As much room at the end as the marker takes, so amounts stay in one column.
+.aligned {
+  padding-inline-end: calc(
+    var(--sf-disclosure-gap) + var(--sf-disclosure-marker-size)
+  );
+}
+
+// The parts, indented under the row; their amounts stay in its column.
+.parts {
+  padding-inline: var(--sp-5)
+    calc(var(--sf-disclosure-gap) + var(--sf-disclosure-marker-size));
+}
+
+// On the narrowest phones the names need the room more than the indent.
+@media (max-width: 359px) {
+  .parts {
+    padding-inline-start: 0;
+  }
+}

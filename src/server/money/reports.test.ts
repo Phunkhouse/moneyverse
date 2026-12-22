@@ -7,8 +7,10 @@ import {
   createCategory,
   createTransaction,
   listAccounts,
+  listCategories,
   listTransactions,
   setMonthValue,
+  updateCategory,
   type TransactionInput,
 } from './ledger.ts'
 import { displayIn } from './display.ts'
@@ -18,10 +20,12 @@ import {
   computeMonthlyFlows,
   computeSpending,
   flowTotals,
+  mainCategoryOf,
   monthEndBalances,
   netWorthByMonth,
   netWorthChange,
   spendingByCategory,
+  sumByMain,
 } from './reports.ts'
 import { CALENDAR_MONTH, type AccountType, type Currency } from './types.ts'
 
@@ -459,6 +463,86 @@ describe('foreign currency (AC-15)', () => {
     expect(report.categories).toEqual([
       { categoryId: food.id, total: 4_000, average: 5_000, changePercent: -20 },
     ])
+  })
+})
+
+describe('spending under main categories (ADR 0015)', () => {
+  it('adds subcategories up in several currencies, and moves the past with them', async () => {
+    await storeEurRate('2026-10-15', 24_000)
+    await storeEurRate('2026-11-10', 25_000)
+    const bank = await account('checking', 10_000_000)
+    const euro = await account('checking', 100_000, 'EUR')
+    const add = async (name: string, parentId?: string) =>
+      (await createCategory(db, me, { kind: 'expense', name, parentId })).id
+    const food = await add('Jídlo')
+    const out = await add('Restaurace', food)
+    const shop = await add('Potraviny', food)
+    const trips = await add('Cesty')
+    for (const [date, accountId, amountMinor, categoryId] of [
+      ['2026-10-15', euro.id, 1_000, out], // 240 Kč
+      ['2026-10-16', bank.id, 60_000, shop],
+      ['2026-11-10', euro.id, 2_000, out], // 500 Kč
+      ['2026-11-11', bank.id, 70_000, shop],
+      ['2026-11-12', bank.id, 10_000, food],
+      ['2026-11-13', bank.id, 5_000, trips],
+    ] as const)
+      await save({ kind: 'expense', date, accountId, amountMinor, categoryId })
+
+    const report = async () =>
+      spendingByCategory(db, me, {
+        month: '2026-11',
+        monthStart: CALENDAR_MONTH,
+        mainOf: mainCategoryOf(await listCategories(db, me)),
+      })
+    expect((await report()).categories).toEqual([
+      {
+        categoryId: food,
+        total: 130_000,
+        average: 84_000,
+        changePercent: 55,
+        parts: [
+          {
+            categoryId: shop,
+            total: 70_000,
+            average: 60_000,
+            changePercent: 17,
+          },
+          {
+            categoryId: out,
+            total: 50_000,
+            average: 24_000,
+            changePercent: 108,
+          },
+          { categoryId: food, total: 10_000, average: 0, changePercent: null },
+        ],
+      },
+      { categoryId: trips, total: 5_000, average: 0, changePercent: null },
+    ])
+
+    const [october] = computeMonthlyFlows(
+      await listAccounts(db, me),
+      await listTransactions(db, me),
+      await loadRateBook(db),
+      ['2026-10'],
+      CALENDAR_MONTH,
+    )
+    const byMain = async () =>
+      sumByMain(
+        october.spentByCategory,
+        mainCategoryOf(await listCategories(db, me)),
+      )
+    expect(await byMain()).toEqual({ [food]: 84_000 })
+
+    // Moved, it takes its past along; the whole stays the same.
+    const { average } = await report()
+    await updateCategory(db, me, out, { parentId: trips })
+    expect(await byMain()).toEqual({ [food]: 60_000, [trips]: 24_000 })
+    const moved = await report()
+    expect(moved.categories).toMatchObject([
+      { categoryId: food, total: 80_000, average: 60_000 },
+      { categoryId: trips, total: 55_000, average: 24_000 },
+    ])
+    expect(moved.average).toBe(average)
   })
 })
 

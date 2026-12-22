@@ -1,7 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import type { ChartRange, InsightsData } from '@/app/_lib/money.ts'
+import type {
+  CategoryCompared,
+  ChartRange,
+  InsightsData,
+} from '@/app/_lib/money.ts'
 import {
   ColumnChart,
   Legend,
@@ -20,6 +24,7 @@ import {
   Banner,
   Card,
   ChoiceChips,
+  FoldRow,
   Money,
   Note,
   Row,
@@ -179,13 +184,22 @@ const ALL = 'all'
 function Spending({ data, sums, from, labels, tipLabels }: Shown) {
   const whole = wholeIn(data.currency)
   const [chosen, setChosen] = useState(ALL)
-  const category = data.categories.find((c) => c.id === chosen)
+  const main = data.categories.find((c) => c.id === chosen)
+  const [chosenPart, setChosenPart] = useState(ALL)
+  const part = main?.parts.find((c) => c.id === chosenPart)
+  const category = part ?? main
+  const name = part ? `${main!.name} · ${partName(part, main!.id)}` : main?.name
   const { monthsInAverage, categories, average: averageOfAll } = sums.spending
   const average =
     monthsInAverage === 0
       ? null
       : category
-        ? (categories.find((c) => c.id === category.id)?.average ?? 0)
+        ? ((part
+            ? categories
+                .find((c) => c.id === main!.id)
+                ?.parts.find((c) => c.id === part.id)
+            : categories.find((c) => c.id === category.id)
+          )?.average ?? 0)
         : averageOfAll
   const averageLabel = cs.charts.average(monthsInAverage)
   return (
@@ -208,18 +222,36 @@ function Spending({ data, sums, from, labels, tipLabels }: Shown) {
                 { value: ALL, label: cs.charts.allSpending },
                 ...data.categories.map((c) => ({ value: c.id, label: c.name })),
               ]}
-              value={category?.id ?? ALL}
-              onValueChange={setChosen}
+              value={main?.id ?? ALL}
+              onValueChange={(next) => {
+                setChosen(next)
+                setChosenPart(ALL)
+              }}
+            />
+          )}
+          {main && main.parts.length > 0 && (
+            <ChoiceChips
+              label={cs.charts.parts(main.name)}
+              hideLabel
+              scroll
+              className={styles.chips}
+              options={[
+                { value: ALL, label: cs.charts.wholeCategory },
+                ...main.parts.map((c) => ({
+                  value: c.id,
+                  label: partName(c, main.id),
+                })),
+              ]}
+              value={part?.id ?? ALL}
+              onValueChange={setChosenPart}
             />
           )}
           <div className={styles.chart}>
             <ColumnChart
               label={
-                category
-                  ? cs.charts.spendingOf(category.name)
-                  : cs.charts.spendingByMonth
+                name ? cs.charts.spendingOf(name) : cs.charts.spendingByMonth
               }
-              name={category?.name ?? cs.charts.spending}
+              name={name ?? cs.charts.spending}
               labels={labels}
               tipLabels={tipLabels}
               currency={data.currency}
@@ -252,11 +284,41 @@ function Spending({ data, sums, from, labels, tipLabels }: Shown) {
   )
 }
 
+/** A part's short name; one with its main category's id is what went straight to that. */
+const partName = (part: { id: string; name: string }, mainId: string) =>
+  part.id === mainId ? cs.charts.direct : part.name
+
 /** This month per category against the average, each with the difference in percent (AC-9). */
 function Comparison({ data, sums }: Shown) {
   const whole = wholeIn(data.currency)
   const { categories, monthsInAverage } = sums.spending
   const period = periodOf(data.months.at(-1)!, data.monthStart)
+  const folds = categories.some((c) => c.parts.length > 0)
+  const row = (c: CategoryCompared, title: string) => (
+    <Row
+      lead={<SpotIcon name={c.icon} />}
+      title={title}
+      meta={c.average !== null && cs.charts.averageShort(whole(c.average))}
+      trail={
+        <span className={styles.compared}>
+          <Money minor={c.total} currency={data.currency} decimals="never" />
+          {c.average !== null && (
+            <span
+              className={styles.delta}
+              data-trend={trendOf(-(c.changePercent ?? 0))}
+            >
+              {c.changePercent === null
+                ? cs.charts.newSpending
+                : formatPercent(c.changePercent / 100, {
+                    signed: true,
+                    digits: 0,
+                  })}
+            </span>
+          )}
+        </span>
+      }
+    />
+  )
   return (
     <Card
       className={`${styles.plain} ${styles.tall}`}
@@ -271,36 +333,15 @@ function Comparison({ data, sums }: Shown) {
           <RowList>
             {categories.map((c) => (
               <li key={c.id}>
-                <Row
-                  lead={<SpotIcon name={c.icon} />}
-                  title={c.name}
-                  meta={
-                    c.average !== null &&
-                    cs.charts.averageShort(whole(c.average))
-                  }
-                  trail={
-                    <span className={styles.compared}>
-                      <Money
-                        minor={c.total}
-                        currency={data.currency}
-                        decimals="never"
-                      />
-                      {c.average !== null && (
-                        <span
-                          className={styles.delta}
-                          data-trend={trendOf(-(c.changePercent ?? 0))}
-                        >
-                          {c.changePercent === null
-                            ? cs.charts.newSpending
-                            : formatPercent(c.changePercent / 100, {
-                                signed: true,
-                                digits: 0,
-                              })}
-                        </span>
-                      )}
-                    </span>
-                  }
-                />
+                <FoldRow aligned={folds} row={row(c, c.name)}>
+                  {c.parts.length > 0 && (
+                    <RowList>
+                      {c.parts.map((part) => (
+                        <li key={part.id}>{row(part, partName(part, c.id))}</li>
+                      ))}
+                    </RowList>
+                  )}
+                </FoldRow>
               </li>
             ))}
           </RowList>
