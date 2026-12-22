@@ -29,8 +29,9 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   await expect(main.getByText(whole(36_000)).first()).toBeVisible()
   await expect(main.getByText(whole(14_000)).first()).toBeVisible()
   // The account keeps its crowns, with the dollars below.
-  await expect(main.getByText(formatMoney(900_000, 'CZK'))).toBeVisible()
-  await expect(main.getByText(usd(36_000))).toBeVisible()
+  const account = main.getByRole('link', { name: /^Běžný účet/ })
+  await expect(account.getByText(formatMoney(900_000, 'CZK'))).toBeVisible()
+  await expect(account.getByText(usd(36_000))).toBeVisible()
 
   await page.goto('/ucty')
   await expect(main.getByText(whole(36_000)).first()).toBeVisible()

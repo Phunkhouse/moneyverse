@@ -74,7 +74,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 309 tests and the build; `pnpm e2e` passed (103 tests). Every main screen looked at in Chromium from 320 to 1280 px with totals in euros or dollars, some light and some dark, with axe.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 309 tests and the build; `pnpm e2e` passed 103 of 104 tests; the new `display-currency` spec failed on an ambiguous locator, was fixed and then passed on its own. Every main screen looked at in Chromium from 320 to 1280 px with totals in euros or dollars, some light and some dark, with axe.
 - **Revision:** branch `feat/display-currency`, from `main` at `6d150ba`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.
