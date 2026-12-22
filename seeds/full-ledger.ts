@@ -6,7 +6,12 @@ import {
   monthOf,
   monthsBetween,
 } from '../src/server/money/calendar.ts'
-import type { CategoryIcon, Day, Month } from '../src/server/money/types.ts'
+import {
+  CALENDAR_MONTH,
+  type CategoryIcon,
+  type Day,
+  type Month,
+} from '../src/server/money/types.ts'
 import {
   expense,
   income,
@@ -22,14 +27,14 @@ const HISTORY_MONTHS = 25
 
 /** The first day of the full persona's history; the rates start there too. */
 export const historyStart = (today: Day): Day =>
-  `${addMonths(monthOf(today), -HISTORY_MONTHS)}-01`
+  `${addMonths(monthOf(today, CALENDAR_MONTH), -HISTORY_MONTHS)}-01`
 
 const CZK = 100
 
 export function fullLedger(today: Day): SeedLedger {
   const start = historyStart(today)
-  const current = monthOf(today)
-  const months = monthsBetween(monthOf(start), current)
+  const current = monthOf(today, CALENDAR_MONTH)
+  const months = monthsBetween(monthOf(start, CALENDAR_MONTH), current)
   const next = numbers(20261221)
   const between = (low: number, high: number) =>
     Math.round((low + next() * (high - low)) * CZK)
@@ -43,7 +48,7 @@ export function fullLedger(today: Day): SeedLedger {
 
   months.forEach((month, index) => {
     const on = (day: number) => `${month}-${String(day).padStart(2, '0')}`
-    const last = Number(lastDayOf(month).slice(8))
+    const last = Number(lastDayOf(month, CALENDAR_MONTH).slice(8))
     const calendarMonth = Number(month.slice(5))
     const winter = calendarMonth <= 3 || calendarMonth >= 11
 

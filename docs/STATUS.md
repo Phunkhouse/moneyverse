@@ -46,13 +46,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Transakce's layout** (MON-28, PR #50, owner checked on a phone): signed day totals, a filter by account, and on a computer a table and the month in numbers. Search is R-6's own task.
 - **Quick add** (MON-29, PR #51): category icons in its chips and the amount over an ochre spot; the keypad stays under the amount for entry speed (owner).
 - **Investment values sheet** (MON-30, PR #52): a row per account, the day the values are for, and progress.
-- In review (branch `feat/charts-layout`, MON-31): Grafy with 6 months, 12 months or everything, net worth in Účty's four groups, spending per category (R-13), and no "Zůstatky účtů" card (AC-8 is on each account's page).
+- **Grafy's layout** (MON-31, PR #53, owner checked on a phone): 6 months, 12 months or everything, net worth in Účty's four groups, spending per category (R-13); income and spending are totals for the range (owner).
+- In review (branch `feat/your-month`, MON-32): a month can start on a set day (R-31, [ADR 0008](decisions/0008-your-month.md)), set from Přehled's settings card. **It has a migration, `0005_user_setting`.**
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the PR for MON-31 (no migration).
+1. Migrate production for MON-32 as the PR says (back up on `main`, migrate on the branch), then review and merge.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -69,7 +70,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 247 tests and the build; `pnpm e2e` passed (94 tests). Grafy of four seeded people looked at in Chromium from 320 to 1440 px, light and dark, with axe.
-- **Revision:** branch `feat/charts-layout`, from `main` at `3cd7343`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 260 tests and the build; `pnpm e2e` passed (95 tests). Přehled, the Váš měsíc sheet, Grafy, Transakce and Účty looked at in Chromium from 320 to 1280 px, some light and some dark, with axe.
+- **Revision:** branch `feat/your-month`, from `main` at `1da4f93`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

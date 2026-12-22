@@ -12,9 +12,11 @@ import {
   deleteMonthValue,
   deleteTransaction,
   findAccount,
+  getMonthStart,
   openingFromForm,
   listCategories,
   listTransactions,
+  setMonthStart,
   setMonthValue,
   updateCategory,
   updateAccount,
@@ -562,5 +564,23 @@ describe('categories and monthly values', () => {
         valueMinor: 1,
       }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+})
+
+describe('the day a month starts on (R-31)', () => {
+  it("is the calendar month until chosen, and each user's own", async () => {
+    expect(await getMonthStart(db, me)).toBe(1)
+    await setMonthStart(db, me, 8)
+    await setMonthStart(db, me, 31)
+    expect(await getMonthStart(db, me)).toBe(31)
+    expect(await getMonthStart(db, other)).toBe(1)
+  })
+
+  it('refuses a day not every month has', async () => {
+    for (const bad of [0, 29, 30, 32, 2.5, '8' as unknown as number])
+      await expect(setMonthStart(db, me, bad)).rejects.toMatchObject({
+        code: 'INVALID',
+      })
+    expect(await getMonthStart(db, me)).toBe(1)
   })
 })

@@ -2,12 +2,14 @@ import 'server-only'
 import { cache } from 'react'
 import {
   addMonths,
+  lastDayOf,
   monthOf,
   monthsBetween,
   todayInPrague,
 } from '@/server/money/calendar.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
+  getMonthStart,
   listAccounts,
   listCategories,
   listMonthValues,
@@ -35,8 +37,14 @@ import type {
   AccountGroup,
   AccountIcon,
   CategoryIcon,
+  MonthStart,
 } from '@/server/money/types.ts'
 import { getDb } from './db.ts'
+
+/** The day the user's month starts on (ADR 0008), read once per request. */
+export const monthStartOf = cache((userId: string) =>
+  getMonthStart(getDb(), userId),
+)
 
 /**
  * Every account of the user with today's balance in its own currency and in CZK. The caller has
@@ -44,11 +52,13 @@ import { getDb } from './db.ts'
  */
 export async function accountsWithBalances(userId: string) {
   const today = todayInPrague()
-  const month = monthOf(today)
+  const monthStart = await monthStartOf(userId)
+  const month = monthOf(today, monthStart)
   const series = await monthEndBalances(getDb(), userId, {
     from: month,
     to: month,
     today,
+    monthStart,
   })
   return series.map(({ account, months }) => ({
     account,
@@ -70,16 +80,21 @@ export async function accountsWithBalances(userId: string) {
  */
 export const accountsOverview = cache(async (userId: string) => {
   const today = todayInPrague()
-  const current = monthOf(today)
+  const monthStart = await monthStartOf(userId)
+  const current = monthOf(today, monthStart)
   const yearAgo = addMonths(current, -11)
-  const lastDecember = `${Number(today.slice(0, 4)) - 1}-12`
+  const lastDecember = `${Number(current.slice(0, 4)) - 1}-12`
   const series = await monthEndBalances(getDb(), userId, {
     from: lastDecember < yearAgo ? lastDecember : yearAgo,
     to: current,
     today,
+    monthStart,
   })
   return {
     today,
+    /** The user's current month and its last day. */
+    month: current,
+    monthEnd: lastDayOf(current, monthStart),
     items: series.map((one) => ({
       account: one.account,
       // Accounts opened later than today have no balance yet; show their opening balance.
@@ -91,7 +106,7 @@ export const accountsOverview = cache(async (userId: string) => {
         carriedFrom: null,
         estimated: false,
       },
-      changeThisYear: changeThisYear(one, today),
+      changeThisYear: changeThisYear(one, today, monthStart),
       months: one.months.filter((m) => m.month >= yearAgo),
     })),
   }
@@ -243,7 +258,10 @@ export async function transactionItems(
  * in numbers. All sums are made here, so a filter only chooses among them.
  */
 export const transactionsOverview = cache(async (userId: string) => {
-  const items = await transactionItems(userId)
+  const [items, monthStart] = await Promise.all([
+    transactionItems(userId),
+    monthStartOf(userId),
+  ])
   const today = todayInPrague()
   const used = new Map<string, { id: string; name: string; entries: number }>()
   const use = (id: string | null, name: string | null) => {
@@ -266,7 +284,8 @@ export const transactionsOverview = cache(async (userId: string) => {
         (a, b) => b.entries - a.entries || a.name.localeCompare(b.name, 'cs'),
       )
       .map(({ id, name }) => ({ id, name, totals: dayTotals(items, id) })),
-    month: monthInNumbers(items, monthOf(today)),
+    month: monthInNumbers(items, monthOf(today, monthStart), monthStart),
+    monthStart,
   }
 })
 
@@ -290,6 +309,7 @@ export type MonthValuesData = {
       { stored: number | null; shown: number; from: string | null }
     >
   }[]
+  monthStart: MonthStart
   /** Accounts without a value for last month (W-5 reminder). */
   dueCount: number
 }
@@ -298,11 +318,17 @@ export async function monthValuesData(
   userId: string,
 ): Promise<MonthValuesData> {
   const today = todayInPrague()
-  const current = monthOf(today)
+  const monthStart = await monthStartOf(userId)
+  const current = monthOf(today, monthStart)
   const previous = addMonths(current, -1)
   const db = getDb()
   const [series, stored] = await Promise.all([
-    monthEndBalances(db, userId, { from: previous, to: current, today }),
+    monthEndBalances(db, userId, {
+      from: previous,
+      to: current,
+      today,
+      monthStart,
+    }),
     listMonthValues(db, userId),
   ])
   const storedValue = (accountId: string, month: string) =>
@@ -338,7 +364,7 @@ export async function monthValuesData(
     (a) =>
       a.values[previous] !== undefined && a.values[previous].stored === null,
   ).length
-  return { months: [previous, current], accounts, dueCount }
+  return { months: [previous, current], monthStart, accounts, dueCount }
 }
 
 /**
@@ -346,14 +372,14 @@ export async function monthValuesData(
  * when the user has no such account; another user's id is simply not found.
  */
 export const accountDetail = cache(async (userId: string, id: string) => {
-  const [{ items, today }, values] = await Promise.all([
+  const [{ items, today, month }, values] = await Promise.all([
     accountsOverview(userId),
     listMonthValues(getDb(), userId),
   ])
   const item = items.find((i) => i.account.id === id)
   if (!item) return null
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
-  return { ...item, today, entered }
+  return { ...item, today, month, entered }
 })
 
 // ---- Dashboard and charts (AC-7, R-10 to R-12) ----
@@ -362,6 +388,7 @@ export type ChartRange = '6' | '12' | 'all'
 
 export type InsightsData = {
   today: string
+  monthStart: MonthStart
   /** Every month since the first account opened, this one last; the charts show their end. */
   months: string[]
   /** Whether there is an active account, so anything to draw. */
@@ -423,30 +450,37 @@ export type InsightsData = {
 export async function insightsData(userId: string): Promise<InsightsData> {
   const db = getDb()
   const today = todayInPrague()
-  const current = monthOf(today)
-  const [accounts, categories, transactions, values, book] = await Promise.all([
-    listAccounts(db, userId),
-    listCategories(db, userId),
-    listTransactions(db, userId),
-    listMonthValues(db, userId),
-    loadRateBook(db),
-  ])
-  const firstOpened = accounts.reduce<string | null>(
-    (first, a) =>
-      first === null || monthOf(a.openedOn) < first
-        ? monthOf(a.openedOn)
-        : first,
+  const [accounts, categories, transactions, values, book, monthStart] =
+    await Promise.all([
+      listAccounts(db, userId),
+      listCategories(db, userId),
+      listTransactions(db, userId),
+      listMonthValues(db, userId),
+      loadRateBook(db),
+      monthStartOf(userId),
+    ])
+  const current = monthOf(today, monthStart)
+  const firstDay = accounts.reduce<string | null>(
+    (first, a) => (first === null || a.openedOn < first ? a.openedOn : first),
     null,
   )
+  const firstOpened = firstDay && monthOf(firstDay, monthStart)
   const from = firstOpened && firstOpened < current ? firstOpened : current
   const months = monthsBetween(from, current)
   const series = computeMonthEndBalances(accounts, transactions, values, book, {
     from,
     to: current,
     today,
+    monthStart,
   })
   const netWorth = computeNetWorth(series, months)
-  const flows = computeMonthlyFlows(accounts, transactions, book, months)
+  const flows = computeMonthlyFlows(
+    accounts,
+    transactions,
+    book,
+    months,
+    monthStart,
+  )
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   const look = (id: string) => ({
     id,
@@ -457,6 +491,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     const report = computeSpending(accounts, transactions, book, {
       month: current,
       previousMonths: span - 1,
+      monthStart,
     })
     const totals = flowTotals(flows.slice(-span))
     return {
@@ -481,6 +516,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
   const spentIds = new Set(flows.flatMap((f) => Object.keys(f.spentByCategory)))
   return {
     today,
+    monthStart,
     months,
     hasAccounts: accounts.some((a) => !a.archived),
     firstEntry: transactions.reduce<string | null>(

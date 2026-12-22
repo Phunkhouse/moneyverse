@@ -1,0 +1,55 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+
+  // Only the row's own text: the sheet is inside the row too.
+  > p span {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.muted {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+
+.preview {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  b {
+    display: block;
+    font-size: 20px;
+    font-weight: var(--w-text);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+}
+
+.bar {
+  height: 6px;
+  margin: var(--sp-3) 0 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--sage);
+  }
+}

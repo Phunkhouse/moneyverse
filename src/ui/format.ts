@@ -195,6 +195,11 @@ export function formatDayMonth(day: IsoDate): string {
   return dayMonth.format(parseIsoDate(day))
 }
 
+/** The days from one to another: "8. listopadu – 7. prosince". */
+export function formatPeriod(from: IsoDate, to: IsoDate): string {
+  return `${formatDayMonth(from)} – ${formatDayMonth(to)}`
+}
+
 const monthNameFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
   timeZone: 'UTC',

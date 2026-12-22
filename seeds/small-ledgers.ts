@@ -5,7 +5,7 @@ import {
   lastDayOf,
   monthOf,
 } from '../src/server/money/calendar.ts'
-import type { Day } from '../src/server/money/types.ts'
+import { CALENDAR_MONTH, type Day } from '../src/server/money/types.ts'
 import { expense, income, transfer, type SeedLedger } from './helpers.ts'
 
 /** usr-no-entries: the first account, opened today, and nothing entered yet. */
@@ -68,10 +68,12 @@ export function firstDaysLedger(today: Day): SeedLedger {
 
 /** usr-in-debt: debts above assets, and every due investment value entered (no reminder). */
 export function inDebtLedger(today: Day): SeedLedger {
-  const current = monthOf(today)
+  const current = monthOf(today, CALENDAR_MONTH)
   const start = `${addMonths(current, -4)}-01`
   const months = [-4, -3, -2, -1].map((n) => addMonths(current, n))
   return {
+    // Their payday (R-31).
+    monthStart: 9,
     accounts: [
       {
         key: 'debt-acc-checking',
@@ -148,7 +150,7 @@ export function inDebtLedger(today: Day): SeedLedger {
 export function edgeLedger(today: Day): SeedLedger {
   const longName =
     'Dlouhý název účtu, který se na úzkou obrazovku telefonu v žádném případě nevejde'
-  const start = `${addMonths(monthOf(today), -2)}-01`
+  const start = `${addMonths(monthOf(today, CALENDAR_MONTH), -2)}-01`
   return {
     accounts: [
       {
@@ -173,7 +175,7 @@ export function edgeLedger(today: Day): SeedLedger {
         type: 'checking',
         currency: 'CZK',
         openingBalanceMinor: 5_000_00,
-        openedOn: `${addMonths(monthOf(today), 1)}-01`,
+        openedOn: `${addMonths(monthOf(today, CALENDAR_MONTH), 1)}-01`,
       },
       {
         key: 'edge-acc-usd',
@@ -236,7 +238,10 @@ export function edgeLedger(today: Day): SeedLedger {
       ),
       expense(
         'edge-tx-month-end',
-        lastDayOf(addMonths(monthOf(today), -1)),
+        lastDayOf(
+          addMonths(monthOf(today, CALENDAR_MONTH), -1),
+          CALENDAR_MONTH,
+        ),
         'edge-acc-long-name',
         'edge-cat-same-name',
         120_00,

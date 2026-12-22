@@ -10,15 +10,17 @@ import {
   moneyTransaction,
   monthValue,
 } from '../db/schema.ts'
-import { isDay, isMonth } from './calendar.ts'
+import { isDay, isMonth, isMonthStart } from './calendar.ts'
 import {
   createAccount,
   createCategory,
+  getMonthStart,
   listAccounts,
   listCategories,
   listMonthValues,
   listTransactions,
   optionalText,
+  setMonthStart,
 } from './ledger.ts'
 import {
   ACCOUNT_COLORS,
@@ -35,10 +37,11 @@ import {
   type AccountType,
   type CategoryIcon,
   type Currency,
+  type MonthStart,
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons and account colours came later without a new version: a file without them still imports,
+// Icons, account colours and the month's start came later without a new version: a file without them still imports,
 // and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
@@ -77,6 +80,8 @@ export type ExportFile = {
     note: string | null
   }[]
   monthValues: { accountId: string; month: string; valueMinor: number }[]
+  /** The day the month starts on (ADR 0008); the months of `monthValues` are named by it. */
+  monthStart?: MonthStart
 }
 
 /** Everything the user owns, as a file they can keep and import again. */
@@ -85,12 +90,14 @@ export async function exportLedger(
   userId: string,
   now = new Date(),
 ): Promise<ExportFile> {
-  const [accounts, categories, transactions, values] = await Promise.all([
-    listAccounts(db, userId),
-    listCategories(db, userId),
-    listTransactions(db, userId),
-    listMonthValues(db, userId),
-  ])
+  const [accounts, categories, transactions, values, monthStart] =
+    await Promise.all([
+      listAccounts(db, userId),
+      listCategories(db, userId),
+      listTransactions(db, userId),
+      listMonthValues(db, userId),
+      getMonthStart(db, userId),
+    ])
   const byDate = <T extends { createdAt: Date }>(a: T, b: T) =>
     a.createdAt.getTime() - b.createdAt.getTime()
   return {
@@ -138,6 +145,7 @@ export async function exportLedger(
         month: v.month,
         valueMinor: v.valueMinor,
       })),
+    monthStart,
   }
 }
 
@@ -293,6 +301,9 @@ export function parseExportFile(text: string): ExportFile {
       valueMinor: int(v.valueMinor, `monthValues[${i}].valueMinor`),
     }
   })
+  const { monthStart } = root
+  if (monthStart !== undefined && !isMonthStart(monthStart))
+    throw invalid('monthStart')
   return {
     format: FILE_FORMAT,
     version: FILE_VERSION,
@@ -301,6 +312,7 @@ export function parseExportFile(text: string): ExportFile {
     categories,
     transactions,
     monthValues,
+    ...(monthStart !== undefined && { monthStart }),
   }
 }
 
@@ -492,6 +504,10 @@ export async function importLedger(
     await insertInBatches(valueRows, (batch) =>
       t.insert(monthValue).values(batch),
     )
+
+    // A file from before the setting leaves the user's own as it is.
+    if (file.monthStart !== undefined)
+      await setMonthStart(t, userId, file.monthStart)
 
     const archivedAccounts = file.accounts
       .filter((a) => a.archived)

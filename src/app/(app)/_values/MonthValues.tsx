@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import type { MonthValuesData } from '@/app/_lib/money.ts'
-import { lastDayOf } from '@/server/money/calendar.ts'
+import { firstDayOf, lastDayOf } from '@/server/money/calendar.ts'
 import {
   formatAmount,
   formatDayMonth,
@@ -171,10 +171,14 @@ function MonthValuesForm({
           {month === data.months[0] ? (
             <>
               <b>
-                {cs.values.endOf(formatDayMonth(lastDayOf(month) as IsoDate))}
+                {cs.values.endOf(
+                  formatDayMonth(lastDayOf(month, data.monthStart) as IsoDate),
+                )}
               </b>
               {cs.values.dueFrom(
-                formatDayMonth(`${data.months[1]}-01` as IsoDate),
+                formatDayMonth(
+                  firstDayOf(data.months[1], data.monthStart) as IsoDate,
+                ),
               )}
             </>
           ) : (

@@ -1,4 +1,10 @@
-import { MoneyError, type Day, type Month } from './types.ts'
+import {
+  LAST_DAY,
+  MoneyError,
+  type Day,
+  type Month,
+  type MonthStart,
+} from './types.ts'
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 const MONTH = /^(\d{4})-(\d{2})$/
@@ -29,12 +35,58 @@ export function assertMonth(value: unknown, field: string): Month {
   return value
 }
 
-export const monthOf = (day: Day): Month => day.slice(0, 7)
+export function isMonthStart(value: unknown): value is MonthStart {
+  return (
+    Number.isInteger(value) &&
+    (value === LAST_DAY || ((value as number) >= 1 && (value as number) <= 28))
+  )
+}
 
-export function lastDayOf(month: Month): Day {
+export function assertMonthStart(value: unknown, field: string): MonthStart {
+  if (!isMonthStart(value))
+    throw new MoneyError(
+      'INVALID',
+      `${field} must be a day from 1 to 28, or ${LAST_DAY} for the last day`,
+    )
+  return value
+}
+
+// A user's month keeps a calendar name, `YYYY-MM`, and may start on another day (ADR 0008). It is
+// named after the calendar month most of its days are in. That is decided by the start day alone,
+// so every name is used exactly once a year: counted per month, a start on the 16th would have no
+// February.
+const FIRST_LATE_START = 17
+
+/** Whether the month starts in the calendar month before the one it is named after. */
+const startsEarlier = (start: MonthStart) => start >= FIRST_LATE_START
+
+function lastCalendarDay(month: Month): Day {
   const [y, m] = month.split('-').map(Number)
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
   return `${month}-${String(last).padStart(2, '0')}`
+}
+
+/** The start day within a calendar month; LAST_DAY is its last one, whatever its length. */
+function startIn(month: Month, start: MonthStart): Day {
+  return start === LAST_DAY
+    ? lastCalendarDay(month)
+    : `${month}-${String(start).padStart(2, '0')}`
+}
+
+/** The user's month a day belongs to. */
+export function monthOf(day: Day, start: MonthStart): Month {
+  const calendar = day.slice(0, 7)
+  const begun = day >= startIn(calendar, start)
+  if (startsEarlier(start)) return begun ? addMonths(calendar, 1) : calendar
+  return begun ? calendar : addMonths(calendar, -1)
+}
+
+export function firstDayOf(month: Month, start: MonthStart): Day {
+  return startIn(startsEarlier(start) ? addMonths(month, -1) : month, start)
+}
+
+export function lastDayOf(month: Month, start: MonthStart): Day {
+  return addDays(firstDayOf(addMonths(month, 1), start), -1)
 }
 
 export function addMonths(month: Month, count: number): Month {
@@ -46,6 +98,11 @@ export function addMonths(month: Month, count: number): Month {
 export function addDays(day: Day, count: number): Day {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d + count)).toISOString().slice(0, 10)
+}
+
+/** How many days `to` is after `from`. */
+export function daysBetween(from: Day, to: Day): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
 }
 
 /** Months from `from` to `to`, both included. */

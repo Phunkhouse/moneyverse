@@ -30,6 +30,7 @@ import {
 import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { cs } from '@/ui/messages.ts'
 import { DISPLAY_GROUPS } from '../ucty/view.ts'
+import { periodOf } from '../_month/period.ts'
 import styles from './insights.module.scss'
 
 /** The part of the data the chosen range shows, with its month labels. */
@@ -252,12 +253,14 @@ function Spending({ data, sums, from, labels, tipLabels }: Shown) {
 /** This month per category against the average, each with the difference in percent (AC-9). */
 function Comparison({ data, sums }: Shown) {
   const { categories, monthsInAverage } = sums.spending
+  const period = periodOf(data.months.at(-1)!, data.monthStart)
   return (
     <Card
       className={`${styles.plain} ${styles.tall}`}
       icon={<TagIcon />}
       title={cs.charts.vsAverage(formatMonthName(data.months.at(-1)!))}
     >
+      {period && <p className={styles.period}>{period}</p>}
       {categories.length === 0 ? (
         <Note>{cs.charts.noSpending}</Note>
       ) : (

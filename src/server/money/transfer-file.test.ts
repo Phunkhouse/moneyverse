@@ -5,14 +5,17 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  getMonthStart,
   listAccounts,
   listCategories,
   listTransactions,
+  setMonthStart,
   setMonthValue,
   updateAccount,
   updateCategory,
 } from './ledger.ts'
 import { monthEndBalances } from './reports.ts'
+import { CALENDAR_MONTH } from './types.ts'
 import {
   exportLedger,
   importLedger,
@@ -121,6 +124,7 @@ const balances = async (userId: string) =>
       from: '2026-10',
       to: '2026-11',
       today: '2026-11-28',
+      monthStart: CALENDAR_MONTH,
     })
   )
     .map(({ account, months }) => [
@@ -133,6 +137,7 @@ const balances = async (userId: string) =>
 describe('export and re-import (AC-13)', () => {
   it('round-trips the whole ledger into another user with the same balances', async () => {
     await seed(me)
+    await setMonthStart(db, me, 8)
     const file = await exportLedger(db, me, new Date('2026-11-28T10:00:00Z'))
     expect(file).toMatchObject({ format: 'moneyverse-export', version: 1 })
     expect(JSON.stringify(file)).not.toContain(me)
@@ -147,6 +152,7 @@ describe('export and re-import (AC-13)', () => {
     })
 
     expect(await balances(other)).toEqual(await balances(me))
+    expect(await getMonthStart(db, other)).toBe(8)
     const imported = await listTransactions(db, other)
     const transfer = imported.find((t) => t.kind === 'transfer')!
     expect(transfer).toMatchObject({
@@ -376,5 +382,17 @@ describe('export and re-import (AC-13)', () => {
         ),
       ),
     ).toThrow('month')
+    expect(() => parseExportFile(broken((f) => (f.monthStart = 29)))).toThrow(
+      'monthStart',
+    )
+  })
+
+  it("leaves the month's start alone when an older file has none", async () => {
+    await seed(me)
+    await setMonthStart(db, other, 15)
+    const { monthStart, ...older } = await exportLedger(db, me)
+    expect(monthStart).toBe(1)
+    await importLedger(db, other, parseExportFile(JSON.stringify(older)))
+    expect(await getMonthStart(db, other)).toBe(15)
   })
 })

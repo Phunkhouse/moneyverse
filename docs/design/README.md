@@ -114,7 +114,7 @@ None open.
 ## Decided
 
 - **No currency previews** (owner, 2026-11-28, PR #7; confirmed for the redesign and widened to the monthly values sheet, 2026-12-21): conversions happen only on the server (ADR 0003), so quick add asks for the arriving amount of a cross-currency transfer, and lists show the converted value after saving. The prototype's preview while typing and the values board's live "Net worth ≈" are not built.
-- **When monthly values are due** (owner, 2026-11-28, PR #10; kept 2026-12-21): Přehled asks for **last month's** values once the month has turned (W-5), not the current month's as the design shows. The sheet can switch to the current month. Looked at again if "Your month" is built.
+- **When monthly values are due** (owner, 2026-11-28, PR #10; kept 2026-12-21): Přehled asks for **last month's** values once the month has turned (W-5), not the current month's as the design shows. The sheet can switch to the current month. With "Your month" (ADR 0008) they are due from the first day of the user's month.
 - **Plán tab** (owner, 2026-11-27; kept 2026-12-21): it stays in the navigation and opens a short "coming later" screen without sample data or controls, in the new look. It becomes the real screen when R-14 or R-15 is built.
 - **Text contrast** (owner, 2026-11-28, PR #7): small text meets WCAG AA (4.5:1), even where that means changing a colour of the design.
 
@@ -122,7 +122,7 @@ None open.
 
 1. **Which source wins:** the mockups, for layout and content. The prototype decides dark mode and whatever the mockups don't show.
 2. **Budgets and the payment calendar** (R-14, R-15, R-16) come after the redesign. Until each is built, Přehled leaves out its part: the spending gauge, "Coming up" and the matching steps of the setup checklist.
-3. **"Your month"** (a custom month start) stays in the backlog (MON-32). The redesign uses calendar months.
+3. **"Your month"** (a custom month start) was left out of the redesign, then built on the owner's word of 2026-12-22 (MON-32, [ADR 0008](../decisions/0008-your-month.md)): the calendar month or a set day, without the board's "When salary arrives". Days are chips, budgets are left out of the preview, and it opens from the settings card on Přehled until Nastavení exists.
 4. **New in the redesign:** category icons (R-26), an account icon and colour (R-27), and the change this year per account (R-28). An uploaded or web account icon (R-29) is a task of its own after R-27, and starts with a decision record.
 5. **From the backlog into the redesign:** the "Vše" chart range (part of R-13), search (R-6), a value reminder per account (R-9) and offline entry (R-5). Offline entry is built last, after the new screens, and starts with a decision record.
 6. **Settings:** a Nastavení screen with theme, sign-out and links to Kategorie and data export, opened by a gear in the header on phone and desktop. It replaces the temporary card on Přehled.

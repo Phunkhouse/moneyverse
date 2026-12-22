@@ -142,6 +142,28 @@ export const cs = {
     inMonth: (what: string, month: string) =>
       `${what} za ${month.toLocaleLowerCase('cs-CZ')}`,
   },
+  month: {
+    title: 'Váš měsíc',
+    change: 'Změnit',
+    changeLabel: 'Změnit začátek měsíce',
+    intro:
+      'Vyberte den, kdy vám začíná měsíc, třeba podle výplaty. Změní se přehledy a grafy, transakce ani zadané hodnoty ne.',
+    starts: 'Začátek měsíce',
+    calendar: 'Kalendářní měsíc',
+    calendarHint: 'Od prvního do posledního dne',
+    setDay: 'Začíná v určitý den',
+    setDayHint: 'Každý měsíc stejný den',
+    startsOn: 'Začíná dne',
+    lastDay: 'Poslední den',
+    weekend: 'Když den vyjde na víkend, začátek se neposouvá.',
+    dayMissing: 'Vyberte den, kdy měsíc začíná.',
+    from: (day: number) => `Od ${day}. dne`,
+    fromLast: 'Od posledního dne',
+    current: (month: string) => `Teď běží ${month.toLocaleLowerCase('cs-CZ')}`,
+    dayOf: (day: number, all: number) => `Den ${day} z ${all}`,
+    valuesFrom: (day: string) => `Další hodnoty investic zadáte od ${day}.`,
+    saved: (name: string) => `Uloženo: ${name.toLocaleLowerCase('cs-CZ')}`,
+  },
   values: {
     title: 'Hodnoty investic',
     enter: 'Zadat hodnoty',
