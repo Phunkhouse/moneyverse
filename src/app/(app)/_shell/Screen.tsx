@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Mark } from '@/ui/brand/Brand.tsx'
-import { BackIcon } from '@/ui/kit/icons.tsx'
+import { BackIcon, GearIcon } from '@/ui/kit/icons.tsx'
 import { ButtonLink } from '@/ui/kit/index.ts'
-import { ThemeMenu } from '@/ui/kit/ThemeMenu.tsx'
+import { cs } from '@/ui/messages.ts'
 import { AddPill } from './Nav.tsx'
 import styles from './Screen.module.scss'
 
@@ -16,10 +16,12 @@ type Props = {
     phoneOnly?: boolean
   }
   subtitle?: ReactNode
-  /** Extra top bar buttons, shown after the theme menu. */
+  /** Extra top bar buttons, shown before the gear. */
   actions?: ReactNode
   /** Přehled: on phones the logo stands for the title, and "Přidat transakci" ends the bar. */
   home?: boolean
+  /** The gear that opens Nastavení; left out on Nastavení itself. */
+  gear?: boolean
   children: ReactNode
 }
 
@@ -30,6 +32,7 @@ export function Screen({
   subtitle,
   actions,
   home,
+  gear = true,
   children,
 }: Props) {
   return (
@@ -54,8 +57,12 @@ export function Screen({
           {subtitle && <div className={styles.sub}>{subtitle}</div>}
         </div>
         <div className={styles.actions}>
-          <ThemeMenu />
           {actions}
+          {gear && (
+            <ButtonLink href="/nastaveni" label={cs.settings.title}>
+              <GearIcon />
+            </ButtonLink>
+          )}
           {home && <AddPill />}
         </div>
       </header>

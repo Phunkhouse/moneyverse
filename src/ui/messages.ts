@@ -28,6 +28,17 @@ export const cs = {
     light: 'Světlý',
     dark: 'Tmavý',
   },
+  settings: {
+    title: 'Nastavení',
+    back: 'Zpět na Přehled',
+    backTo: 'Zpět na Nastavení',
+    display: 'Zobrazení',
+    manage: 'Správa',
+    categories: 'Názvy a ikony výdajů a příjmů',
+    data: 'Stáhnout nebo nahrát zálohu',
+    account: 'Přihlášení',
+    signedInAs: (name: string) => `Přihlášeno: ${name}`,
+  },
   // Subfloor's DateField (its own words, in Czech).
   dateField: {
     open: 'Vybrat datum',
@@ -227,7 +238,6 @@ export const cs = {
       monthValues: number
     }) =>
       `Nahráno: ${count(s.accounts, 'účet', 'účty', 'účtů')}, ${count(s.categories, 'kategorie', 'kategorie', 'kategorií')}, ${count(s.transactions, 'transakce', 'transakce', 'transakcí')} a ${count(s.monthValues, 'měsíční hodnota', 'měsíční hodnoty', 'měsíčních hodnot')}.`,
-    link: 'Data',
   },
   error: {
     title: 'Něco se pokazilo',
@@ -274,8 +284,6 @@ export const cs = {
         hint: 'Nájem, předplatné, výplata',
       },
     },
-    settings: 'Nastavení',
-    signedInAs: (name: string) => `Přihlášeno: ${name}`,
   },
   accounts: {
     title: 'Účty',
@@ -396,7 +404,6 @@ export const cs = {
     emptyExpense: 'Zatím žádné kategorie výdajů.',
     emptyIncome: 'Zatím žádné kategorie příjmů.',
     kindFixed: 'Druh kategorie po založení změnit nejde.',
-    link: 'Kategorie',
   },
   plan: {
     title: 'Plán',

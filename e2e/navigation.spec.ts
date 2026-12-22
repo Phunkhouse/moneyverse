@@ -37,7 +37,7 @@ for (const width of [375, 760, 900, 1440]) {
     }) => {
       await page.goto('/')
       await expect(
-        page.getByRole('heading', { name: 'Nastavení' }),
+        page.getByRole('main').getByRole('heading').first(),
       ).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, 300))
       const box = await page.getByRole('navigation').boundingBox()
@@ -63,3 +63,29 @@ test('Přehled on a phone: the top bar adds a transaction and opens the list', a
   await top.getByRole('link', { name: 'Všechny transakce' }).click()
   await expect(page).toHaveURL('/transakce')
 })
+
+for (const width of [375, 1280]) {
+  test(`the gear opens Nastavení, with Kategorie and Data below it, at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 })
+    const top = page.getByRole('banner')
+    const main = page.getByRole('main')
+    const title = page.getByRole('heading', { level: 1 })
+    await page.goto('/ucty')
+    await top.getByRole('link', { name: 'Nastavení', exact: true }).click()
+    await expect(page).toHaveURL('/nastaveni')
+    await expect(
+      top.getByRole('link', { name: 'Nastavení', exact: true }),
+    ).toHaveCount(0)
+    await expect(
+      main.getByRole('button', { name: 'Odhlásit se' }),
+    ).toBeVisible()
+    for (const name of ['Kategorie', 'Data']) {
+      await main.getByRole('link', { name: new RegExp(`^${name}`) }).click()
+      await expect(title).toHaveText(name)
+      await top.getByRole('link', { name: 'Zpět na Nastavení' }).click()
+      await expect(title).toHaveText('Nastavení')
+    }
+  })
+}

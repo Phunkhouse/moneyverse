@@ -13,7 +13,11 @@ export const maxDuration = 60
 // Static: the download route and the import action each check the session themselves.
 export default function DataPage() {
   return (
-    <Screen title={cs.data.title} subtitle={cs.data.subtitle}>
+    <Screen
+      title={cs.data.title}
+      subtitle={cs.data.subtitle}
+      back={{ href: '/nastaveni', label: cs.settings.backTo }}
+    >
       <Card title={cs.data.exportTitle}>
         <div className={styles.stack}>
           <p className={styles.muted}>{cs.data.exportBody}</p>

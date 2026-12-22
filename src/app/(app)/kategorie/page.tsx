@@ -11,7 +11,11 @@ export const metadata: Metadata = { title: cs.categories.title }
 
 export default function CategoriesPage() {
   return (
-    <Screen title={cs.categories.title} subtitle={cs.categories.subtitle}>
+    <Screen
+      title={cs.categories.title}
+      subtitle={cs.categories.subtitle}
+      back={{ href: '/nastaveni', label: cs.settings.backTo }}
+    >
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesData />
       </Suspense>

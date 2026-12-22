@@ -39,8 +39,10 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   const main = page.getByRole('main')
 
   await page.goto('/')
-  await expect(main.getByText('Kalendářní měsíc')).toBeVisible()
   await expect(main.getByText(spentWith(1)).first()).toBeVisible()
+
+  await page.goto('/nastaveni')
+  await expect(main.getByText('Kalendářní měsíc')).toBeVisible()
 
   await page.getByRole('button', { name: 'Změnit začátek měsíce' }).click()
   const sheet = page.getByRole('dialog', { name: 'Váš měsíc' })
@@ -57,6 +59,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   await expect(sheet).toBeHidden()
 
   await expect(main.getByText(`Od ${start}. dne`)).toBeVisible()
+  await page.goto('/')
   await expect(main.getByText(period)).toBeVisible()
   await expect(main.getByText(spentWith(start)).first()).toBeVisible()
   await expect(
@@ -80,7 +83,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   ).toBeVisible()
 
   // Back to the calendar month, and Undo returns the set day.
-  await page.goto('/')
+  await page.goto('/nastaveni')
   await page.getByRole('button', { name: 'Změnit začátek měsíce' }).click()
   await sheet.getByRole('radio', { name: 'Kalendářní měsíc' }).check()
   await sheet.getByRole('button', { name: 'Uložit' }).click()
