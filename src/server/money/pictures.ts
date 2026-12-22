@@ -63,7 +63,8 @@ export async function preparePicture(
       .flatten({ background: '#fff' })
       .png()
       .toBuffer()
-  } catch {
+  } catch (error) {
+    if (error instanceof MoneyError) throw error
     throw refused('cannot be read')
   }
   for (const quality of [90, 70, 40]) {

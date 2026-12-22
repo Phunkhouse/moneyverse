@@ -81,7 +81,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 436 tests and the build; `pnpm e2e` passed (163 tests).
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 437 tests and the build; `pnpm e2e` passed (163 tests).
 - **Revision:** branch `feat/website-icon`, from `main` at `4c206a4`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox, and fetching an icon from Vercel's network.

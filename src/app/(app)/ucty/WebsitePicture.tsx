@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { WebsiteIcon } from '@/app/api/website-icon/route.ts'
 import { Button, Note, PictureTile, TextField } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
@@ -19,19 +19,15 @@ export function WebsitePicture({ value, onChange, error }: Props) {
   const [address, setAddress] = useState(value?.website ?? '')
   const [problem, setProblem] = useState<string>()
   const [busy, setBusy] = useState(false)
-  // The last one asked for wins, should an earlier answer come later.
-  const asked = useRef(0)
   const load = async () => {
     if (busy) return
     if (!address.trim()) {
       setProblem(cs.accounts.fields.websiteMissing)
       return
     }
-    const mine = ++asked.current
     setProblem(undefined)
     setBusy(true)
     const result = await loadIcon(address)
-    if (mine !== asked.current) return
     setBusy(false)
     if (typeof result === 'string') setProblem(result)
     else
