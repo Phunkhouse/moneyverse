@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { monthStartOf } from '@/app/_lib/money.ts'
+import { displayOf, settingsOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { todayInPrague } from '@/ui/format.ts'
 import { ForwardIcon } from '@/ui/kit/icons.tsx'
 import { Card, Row, RowList, Skeleton, SkeletonLine } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
+import { CurrencySetting } from '../_currency/CurrencySetting.tsx'
 import { MonthStartSetting } from '../_month/MonthStartSetting.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import { SignOutButton } from '../_shell/SignOutButton.tsx'
@@ -36,6 +37,12 @@ export default function SettingsPage() {
             <div>
               <p className={styles.label}>{cs.theme.label}</p>
               <ThemeSwitch />
+            </div>
+            <div>
+              <p className={styles.label}>{cs.settings.currency}</p>
+              <Suspense fallback={<Loading />}>
+                <CurrencyChoice />
+              </Suspense>
             </div>
             <Suspense fallback={<Loading />}>
               <MonthStartRow />
@@ -76,9 +83,27 @@ const Loading = () => (
   </Skeleton>
 )
 
+async function CurrencyChoice() {
+  const user = await requireUser()
+  const [{ displayCurrency }, display] = await Promise.all([
+    settingsOf(user.id),
+    displayOf(user.id),
+  ])
+  return (
+    <>
+      <CurrencySetting currency={displayCurrency} />
+      <p className={`${styles.muted} ${styles.hint}`}>
+        {display.currency === displayCurrency
+          ? cs.settings.currencyHint
+          : cs.settings.currencyNoRate}
+      </p>
+    </>
+  )
+}
+
 async function MonthStartRow() {
   const user = await requireUser()
-  const monthStart = await monthStartOf(user.id)
+  const { monthStart } = await settingsOf(user.id)
   return <MonthStartSetting monthStart={monthStart} today={todayInPrague()} />
 }
 

@@ -15,6 +15,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import {
+  CURRENCIES,
   ACCOUNT_COLORS,
   ACCOUNT_ICONS,
   CATEGORY_ICONS,
@@ -393,6 +394,7 @@ export const recurringMonth = sqliteTable(
 
 // Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
 // the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
+// `displayCurrency` is what totals are shown in (R-23, ADR 0011).
 export const userSetting = sqliteTable(
   'user_setting',
   {
@@ -400,6 +402,9 @@ export const userSetting = sqliteTable(
       .primaryKey()
       .references(() => user.id, { onDelete: 'cascade' }),
     monthStart: integer('month_start').notNull().default(1),
+    displayCurrency: text('display_currency', { enum: CURRENCIES })
+      .notNull()
+      .default('CZK'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

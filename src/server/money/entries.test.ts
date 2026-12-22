@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CALENDAR_MONTH } from './types.ts'
+import type { Display } from './display.ts'
 import { dayTotals, monthInNumbers, type Entry } from './entries.ts'
 
 const entry = (part: Partial<Entry>): Entry => ({
@@ -31,7 +32,7 @@ describe('dayTotals', () => {
     ])
     expect(totals).toEqual({
       '2026-12-05': {
-        czk: 37_655,
+        total: { minor: 37_655, currency: 'CZK' },
         foreign: null,
         converted: false,
         estimated: false,
@@ -46,7 +47,7 @@ describe('dayTotals', () => {
         euro({ kind: 'income', amountMinor: 200, czk: 4_950 }),
       ])['2026-12-05'],
     ).toEqual({
-      czk: -24_750,
+      total: { minor: -24_750, currency: 'CZK' },
       foreign: { minor: -1_000, currency: 'EUR' },
       converted: true,
       estimated: false,
@@ -57,7 +58,7 @@ describe('dayTotals', () => {
     expect(
       dayTotals([entry({}), euro({ estimated: true })])['2026-12-05'],
     ).toEqual({
-      czk: -39_700,
+      total: { minor: -39_700, currency: 'CZK' },
       foreign: null,
       converted: true,
       estimated: true,
@@ -67,7 +68,7 @@ describe('dayTotals', () => {
   it('gives no CZK total when a rate is missing', () => {
     const totals = dayTotals([euro({ czk: null }), euro({})])
     expect(totals['2026-12-05']).toMatchObject({
-      czk: null,
+      total: null,
       foreign: { minor: -2_400 },
     })
   })
@@ -75,8 +76,40 @@ describe('dayTotals', () => {
   it('counts one account alone when asked', () => {
     const totals = dayTotals([entry({}), euro({})], 'travel')
     expect(totals['2026-12-05']).toMatchObject({
-      czk: -29_700,
+      total: { minor: -29_700, currency: 'CZK' },
       foreign: { minor: -1_200, currency: 'EUR' },
+    })
+  })
+})
+
+describe('dayTotals in the currency shown (R-23)', () => {
+  const euros: Display = {
+    currency: 'EUR',
+    onDay: (czkMinor) => czkMinor / 25,
+    inMonth: (czkMinor) => czkMinor / 25,
+    estimatedOn: () => true,
+    estimatedIn: () => true,
+  }
+
+  it('puts a day in crowns beside its converted total', () => {
+    expect(dayTotals([entry({})], undefined, euros)['2026-12-05']).toEqual({
+      total: { minor: -400, currency: 'EUR' },
+      foreign: { minor: -10_000, currency: 'CZK' },
+      converted: true,
+      estimated: true,
+    })
+  })
+
+  it('sums a day in that currency exactly, even without a rate', () => {
+    expect(
+      dayTotals([euro({ czk: null }), euro({})], undefined, euros)[
+        '2026-12-05'
+      ],
+    ).toEqual({
+      total: { minor: -2_400, currency: 'EUR' },
+      foreign: null,
+      converted: false,
+      estimated: false,
     })
   })
 })

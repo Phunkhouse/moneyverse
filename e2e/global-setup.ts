@@ -12,6 +12,8 @@ import {
   updateAccount,
   updateCategory,
 } from '../src/server/money/ledger.ts'
+import { saveBudgets } from '../src/server/money/budgets.ts'
+import { exchangeRate, exchangeRateDay } from '../src/server/db/schema.ts'
 import { addDays, todayInPrague } from '../src/server/money/calendar.ts'
 import {
   E2E_DB_FILE,
@@ -19,6 +21,7 @@ import {
   E2E_STATE,
   E2E_STATE_BUDGETS,
   E2E_STATE_CURRENCY,
+  E2E_STATE_DISPLAY,
   E2E_STATE_EMPTY,
   E2E_STATE_FIRST,
   E2E_STATE_LIST,
@@ -238,6 +241,50 @@ export default async function globalSetup() {
     name: 'Služby',
   })
   await writeState(E2E_STATE_RECURRING, await signedSession(recurringUser.id))
+
+  // Dollars have a rate, 20 Kč at the end of last month and 25 Kč today. Euros have none, which
+  // the sums on Transakce rely on.
+  const displayUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-display@example.test',
+      name: 'Uživatel s dolary',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const now = todayInPrague()
+  const monthEnd = addDays(`${now.slice(0, 7)}-01`, -1)
+  for (const [day, rateMilli] of [
+    [monthEnd, 20_000],
+    [now, 25_000],
+  ] as const) {
+    await db
+      .insert(exchangeRate)
+      .values({ validFor: day, currency: 'USD', amount: 1, rateMilli })
+    await db.insert(exchangeRateDay).values({ day, validFor: day })
+  }
+  const displayBank = await createAccount(db, displayUser.id, {
+    name: 'Běžný účet',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: `${monthEnd.slice(0, 7)}-01`,
+  })
+  const displayFood = await createCategory(db, displayUser.id, {
+    kind: 'expense',
+    name: 'Jídlo',
+  })
+  await createTransaction(db, displayUser.id, crypto.randomUUID(), {
+    kind: 'expense',
+    date: now,
+    accountId: displayBank.id,
+    amountMinor: 100_000,
+    categoryId: displayFood.id,
+  })
+  await saveBudgets(db, displayUser.id, now.slice(0, 7), [
+    { categoryId: displayFood.id, amountMinor: 200_000 },
+  ])
+  await writeState(E2E_STATE_DISPLAY, await signedSession(displayUser.id))
 
   async function seedList(userId: string) {
     const [bank, card, euro] = await Promise.all(

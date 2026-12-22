@@ -12,10 +12,11 @@ import {
   deleteMonthValue,
   deleteTransaction,
   findAccount,
-  getMonthStart,
+  getSettings,
   openingFromForm,
   listCategories,
   listTransactions,
+  setDisplayCurrency,
   setMonthStart,
   setMonthValue,
   updateCategory,
@@ -569,11 +570,11 @@ describe('categories and monthly values', () => {
 
 describe('the day a month starts on (R-31)', () => {
   it("is the calendar month until chosen, and each user's own", async () => {
-    expect(await getMonthStart(db, me)).toBe(1)
+    expect((await getSettings(db, me)).monthStart).toBe(1)
     await setMonthStart(db, me, 8)
     await setMonthStart(db, me, 31)
-    expect(await getMonthStart(db, me)).toBe(31)
-    expect(await getMonthStart(db, other)).toBe(1)
+    expect((await getSettings(db, me)).monthStart).toBe(31)
+    expect((await getSettings(db, other)).monthStart).toBe(1)
   })
 
   it('refuses a day not every month has', async () => {
@@ -581,6 +582,29 @@ describe('the day a month starts on (R-31)', () => {
       await expect(setMonthStart(db, me, bad)).rejects.toMatchObject({
         code: 'INVALID',
       })
-    expect(await getMonthStart(db, me)).toBe(1)
+    expect((await getSettings(db, me)).monthStart).toBe(1)
+  })
+})
+
+describe('the currency totals are shown in (R-23)', () => {
+  it("is crowns until chosen, each user's own, and apart from the month", async () => {
+    expect(await getSettings(db, me)).toEqual({
+      monthStart: 1,
+      displayCurrency: 'CZK',
+    })
+    await setMonthStart(db, me, 8)
+    await setDisplayCurrency(db, me, 'EUR')
+    await setDisplayCurrency(db, me, 'USD')
+    expect(await getSettings(db, me)).toEqual({
+      monthStart: 8,
+      displayCurrency: 'USD',
+    })
+    expect((await getSettings(db, other)).displayCurrency).toBe('CZK')
+  })
+
+  it('refuses a currency the app does not know', async () => {
+    await expect(
+      setDisplayCurrency(db, me, 'GBP' as never),
+    ).rejects.toMatchObject({ code: 'INVALID' })
   })
 })

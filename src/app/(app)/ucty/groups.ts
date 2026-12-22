@@ -11,11 +11,18 @@ type Item = {
   months: { month: Month; minor: number; czk: number | null }[]
 }
 
+/** Without a month, the current one. */
+type Show = (czkMinor: number, month?: Month) => number
+
 /**
- * The account groups of Účty, in CZK. A group's list, total and trend cover its active accounts;
+ * The account groups of Účty, summed in CZK and shown through `show`, which converts a past month
+ * at its own rate. A group's list, total and trend cover its active accounts;
  * its share is of all assets, archived accounts included, so the shares add up to the whole.
  */
-export function accountGroups<T extends Item>(items: T[]) {
+export function accountGroups<T extends Item>(
+  items: T[],
+  show: Show = (czkMinor) => czkMinor,
+) {
   const assetsOf = (list: T[]) =>
     list.reduce((sum, i) => sum + Math.max(i.balance.czk ?? 0, 0), 0)
   const assets = assetsOf(items)
@@ -26,15 +33,15 @@ export function accountGroups<T extends Item>(items: T[]) {
       key,
       tint,
       items: active,
-      total: active.reduce((sum, i) => sum + (i.balance.czk ?? 0), 0),
+      total: show(active.reduce((sum, i) => sum + (i.balance.czk ?? 0), 0)),
       share: assets > 0 ? assetsOf(all) / assets : 0,
-      trend: trendOf(active),
+      trend: trendOf(active, show),
     }
   })
 }
 
 /** Month-end totals, oldest first, from the first month every foreign balance has a rate. */
-function trendOf(items: Item[]): number[] {
+function trendOf(items: Item[], show: Show): number[] {
   const months = [
     ...new Set(items.flatMap((i) => i.months.map((m) => m.month))),
   ].sort()
@@ -45,7 +52,13 @@ function trendOf(items: Item[]): number[] {
     )
     // Leaving one account out would draw a jump that never happened.
     if (entries.some((e) => e.czk === null && e.minor !== 0)) trend = []
-    else trend.push(entries.reduce((sum, e) => sum + (e.czk ?? 0), 0))
+    else
+      trend.push(
+        show(
+          entries.reduce((sum, e) => sum + (e.czk ?? 0), 0),
+          month,
+        ),
+      )
   }
   return trend
 }

@@ -5,8 +5,15 @@ type Item = {
   balance: { minor: number; czk: number | null; estimated: boolean }
 }
 
-/** The Účty summary in CZK. Net worth counts archived accounts too, as the reports do (ADR 0005). `monthEnd` is the current month's last day. */
-export function accountTotals(items: Item[], monthEnd: Day) {
+/**
+ * The Účty summary, summed in CZK and shown through `show`. Net worth counts archived accounts too,
+ * as the reports do (ADR 0005). `monthEnd` is the current month's last day.
+ */
+export function accountTotals(
+  items: Item[],
+  monthEnd: Day,
+  show = (czkMinor: number) => czkMinor,
+) {
   let assets = 0
   let debts = 0
   let estimated = false
@@ -20,5 +27,11 @@ export function accountTotals(items: Item[], monthEnd: Day) {
     } else if (balance.czk >= 0) assets += balance.czk
     else debts += balance.czk
   }
-  return { assets, debts, estimated, missingRate }
+  return {
+    netWorth: show(assets + debts),
+    assets: show(assets),
+    debts: show(debts),
+    estimated,
+    missingRate,
+  }
 }

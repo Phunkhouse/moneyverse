@@ -152,14 +152,9 @@ export function Occurrences({
                   .join(' · ')}
                 trail={<RecurringAmount of={item} />}
                 trailSub={
-                  item.currency !== 'CZK' && item.czk !== null ? (
+                  item.converted ? (
                     <>
-                      ≈{' '}
-                      <Money
-                        minor={item.czk}
-                        currency="CZK"
-                        estimated={item.estimated}
-                      />
+                      ≈ <Money {...item.converted} />
                     </>
                   ) : undefined
                 }

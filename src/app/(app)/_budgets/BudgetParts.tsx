@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
-import type { BudgetsData } from '@/app/_lib/money.ts'
+import type { BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 import { formatMoney, formatPercent } from '@/ui/format.ts'
 import { categoryTint, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
 import { cs } from '@/ui/messages.ts'
 import styles from './budgets.module.scss'
 
-const czk = (minor: number) => formatMoney(minor, 'CZK')
 const percent = (whole: number) => formatPercent(whole / 100, { digits: 0 })
 
 /** How much of a budget is spent, with a mark where the month is. The text beside it says both. */
@@ -41,25 +40,26 @@ function BudgetBar({
 /** All budgets together: a sentence, the bar, and spending beside the month (boards 09 and 03). */
 export function BudgetSummary({
   total,
-  data: { day, days, monthPercent },
+  data: { day, days, monthPercent, currency },
 }: {
-  total: BudgetUse
+  total: ShownBudget
   data: BudgetsData
 }) {
+  const { budget, spent, left } = total.shown
+  const money = (minor: number) => formatMoney(minor, currency)
   return (
     <div>
       <p className={styles.lead}>
-        <strong>{czk(total.spentCzk)}</strong>{' '}
-        {cs.budgets.spentOf(czk(total.budgetCzk))}{' '}
+        <strong>{money(spent)}</strong> {cs.budgets.spentOf(money(budget))}{' '}
         {total.state === 'over' ? (
           <>
             {cs.budgets.overBy}{' '}
-            <strong className={styles.neg}>{czk(-total.leftCzk)}</strong>.
+            <strong className={styles.neg}>{money(Math.abs(left))}</strong>.
           </>
         ) : (
           <>
             {cs.budgets.left}{' '}
-            <strong className={styles.pos}>{czk(total.leftCzk)}</strong>{' '}
+            <strong className={styles.pos}>{money(left)}</strong>{' '}
             {cs.budgets.leftFor(days - day)}
           </>
         )}
@@ -80,9 +80,8 @@ export function BudgetSummary({
   )
 }
 
-function StateTag({ state, leftCzk }: { state: BudgetState; leftCzk: number }) {
-  if (state === 'over')
-    return <Tag tone="problem">{cs.budgets.over(czk(-leftCzk))}</Tag>
+function StateTag({ state, over }: { state: BudgetState; over: string }) {
+  if (state === 'over') return <Tag tone="problem">{cs.budgets.over(over)}</Tag>
   if (state === 'fast') return <Tag tone="attention">{cs.budgets.fast}</Tag>
   return null
 }
@@ -90,13 +89,15 @@ function StateTag({ state, leftCzk }: { state: BudgetState; leftCzk: number }) {
 /** One category's budget: its name and state, spent of the budget, and the bar. */
 export function BudgetLine({
   budget,
+  currency,
   monthPercent,
 }: {
   budget: BudgetsData['budgeted'][number]
+  currency: BudgetsData['currency']
   monthPercent: number
 }) {
   const whole = (minor: number) =>
-    formatMoney(minor, 'CZK', { decimals: 'never' })
+    formatMoney(minor, currency, { decimals: 'never' })
   return (
     <>
       <SpotIcon name={budget.icon} />
@@ -104,11 +105,14 @@ export function BudgetLine({
         <span className={styles.top}>
           <span className={styles.name}>
             <span>{budget.name}</span>
-            <StateTag state={budget.state} leftCzk={budget.leftCzk} />
+            <StateTag
+              state={budget.state}
+              over={formatMoney(Math.abs(budget.shown.left), currency)}
+            />
           </span>
           <span className={styles.amounts}>
-            {whole(budget.spentCzk)}{' '}
-            <small>{cs.budgets.of(whole(budget.budgetCzk))}</small>
+            {whole(budget.shown.spent)}{' '}
+            <small>{cs.budgets.of(whole(budget.shown.budget))}</small>
           </span>
         </span>
         <BudgetBar

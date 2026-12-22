@@ -203,8 +203,8 @@ export function Calendar({ data }: { data: RecurringData }) {
               <dt>{cs.recurring.out}</dt>
               <dd>
                 <Money
-                  minor={-totals.outCzk}
-                  currency="CZK"
+                  minor={-totals.out}
+                  currency={data.currency}
                   estimated={totals.estimated}
                 />
               </dd>
@@ -213,10 +213,10 @@ export function Calendar({ data }: { data: RecurringData }) {
               <dt>{cs.recurring.income}</dt>
               <dd>
                 <Money
-                  minor={totals.incomeCzk}
-                  currency="CZK"
+                  minor={totals.income}
+                  currency={data.currency}
                   tone="signed"
-                  signed={totals.incomeCzk > 0}
+                  signed={totals.income > 0}
                   estimated={totals.estimated}
                 />
               </dd>

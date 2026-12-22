@@ -14,9 +14,10 @@ import {
   type BudgetReport,
   type BudgetUse,
 } from '@/server/money/budgets.ts'
+import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
-  getMonthStart,
+  getSettings,
   listAccounts,
   listCategories,
   listMonthValues,
@@ -29,7 +30,6 @@ import {
   occurrencesOf,
   recurringTotals,
   type Occurrence,
-  type RecurringTotals,
 } from '@/server/money/recurring.ts'
 import {
   changeThisYear,
@@ -47,27 +47,70 @@ import {
   lastUsedAccountId,
   newestFirst,
 } from '@/server/money/usage.ts'
-import type {
-  AccountColor,
-  AccountGroup,
-  AccountIcon,
-  CategoryIcon,
-  MonthStart,
+import {
+  CALENDAR_MONTH,
+  type AccountColor,
+  type AccountGroup,
+  type AccountIcon,
+  type CategoryIcon,
+  type Currency,
+  type Day,
+  type MonthStart,
 } from '@/server/money/types.ts'
 import { getDb } from './db.ts'
 
-/** The day the user's month starts on (ADR 0008), read once per request. */
-export const monthStartOf = cache((userId: string) =>
-  getMonthStart(getDb(), userId),
+const rateBook = cache(() => loadRateBook(getDb()))
+
+/** The user's settings, read once per request. */
+export const settingsOf = cache((userId: string) =>
+  getSettings(getDb(), userId),
 )
 
+/** The day the user's month starts on (ADR 0008). */
+export const monthStartOf = async (userId: string) =>
+  (await settingsOf(userId)).monthStart
+
+/** How the user's totals are shown (ADR 0011). */
+export const displayOf = cache(async (userId: string): Promise<Display> => {
+  const [{ displayCurrency, monthStart }, book] = await Promise.all([
+    settingsOf(userId),
+    rateBook(),
+  ])
+  return displayIn(displayCurrency, book, todayInPrague(), monthStart)
+})
+
+/** An amount beside its own currency, in the one totals are shown in. */
+export type Converted = {
+  minor: number
+  currency: Currency
+  estimated: boolean
+}
+
+/** Null when the amount is in that currency already, or has no rate. */
+function convertedOn(
+  display: Display,
+  day: Day,
+  currency: Currency,
+  { czk, estimated }: { czk: number | null; estimated: boolean },
+): Converted | null {
+  if (currency === display.currency || czk === null) return null
+  return {
+    minor: display.onDay(czk, day),
+    currency: display.currency,
+    estimated: estimated || display.estimatedOn(day),
+  }
+}
+
 /**
- * Every account of the user with today's balance in its own currency and in CZK. The caller has
+ * Every account of the user with today's balance in its own currency and in the one shown. The caller has
  * already called requireUser(); `userId` comes from it, never from the request.
  */
 export async function accountsWithBalances(userId: string) {
   const today = todayInPrague()
-  const monthStart = await monthStartOf(userId)
+  const [monthStart, display] = await Promise.all([
+    monthStartOf(userId),
+    displayOf(userId),
+  ])
   const month = monthOf(today, monthStart)
   const series = await monthEndBalances(getDb(), userId, {
     from: month,
@@ -75,18 +118,22 @@ export async function accountsWithBalances(userId: string) {
     today,
     monthStart,
   })
-  return series.map(({ account, months }) => ({
-    account,
+  return series.map(({ account, months }) => {
     // Accounts opened later than today have no balance yet; show their opening balance.
-    balance: months[0] ?? {
+    const balance = months[0] ?? {
       month,
       minor: account.openingBalanceMinor,
       czk: null,
       carried: false,
       carriedFrom: null,
       estimated: false,
-    },
-  }))
+    }
+    return {
+      account,
+      balance,
+      converted: convertedOn(display, today, account.currency, balance),
+    }
+  })
 }
 
 /**
@@ -95,7 +142,10 @@ export async function accountsWithBalances(userId: string) {
  */
 export const accountsOverview = cache(async (userId: string) => {
   const today = todayInPrague()
-  const monthStart = await monthStartOf(userId)
+  const [monthStart, display] = await Promise.all([
+    monthStartOf(userId),
+    displayOf(userId),
+  ])
   const current = monthOf(today, monthStart)
   const yearAgo = addMonths(current, -11)
   const lastDecember = `${Number(current.slice(0, 4)) - 1}-12`
@@ -110,20 +160,25 @@ export const accountsOverview = cache(async (userId: string) => {
     /** The user's current month and its last day. */
     month: current,
     monthEnd: lastDayOf(current, monthStart),
-    items: series.map((one) => ({
-      account: one.account,
+    display,
+    items: series.map((one) => {
       // Accounts opened later than today have no balance yet; show their opening balance.
-      balance: one.months.find((m) => m.month === current) ?? {
+      const balance = one.months.find((m) => m.month === current) ?? {
         month: current,
         minor: one.account.openingBalanceMinor,
         czk: null,
         carried: false,
         carriedFrom: null,
         estimated: false,
-      },
-      changeThisYear: changeThisYear(one, today, monthStart),
-      months: one.months.filter((m) => m.month >= yearAgo),
-    })),
+      }
+      return {
+        account: one.account,
+        balance,
+        converted: convertedOn(display, today, one.account.currency, balance),
+        changeThisYear: changeThisYear(one, today, monthStart),
+        months: one.months.filter((m) => m.month >= yearAgo),
+      }
+    }),
   }
 })
 
@@ -208,23 +263,28 @@ export type TransactionItem = {
   toCurrency: 'CZK' | 'EUR' | 'USD' | null
   what: string | null
   note: string | null
-  /** The amount in CZK, for foreign-currency rows and day totals. */
+  /** The amount in CZK, which totals are summed in. */
   czk: number | null
   estimated: boolean
+  /** In the currency totals are shown in, when the entry is in another one. */
+  converted: Converted | null
 }
 
-/** The user's transactions, newest first, with names and CZK values; optionally one account's. */
+/** The user's transactions, newest first, with names and converted values; optionally one account's. */
 export async function transactionItems(
   userId: string,
   { accountId }: { accountId?: string } = {},
 ): Promise<TransactionItem[]> {
   const db = getDb()
-  const [accounts, categories, transactions, book] = await Promise.all([
-    listAccounts(db, userId),
-    listCategories(db, userId),
-    listTransactions(db, userId),
-    loadRateBook(db),
-  ])
+  const [accounts, categories, transactions, book, display] = await Promise.all(
+    [
+      listAccounts(db, userId),
+      listCategories(db, userId),
+      listTransactions(db, userId),
+      rateBook(),
+      displayOf(userId),
+    ],
+  )
   const accountById = new Map(accounts.map((a) => [a.id, a]))
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   return transactions
@@ -239,7 +299,7 @@ export async function transactionItems(
       const account = accountById.get(tx.accountId)!
       const to = tx.toAccountId ? accountById.get(tx.toAccountId)! : null
       const category = tx.categoryId ? categoryById.get(tx.categoryId) : null
-      const converted = convertToCzk(
+      const inCzk = convertToCzk(
         book,
         tx.amountMinor,
         account.currency,
@@ -262,8 +322,8 @@ export async function transactionItems(
         toCurrency: to?.currency ?? null,
         what: tx.what,
         note: tx.note,
-        czk: converted.czk,
-        estimated: converted.estimated,
+        ...inCzk,
+        converted: convertedOn(display, tx.date, account.currency, inCzk),
       }
     })
 }
@@ -273,9 +333,10 @@ export async function transactionItems(
  * in numbers. All sums are made here, so a filter only chooses among them.
  */
 export const transactionsOverview = cache(async (userId: string) => {
-  const [items, monthStart] = await Promise.all([
+  const [items, monthStart, display] = await Promise.all([
     transactionItems(userId),
     monthStartOf(userId),
+    displayOf(userId),
   ])
   const today = todayInPrague()
   const used = new Map<string, { id: string; name: string; entries: number }>()
@@ -289,17 +350,31 @@ export const transactionsOverview = cache(async (userId: string) => {
     use(item.accountId, item.accountName)
     use(item.toAccountId, item.toAccountName)
   }
+  const month = monthInNumbers(items, monthOf(today, monthStart), monthStart)
   return {
     today,
     items,
-    totals: dayTotals(items),
+    totals: dayTotals(items, undefined, display),
     /** Accounts with entries, the most used first. */
     accounts: [...used.values()]
       .sort(
         (a, b) => b.entries - a.entries || a.name.localeCompare(b.name, 'cs'),
       )
-      .map(({ id, name }) => ({ id, name, totals: dayTotals(items, id) })),
-    month: monthInNumbers(items, monthOf(today, monthStart), monthStart),
+      .map(({ id, name }) => ({
+        id,
+        name,
+        totals: dayTotals(items, id, display),
+      })),
+    month: {
+      month: month.month,
+      currency: display.currency,
+      income: display.inMonth(month.incomeCzk, month.month),
+      spent: display.inMonth(month.spentCzk, month.month),
+      saved: display.inMonth(month.savedCzk, month.month),
+      entries: month.entries,
+      estimated: month.estimated || display.estimatedIn(month.month),
+      missingRate: month.missingRate,
+    },
     monthStart,
   }
 })
@@ -387,26 +462,44 @@ export async function monthValuesData(
  * when the user has no such account; another user's id is simply not found.
  */
 export const accountDetail = cache(async (userId: string, id: string) => {
-  const [{ items, today, month }, values] = await Promise.all([
+  const [{ items, today, month, display }, values] = await Promise.all([
     accountsOverview(userId),
     listMonthValues(getDb(), userId),
   ])
   const item = items.find((i) => i.account.id === id)
   if (!item) return null
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
-  return { ...item, today, month, entered }
+  return { ...item, today, month, display, entered }
 })
 
 // ---- Budgets (R-14, AC-10, ADR 0009) ----
 
 type BudgetCategory = { id: string; name: string; icon: CategoryIcon }
 
-export type BudgetsData = Omit<BudgetReport, 'categories'> & {
+/** A budget as decided in CZK, with its amounts in the currency shown (ADR 0011). */
+export type ShownBudget = BudgetUse & {
+  shown: { budget: number; spent: number; left: number }
+}
+
+export type BudgetsData = Omit<
+  BudgetReport,
+  'categories' | 'total' | 'otherCzk'
+> & {
   monthStart: MonthStart
+  /** What the shown amounts are in; budgets themselves are set in CZK. */
+  currency: Currency
+  total: ShownBudget | null
+  /** Spending in categories without a budget, as shown. */
+  other: number
   /** Categories with a budget, the largest budget first. */
-  budgeted: (BudgetCategory & BudgetUse)[]
+  budgeted: (BudgetCategory & ShownBudget)[]
   /** The other expense categories. An archived one is listed only while the month has its spending. */
-  others: (BudgetCategory & { spentCzk: number; archived: boolean })[]
+  others: (BudgetCategory & {
+    spentCzk: number
+    /** The same as shown. */
+    spent: number
+    archived: boolean
+  })[]
 }
 
 /** This month's budgets against its spending, for Plán and Přehled. */
@@ -414,15 +507,23 @@ export const budgetsOverview = cache(
   async (userId: string): Promise<BudgetsData> => {
     const db = getDb()
     const today = todayInPrague()
-    const [accounts, categories, transactions, book, stored, monthStart] =
-      await Promise.all([
-        listAccounts(db, userId),
-        listCategories(db, userId),
-        listTransactions(db, userId),
-        loadRateBook(db),
-        listBudgets(db, userId),
-        monthStartOf(userId),
-      ])
+    const [
+      accounts,
+      categories,
+      transactions,
+      book,
+      stored,
+      monthStart,
+      display,
+    ] = await Promise.all([
+      listAccounts(db, userId),
+      listCategories(db, userId),
+      listTransactions(db, userId),
+      rateBook(),
+      listBudgets(db, userId),
+      monthStartOf(userId),
+      displayOf(userId),
+    ])
     const month = monthOf(today, monthStart)
     const [flow] = computeMonthlyFlows(
       accounts,
@@ -437,19 +538,29 @@ export const budgetsOverview = cache(
     const budgets = new Map(
       [...budgetsFor(stored, month)].filter(([id]) => active.has(id)),
     )
-    const { categories: used, ...report } = computeBudgets(
-      budgets,
-      flow,
-      today,
-      monthStart,
-    )
+    const {
+      categories: used,
+      total,
+      otherCzk,
+      ...report
+    } = computeBudgets(budgets, flow, today, monthStart)
     const byId = new Map(spending.map((c) => [c.id, c]))
+    const show = (czkMinor: number) => display.inMonth(czkMinor, month)
+    const shownOf = (use: BudgetUse): ShownBudget => {
+      const budget = show(use.budgetCzk)
+      const spent = show(use.spentCzk)
+      return { ...use, shown: { budget, spent, left: budget - spent } }
+    }
     return {
       ...report,
       monthStart,
+      currency: display.currency,
+      estimated: report.estimated || display.estimatedIn(month),
+      total: total && shownOf(total),
+      other: show(otherCzk),
       budgeted: used.map(({ categoryId, ...use }) => {
         const { id, name, icon } = byId.get(categoryId)!
-        return { id, name, icon, ...use }
+        return { id, name, icon, ...shownOf(use) }
       }),
       others: spending
         .filter((c) => !budgets.has(c.id))
@@ -459,6 +570,7 @@ export const budgetsOverview = cache(
           icon,
           archived,
           spentCzk: flow.spentByCategory[id] ?? 0,
+          spent: show(flow.spentByCategory[id] ?? 0),
         }))
         .filter((c) => !c.archived || c.spentCzk > 0)
         .sort(
@@ -489,7 +601,10 @@ type RecurringLook = {
 }
 
 export type RecurringOccurrence = RecurringLook &
-  Omit<Occurrence, 'transactionId'> & { czk: number | null; estimated: boolean }
+  Omit<Occurrence, 'transactionId'> & {
+    /** In the currency totals are shown in, when the payment is in another one. */
+    converted: Converted | null
+  }
 
 export type RecurringPayment = RecurringLook & {
   id: string
@@ -505,7 +620,12 @@ export type RecurringData = {
   /** Calendar months the calendar can show; the grid is never the user's own month (ADR 0010). */
   months: string[]
   occurrences: RecurringOccurrence[]
-  totals: Record<string, RecurringTotals>
+  /** Each month's sums, in the currency shown. */
+  currency: Currency
+  totals: Record<
+    string,
+    { out: number; income: number; estimated: boolean; missingRate: boolean }
+  >
   /** Those that go on, the next due first. */
   payments: RecurringPayment[]
   /** Whether there ever was one, ended ones too. */
@@ -519,15 +639,23 @@ export const recurringOverview = cache(
     const today = todayInPrague()
     const current = today.slice(0, 7)
     const to = addMonths(current, 12)
-    const [accounts, categories, transactions, book, payments, decisions] =
-      await Promise.all([
-        listAccounts(db, userId),
-        listCategories(db, userId),
-        listTransactions(db, userId),
-        loadRateBook(db),
-        listRecurring(db, userId),
-        listRecurringMonths(db, userId),
-      ])
+    const [
+      accounts,
+      categories,
+      transactions,
+      book,
+      payments,
+      decisions,
+      display,
+    ] = await Promise.all([
+      listAccounts(db, userId),
+      listCategories(db, userId),
+      listTransactions(db, userId),
+      rateBook(),
+      listRecurring(db, userId),
+      listRecurringMonths(db, userId),
+      displayOf(userId),
+    ])
     const accountById = new Map(accounts.map((a) => [a.id, a]))
     const categoryById = new Map(categories.map((c) => [c.id, c]))
     const transactionById = new Map(transactions.map((t) => [t.id, t]))
@@ -576,29 +704,45 @@ export const recurringOverview = cache(
       new Set(transactionById.keys()),
       { today, to },
     )
-    const occurrences = all.map(({ transactionId, ...occurrence }) => {
+    const summed = all.map(({ transactionId, ...occurrence }) => {
       const recorded = transactionId ? transactionById.get(transactionId) : null
       const payment = paymentById.get(occurrence.recurringId)!
       const shown = look(recorded ?? payment, payment)
-      const { czk, estimated } = convertToCzk(
-        book,
-        shown.amountMinor,
-        shown.currency,
-        recorded?.date ?? occurrence.dueOn,
-      )
-      return { ...shown, ...occurrence, czk, estimated }
+      const day = recorded?.date ?? occurrence.dueOn
+      const inCzk = convertToCzk(book, shown.amountMinor, shown.currency, day)
+      const converted = convertedOn(display, day, shown.currency, inCzk)
+      return { ...inCzk, item: { ...shown, ...occurrence, converted } }
     })
+    const occurrences: RecurringOccurrence[] = summed.map((o) => o.item)
+    /** The calendar has calendar months, so they are converted by their own last day. */
+    const totalsOf = (month: string) => {
+      const sums = recurringTotals(
+        summed
+          .filter((o) => o.item.month === month)
+          .map(({ czk, estimated, item: { kind, state } }) => ({
+            kind,
+            state,
+            czk,
+            estimated,
+          })),
+      )
+      const day = month === current ? today : lastDayOf(month, CALENDAR_MONTH)
+      return {
+        out: display.onDay(sums.outCzk, day),
+        income: display.onDay(sums.incomeCzk, day),
+        estimated: sums.estimated || display.estimatedOn(day),
+        missingRate: sums.missingRate,
+      }
+    }
     const first = occurrences[0]?.month ?? current
     const months = monthsBetween(first < current ? first : current, to)
     return {
       today,
       months,
       occurrences,
+      currency: display.currency,
       totals: Object.fromEntries(
-        months.map((month) => [
-          month,
-          recurringTotals(occurrences.filter((o) => o.month === month)),
-        ]),
+        months.map((month) => [month, totalsOf(month)]),
       ),
       payments: payments
         .filter((p) => !p.ended)
@@ -632,6 +776,8 @@ export type ChartRange = '6' | '12' | 'all'
 export type InsightsData = {
   today: string
   monthStart: MonthStart
+  /** What every amount is in (ADR 0011). */
+  currency: Currency
   /** Every month since the first account opened, this one last; the charts show their end. */
   months: string[]
   /** Whether there is an active account, so anything to draw. */
@@ -693,15 +839,23 @@ export type InsightsData = {
 export async function insightsData(userId: string): Promise<InsightsData> {
   const db = getDb()
   const today = todayInPrague()
-  const [accounts, categories, transactions, values, book, monthStart] =
-    await Promise.all([
-      listAccounts(db, userId),
-      listCategories(db, userId),
-      listTransactions(db, userId),
-      listMonthValues(db, userId),
-      loadRateBook(db),
-      monthStartOf(userId),
-    ])
+  const [
+    accounts,
+    categories,
+    transactions,
+    values,
+    book,
+    monthStart,
+    display,
+  ] = await Promise.all([
+    listAccounts(db, userId),
+    listCategories(db, userId),
+    listTransactions(db, userId),
+    listMonthValues(db, userId),
+    rateBook(),
+    monthStartOf(userId),
+    displayOf(userId),
+  ])
   const current = monthOf(today, monthStart)
   const firstDay = accounts.reduce<string | null>(
     (first, a) => (first === null || a.openedOn < first ? a.openedOn : first),
@@ -716,14 +870,40 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     today,
     monthStart,
   })
-  const netWorth = computeNetWorth(series, months)
+  const netWorth = computeNetWorth(series, months).map((m) => {
+    const show = (czkMinor: number) => display.inMonth(czkMinor, m.month)
+    return {
+      month: m.month,
+      total: show(m.totalCzk),
+      assets: {
+        everyday: show(m.assets.everyday),
+        savings: show(m.assets.savings),
+        investments: show(m.assets.investments),
+        retirement: show(m.assets.retirement),
+      },
+      debt: show(m.debtCzk),
+      estimated: m.estimated || display.estimatedIn(m.month),
+      missingRate: m.missingRate,
+    }
+  })
   const flows = computeMonthlyFlows(
     accounts,
     transactions,
     book,
     months,
     monthStart,
-  )
+  ).map((f) => ({
+    month: f.month,
+    spent: display.inMonth(f.spentCzk, f.month),
+    income: display.inMonth(f.incomeCzk, f.month),
+    byCategory: Object.fromEntries(
+      Object.entries(f.spentByCategory).map(([id, czkMinor]) => [
+        id,
+        display.inMonth(czkMinor, f.month),
+      ]),
+    ),
+    missingRate: f.missingRate,
+  }))
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   const look = (id: string) => ({
     id,
@@ -735,55 +915,50 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       month: current,
       previousMonths: span - 1,
       monthStart,
+      show: display.inMonth,
     })
     const totals = flowTotals(flows.slice(-span))
     return {
       change: netWorthChange(netWorth, span),
       spending: {
         monthsInAverage: report.monthsInAverage,
-        average: report.averageCzk,
+        average: report.average,
         categories: report.categories.map((c) => ({
           ...look(c.categoryId),
-          total: c.totalCzk,
-          average: c.averageCzk,
+          total: c.total,
+          average: c.average,
           changePercent: c.changePercent,
         })),
       },
-      income: totals.incomeCzk,
-      spent: totals.spentCzk,
-      saved: totals.savedCzk,
+      income: totals.income,
+      spent: totals.spent,
+      saved: totals.saved,
       savedPercent: totals.savedPercent,
     }
   }
   const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0)
-  const spentIds = new Set(flows.flatMap((f) => Object.keys(f.spentByCategory)))
+  const spentIds = new Set(flows.flatMap((f) => Object.keys(f.byCategory)))
   return {
     today,
     monthStart,
+    currency: display.currency,
     months,
     hasAccounts: accounts.some((a) => !a.archived),
     firstEntry: transactions.reduce<string | null>(
       (first, t) => (first === null || t.date < first ? t.date : first),
       null,
     ),
-    netWorth: netWorth.map((m) => ({
-      month: m.month,
-      total: m.totalCzk,
-      assets: m.assets,
-      debt: m.debtCzk,
-      estimated: m.estimated,
-      missingRate: m.missingRate,
-    })),
-    flows: flows.map((f) => ({
-      month: f.month,
-      spent: f.spentCzk,
-      income: f.incomeCzk,
-      missingRate: f.missingRate,
+    netWorth,
+    flows: flows.map(({ month, spent, income, missingRate }) => ({
+      month,
+      spent,
+      income,
+      missingRate,
     })),
     categories: [...spentIds]
       .map((id) => ({
         ...look(id),
-        spent: flows.map((f) => f.spentByCategory[id] ?? 0),
+        spent: flows.map((f) => f.byCategory[id] ?? 0),
       }))
       .sort(
         (a, b) =>

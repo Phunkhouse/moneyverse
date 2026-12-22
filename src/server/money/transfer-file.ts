@@ -17,12 +17,13 @@ import { isDay, isMonth, isMonthStart } from './calendar.ts'
 import {
   createAccount,
   createCategory,
-  getMonthStart,
+  getSettings,
   listAccounts,
   listCategories,
   listMonthValues,
   listTransactions,
   optionalText,
+  setDisplayCurrency,
   setMonthStart,
 } from './ledger.ts'
 import {
@@ -92,6 +93,8 @@ export type ExportFile = {
   monthValues: { accountId: string; month: string; valueMinor: number }[]
   /** The day the month starts on (ADR 0008); the months of `monthValues` are named by it. */
   monthStart?: MonthStart
+  /** What totals are shown in (ADR 0011); every amount here stays in its account's currency. */
+  displayCurrency?: Currency
   /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
   budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
@@ -122,7 +125,7 @@ export async function exportLedger(
     categories,
     transactions,
     values,
-    monthStart,
+    settings,
     budgets,
     recurring,
     decisions,
@@ -131,7 +134,7 @@ export async function exportLedger(
     listCategories(db, userId),
     listTransactions(db, userId),
     listMonthValues(db, userId),
-    getMonthStart(db, userId),
+    getSettings(db, userId),
     listBudgets(db, userId),
     listRecurring(db, userId),
     listRecurringMonths(db, userId),
@@ -184,7 +187,7 @@ export async function exportLedger(
         month: v.month,
         valueMinor: v.valueMinor,
       })),
-    monthStart,
+    ...settings,
     budgets: budgets
       .sort((a, b) =>
         a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0,
@@ -375,9 +378,14 @@ export function parseExportFile(text: string): ExportFile {
       valueMinor: int(v.valueMinor, `monthValues[${i}].valueMinor`),
     }
   })
-  const { monthStart } = root
+  const { monthStart, displayCurrency } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
+  if (
+    displayCurrency !== undefined &&
+    !CURRENCIES.includes(displayCurrency as Currency)
+  )
+    throw invalid('displayCurrency')
   const budgetCategories = new Set(
     categories.filter((c) => c.kind === 'expense').map((c) => c.id),
   )
@@ -475,6 +483,9 @@ export function parseExportFile(text: string): ExportFile {
     transactions,
     monthValues,
     ...(monthStart !== undefined && { monthStart }),
+    ...(displayCurrency !== undefined && {
+      displayCurrency: displayCurrency as Currency,
+    }),
     ...(budgets !== undefined && { budgets }),
     ...(recurring !== undefined && { recurring }),
   }
@@ -722,9 +733,11 @@ export async function importLedger(
       t.insert(recurringMonth).values(batch),
     )
 
-    // A file from before the setting leaves the user's own as it is.
+    // A file from before a setting leaves the user's own as it is.
     if (file.monthStart !== undefined)
       await setMonthStart(t, userId, file.monthStart)
+    if (file.displayCurrency !== undefined)
+      await setDisplayCurrency(t, userId, file.displayCurrency)
 
     const archivedAccounts = file.accounts
       .filter((a) => a.archived)

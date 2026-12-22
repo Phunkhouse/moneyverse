@@ -79,6 +79,7 @@ export async function Overview() {
       <div className={due ? styles.two : styles.all}>
         <NetWorth
           history={data.netWorth.map(({ month, total }) => ({ month, total }))}
+          currency={data.currency}
           accountCount={active.length}
         />
       </div>
@@ -128,7 +129,7 @@ function Accounts({
       action={<Link href="/ucty">{cs.overview.allAccounts(items.length)}</Link>}
     >
       <RowList tinted>
-        {previewAccounts(items).map(({ account, balance }) => (
+        {previewAccounts(items).map(({ account, balance, converted }) => (
           <li key={account.id}>
             <Row
               href={`/ucty/${account.id}`}
@@ -144,14 +145,9 @@ function Accounts({
                 />
               }
               trailSub={
-                account.currency !== 'CZK' && balance.czk !== null ? (
+                converted ? (
                   <>
-                    ≈{' '}
-                    <Money
-                      minor={balance.czk}
-                      currency="CZK"
-                      estimated={balance.estimated}
-                    />
+                    ≈ <Money {...converted} />
                   </>
                 ) : undefined
               }
@@ -191,14 +187,18 @@ function BudgetSpending({
         <ul className={`${budgetStyles.list} ${budgetStyles.notable}`}>
           {notable.map((budget) => (
             <li key={budget.id} className={budgetStyles.row}>
-              <BudgetLine budget={budget} monthPercent={data.monthPercent} />
+              <BudgetLine
+                budget={budget}
+                currency={data.currency}
+                monthPercent={data.monthPercent}
+              />
             </li>
           ))}
         </ul>
       )}
-      {data.otherCzk > 0 && (
+      {data.other > 0 && (
         <p className={styles.muted}>
-          {cs.budgets.outside(formatMoney(data.otherCzk, 'CZK'))}
+          {cs.budgets.outside(formatMoney(data.other, data.currency))}
         </p>
       )}
       <BudgetNotes data={data} />
@@ -226,7 +226,10 @@ function Spending({
       {period && <p className={styles.muted}>{period}</p>}
       <div className={styles.spent}>
         <span className={styles.spentFigure}>
-          <Money minor={data.flows.at(-1)?.spent ?? 0} currency="CZK" />
+          <Money
+            minor={data.flows.at(-1)?.spent ?? 0}
+            currency={data.currency}
+          />
         </span>
         {spending.monthsInAverage > 0 && (
           <span className={styles.muted}>{average}</span>
@@ -236,7 +239,7 @@ function Spending({
         <Note>{cs.charts.noSpending}</Note>
       ) : (
         <PairedBars
-          currency="CZK"
+          currency={data.currency}
           names={[month, average]}
           rows={spending.categories.slice(0, 4).map((c) => ({
             id: c.id,

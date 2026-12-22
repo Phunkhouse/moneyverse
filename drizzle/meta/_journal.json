@@ -57,6 +57,13 @@
       "when": 1797939060586,
       "tag": "0007_recurring",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797944730297,
+      "tag": "0008_display_currency",
+      "breakpoints": true
     }
   ]
 }

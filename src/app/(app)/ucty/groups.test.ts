@@ -53,4 +53,12 @@ describe('accountGroups', () => {
     ])
     expect(everyday.trend).toEqual([22, 33])
   })
+
+  it('shows totals and each month of the trend converted, shares unchanged', () => {
+    const [everyday] = accountGroups(
+      [item('checking', 300, { months: [100, 200] }), item('savings', 100)],
+      (czk, month) => (month === '2026-01' ? czk / 10 : czk / 100),
+    )
+    expect(everyday).toMatchObject({ total: 3, share: 0.75, trend: [10, 2] })
+  })
 })
