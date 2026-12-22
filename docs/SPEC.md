@@ -44,7 +44,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-27 | Each account has an icon and a colour from a set |
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account can show a picture instead of its icon: uploaded, or a website's icon fetched once by the server (owner, 2026-12-22, MON-57, [ADR 0013](decisions/0013-account-pictures.md)). Built: both |
-| R-32 | A category can sit under a main one, one level deep; an entry can go to either (owner, 2026-12-22, MON-64, [ADR 0014](decisions/0014-subcategories.md)). Totals and budgets still count each category on its own until MON-65 |
+| R-32 | A category can sit under a main one, one level deep; an entry can go to either (owner, 2026-12-22, MON-64, [ADR 0014](decisions/0014-subcategories.md)). A main category's total and budget include its subcategories (owner, 2026-12-22, MON-65, [ADR 0015](decisions/0015-subcategory-totals.md)) |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 | R-14 | A monthly budget in CZK per expense category, with progress and overspending; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md)) |
 | R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |

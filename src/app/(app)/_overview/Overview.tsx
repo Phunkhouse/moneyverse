@@ -168,9 +168,17 @@ function BudgetSpending({
 }) {
   const total = data.total!
   const period = periodOf(data.month, data.monthStart)
-  const notable = data.budgeted.filter((c) =>
-    total.state === 'over' ? c.state !== 'ok' : c.state === 'over',
-  )
+  // Limits inside a main category's budget too, each by its full name.
+  const notable = data.budgeted
+    .flatMap((c) => [
+      c,
+      ...c.parts.flatMap(({ id, fullName: name, icon, budget }) =>
+        budget ? [{ id, name, icon, ...budget }] : [],
+      ),
+    ])
+    .filter((c) =>
+      total.state === 'over' ? c.state !== 'ok' : c.state === 'over',
+    )
   return (
     <Card
       hero
@@ -248,6 +256,13 @@ function Spending({
             icon: <SpotIcon name={c.icon} />,
             a: c.total,
             b: c.average,
+            parts: c.parts.map((part) => ({
+              id: part.id,
+              label: part.id === c.id ? cs.charts.direct : part.name,
+              icon: <SpotIcon name={part.icon} />,
+              a: part.total,
+              b: part.average,
+            })),
           }))}
         />
       )}

@@ -43,10 +43,13 @@ import {
   computeMonthlyFlows,
   computeNetWorth,
   computeSpending,
+  mainCategoryOf,
+  sumByMain,
   flowTotals,
   netWorthChange,
   convertToCzk,
   monthEndBalances,
+  type CategorySpending,
 } from '@/server/money/reports.ts'
 import {
   categoryScores,
@@ -552,15 +555,36 @@ export type BudgetsData = Omit<
   total: ShownBudget | null
   /** Spending in categories without a budget, as shown. */
   other: number
-  /** Categories with a budget, the largest budget first. */
-  budgeted: (BudgetCategory & ShownBudget)[]
-  /** The other expense categories. An archived one is listed only while the month has its spending. */
+  /** Categories whose budget stands alone (ADR 0015), the largest budget first. */
+  budgeted: (BudgetCategory & ShownBudget & { parts: BudgetPart[] })[]
+  /**
+   * Main categories without a budget, with the spending no budget covers. An archived one is listed
+   * only while the month has any.
+   */
   others: (BudgetCategory & {
     spentCzk: number
     /** The same as shown. */
     spent: number
     archived: boolean
+    /** Some of its subcategories have budgets of their own, so their spending is not in here. */
+    partly: boolean
   })[]
+  /** What the sheet sets: every active category, subcategories after their main one. */
+  fields: (BudgetCategory & {
+    budgetCzk: number
+    spentCzk: number
+    isPart: boolean
+  })[]
+}
+
+/** What a main category's budget covers: a subcategory, or with its own id what went straight to it. */
+export type BudgetPart = BudgetCategory & {
+  /** With the main category's name, for where it stands alone. */
+  fullName: string
+  spent: number
+  archived: boolean
+  /** Its own limit inside the main one. */
+  budget: ShownBudget | null
 }
 
 /** This month's budgets against its spending, for Plán and Přehled. */
@@ -599,18 +623,79 @@ export const budgetsOverview = cache(
     const budgets = new Map(
       [...budgetsFor(stored, month)].filter(([id]) => active.has(id)),
     )
+    const mainOf = mainCategoryOf(categories)
     const {
       categories: used,
       total,
       otherCzk,
       ...report
-    } = computeBudgets(budgets, flow, today, monthStart)
+    } = computeBudgets(budgets, flow, today, monthStart, mainOf)
+    const byMain = sumByMain(flow.spentByCategory, mainOf)
+    const ownSpent = (id: string) => flow.spentByCategory[id] ?? 0
+    const subsOf = (id: string) => spending.filter((c) => c.parentId === id)
     const byId = new Map(spending.map((c) => [c.id, c]))
     const show = (czkMinor: number) => display.inMonth(czkMinor, month)
     const shownOf = (use: BudgetUse): ShownBudget => {
       const budget = show(use.budgetCzk)
       const spent = show(use.spentCzk)
       return { ...use, shown: { budget, spent, left: budget - spent } }
+    }
+    /** The parts worth a line: with a limit or any spending. None without subcategories. */
+    const partsOf = (main: string): BudgetPart[] => {
+      const parts = [...subsOf(main), byId.get(main)!]
+        .filter((c) => c.id !== main || ownSpent(main) > 0)
+        .map((c) => {
+          const use = used.find((u) => u.within && u.categoryId === c.id)
+          return {
+            id: c.id,
+            name: c.name,
+            fullName: c.fullName,
+            icon: c.icon,
+            archived: c.archived,
+            spent: show(ownSpent(c.id)),
+            budget: use ? shownOf(use) : null,
+          }
+        })
+        .filter((c) => c.budget || c.spent > 0)
+        .sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name, 'cs'))
+      return parts.some((c) => c.id !== main) ? parts : []
+    }
+    const fields = () => {
+      const field = (c: (typeof spending)[number]) => ({
+        id: c.id,
+        name: c.fullName,
+        icon: c.icon,
+        budgetCzk: budgets.get(c.id) ?? 0,
+        spentCzk: c.parentId === null ? (byMain[c.id] ?? 0) : ownSpent(c.id),
+        isPart: c.parentId !== null,
+      })
+      const open = spending.filter((c) => !c.archived)
+      return (
+        open
+          .filter((c) => c.parentId === null)
+          .map((c) => {
+            const parts = open.filter((p) => p.parentId === c.id).map(field)
+            const own = field(c)
+            const limits = parts.reduce((sum, p) => sum + p.budgetCzk, 0)
+            return { own, parts, limit: own.budgetCzk || limits }
+          })
+          // What has a budget first, then what is spent on the most.
+          .sort(
+            (a, b) =>
+              b.limit - a.limit ||
+              b.own.spentCzk - a.own.spentCzk ||
+              a.own.name.localeCompare(b.own.name, 'cs'),
+          )
+          .flatMap(({ own, parts }) => [
+            own,
+            ...parts.sort(
+              (a, b) =>
+                b.budgetCzk - a.budgetCzk ||
+                b.spentCzk - a.spentCzk ||
+                a.name.localeCompare(b.name, 'cs'),
+            ),
+          ])
+      )
     }
     return {
       ...report,
@@ -619,25 +704,36 @@ export const budgetsOverview = cache(
       estimated: report.estimated || display.estimatedIn(month),
       total: total && shownOf(total),
       other: show(otherCzk),
-      budgeted: used.map(({ categoryId, ...use }) => {
-        const { id, fullName: name, icon } = byId.get(categoryId)!
-        return { id, name, icon, ...shownOf(use) }
-      }),
+      budgeted: used
+        .filter((c) => c.within === null)
+        .map(({ categoryId, ...use }) => {
+          const { id, fullName: name, icon } = byId.get(categoryId)!
+          return { id, name, icon, ...shownOf(use), parts: partsOf(id) }
+        }),
       others: spending
-        .filter((c) => !budgets.has(c.id))
-        .map(({ id, fullName: name, icon, archived }) => ({
-          id,
-          name,
-          icon,
-          archived,
-          spentCzk: flow.spentByCategory[id] ?? 0,
-          spent: show(flow.spentByCategory[id] ?? 0),
-        }))
+        .filter((c) => c.parentId === null && !budgets.has(c.id))
+        .map(({ id, name, icon, archived }) => {
+          const withOwn = subsOf(id).filter((c) => budgets.has(c.id))
+          const spentCzk = withOwn.reduce(
+            (left, c) => left - ownSpent(c.id),
+            byMain[id] ?? 0,
+          )
+          return {
+            id,
+            name,
+            icon,
+            archived,
+            spentCzk,
+            spent: show(spentCzk),
+            partly: withOwn.length > 0,
+          }
+        })
         .filter((c) => !c.archived || c.spentCzk > 0)
         .sort(
           (a, b) =>
             b.spentCzk - a.spentCzk || a.name.localeCompare(b.name, 'cs'),
         ),
+      fields: fields(),
     }
   },
 )
@@ -863,13 +959,11 @@ export type InsightsData = {
     /** Some EUR or USD entry had no rate at all and is left out of this month's sums. */
     missingRate: boolean
   }[]
-  /** Spending of every category that has any, one value per month; the largest of the year first. */
-  categories: {
-    id: string
-    name: string
-    icon: CategoryIcon
-    spent: number[]
-  }[]
+  /** Spending of every main category that has any, the largest of the year first (ADR 0015). */
+  categories: (CategoryTrend & {
+    /** Its subcategories, and with its own id what went straight to it; none without any. */
+    parts: CategoryTrend[]
+  })[]
   /** What the server computes over the last 6 or 12 months, or all of them. */
   ranges: Record<
     ChartRange,
@@ -880,14 +974,7 @@ export type InsightsData = {
       spending: {
         monthsInAverage: number
         average: number | null
-        categories: {
-          id: string
-          name: string
-          icon: CategoryIcon
-          total: number
-          average: number | null
-          changePercent: number | null
-        }[]
+        categories: (CategoryCompared & { parts: CategoryCompared[] })[]
       }
       income: number
       spent: number
@@ -895,6 +982,23 @@ export type InsightsData = {
       savedPercent: number | null
     }
   >
+}
+
+type CategoryTrend = {
+  id: string
+  name: string
+  icon: CategoryIcon
+  /** One value per month. */
+  spent: number[]
+}
+
+export type CategoryCompared = {
+  id: string
+  name: string
+  icon: CategoryIcon
+  total: number
+  average: number | null
+  changePercent: number | null
 }
 
 export async function insightsData(userId: string): Promise<InsightsData> {
@@ -947,6 +1051,14 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       missingRate: m.missingRate,
     }
   })
+  const mainOf = mainCategoryOf(categories)
+  const shownIn = (month: string, sums: Record<string, number>) =>
+    Object.fromEntries(
+      Object.entries(sums).map(([id, czkMinor]) => [
+        id,
+        display.inMonth(czkMinor, month),
+      ]),
+    )
   const flows = computeMonthlyFlows(
     accounts,
     transactions,
@@ -957,19 +1069,21 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     month: f.month,
     spent: display.inMonth(f.spentCzk, f.month),
     income: display.inMonth(f.incomeCzk, f.month),
-    byCategory: Object.fromEntries(
-      Object.entries(f.spentByCategory).map(([id, czkMinor]) => [
-        id,
-        display.inMonth(czkMinor, f.month),
-      ]),
-    ),
+    byCategory: shownIn(f.month, f.spentByCategory),
+    byMain: shownIn(f.month, sumByMain(f.spentByCategory, mainOf)),
     missingRate: f.missingRate,
   }))
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   const look = (id: string) => ({
     id,
-    name: categoryById.get(id)?.fullName ?? '',
+    name: categoryById.get(id)?.name ?? '',
     icon: categoryById.get(id)?.icon ?? 'tag',
+  })
+  const compared = (c: CategorySpending): CategoryCompared => ({
+    ...look(c.categoryId),
+    total: c.total,
+    average: c.average,
+    changePercent: c.changePercent,
   })
   const rangeOf = (span: number) => {
     const report = computeSpending(accounts, transactions, book, {
@@ -977,6 +1091,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       previousMonths: span - 1,
       monthStart,
       show: display.inMonth,
+      mainOf,
     })
     const totals = flowTotals(flows.slice(-span))
     return {
@@ -985,10 +1100,8 @@ export async function insightsData(userId: string): Promise<InsightsData> {
         monthsInAverage: report.monthsInAverage,
         average: report.average,
         categories: report.categories.map((c) => ({
-          ...look(c.categoryId),
-          total: c.total,
-          average: c.average,
-          changePercent: c.changePercent,
+          ...compared(c),
+          parts: (c.parts ?? []).map(compared),
         })),
       },
       income: totals.income,
@@ -998,6 +1111,9 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     }
   }
   const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0)
+  const largestOfYear = (a: CategoryTrend, b: CategoryTrend) =>
+    sum(b.spent.slice(-12)) - sum(a.spent.slice(-12)) ||
+    a.name.localeCompare(b.name, 'cs')
   const spentIds = new Set(flows.flatMap((f) => Object.keys(f.byCategory)))
   return {
     today,
@@ -1016,16 +1132,20 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       income,
       missingRate,
     })),
-    categories: [...spentIds]
-      .map((id) => ({
-        ...look(id),
-        spent: flows.map((f) => f.byCategory[id] ?? 0),
+    categories: [...Map.groupBy(spentIds, mainOf)]
+      .map(([main, ids]) => ({
+        ...look(main),
+        spent: flows.map((f) => f.byMain[main] ?? 0),
+        parts: ids.some((id) => id !== main)
+          ? ids
+              .map((id) => ({
+                ...look(id),
+                spent: flows.map((f) => f.byCategory[id] ?? 0),
+              }))
+              .sort(largestOfYear)
+          : [],
       }))
-      .sort(
-        (a, b) =>
-          sum(b.spent.slice(-12)) - sum(a.spent.slice(-12)) ||
-          a.name.localeCompare(b.name, 'cs'),
-      ),
+      .sort(largestOfYear),
     ranges: { 6: rangeOf(6), 12: rangeOf(12), all: rangeOf(months.length) },
   }
 }

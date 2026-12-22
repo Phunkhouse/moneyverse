@@ -610,6 +610,8 @@ export const cs = {
       `Utraceno ${amount}. Do rozpočtu se nepočítá.`,
     outside: (amount: string) => `Mimo rozpočty: ${amount}`,
     setOne: 'Nastavit rozpočet',
+    partly: 'Bez podkategorií s vlastním rozpočtem',
+    noLimit: 'bez limitu',
     emptyTitle: 'Zatím žádné rozpočty',
     emptyBody:
       'Vyberte, kolik chcete za měsíc utratit v jednotlivých kategoriích. Uvidíte, co zbývá a kde utrácíte rychleji.',
@@ -659,6 +661,10 @@ export const cs = {
     spendingByMonth: 'Výdaje po měsících',
     spendingOf: (category: string) => `Výdaje po měsících: ${category}`,
     category: 'Kategorie výdajů',
+    /** What went straight to a main category that has subcategories. */
+    direct: 'Bez podkategorie',
+    parts: (category: string) => `Podkategorie: ${category}`,
+    wholeCategory: 'Vše',
     allSpending: 'Všechny výdaje',
     spending: 'Výdaje',
     average: (n: number) => `Průměr ${n === 1 ? '1 měsíce' : `${n} měsíců`}`,

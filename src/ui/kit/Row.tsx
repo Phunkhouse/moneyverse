@@ -75,10 +75,11 @@ export function Row({
       </button>
     )
   }
+  // A span, so the row can also stand in a FoldRow's summary.
   return (
-    <div className={className} style={style}>
+    <span className={className} style={style}>
       {content}
-    </div>
+    </span>
   )
 }
 

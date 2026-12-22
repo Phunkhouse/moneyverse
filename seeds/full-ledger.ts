@@ -389,6 +389,13 @@ export function fullLedger(today: Day): SeedLedger {
     ),
   )
 
+  for (const [id, category, amount, day] of [
+    ['tx-kids-shoes', 'cat-kids', 890, `${months.at(-1)}-01`],
+    ['tx-kids-clubs', 'cat-kids-clubs', 1_100, `${months.at(-1)}-01`],
+    ['tx-kids-clubs-before', 'cat-kids-clubs', 900, `${months.at(-2)}-05`],
+  ] as const)
+    add(expense(id, day, 'acc-checking', category, amount * CZK))
+
   // Hand-written examples near today.
   const yesterday = addDays(today, -1)
   add(
@@ -593,6 +600,8 @@ export function fullLedger(today: Day): SeedLedger {
         ...cat('cat-transport-other', 'Ostatní', 'train'),
         parent: 'cat-transport',
       },
+      cat('cat-kids', 'Děti', 'heart'),
+      { ...cat('cat-kids-clubs', 'Kroužky', 'ticket'), parent: 'cat-kids' },
       // Archived with its main one: "Mytí" was archived before, so restoring brings back "Benzín".
       { ...cat('cat-car', 'Auto', 'train'), archived: true },
       { ...cat('cat-car-fuel', 'Benzín', 'bolt'), parent: 'cat-car' },
@@ -653,6 +662,8 @@ function budgets(transactions: SeedTransaction[], current: Month) {
   return [
     // The rent, to the last crown.
     budget('cat-housing', 19_500),
+    // Limits inside a main category's own (ADR 0015).
+    budget('cat-food', 16_000),
     budget('cat-groceries', 8_000),
     budget('cat-groceries', 9_500, current),
     budget('cat-energy', 4_500),
@@ -660,6 +671,8 @@ function budgets(transactions: SeedTransaction[], current: Month) {
     budget('cat-health', 1_500),
     budget('cat-fun', 200),
     budget('cat-restaurants', Math.ceil(spent / 0.99 / CZK)),
+    // Only the subcategory has one, so its main category's rest is outside the total.
+    budget('cat-kids-clubs', 1_200),
     budget('cat-household', 1_000),
     budget('cat-household', 0, current),
   ]

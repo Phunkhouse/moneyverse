@@ -35,3 +35,4 @@ export {
   SkeletonRows,
 } from './Skeleton.tsx'
 export { Disclosure } from './Disclosure.tsx'
+export { FoldRow } from './FoldRow.tsx'

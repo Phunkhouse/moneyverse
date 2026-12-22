@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import type { BudgetsData } from '@/app/_lib/money.ts'
+import type { BudgetPart, BudgetsData } from '@/app/_lib/money.ts'
 import { formatMoney, formatMonthName } from '@/ui/format.ts'
 import {
   AmountField,
@@ -91,6 +91,14 @@ export function Budgets({
                     monthPercent={data.monthPercent}
                   />
                 </button>
+                {budget.parts.length > 0 && (
+                  <Parts
+                    main={budget.id}
+                    parts={budget.parts}
+                    data={data}
+                    onEdit={edit}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -108,7 +116,13 @@ export function Budgets({
                 <Row
                   lead={<SpotIcon name={c.icon} />}
                   title={c.name}
-                  meta={c.archived ? cs.common.archived : cs.budgets.setOne}
+                  meta={
+                    c.archived
+                      ? cs.common.archived
+                      : c.partly
+                        ? cs.budgets.partly
+                        : cs.budgets.setOne
+                  }
                   trail={<Money minor={c.spent} currency={data.currency} />}
                   onClick={c.archived ? undefined : () => edit(c.id)}
                 />
@@ -147,6 +161,72 @@ export function Budgets({
   )
 }
 
+/** What a main category's budget is spent on, with the limits inside it (ADR 0015). */
+function Parts({
+  main,
+  parts,
+  data,
+  onEdit,
+}: {
+  main: string
+  parts: BudgetPart[]
+  data: BudgetsData
+  onEdit: (id: string) => void
+}) {
+  return (
+    <ul className={styles.parts}>
+      {parts.map((part) => {
+        const line = part.budget ? (
+          <BudgetLine
+            budget={{
+              id: part.id,
+              name: part.name,
+              icon: part.icon,
+              ...part.budget,
+            }}
+            currency={data.currency}
+            monthPercent={data.monthPercent}
+          />
+        ) : (
+          <>
+            <SpotIcon name={part.icon} />
+            <span className={styles.plain}>
+              <span className={styles.name}>
+                <span>{part.id === main ? cs.charts.direct : part.name}</span>
+              </span>
+              <span className={styles.amounts}>
+                {formatMoney(part.spent, data.currency, { decimals: 'never' })}
+                {part.id !== main && (
+                  <small>
+                    {' '}
+                    {part.archived ? cs.common.archived : cs.budgets.noLimit}
+                  </small>
+                )}
+              </span>
+            </span>
+          </>
+        )
+        return (
+          <li key={part.id}>
+            {/* What went straight to the main category, or an archived one, takes no limit. */}
+            {part.id === main || part.archived ? (
+              <div className={styles.row}>{line}</div>
+            ) : (
+              <button
+                type="button"
+                className={styles.row}
+                onClick={() => onEdit(part.id)}
+              >
+                {line}
+              </button>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function BudgetsForm({
   data,
   focus,
@@ -156,12 +236,7 @@ function BudgetsForm({
   focus: string | null
   onSaved: (undo: BudgetsUndo) => void
 }) {
-  const fields = [
-    ...data.budgeted,
-    ...data.others
-      .filter((c) => !c.archived)
-      .map((c) => ({ ...c, budgetCzk: 0 })),
-  ]
+  const { fields } = data
   // Only what was typed is sent, so a budget changed elsewhere meanwhile stays.
   const [typed, setTyped] = useState<Record<string, number | null>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -202,7 +277,7 @@ function BudgetsForm({
       </p>
       <ul className={styles.fields}>
         {fields.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className={c.isPart ? styles.part : undefined}>
             <SpotIcon name={c.icon} />
             <AmountField
               inline

@@ -17,6 +17,7 @@ import {
 } from '../src/server/money/budgets.ts'
 import {
   listAccounts,
+  listCategories,
   listMonthValues,
   listTransactions,
 } from '../src/server/money/ledger.ts'
@@ -28,6 +29,7 @@ import {
 import { loadRateBook } from '../src/server/money/rates.ts'
 import {
   computeMonthlyFlows,
+  mainCategoryOf,
   netWorthByMonth,
 } from '../src/server/money/reports.ts'
 import { CALENDAR_MONTH } from '../src/server/money/types.ts'
@@ -137,13 +139,20 @@ describe('development seed', { timeout: 30_000 }, () => {
         monthStart,
       )
       const budgets = budgetsFor(await listBudgets(db, userId), flow.month)
-      return computeBudgets(budgets, flow, today, monthStart)
+      const mainOf = mainCategoryOf(await listCategories(db, userId))
+      return computeBudgets(budgets, flow, today, monthStart, mainOf)
     }
     try {
       const full = await report('usr-full', CALENDAR_MONTH)
       expect(new Set(full.categories.map((c) => c.state))).toEqual(
         new Set(['ok', 'fast', 'over']),
       )
+      // A limit inside a main category's own, and one that stands alone.
+      const within = new Map(
+        full.categories.map((c) => [c.categoryId, c.within]),
+      )
+      expect(within.get(uid('cat-groceries'))).toBe(uid('cat-food'))
+      expect(within.get(uid('cat-kids-clubs'))).toBe(null)
       expect(full.total?.state).not.toBe('over')
       expect(full.otherCzk).toBeGreaterThan(0)
       expect((await report('usr-in-debt', 9)).total?.state).toBe('over')

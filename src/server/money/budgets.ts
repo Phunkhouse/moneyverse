@@ -6,7 +6,7 @@ import { budget } from '../db/schema.ts'
 import { assertMinor, divideRounded, toSafeNumber } from './arithmetic.ts'
 import { assertMonth, daysBetween, firstDayOf, lastDayOf } from './calendar.ts'
 import { listCategories } from './ledger.ts'
-import type { MonthFlow } from './reports.ts'
+import { sumByMain, type MainOf, type MonthFlow } from './reports.ts'
 import { MoneyError, type Day, type Month, type MonthStart } from './types.ts'
 
 export type Budget = typeof budget.$inferSelect
@@ -158,11 +158,15 @@ export type BudgetReport = {
   day: number
   days: number
   monthPercent: number
-  /** All budgets together; null without any. */
+  /** All budgets together, those inside a main category's left out; null without any. */
   total: BudgetUse | null
   /** Categories with a budget, the largest budget first. */
-  categories: (BudgetUse & { categoryId: string })[]
-  /** Spending in categories without a budget: outside the total (owner, 2026-12-22). */
+  categories: (BudgetUse & {
+    categoryId: string
+    /** The main category whose budget this one is a part of (ADR 0015); null when it stands alone. */
+    within: string | null
+  })[]
+  /** Spending no budget covers: outside the total (owner, 2026-12-22). */
   otherCzk: number
   estimated: boolean
   missingRate: boolean
@@ -177,6 +181,7 @@ export function computeBudgets(
   >,
   today: Day,
   monthStart: MonthStart,
+  mainOf: MainOf = (id) => id,
 ): BudgetReport {
   const first = firstDayOf(flow.month, monthStart)
   const days = daysBetween(first, lastDayOf(flow.month, monthStart)) + 1
@@ -188,14 +193,24 @@ export function computeBudgets(
     percent: percentOf(spentCzk, budgetCzk),
     state: stateOf(budgetCzk, spentCzk, day, days),
   })
+  // A main category's budget covers everything under it, a subcategory's only its own.
+  const byMain = sumByMain(flow.spentByCategory, mainOf)
   const categories = [...budgets]
-    .map(([categoryId, amount]) => ({
-      categoryId,
-      ...against(amount, flow.spentByCategory[categoryId] ?? 0),
-    }))
+    .map(([categoryId, amount]) => {
+      const main = mainOf(categoryId)
+      const isMain = main === categoryId
+      const spent = isMain ? byMain : flow.spentByCategory
+      return {
+        categoryId,
+        within: !isMain && budgets.has(main) ? main : null,
+        ...against(amount, spent[categoryId] ?? 0),
+      }
+    })
     .sort((a, b) => b.budgetCzk - a.budgetCzk)
+  // Those inside another are left out, so nothing counts twice.
+  const counted = categories.filter((c) => c.within === null)
   const sum = (of: (c: BudgetUse) => number) =>
-    toSafeNumber(categories.reduce((all, c) => all + BigInt(of(c)), 0n))
+    toSafeNumber(counted.reduce((all, c) => all + BigInt(of(c)), 0n))
   const spent = sum((c) => c.spentCzk)
   return {
     month: flow.month,

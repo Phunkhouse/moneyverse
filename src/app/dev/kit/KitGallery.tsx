@@ -21,6 +21,7 @@ import {
   ChoiceCards,
   ChoiceChips,
   Disclosure,
+  FoldRow,
   EmptyState,
   FileField,
   SearchField,
@@ -364,6 +365,13 @@ export function KitGallery() {
           </div>
         </Sheet>
         <Card>
+          <FoldRow row={<Row title="Jídlo" trail="7 200 Kč" />}>
+            <RowList>
+              <li>
+                <Row title="Restaurace" trail="2 900 Kč" />
+              </li>
+            </RowList>
+          </FoldRow>
           <Disclosure title="Archivované" count={2}>
             <RowList>
               <li>

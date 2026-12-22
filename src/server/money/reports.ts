@@ -244,6 +244,29 @@ export async function netWorthByMonth(db: Db, userId: string, range: Range) {
   )
 }
 
+/** The main category of a category: itself unless it is a subcategory (ADR 0015). */
+export type MainOf = (categoryId: string) => string
+
+export function mainCategoryOf(
+  categories: { id: string; parentId: string | null }[],
+): MainOf {
+  const parents = new Map(categories.map((c) => [c.id, c.parentId]))
+  return (id) => parents.get(id) ?? id
+}
+
+/** A month's sums by category, added up under the main ones. */
+export function sumByMain(
+  byCategory: Record<string, number>,
+  mainOf: MainOf,
+): Record<string, number> {
+  const sums = new Map<string, bigint>()
+  for (const [id, amount] of Object.entries(byCategory)) {
+    const main = mainOf(id)
+    sums.set(main, (sums.get(main) ?? 0n) + BigInt(amount))
+  }
+  return Object.fromEntries([...sums].map(([id, s]) => [id, toSafeNumber(s)]))
+}
+
 export type CategorySpending = {
   categoryId: string
   /** This month, in the currency shown. */
@@ -252,6 +275,11 @@ export type CategorySpending = {
   average: number | null
   /** This month against the average, in whole percent; null without an average to compare with. */
   changePercent: number | null
+  /**
+   * What a main category with spending in subcategories is made of. The part with its own id is
+   * what was entered straight to it.
+   */
+  parts?: CategorySpending[]
 }
 
 export type SpendingReport = {
@@ -271,6 +299,8 @@ type SpendingOptions = {
   monthStart: MonthStart
   /** Converts a month's CZK sum to the currency shown (`Display.inMonth`); CZK without it. */
   show?: (czkMinor: number, month: Month) => number
+  /** Adds subcategories up under their main ones; without it each category is on its own. */
+  mainOf?: MainOf
 }
 
 /**
@@ -286,6 +316,7 @@ export function computeSpending(
     previousMonths = 6,
     monthStart,
     show = (czkMinor) => czkMinor,
+    mainOf = (id) => id,
   }: SpendingOptions,
 ): SpendingReport {
   const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
@@ -333,13 +364,13 @@ export function computeSpending(
   const ids = new Set([...sums.values()].flatMap((m) => [...m.keys()]))
   const averageOf = (sum: bigint) =>
     monthsInAverage === 0 ? null : divideRounded(sum, BigInt(monthsInAverage))
-  const categories = [...ids].map((categoryId) => {
-    const total = shown(sums.get(month)?.get(categoryId) ?? 0n, month)
+  /** One line of the report: a category's own spending, or a group's together. */
+  const line = (categoryId: string, members: string[]): CategorySpending => {
+    const spent = (of: Map<string, bigint> | undefined) =>
+      members.reduce((all, id) => all + (of?.get(id) ?? 0n), 0n)
+    const total = shown(spent(sums.get(month)), month)
     const average = averageOf(
-      earlier.reduce(
-        (all, [m, of]) => all + shown(of.get(categoryId) ?? 0n, m),
-        0n,
-      ),
+      earlier.reduce((all, [m, of]) => all + shown(spent(of), m), 0n),
     )
     return {
       categoryId,
@@ -349,7 +380,16 @@ export function computeSpending(
         ? toSafeNumber(divideRounded((total - average) * 100n, average))
         : null,
     }
-  })
+  }
+  const largestFirst = (a: CategorySpending, b: CategorySpending) =>
+    b.total - a.total
+  const groups = Map.groupBy(ids, mainOf)
+  const categories = [...groups].map(([main, members]) => ({
+    ...line(main, members),
+    ...(members.some((id) => id !== main) && {
+      parts: members.map((id) => line(id, [id])).sort(largestFirst),
+    }),
+  }))
   const average = averageOf(
     earlier.reduce(
       (all, [m, of]) =>
@@ -361,7 +401,7 @@ export function computeSpending(
       0n,
     ),
   )
-  categories.sort((a, b) => b.total - a.total)
+  categories.sort(largestFirst)
   return {
     month,
     categories,

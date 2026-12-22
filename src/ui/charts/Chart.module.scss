@@ -122,6 +122,12 @@
   gap: var(--sp-3);
 }
 
+.partBars {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3) var(--sp-1);
+}
+
 .bar {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) auto;

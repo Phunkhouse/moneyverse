@@ -101,6 +101,36 @@ describe('computeBudgets', () => {
     expect(report).toMatchObject({ day: 26, days: 30, monthPercent: 87 })
   })
 
+  it('takes a subcategory’s budget as a part of its main one’s (ADR 0015)', () => {
+    const mainOf = (id: string) => (id.startsWith('food') ? 'food' : id)
+    const spending = flow({
+      food: 20_000,
+      'food-out': 290_000,
+      'food-shop': 410_000,
+      gifts: 5_000,
+    })
+    const report = (...budgets: [string, number][]) =>
+      computeBudgets(new Map(budgets), spending, '2026-11-26', 1, mainOf)
+
+    const both = report(['food', 1_000_000], ['food-out', 280_000])
+    expect(both.categories).toMatchObject([
+      { categoryId: 'food', spentCzk: 720_000, within: null },
+      { categoryId: 'food-out', spentCzk: 290_000, within: 'food' },
+    ])
+    expect(both.categories[1].state).toBe('over')
+    expect(both.total).toMatchObject({
+      budgetCzk: 1_000_000,
+      spentCzk: 720_000,
+    })
+    expect(both.otherCzk).toBe(5_000)
+
+    // Without the main one's, it counts by itself, and the rest of the group is outside.
+    const part = report(['food-out', 280_000])
+    expect(part.categories).toMatchObject([{ within: null }])
+    expect(part.total).toMatchObject({ budgetCzk: 280_000, spentCzk: 290_000 })
+    expect(part.otherCzk).toBe(435_000)
+  })
+
   it('counts the days of a month that starts on a set day', () => {
     expect(
       computeBudgets(new Map(), flow({ c: 5 }), '2026-12-07', 8),

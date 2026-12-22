@@ -4,6 +4,7 @@
 // pixel width. Exact values on hover, tap or arrow keys, with a crosshair and a tooltip (AC-7);
 // a visually hidden table gives screen readers every value.
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -14,6 +15,7 @@ import {
   type RefObject,
 } from 'react'
 import { formatCompact, formatMoney, type Currency } from '../format.ts'
+import { FoldRow } from '../kit/FoldRow.tsx'
 import { axisRange, nearestIndex, niceTicks } from './scale.ts'
 import styles from './Chart.module.scss'
 
@@ -573,59 +575,83 @@ export function StackedColumns({
   )
 }
 
-/** Horizontal paired bars: this month against the average, with the values written out (R-12). */
+type PairedRow = {
+  id: string
+  label: string
+  /** Stands before the bars, with the label above them. */
+  icon?: ReactNode
+  a: number
+  b: number | null
+}
+
+/**
+ * Horizontal paired bars: this month against the average, with the values written out (R-12). A row
+ * with `parts` opens them on a tap, drawn on the same scale.
+ */
 export function PairedBars({
   rows,
   currency,
   names,
 }: {
-  rows: {
-    id: string
-    label: string
-    /** Stands before the bars, with the label above them. */
-    icon?: ReactNode
-    a: number
-    b: number | null
-  }[]
+  rows: (PairedRow & { parts?: PairedRow[] })[]
   currency: Currency
   names: [string, string]
 }) {
   const max = Math.max(1, ...rows.flatMap((r) => [r.a, r.b ?? 0]))
+  const folds = rows.some((r) => r.parts?.length)
+  const bar = (row: PairedRow) => (
+    <PairedBar row={row} max={max} currency={currency} names={names} />
+  )
   return (
     <div className={styles.bars}>
       {rows.map((row) => (
-        <div key={row.id} className={row.icon ? styles.iconBar : styles.bar}>
-          {row.icon}
-          <span className={styles.barLabel}>{row.label}</span>
-          <span className={styles.tracks} aria-hidden="true">
-            <i
-              style={{
-                width: `${(row.a / max) * 100}%`,
-                background: 'var(--s1)',
-              }}
-            />
-            {row.b !== null && (
-              <i
-                style={{
-                  width: `${(row.b / max) * 100}%`,
-                  background: 'var(--s2)',
-                }}
-              />
-            )}
-          </span>
-          <span className={styles.barValue}>
-            <span className="sr-only">{names[0]}: </span>
-            {formatMoney(row.a, currency, { decimals: 'never' })}
-            {row.b !== null && (
-              <span className={styles.barSub}>
-                <span className="sr-only">{names[1]}: </span>
-                {formatMoney(row.b, currency, { decimals: 'never' })}
-              </span>
-            )}
-          </span>
-        </div>
+        <FoldRow key={row.id} aligned={folds} row={bar(row)}>
+          {row.parts && row.parts.length > 0 && (
+            <div className={styles.partBars}>
+              {row.parts.map((part) => (
+                <Fragment key={part.id}>{bar(part)}</Fragment>
+              ))}
+            </div>
+          )}
+        </FoldRow>
       ))}
     </div>
+  )
+}
+
+function PairedBar({
+  row,
+  max,
+  currency,
+  names,
+}: {
+  row: PairedRow
+  max: number
+  currency: Currency
+  names: [string, string]
+}) {
+  const track = (value: number, color: string) => (
+    <i style={{ width: `${(value / max) * 100}%`, background: color }} />
+  )
+  return (
+    <span className={row.icon ? styles.iconBar : styles.bar}>
+      {row.icon}
+      <span className={styles.barLabel}>{row.label}</span>
+      <span className={styles.tracks} aria-hidden="true">
+        {track(row.a, 'var(--s1)')}
+        {row.b !== null && track(row.b, 'var(--s2)')}
+      </span>
+      <span className={styles.barValue}>
+        <span className="sr-only">{names[0]}: </span>
+        {formatMoney(row.a, currency, { decimals: 'never' })}
+        {row.b !== null && (
+          <span className={styles.barSub}>
+            <span className="sr-only">{names[1]}: </span>
+            {formatMoney(row.b, currency, { decimals: 'never' })}
+          </span>
+        )}
+      </span>
+    </span>
   )
 }
 
