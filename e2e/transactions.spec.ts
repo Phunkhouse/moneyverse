@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { E2E_STATE_LIST } from './env.ts'
 
@@ -35,6 +36,54 @@ test('each day has its total, and a filter counts one account', async ({
 
   await main.getByRole('radio', { name: 'Všechny účty' }).check()
   await expect(main.getByRole('button', { name: /Výplata/ })).toBeVisible()
+})
+
+test('search finds by name, category and note, and adds up what it found (R-6)', async ({
+  page,
+}) => {
+  await page.goto('/transakce')
+  const main = page.getByRole('main')
+  const search = main.getByRole('searchbox', { name: 'Hledat v transakcích' })
+  const result = main.locator('[aria-live="polite"]')
+  const entry = (name: RegExp) => main.getByRole('button', { name })
+
+  // By category, without its accent. Crowns and euros have no common total without a rate.
+  await search.fill('jidlo')
+  await expect(result).toHaveText('4 záznamy · chybí kurz')
+  await expect(entry(/Nákup/)).toBeVisible()
+  await expect(entry(/Výplata/)).toHaveCount(0)
+
+  // Together with an account: one entry, and its day counts only that one.
+  await main.getByRole('radio', { name: 'Karta' }).check()
+  await expect(result).toHaveText(/^1 záznam · [−-]500\sKč$/)
+  await main.getByRole('radio', { name: 'Všechny účty' }).check()
+
+  // By a note, and by two words from different places.
+  await search.fill('účtenka')
+  await expect(result).toHaveText(/^1 záznam · [−-]100\sKč$/)
+  await search.fill('jídlo svač')
+  await expect(entry(/Svačina/)).toBeVisible()
+  await expect(result).toHaveText(/^1 záznam · [−-]100\sKč$/)
+
+  // A transfer is found, and counts as neither spending nor income.
+  await search.fill('převod')
+  await expect(entry(/Splátka/)).toBeVisible()
+  await expect(result).toHaveText('1 záznam')
+
+  await search.fill('nic takového')
+  await expect(result).toHaveText('Nic jsme nenašli.')
+  await expect(main.getByRole('table')).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
+
+  await main.getByRole('button', { name: 'Vymazat hledání' }).click()
+  await expect(search).toHaveValue('')
+  await expect(entry(/Výplata/)).toBeVisible()
+  await expect(result).toBeEmpty()
+  // What one looks for stays out of the address.
+  expect(new URL(page.url()).search).toBe('')
 })
 
 test.describe('on a computer', () => {

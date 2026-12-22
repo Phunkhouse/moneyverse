@@ -352,6 +352,7 @@ export default async function globalSetup() {
       amountMinor: 10_000,
       categoryId: food.id,
       what: 'Svačina',
+      note: 'Účtenka v peněžence',
     })
     await createTransaction(db, userId, crypto.randomUUID(), {
       kind: 'expense',

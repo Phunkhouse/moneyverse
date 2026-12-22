@@ -91,6 +91,35 @@ export function dayTotals(
   )
 }
 
+/** Null without anything to add up, such as transfers only. */
+export type Sum =
+  | {
+      minor: number
+      currency: Currency
+      converted: boolean
+      estimated: boolean
+    }
+  | 'missingRate'
+  | null
+
+/** The days' totals together: exactly the sum of what the list shows. */
+export function sumOfDays(totals: Record<Day, DayTotal>): Sum {
+  let sum = 0n
+  let currency: Currency | null = null
+  let converted = false
+  let estimated = false
+  for (const day of Object.values(totals)) {
+    if (day.total === null) return 'missingRate'
+    sum += BigInt(day.total.minor)
+    currency = day.total.currency
+    converted ||= day.converted
+    estimated ||= day.estimated
+  }
+  return (
+    currency && { minor: toSafeNumber(sum), currency, converted, estimated }
+  )
+}
+
 export type MonthInNumbers = {
   month: Month
   incomeCzk: number

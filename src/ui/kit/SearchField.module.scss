@@ -1,0 +1,29 @@
+@use 'field';
+
+.search {
+  position: relative;
+  min-width: 0;
+
+  > svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-3);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+.field {
+  @include field.field;
+}
+
+.control {
+  @include field.control;
+
+  padding-inline-start: 42px;
+  text-overflow: ellipsis;
+}

@@ -41,8 +41,41 @@
   letter-spacing: var(--ls-figure);
 }
 
+// The search over the chips; on a computer beside them, as on the board.
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+
+  @include bp.wide {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+}
+
+.search {
+  @include bp.wide {
+    flex: 1 1 280px;
+  }
+}
+
 .filter {
   min-width: 0;
+
+  @include bp.wide {
+    flex: 0 1 auto;
+  }
+}
+
+.found {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  b {
+    font-weight: var(--w-head);
+    color: var(--ink);
+  }
 }
 
 // On a phone the list stands on the page itself.

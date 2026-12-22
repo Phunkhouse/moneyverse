@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CALENDAR_MONTH } from './types.ts'
 import type { Display } from './display.ts'
-import { dayTotals, monthInNumbers, type Entry } from './entries.ts'
+import { dayTotals, monthInNumbers, sumOfDays, type Entry } from './entries.ts'
 
 const entry = (part: Partial<Entry>): Entry => ({
   kind: 'expense',
@@ -148,5 +148,43 @@ describe('monthInNumbers', () => {
       entries: 1,
       missingRate: true,
     })
+  })
+})
+
+describe('sumOfDays', () => {
+  it('adds up the days, without transfers', () => {
+    const totals = dayTotals([
+      entry({ kind: 'income', amountMinor: 50_000 }),
+      entry({ date: '2026-12-04', amountMinor: 12_345 }),
+      entry({ kind: 'transfer', amountMinor: 999_900 }),
+    ])
+    expect(sumOfDays(totals)).toEqual({
+      minor: 37_655,
+      currency: 'CZK',
+      converted: false,
+      estimated: false,
+    })
+  })
+
+  it('marks a sum with a converted or an estimated day', () => {
+    const totals = dayTotals([
+      entry({}),
+      euro({ date: '2026-12-04', estimated: true }),
+    ])
+    expect(sumOfDays(totals)).toEqual({
+      minor: -39_700,
+      currency: 'CZK',
+      converted: true,
+      estimated: true,
+    })
+  })
+
+  it('has no sum when a day has no rate, and none for transfers only', () => {
+    expect(
+      sumOfDays(
+        dayTotals([entry({}), euro({ date: '2026-12-04', czk: null })]),
+      ),
+    ).toBe('missingRate')
+    expect(sumOfDays(dayTotals([entry({ kind: 'transfer' })]))).toBeNull()
   })
 })

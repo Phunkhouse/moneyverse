@@ -23,6 +23,7 @@ import {
   Disclosure,
   EmptyState,
   FileField,
+  SearchField,
   IconButton,
   Money,
   Note,
@@ -497,6 +498,9 @@ export function KitGallery() {
           <Card title="Soubor">
             <FileField label="Soubor JSON" name="file" />
           </Card>
+          <Card title="Hledání">
+            <SearchDemo />
+          </Card>
         </div>
         <Banner action={<Button variant="ghost">Zadat</Button>}>
           <b>Hodnoty investic za listopad</b> chybí u dvou účtů.
@@ -510,5 +514,17 @@ export function KitGallery() {
         <Note tone="problem">Soubor se nepodařilo přečíst.</Note>
       </section>
     </main>
+  )
+}
+
+function SearchDemo() {
+  const [query, setQuery] = useState('')
+  return (
+    <SearchField
+      label="Hledat"
+      placeholder="Název, kategorie nebo poznámka"
+      value={query}
+      onValueChange={setQuery}
+    />
   )
 }

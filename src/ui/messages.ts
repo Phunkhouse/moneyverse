@@ -57,6 +57,7 @@ export const cs = {
   },
   common: {
     loading: 'Načítání…',
+    clearSearch: 'Vymazat hledání',
     chooseFile: 'Vybrat soubor',
     noFileChosen: 'Žádný soubor nevybrán',
     close: 'Zavřít',
@@ -142,6 +143,11 @@ export const cs = {
     back: 'Zpět na Přehled',
     filter: 'Účet',
     allAccounts: 'Všechny účty',
+    search: 'Hledat v transakcích',
+    searchIn: 'Název, kategorie nebo poznámka',
+    nothingFound: 'Nic jsme nenašli.',
+    tryAnotherWord: 'Zkuste jiné slovo.',
+    tryAllAccounts: 'Zkuste jiné slovo, nebo vyberte všechny účty.',
     columns: {
       date: 'Datum',
       name: 'Název',
