@@ -23,6 +23,7 @@ import {
   E2E_STATE_FIRST,
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
+  E2E_STATE_RECURRING,
   E2E_STATE_IPHONE,
   E2E_URL,
 } from './env.ts'
@@ -209,6 +210,34 @@ export default async function globalSetup() {
     })
   }
   await writeState(E2E_STATE_BUDGETS, await signedSession(budgetUser.id))
+
+  // An account and a category, and no recurring payment yet.
+  const recurringUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-recurring@example.test',
+      name: 'Uživatel s platbami',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, recurringUser.id, {
+    name: 'Běžný účet',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  await createAccount(db, recurringUser.id, {
+    name: 'Spoření',
+    type: 'savings',
+    currency: 'CZK',
+    openedOn: '2026-01-01',
+  })
+  await createCategory(db, recurringUser.id, {
+    kind: 'expense',
+    name: 'Služby',
+  })
+  await writeState(E2E_STATE_RECURRING, await signedSession(recurringUser.id))
 
   async function seedList(userId: string) {
     const [bank, card, euro] = await Promise.all(

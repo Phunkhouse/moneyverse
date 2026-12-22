@@ -5,10 +5,12 @@
  */
 export type Notice = {
   message: string
+  /** Something failed: said as a problem, and it stays. */
+  problem?: boolean
   undo?: () => Promise<{ message: string; problem?: boolean }>
 }
 
-export type Shown = Notice & { id: number; problem?: boolean }
+export type Shown = Notice & { id: number }
 
 /**
  * What the toast shows once an undo of toast `undoneId` returns. Success says so in the same

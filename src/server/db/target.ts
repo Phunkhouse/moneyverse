@@ -120,6 +120,8 @@ export const EXPECTED_TABLES = [
   'money_transaction',
   'month_value',
   'budget',
+  'recurring',
+  'recurring_month',
   'user_setting',
   'exchange_rate',
   'exchange_rate_day',

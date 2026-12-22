@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { budgetsOverview } from '@/app/_lib/money.ts'
+import { budgetsOverview, recurringOverview } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PlanIcon } from '@/ui/kit/icons.tsx'
 import {
@@ -13,13 +13,15 @@ import {
 import { cs } from '@/ui/messages.ts'
 import { Budgets } from '../_budgets/Budgets.tsx'
 import { periodOf } from '../_month/period.ts'
+import { Calendar } from '../_recurring/Calendar.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
+import { PlanViews } from './PlanViews.tsx'
 
 export const metadata: Metadata = { title: cs.plan.title }
 
-/** Plán: budgets (R-14). The payment calendar joins it with R-15. */
-export default function PlanPage() {
+/** Plán: budgets (R-14) and the calendar of recurring payments (R-15, R-16). */
+export default function PlanPage({ searchParams }: PageProps<'/plan'>) {
   return (
     <Screen title={cs.plan.title} subtitle={cs.plan.subtitle}>
       <Suspense
@@ -30,15 +32,35 @@ export default function PlanPage() {
           </ScreenSkeleton>
         }
       >
-        <PlanData />
+        <PlanData searchParams={searchParams} />
       </Suspense>
     </Screen>
   )
 }
 
-async function PlanData() {
+async function PlanData({
+  searchParams,
+}: Pick<PageProps<'/plan'>, 'searchParams'>) {
   const user = await requireUser()
-  const data = await budgetsOverview(user.id)
+  const [{ zobrazeni }, budgets, recurring] = await Promise.all([
+    searchParams,
+    budgetsOverview(user.id),
+    recurringOverview(user.id),
+  ])
+  return (
+    <PlanViews
+      initial={zobrazeni === 'kalendar' ? 'kalendar' : 'rozpocty'}
+      budgets={<BudgetsView data={budgets} />}
+      calendar={<Calendar data={recurring} />}
+    />
+  )
+}
+
+function BudgetsView({
+  data,
+}: {
+  data: Awaited<ReturnType<typeof budgetsOverview>>
+}) {
   if (data.budgeted.length === 0 && data.others.every((c) => c.archived)) {
     return (
       <Card>

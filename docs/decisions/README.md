@@ -15,3 +15,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0007 Subfloor as the UI kit's foundation](0007-subfloor-ui-foundation.md) | accepted |
 | [0008 A month that starts on a chosen day](0008-your-month.md) | accepted |
 | [0009 Monthly budgets per category](0009-budgets.md) | accepted |
+| [0010 Recurring payments confirmed by the user](0010-recurring-payments.md) | accepted |

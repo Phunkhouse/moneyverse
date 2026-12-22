@@ -1,0 +1,221 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import type { QuickAddData, RecurringPayment } from '@/app/_lib/money.ts'
+import {
+  AmountField,
+  Banner,
+  Button,
+  DateField,
+  Note,
+  Segmented,
+  Select,
+  TextField,
+} from '@/ui/kit/index.ts'
+import { cs } from '@/ui/messages.ts'
+import { endRecurringAction, saveRecurringAction } from './actions.ts'
+import styles from './recurring.module.scss'
+
+const EVERY = [1, 3, 6, 12]
+
+/** Sets up or changes a recurring payment, income or transfer (R-15). */
+export function RecurringForm({
+  data,
+  edit,
+  onSaved,
+  onEnded,
+}: {
+  data: QuickAddData
+  edit?: RecurringPayment
+  onSaved: () => void
+  onEnded: () => void
+}) {
+  // Money leaves or arrives on an everyday account; an investment can only be a transfer's target.
+  const cash = data.accounts.filter((a) => !a.valueTracked)
+  const known = (id: string | null | undefined, list: { id: string }[]) =>
+    id && list.some((one) => one.id === id) ? id : ''
+
+  const [id] = useState(() => edit?.id ?? crypto.randomUUID())
+  const [kind, setKind] = useState(edit?.kind ?? 'expense')
+  const [name, setName] = useState(edit?.name ?? '')
+  const [amount, setAmount] = useState<number | null>(
+    edit ? edit.amountMinor / 100 : null,
+  )
+  const [toAmount, setToAmount] = useState<number | null>(
+    edit?.toAmountMinor ? edit.toAmountMinor / 100 : null,
+  )
+  // Something archived since is not offered, so it has to be chosen again.
+  const [accountId, setAccountId] = useState(
+    edit
+      ? known(edit.accountId, cash)
+      : known(data.lastAccountId, cash) || (cash[0]?.id ?? ''),
+  )
+  const [toAccountId, setToAccountId] = useState(
+    known(edit?.toAccountId, data.accounts),
+  )
+  const [categoryId, setCategoryId] = useState(
+    known(edit?.categoryId, data.categories),
+  )
+  const [everyMonths, setEveryMonths] = useState(edit?.everyMonths ?? 1)
+  const [date, setDate] = useState(edit?.nextOn ?? data.today)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [message, setMessage] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  const categories = data.categories.filter((c) => c.kind === kind)
+  const account = data.accounts.find((a) => a.id === accountId)
+  const target = data.accounts.find((a) => a.id === toAccountId)
+  const crosses =
+    kind === 'transfer' &&
+    !!account &&
+    !!target &&
+    account.currency !== target.currency
+
+  const choices = (list: { id: string; name: string }[]) => [
+    { value: '', label: cs.recurring.choose },
+    ...list.map((one) => ({ value: one.id, label: one.name })),
+  ]
+  const accountChoices = (list: QuickAddData['accounts']) =>
+    choices(list.map((a) => ({ id: a.id, name: `${a.name} (${a.currency})` })))
+
+  function save() {
+    setMessage(null)
+    startTransition(async () => {
+      const result = await saveRecurringAction({
+        id,
+        mode: edit ? 'update' : 'create',
+        kind,
+        name,
+        // As plain text: the server parses and checks it into minor units.
+        amount: String(amount ?? ''),
+        toAmount: String(toAmount ?? ''),
+        accountId,
+        toAccountId,
+        categoryId,
+        everyMonths,
+        date: edit && date === edit.nextOn ? null : date,
+        nextOn: edit?.nextOn ?? date,
+      })
+      if (result.status === 'ok') return onSaved()
+      setErrors(result.fields ?? {})
+      setMessage(result.fields ? null : result.message)
+    })
+  }
+
+  function end() {
+    if (!edit) return
+    startTransition(async () => {
+      const result = await endRecurringAction(edit.id, true)
+      if (result.status === 'ok') onEnded()
+      else setMessage(result.message)
+    })
+  }
+
+  return (
+    <form
+      className={styles.form}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        save()
+      }}
+    >
+      <Segmented
+        label={cs.quickAdd.kind}
+        value={kind}
+        onChange={(next) => {
+          setKind(next)
+          setCategoryId('')
+        }}
+        options={[
+          { value: 'expense', label: cs.quickAdd.expense },
+          { value: 'income', label: cs.quickAdd.income },
+          { value: 'transfer', label: cs.quickAdd.transfer },
+        ]}
+      />
+      <TextField
+        label={cs.recurring.name}
+        placeholder={cs.recurring.namePlaceholder}
+        value={name}
+        onValueChange={setName}
+        maxLength={80}
+        autoComplete="off"
+        error={errors.name}
+        data-autofocus=""
+      />
+      <AmountField
+        label={cs.recurring.amount(account?.currency ?? 'CZK')}
+        value={amount}
+        onValueChange={setAmount}
+        autoComplete="off"
+        error={errors.amount}
+      />
+      <Select
+        label={
+          kind === 'transfer' ? cs.quickAdd.fromAccount : cs.quickAdd.account
+        }
+        value={accountId}
+        onValueChange={setAccountId}
+        options={accountChoices(cash)}
+        error={errors.accountId}
+      />
+      {kind === 'transfer' ? (
+        <Select
+          label={cs.quickAdd.toAccount}
+          value={toAccountId}
+          onValueChange={setToAccountId}
+          options={accountChoices(data.accounts)}
+          error={errors.toAccountId}
+        />
+      ) : (
+        <Select
+          label={cs.quickAdd.category}
+          value={categoryId}
+          onValueChange={setCategoryId}
+          options={choices(categories)}
+          error={errors.categoryId}
+        />
+      )}
+      {kind !== 'transfer' && categories.length === 0 && (
+        <Note>{cs.recurring.noCategories}</Note>
+      )}
+      {crosses && (
+        <AmountField
+          label={cs.quickAdd.toAmount(target.currency)}
+          value={toAmount}
+          onValueChange={setToAmount}
+          autoComplete="off"
+          error={errors.toAmount}
+        />
+      )}
+      <Select
+        label={cs.recurring.repeat}
+        value={String(everyMonths)}
+        onValueChange={(value) => setEveryMonths(Number(value))}
+        options={EVERY.map((months) => ({
+          value: String(months),
+          label: cs.recurring.every[months],
+        }))}
+      />
+      <DateField
+        label={edit ? cs.recurring.nextDue : cs.recurring.firstOn}
+        hint={Number(date.slice(8)) > 28 ? cs.recurring.dayHint : undefined}
+        value={date}
+        onValueChange={setDate}
+        error={errors.date}
+      />
+      {message && <Banner tone="problem">{message}</Banner>}
+      <Button type="submit" block busy={pending}>
+        {cs.recurring.save}
+      </Button>
+      {edit && (
+        <>
+          <Button variant="ghost" block onClick={end} disabled={pending}>
+            {cs.recurring.end}
+          </Button>
+          <p className={styles.muted}>{cs.recurring.endHint}</p>
+        </>
+      )}
+    </form>
+  )
+}

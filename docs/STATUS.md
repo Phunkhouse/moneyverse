@@ -48,13 +48,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Investment values sheet** (MON-30, PR #52): a row per account, the day the values are for, and progress.
 - **Grafy's layout** (MON-31, PR #53, owner checked on a phone): 6 months, 12 months or everything, net worth in Účty's four groups, spending per category (R-13); income and spending are totals for the range (owner).
 - **Your month** (MON-32, PR #54): a month can start on a set day (R-31, [ADR 0008](decisions/0008-your-month.md)), set from Přehled's settings card. Production has its migration `0005_user_setting` (owner, 2026-12-22).
-- In review (branch `feat/budgets`, MON-33): monthly budgets per category (R-14, AC-10, [ADR 0009](decisions/0009-budgets.md)) on Plán, with a gauge and a first step on Přehled. **It has a migration, `0006_budget`.**
+- **Budgets** (MON-33, PR #55): a monthly limit per category (R-14, AC-10, [ADR 0009](decisions/0009-budgets.md)) on Plán, with a gauge and a first step on Přehled. Production has its migration `0006_budget` (owner, 2026-12-22).
+- In review (branch `feat/recurring-payments`, MON-34): recurring payments (R-15, R-16, R-30, AC-11, [ADR 0010](decisions/0010-recurring-payments.md)), confirmed by a tap in Plán's calendar or on Přehled. **It has a migration, `0007_recurring`.**
 
 ## Next step
 
 **Owner:**
 
-1. Migrate production for MON-33 as the PR says (back up on `main`, migrate on the branch), then review and merge.
+1. Migrate production for MON-34 as the PR says (back up on `main`, migrate on the branch), then review and merge.
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -67,11 +68,11 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
   - The `e2e` check is required in branch protection (optional).
 - **On 2026-12-27:** check H-3's idle rule and read Vercel Hobby's limits.
 - **Waiting for the owner or H-4:** O-14.
-- **Open questions:** Q-1, Q-3 and Q-5 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
+- **Open questions:** Q-1, Q-3 and Q-6 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 272 tests and the build; `pnpm e2e` passed (96 tests). Plán, its sheet and Přehled looked at in Chromium from 320 to 1280 px, some light and some dark, with axe.
-- **Revision:** branch `feat/budgets`, from `main` at `047d132`, with this commit's code.
+- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 298 tests and the build; `pnpm e2e` passed (98 tests). Plán's calendar and its sheets, Přehled and Účty looked at in Chromium from 320 to 1280 px, some light and some dark, with axe.
+- **Revision:** branch `feat/recurring-payments`, from `main` at `2dec632`, with this commit's code.
 - **Working tree:** this branch's changes only.
 - **Not run:** an installed app on a real phone, and Firefox.

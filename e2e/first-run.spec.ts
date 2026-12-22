@@ -4,7 +4,7 @@ import { E2E_STATE_FIRST } from './env.ts'
 // Přehled before there is anything to show: the first steps, ticked off as they are done.
 test.use({ storageState: E2E_STATE_FIRST })
 
-test('the first steps lead to an account, investments and a budget, and go away', async ({
+test('the first steps lead to accounts, a budget and a recurring payment, and go away', async ({
   page,
 }) => {
   const steps = page.locator('section', {
@@ -23,12 +23,12 @@ test('the first steps lead to an account, investments and a budget, and go away'
 
   await page.goto('/')
   await expect(page.getByText('Zatím tu nic není')).toBeVisible()
-  await expect(steps).toContainText('Hotovo 0 z 3')
+  await expect(steps).toContainText('Hotovo 0 z 4')
   await steps.getByRole('link', { name: /Přidejte účty/ }).click()
   await expect(page).toHaveURL('/ucty')
   await addAccount('První účet', 'Běžný účet')
 
-  await expect(steps).toContainText('Hotovo 1 z 3')
+  await expect(steps).toContainText('Hotovo 1 z 4')
   await expect(page.getByText('Zatím 1 účet')).toBeVisible()
   await expect(page.getByText('Graf se začne plnit')).toBeVisible()
   await expect(page.getByText('Zatím žádné transakce')).toBeVisible()
@@ -37,7 +37,7 @@ test('the first steps lead to an account, investments and a budget, and go away'
   await addAccount('První portfolio', 'Brokerský účet')
 
   await expect(page.getByText('Zatím 2 účty')).toBeVisible()
-  await expect(steps).toContainText('Hotovo 2 z 3')
+  await expect(steps).toContainText('Hotovo 2 z 4')
   await steps.getByRole('link', { name: /Nastavte rozpočty/ }).click()
   await expect(page).toHaveURL('/plan')
   await page.getByRole('link', { name: 'Přidat kategorii' }).click()
@@ -52,6 +52,16 @@ test('the first steps lead to an account, investments and a budget, and go away'
   await page.getByLabel('Jídlo').fill('4000')
   await page.getByRole('button', { name: 'Uložit rozpočty' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('/')
+  await expect(steps).toContainText('Hotovo 3 z 4')
+  await steps.getByRole('link', { name: /Přidejte pravidelné platby/ }).click()
+  await page.getByRole('button', { name: 'Přidat platbu' }).click()
+  const payment = page.getByRole('dialog')
+  await payment.getByLabel('Název').fill('Oběd ve školce')
+  await payment.getByLabel('Částka').fill('900')
+  await payment.getByLabel('Kategorie').selectOption({ label: 'Jídlo' })
+  await payment.getByRole('button', { name: 'Uložit platbu' }).click()
+  await expect(payment).toBeHidden()
   await page.goto('/')
   await expect(page.getByText('Zatím 2 účty')).toBeVisible()
   await expect(steps).toHaveCount(0)

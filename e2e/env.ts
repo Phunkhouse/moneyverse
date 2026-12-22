@@ -18,6 +18,8 @@ export const E2E_STATE_LIST = '.data/e2e-state-list.json'
 export const E2E_STATE_MONTH = '.data/e2e-state-month.json'
 /** A user of their own for setting budgets. */
 export const E2E_STATE_BUDGETS = '.data/e2e-state-budgets.json'
+/** A user of their own for recurring payments. */
+export const E2E_STATE_RECURRING = '.data/e2e-state-recurring.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

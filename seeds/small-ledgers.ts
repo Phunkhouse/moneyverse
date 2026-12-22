@@ -285,5 +285,18 @@ export function edgeLedger(today: Day): SeedLedger {
       ),
     ],
     values: [],
+    recurring: [
+      {
+        key: 'edge-rec-long-name',
+        entry: transfer(
+          'edge-rec-long-name',
+          today,
+          'edge-acc-long-name',
+          'edge-acc-large',
+          1_234_567_89,
+          { what: longName },
+        ).input,
+      },
+    ],
   }
 }

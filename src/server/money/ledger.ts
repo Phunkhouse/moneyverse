@@ -44,14 +44,14 @@ const UUID =
 const MAX_NAME = 80
 const MAX_TEXT = 500
 
-function assertId(value: unknown, field: string): string {
+export function assertId(value: unknown, field: string): string {
   if (typeof value !== 'string' || !UUID.test(value)) {
     throw new MoneyError('INVALID', `${field} must be a UUID`)
   }
   return value.toLowerCase()
 }
 
-function assertName(value: unknown, field: string): string {
+export function assertName(value: unknown, field: string): string {
   const name = typeof value === 'string' ? value.trim() : ''
   if (!name || name.length > MAX_NAME) {
     throw new MoneyError(
@@ -322,7 +322,7 @@ export type TransactionInput =
  * Archived accounts and categories take no new entries; `keep` lists the ones an edited
  * transaction already uses, which stay allowed so old entries can still be corrected.
  */
-async function validate(
+export async function validateEntry(
   db: Db,
   userId: string,
   input: TransactionInput,
@@ -430,7 +430,7 @@ export async function createTransaction(
   input: TransactionInput,
 ): Promise<Transaction> {
   const txId = assertId(id, 'id')
-  const row = await validate(db, userId, input)
+  const row = await validateEntry(db, userId, input)
   const [inserted] = await db
     .insert(moneyTransaction)
     .values({ id: txId, userId, ...row })
@@ -471,7 +471,7 @@ export async function updateTransaction(
       (value): value is string => value !== null,
     ),
   )
-  const row = await validate(db, userId, input, keep)
+  const row = await validateEntry(db, userId, input, keep)
   const [updated] = await db
     .update(moneyTransaction)
     .set(row)

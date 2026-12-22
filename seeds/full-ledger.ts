@@ -19,6 +19,7 @@ import {
   transfer,
   uid,
   type SeedLedger,
+  type SeedRecurring,
   type SeedTransaction,
   type SeedValue,
 } from './helpers.ts'
@@ -545,6 +546,7 @@ export function fullLedger(today: Day): SeedLedger {
     transactions,
     values: investmentValues(months, current),
     budgets: budgets(transactions, current),
+    recurring: recurring(transactions, today),
   }
 }
 
@@ -580,6 +582,131 @@ function budgets(transactions: SeedTransaction[], current: Month) {
     budget('cat-restaurants', Math.ceil(spent / 0.99 / CZK)),
     budget('cat-household', 1_000),
     budget('cat-household', 0, current),
+  ]
+}
+
+/**
+ * Recurring payments. The regular ones are confirmed by the ledger's own transactions, so this
+ * month's stay planned until their day; the rest show each state around today.
+ */
+function recurring(
+  transactions: SeedTransaction[],
+  today: Day,
+): SeedRecurring[] {
+  const current = monthOf(today, CALENDAR_MONTH)
+  const start = addMonths(current, -6)
+  const from = (month: Month, day: number) =>
+    `${month}-${String(day).padStart(2, '0')}`
+  const byKey = new Map(transactions.map((tx) => [tx.key, tx]))
+  /** Repeats a monthly transaction as it was last recorded. */
+  const regular = (key: string, tx: string, what: string): SeedRecurring => {
+    const months = monthsBetween(start, current).filter((month) =>
+      byKey.has(`${tx}:${month}`),
+    )
+    const last = byKey.get(`${tx}:${months.at(-1)}`)!.input
+    return {
+      key,
+      entry: { ...last, date: from(start, Number(last.date.slice(8))), what },
+      months: Object.fromEntries(months.map((m) => [m, `${tx}:${m}`])),
+    }
+  }
+  const payment = (
+    key: string,
+    what: string,
+    date: Day,
+    account: string,
+    category: string,
+    amountMinor: number,
+  ): SeedRecurring => ({
+    key,
+    entry: expense(key, date, account, category, amountMinor, { what }).input,
+  })
+  return [
+    regular('rec-rent', 'tx-rent', 'Nájem'),
+    regular('rec-energy', 'tx-energy', 'Elektřina a plyn'),
+    regular('rec-streaming', 'tx-streaming', 'Filmy online'),
+    regular('rec-salary', 'tx-salary', 'Výplata'),
+    regular('rec-to-savings', 'tx-to-savings', 'Převod na spoření'),
+    regular('rec-to-brokerage', 'tx-to-brokerage', 'Pravidelná investice'),
+    // Due today and a few days late, and one skipped last month.
+    payment(
+      'rec-phone',
+      'Telefon',
+      addDays(today, -3),
+      'acc-card',
+      'cat-household',
+      499 * CZK,
+    ),
+    payment(
+      'rec-hosting',
+      'Webhosting',
+      today,
+      'acc-eur',
+      'cat-subscriptions',
+      5_50,
+    ),
+    {
+      ...payment(
+        'rec-gym',
+        'Posilovna',
+        from(addMonths(current, -1), Math.min(28, Number(today.slice(8)))),
+        'acc-card',
+        'cat-health',
+        990 * CZK,
+      ),
+      months: { [addMonths(current, -1)]: null },
+    },
+    {
+      ...payment(
+        'rec-insurance',
+        'Pojištění domácnosti',
+        addDays(today, 5),
+        'acc-checking',
+        'cat-housing',
+        1_350 * CZK,
+      ),
+      everyMonths: 3,
+    },
+    {
+      ...payment(
+        'rec-domain',
+        'Doména',
+        addDays(today, 40),
+        'acc-checking',
+        'cat-subscriptions',
+        299 * CZK,
+      ),
+      everyMonths: 12,
+    },
+    // On the 31st, so on the last day of a shorter month.
+    payment(
+      'rec-month-end',
+      'Příspěvek na školu',
+      `${Number(today.slice(0, 4)) + 1}-01-31`,
+      'acc-checking',
+      'cat-gifts',
+      500 * CZK,
+    ),
+    // Waits, but its category is archived.
+    payment(
+      'rec-daycare',
+      'Školka',
+      addDays(today, -2),
+      'acc-checking',
+      'cat-daycare',
+      1_200 * CZK,
+    ),
+    {
+      ...payment(
+        'rec-magazine',
+        'Časopis',
+        from(start, 8),
+        'acc-card',
+        'cat-subscriptions',
+        119 * CZK,
+      ),
+      ended: true,
+    },
   ]
 }
 

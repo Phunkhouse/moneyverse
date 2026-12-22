@@ -20,6 +20,11 @@ import {
   listMonthValues,
   listTransactions,
 } from '../src/server/money/ledger.ts'
+import {
+  listRecurring,
+  listRecurringMonths,
+  occurrencesOf,
+} from '../src/server/money/recurring.ts'
 import { loadRateBook } from '../src/server/money/rates.ts'
 import {
   computeMonthlyFlows,
@@ -67,7 +72,7 @@ describe('development seed', { timeout: 30_000 }, () => {
       const readme = await readFile('seeds/README.md', 'utf8')
       const keys = [...readme.matchAll(/^\|.*\| present \|$/gm)].flatMap(
         ([row]) =>
-          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx)-[a-z-]+)`/g)].map(
+          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx|rec)-[a-z-]+)`/g)].map(
             ([, key]) => key,
           ),
       )
@@ -75,7 +80,7 @@ describe('development seed', { timeout: 30_000 }, () => {
       const ids = new Set(
         (
           await db.all<{ id: string }>(
-            sql`select id from money_account union all select id from category union all select id from money_transaction`,
+            sql`select id from money_account union all select id from category union all select id from money_transaction union all select id from recurring`,
           )
         ).map((r) => r.id),
       )
@@ -142,6 +147,36 @@ describe('development seed', { timeout: 30_000 }, () => {
       expect(full.total?.state).not.toBe('over')
       expect(full.otherCzk).toBeGreaterThan(0)
       expect((await report('usr-in-debt', 9)).total?.state).toBe('over')
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it.each(DAYS)('has recurring payments in every state on %s', async (day) => {
+    const { db, cleanup } = await seeded(new Date(`${day}T10:00:00Z`))
+    try {
+      const [payments, decisions, transactions] = await Promise.all([
+        listRecurring(db, 'usr-full'),
+        listRecurringMonths(db, 'usr-full'),
+        listTransactions(db, 'usr-full'),
+      ])
+      const found = occurrencesOf(
+        payments,
+        decisions,
+        new Set(transactions.map((t) => t.id)),
+        { today: day, to: addMonths(day.slice(0, 7), 12) },
+      )
+      expect(new Set(found.map((o) => o.state))).toEqual(
+        new Set(['confirmed', 'skipped', 'due', 'planned']),
+      )
+      expect(new Set(payments.map((p) => p.everyMonths))).toEqual(
+        new Set([1, 3, 12]),
+      )
+      const waiting = found.filter((o) => o.state === 'due')
+      expect(waiting.length).toBeLessThan(6)
+      expect(waiting.map((o) => o.recurringId)).toEqual(
+        expect.arrayContaining([uid('rec-phone'), uid('rec-hosting')]),
+      )
     } finally {
       await cleanup()
     }

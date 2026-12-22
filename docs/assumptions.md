@@ -16,6 +16,7 @@ When an entry changes, update the rules and tests that depend on it in the same 
 | C-06 | Setup: starter pack MVP profile, Standard CI, public repository, Claude PR review, small custom UI kit like Systerna's; backlog in `docs/BACKLOG.md`, moved to the Vikunja queue (`MON`) by the owner on 2026-12-16; the owner merges | Owner, 2026-11-26, in the setup session; 2026-12-16 for the queue | `AGENTS.md`, ADR 0002 |
 | C-07 | ČNB publishes free daily CZK rates for EUR and USD that a server can fetch (was O-12) | ČNB API documentation `https://api.cnb.cz/cnbapi/api-docs`, read and called 2026-11-27: `/exrates/daily` and `/exrates/daily-year`; a weekend returns the previous list with its `validFor` | `src/server/money/rates.ts`, AC-15, ADR 0005 |
 | C-08 | Budgets are monthly limits per category without rollover (was O-07, A-8) | Owner, 2026-12-22 (answers Q-4, MON-33) | R-14, ADR 0009 |
+| C-09 | Recurring payments are recorded only after the owner confirms them (was O-06, A-7) | Owner, 2026-12-22 (answers Q-5, MON-34) | R-15, R-16, ADR 0010 |
 
 ## Open
 
@@ -26,7 +27,6 @@ When an entry changes, update the rules and tests that depend on it in the same 
 | O-03 | One value per investment account per month is enough; no holdings, units or prices (A-4) | Snapshot model, R-8, R-10 | Owner answers Q-3; H-4: enter 6 to 12 months of the owner's values after the snapshot PR |
 | O-04 | Free tiers (Vercel Hobby, Turso) host the app and database for up to 5 users at no cost for 12 months, without sleeping or deleting data (A-5) | Hosting, M-4 | H-3, partly checked. Turso free plan read by the owner 2026-11-27: 100 databases, 5 GB storage, 500 million rows read and 10 million rows written a month, 3 GB syncs, point-in-time restore 1 day, no restore of deleted databases. Expected use is far below 10 % of these (about 1,500 rows a year, an estimate, plus a rate-limit write per auth request). Still open: Vercel Hobby limits, and whether either service sleeps or deletes an idle project within 30 days (check on 2026-12-27) |
 | O-05 | Entry without a connection is not needed in the MVP (A-6) | PWA without a service worker | Owner answers Q-7 |
-| O-06 | Recurring payments post only after the owner confirms them (A-7) | Backlog items R-15, R-16 | Owner answers Q-5 |
 | O-08 | Later users keep fully separate ledgers; an owner id on every record is enough (A-9) | Schema, authorization | Owner answers Q-10 |
 | O-09 | Existing open-source trackers fall short on fast mobile entry or charts (A-10); accepted by the owner without the H-2 check | The decision to build | Accepted, unverified (D-5). Revisit only if the owner asks |
 | O-10 | Paying off the credit card is recorded as a transfer between accounts (Q-6) | R-2, AC-2 | Owner answers Q-6 |
