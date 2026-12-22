@@ -24,6 +24,7 @@ import {
   type OtherPicture,
   type PictureChoice,
 } from './PicturePicker.tsx'
+import { WebsitePicture } from './WebsitePicture.tsx'
 
 const TYPES = [
   'checking',
@@ -56,6 +57,8 @@ type Props = {
     openedOn: string
     /** The hash of its own picture. */
     picture: string | null
+    /** The website that came from. */
+    pictureWebsite: string | null
   } & AccountLook
   /** Pictures of the user's other accounts, to use again. */
   otherPictures: OtherPicture[]
@@ -80,10 +83,16 @@ export function AccountForm({
   )
   const look = { ...defaultAccountLook(type, currency), ...chosen }
   // An own picture stays at hand while the set is looked at; only what shows is sent.
-  const [own, setOwn] = useState(!!account?.picture)
+  const [from, setFrom] = useState<'set' | 'website' | 'file'>(
+    !account?.picture ? 'set' : account.pictureWebsite ? 'website' : 'file',
+  )
   const [picture, setPicture] = useState<PictureChoice | null>(
     account?.picture
-      ? { field: 'keep', src: pictureUrl(account.id, account.picture) }
+      ? {
+          field: 'keep',
+          src: pictureUrl(account.id, account.picture),
+          website: account.pictureWebsite ?? undefined,
+        }
       : null,
   )
   const fields = state.status === 'error' ? state.fields : undefined
@@ -182,21 +191,33 @@ export function AccountForm({
       <input
         type="hidden"
         name="picture"
-        value={(own && picture?.field) || ''}
+        value={(from !== 'set' && picture?.field) || ''}
+      />
+      <input
+        type="hidden"
+        name="pictureWebsite"
+        value={picture?.website ?? ''}
       />
       <Segmented
         label={cs.accounts.fields.iconFrom}
-        value={own ? 'own' : 'set'}
-        onChange={(from) => setOwn(from === 'own')}
+        value={from}
+        onChange={setFrom}
         options={[
           { value: 'set', label: cs.accounts.fields.iconSet },
-          { value: 'own', label: cs.accounts.fields.ownPicture },
+          { value: 'website', label: cs.accounts.fields.iconWebsite },
+          { value: 'file', label: cs.accounts.fields.ownPicture },
         ]}
       />
       <AccountLookPicker
         value={look}
         picture={
-          own ? (
+          from === 'website' ? (
+            <WebsitePicture
+              value={picture}
+              onChange={setPicture}
+              error={fields?.picture}
+            />
+          ) : from === 'file' ? (
             <PicturePicker
               value={picture}
               onChange={setPicture}

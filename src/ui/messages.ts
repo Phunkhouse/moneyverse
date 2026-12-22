@@ -413,7 +413,17 @@ export const cs = {
       color: 'Barva',
       iconFrom: 'Ikona účtu',
       iconSet: 'Ze sady',
-      ownPicture: 'Vlastní obrázek',
+      iconWebsite: 'Z webu',
+      ownPicture: 'Nahrát',
+      website: 'Adresa webu',
+      websiteNote:
+        'Ikonu webu načteme jednou a uložíme si kopii. O vašem účtu se nic neodešle.',
+      websiteMissing: 'Zadejte adresu webu.',
+      websiteFailed: 'Ikonu se nepodařilo načíst. Nahrajte obrázek.',
+      websiteTooMany:
+        'Pro teď je pokusů dost. Zkuste to za hodinu, nebo nahrajte obrázek.',
+      loadIcon: 'Načíst ikonu',
+      iconOf: (website: string) => `Ikona z ${website}`,
       picture: 'Obrázek, třeba logo banky',
       choosePicture: 'Vybrat obrázek',
       pictureInvalid: 'Obrázek se nepodařilo načíst. Zkuste PNG nebo JPEG.',

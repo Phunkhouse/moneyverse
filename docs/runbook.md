@@ -166,6 +166,6 @@ A run missed while the Pi was off starts when it is back (`Persistent=true`). A 
 
 ## Incidents
 
-No alerting yet. Errors are in the Vercel project's logs; a screen that fails shows "Něco se pokazilo" with a code (`Kód chyby`) that matches the log entry's `digest`. First checks: the site redirects to `/prihlaseni`; `/api/auth/get-session` answers; the Turso database is reachable; `turso db shell moneyverse ".tables"` lists the tables in `src/server/db/target.ts`.
+No alerting yet. `Website icon not loaded: <kind>` in the logs is a site that gave no icon, not a fault of the app. Errors are in the Vercel project's logs; a screen that fails shows "Něco se pokazilo" with a code (`Kód chyby`) that matches the log entry's `digest`. First checks: the site redirects to `/prihlaseni`; `/api/auth/get-session` answers; the Turso database is reachable; `turso db shell moneyverse ".tables"` lists the tables in `src/server/db/target.ts`.
 
 - **2026-11-28, every app screen failed after PR #7:** `no such table: money_account`. The PR #5 and #6 migrations had gone to the local file because `DATABASE_URL` was not set in the terminal. Fixed by migrating Turso; prevented by `pnpm db:migrate:prod`, and a failing quick-add load no longer takes every page down.

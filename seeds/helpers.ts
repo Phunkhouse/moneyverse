@@ -65,6 +65,8 @@ export type SeedAccount = Required<
     key: string
     /** Its own picture (R-29), drawn here as an SVG. */
     picture?: string
+    /** The website that picture came from; none was asked. */
+    pictureWebsite?: string
     archived?: boolean
   }
 export type SeedCategory = {
@@ -126,10 +128,15 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
       })),
     )
   }
-  for (const { key, picture } of ledger.accounts) {
+  for (const { key, picture, pictureWebsite } of ledger.accounts) {
     if (!picture) continue
     const drawn = await sharp(Buffer.from(picture)).png().toBuffer()
-    await setPicture(db, userId, uid(key), await preparePicture(drawn))
+    await setPicture(
+      db,
+      userId,
+      uid(key),
+      await preparePicture(drawn, { website: pictureWebsite }),
+    )
   }
   if (ledger.categories.length > 0) {
     await db.insert(category).values(

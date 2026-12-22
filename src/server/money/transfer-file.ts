@@ -583,10 +583,9 @@ export async function importLedger(
     if (picture)
       pictures.set(
         id,
-        await preparePicture(
-          Buffer.from(picture.image, 'base64'),
-          picture.website,
-        ),
+        await preparePicture(Buffer.from(picture.image, 'base64'), {
+          website: picture.website,
+        }),
       )
   return db.transaction(async (tx) => {
     // The transaction handle has the same query API as the database; the ledger functions only

@@ -97,6 +97,14 @@ describe('preparePicture', () => {
       await expect(preparePicture(bytes), what).rejects.toMatchObject(invalid)
   })
 
+  it('says when a picture is smaller than asked for', async () => {
+    const png = await plain(40, 20).png().toBuffer()
+    await expect(preparePicture(png, { minSize: 41 })).rejects.toThrow(
+      'too small',
+    )
+    await expect(preparePicture(png, { minSize: 40 })).resolves.toBeTruthy()
+  })
+
   it('refuses too many bytes and too many pixels', async () => {
     const png = await plain().png().toBuffer()
     await expect(

@@ -6,7 +6,12 @@ import { cs } from '@/ui/messages.ts'
 import styles from './accounts.module.scss'
 
 /** What the form sends (read by `readPicture` in actions.ts), and what to show meanwhile. */
-export type PictureChoice = { field: string; src: string }
+export type PictureChoice = {
+  field: string
+  src: string
+  /** The website it came from. */
+  website?: string
+}
 
 /** A picture another of the user's accounts has. */
 export type OtherPicture = { accountId: string; name: string; hash: string }
