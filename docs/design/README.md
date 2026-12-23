@@ -126,7 +126,7 @@ In a large figure the currency and the decimals are 56 % of its size, at least 1
 
 ### Brand
 
-Lowercase "mv" in DM Sans 500 over a terra spot (half-transparent on light, 75 % on dark), with the wordmark "moneyverse" in weight 500. Beside a 20 px wordmark the mark's box is 48 px. The letters are outlines in `src/ui/brand/mark.ts`, the one source for the app, the icons and the files in [`brand/logo/`](brand/logo/): the [mark](brand/logo/mark.svg), [on dark](brand/logo/mark-dark.svg) and the [app icon](brand/logo/app-icon.svg). `pnpm icons:render` writes them all.
+Lowercase "mv" in DM Sans 500 over a terra spot (half-transparent on light, 75 % on dark), with the wordmark "moneyverse" in weight 500. Beside a 20 px wordmark the mark's box is 48 px. The letters are outlines in `src/ui/brand/mark.ts`, the one source for the app, the icons and the files in [`brand/logo/`](brand/logo/): the [mark](brand/logo/mark.svg), [on dark](brand/logo/mark-dark.svg) and the [app icon](brand/logo/app-icon.svg). `pnpm icons:render` writes them all. The app icon on a phone's home screen is the dark mark on `#1c1815`, in light mode too, at 92 % of the tile (owner, 2026-12-23, MON-94, [variant A](https://claude.ai/artifact/6vcmTJHAYXP5dpywnJrEdn)); the browser tab's icon stays light.
 
 ## Open design questions
 

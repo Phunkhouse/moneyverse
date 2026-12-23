@@ -11,7 +11,7 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 
 ## AC-14 Install and layout (R-24)
 
-1. **iPhone (Safari):** open https://money.david-krapka.eu, Share → Add to Home Screen. The icon is "mv" over a terracotta spot on a cream tile; the name is "moneyverse".
+1. **iPhone (Safari):** open https://money.david-krapka.eu, Share → Add to Home Screen. The icon is "mv" over a terracotta spot on a dark tile; the name is "moneyverse".
 2. **Android (Chrome):** menu → Install app (or Add to Home screen).
 3. Open it from the home screen: it starts without the browser bar, on Overview, signed in.
 4. Launch screen: with the phone in dark mode it is light (cream, #f6f1ea); a manifest cannot follow the system theme. Note whether that bothers you (from the PR #4 review; MON-6).
