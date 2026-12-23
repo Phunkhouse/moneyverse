@@ -126,6 +126,8 @@ export const cs = {
     saveTransfer: 'Uložit převod',
     saveChanges: 'Uložit změny',
     delete: 'Smazat transakci',
+    lockedTransfer:
+      'Druhý účet je smazaný, proto převod nejde upravit. Jeho smazání změní zůstatek účtu, který vám zůstal, a nejde vrátit.',
     noAccounts: 'Nejdřív si v Účtech založte účet.',
     goToAccounts: 'Přejít na Účty',
     saved: (amount: string, label: string) =>
@@ -199,6 +201,7 @@ export const cs = {
       amount: 'Částka',
     },
     /** In place of a day's total that cannot be converted to CZK. */
+    note: 'Poznámka',
     noRate: 'chybí kurz',
     transfersNote: 'Převody mezi vlastními účty se nepočítají jako výdaje.',
     monthTitle: (month: string) => `${month} v číslech`,
@@ -487,6 +490,42 @@ export const cs = {
       confirm: 'Změnit typ',
       recurring: (names: string[]) =>
         `Účet má aktivní pravidelné platby: ${names.join(', ')}. Nejdřív je ukončete, nebo přesuňte na jiný účet.`,
+    },
+    deletedAccount: 'Smazaný účet',
+    delete: {
+      title: 'Smazat účet?',
+      button: 'Smazat účet',
+      goes: (d: {
+        transactions: number
+        values: number
+        recurring: number
+      }) => {
+        const parts = [
+          d.transactions &&
+            count(d.transactions, 'transakce', 'transakce', 'transakcí'),
+          d.values &&
+            count(
+              d.values,
+              'měsíční hodnota',
+              'měsíční hodnoty',
+              'měsíčních hodnot',
+            ),
+          d.recurring &&
+            count(
+              d.recurring,
+              'pravidelná platba',
+              'pravidelné platby',
+              'pravidelných plateb',
+            ),
+        ].filter(Boolean)
+        const list = new Intl.ListFormat('cs').format(parts as string[])
+        return `Smaže se účet${list && ` a s ním ${list}`}. Může se změnit minulé čisté jmění, útraty i příjmy.`
+      },
+      stays: (n: number) =>
+        `${count(n, 'převod', 'převody', 'převodů')} s vašimi dalšími účty ${n >= 2 && n <= 4 ? 'zůstanou' : 'zůstane'} u nich, takže se jejich zůstatky nezmění.`,
+      forGood: 'Smazání nejde vrátit.',
+      typeName: (name: string) => `Pro potvrzení napište „${name}“`,
+      wrongName: 'Tohle není název účtu.',
     },
     archivedNote:
       'Do archivovaného účtu nejde zapisovat nové transakce. Historie zůstává a účet se nepočítá do čistého jmění.',

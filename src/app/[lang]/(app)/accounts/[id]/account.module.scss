@@ -90,6 +90,21 @@ $columns: 1000px;
   margin-top: var(--sp-3);
 }
 
+.delete {
+  display: grid;
+  gap: var(--sp-4);
+
+  p {
+    margin: 0;
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
 .skeletonChart {
   border-radius: 18px;
 }

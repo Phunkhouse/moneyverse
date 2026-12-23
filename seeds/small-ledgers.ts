@@ -233,6 +233,16 @@ export function edgeLedger(today: Day): SeedLedger {
         openedOn: start,
         archived: true,
       },
+      // Deleted: only its transfer with an account that stays is left (MON-67).
+      {
+        key: 'edge-acc-deleted',
+        name: 'Zrušené spoření',
+        type: 'savings',
+        currency: 'CZK',
+        openingBalanceMinor: 3_000_00,
+        openedOn: start,
+        deleted: true,
+      },
       // Two whose type was changed (MON-69): a current account with spending that became an
       // investment, and a fund that became savings and kept its values, unused.
       {
@@ -268,6 +278,13 @@ export function edgeLedger(today: Day): SeedLedger {
         'edge-acc-long-name',
         'edge-cat-same-name',
         1,
+      ),
+      transfer(
+        'edge-tx-deleted-account',
+        addDays(today, -4),
+        'edge-acc-deleted',
+        'edge-acc-long-name',
+        3_000_00,
       ),
       expense(
         'edge-tx-was-current',

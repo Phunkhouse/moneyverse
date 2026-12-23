@@ -29,6 +29,7 @@ import {
   countByAccount,
   getSettings,
   listAccounts,
+  listDeletedAccounts,
   listCategories,
   listMonthValues,
   listTransactions,
@@ -284,14 +285,18 @@ export type TransactionItem = {
   amountMinor: number
   currency: 'CZK' | 'EUR' | 'USD'
   accountId: string
-  accountName: string
+  /** Null when the account was deleted and only this transfer is left of it (ADR 0018). */
+  accountName: string | null
   categoryId: string | null
   categoryName: string | null
   categoryIcon: CategoryIcon | null
   toAccountId: string | null
+  /** Null like `accountName`, and when the entry is no transfer. */
   toAccountName: string | null
   toAmountMinor: number | null
   toCurrency: 'CZK' | 'EUR' | 'USD' | null
+  /** A transfer with a deleted account: it can be deleted, not changed. */
+  locked: boolean
   what: string | null
   note: string | null
   /** The amount in CZK, which totals are summed in. */
@@ -307,16 +312,17 @@ export async function transactionItems(
   { accountId }: { accountId?: string } = {},
 ): Promise<TransactionItem[]> {
   const db = getDb()
-  const [accounts, categories, transactions, book, display] = await Promise.all(
-    [
+  const [accounts, deleted, categories, transactions, book, display] =
+    await Promise.all([
       listAccounts(db, userId),
+      listDeletedAccounts(db, userId),
       listCategories(db, userId),
       listTransactions(db, userId),
       rateBook(),
       displayOf(userId),
-    ],
-  )
-  const accountById = new Map(accounts.map((a) => [a.id, a]))
+    ])
+  const accountById = new Map([...accounts, ...deleted].map((a) => [a.id, a]))
+  const nameOf = (a: (typeof accounts)[number]) => (a.deleted ? null : a.name)
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   return transactions
     .filter(
@@ -343,14 +349,15 @@ export async function transactionItems(
         amountMinor: tx.amountMinor,
         currency: account.currency,
         accountId: account.id,
-        accountName: account.name,
+        accountName: nameOf(account),
         categoryId: tx.categoryId,
         categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
         toAccountId: to?.id ?? null,
-        toAccountName: to?.name ?? null,
+        toAccountName: to && nameOf(to),
         toAmountMinor: tx.toAmountMinor,
         toCurrency: to?.currency ?? null,
+        locked: account.deleted || !!to?.deleted,
         what: tx.what,
         note: tx.note,
         ...inCzk,
@@ -808,13 +815,14 @@ export type RecurringData = {
 /** The calendar, what waits for a confirmation, and the payments themselves. */
 export const recurringOverview = cache(
   async (userId: string): Promise<RecurringData> => {
-    const { compareNames } = await getWords()
+    const { compareNames, t } = await getWords()
     const db = getDb()
     const today = todayInPrague()
     const current = today.slice(0, 7)
     const to = addMonths(current, 12)
     const [
       accounts,
+      deleted,
       categories,
       transactions,
       book,
@@ -823,6 +831,7 @@ export const recurringOverview = cache(
       display,
     ] = await Promise.all([
       listAccounts(db, userId),
+      listDeletedAccounts(db, userId),
       listCategories(db, userId),
       listTransactions(db, userId),
       rateBook(),
@@ -830,7 +839,10 @@ export const recurringOverview = cache(
       listRecurringMonths(db, userId),
       displayOf(userId),
     ])
-    const accountById = new Map(accounts.map((a) => [a.id, a]))
+    // A month confirmed by a transfer may have lost one of its accounts since (ADR 0018).
+    const accountById = new Map([...accounts, ...deleted].map((a) => [a.id, a]))
+    const nameOf = (a: (typeof accounts)[number]) =>
+      a.deleted ? t.accounts.deletedAccount : a.name
     const categoryById = new Map(categories.map((c) => [c.id, c]))
     const transactionById = new Map(transactions.map((t) => [t.id, t]))
     const paymentById = new Map(payments.map((p) => [p.id, p]))
@@ -862,8 +874,8 @@ export const recurringOverview = cache(
         currency: account.currency,
         toAmountMinor: from.toAmountMinor,
         toCurrency: target?.currency ?? null,
-        accountName: account.name,
-        toAccountName: target?.name ?? null,
+        accountName: nameOf(account),
+        toAccountName: target && nameOf(target),
         categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
         everyMonths: payment.everyMonths,

@@ -10,6 +10,8 @@ import type {
   Currency,
 } from '@/server/money/types.ts'
 import { useWords } from '#words'
+import type { Deletion } from '@/server/money/delete-account.ts'
+import { DeleteAccount } from './DeleteAccount.tsx'
 import styles from './account.module.scss'
 import { AccountForm } from '../AccountForm.tsx'
 import type { OtherPicture } from '../PicturePicker.tsx'
@@ -31,6 +33,8 @@ type Props = {
   otherPictures: OtherPicture[]
   /** The balance archiving would take out of net worth; 0 when it takes nothing (MON-68). */
   leaving: number
+  /** What deleting would take; only an archived account has it (ADR 0018). */
+  deletion: Deletion | null
 }
 
 /** The pencil in the top bar: the account's form, and archiving below it. */
@@ -39,10 +43,12 @@ export function AccountActions({
   account,
   otherPictures,
   leaving,
+  deletion,
 }: Props) {
   const { t, formatMoney } = useWords()
 
   const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [result, setResult] = useState<FormState | null>(null)
   const open = () => {
@@ -87,8 +93,35 @@ export function AccountActions({
           {result?.status === 'error' && (
             <Banner tone="problem">{result.message}</Banner>
           )}
+          {deletion && (
+            <Button
+              variant="danger"
+              block
+              disabled={archiving}
+              onClick={() => {
+                setEditing(false)
+                setDeleting(true)
+              }}
+            >
+              {t.accounts.delete.button}
+            </Button>
+          )}
         </div>
       </Sheet>
+      {deletion && (
+        <Sheet
+          open={deleting}
+          onClose={() => setDeleting(false)}
+          title={t.accounts.delete.title}
+        >
+          <DeleteAccount
+            id={account.id}
+            name={account.name}
+            deletion={deletion}
+            onCancel={() => setDeleting(false)}
+          />
+        </Sheet>
+      )}
     </>
   )
 }

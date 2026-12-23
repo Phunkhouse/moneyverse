@@ -132,6 +132,8 @@ export const en: Messages = {
     saveTransfer: 'Save transfer',
     saveChanges: 'Save changes',
     delete: 'Delete transaction',
+    lockedTransfer:
+      'The other account was deleted, so this transfer can’t be changed. Deleting it changes the balance of the account you kept and can’t be undone.',
     noAccounts: 'First add an account in Accounts.',
     goToAccounts: 'Go to Accounts',
     saved: (amount, label) =>
@@ -198,6 +200,7 @@ export const en: Messages = {
       account: 'Account',
       amount: 'Amount',
     },
+    note: 'Note',
     noRate: 'no rate',
     transfersNote:
       'Transfers between your own accounts don’t count as spending.',
@@ -471,6 +474,25 @@ export const en: Messages = {
       confirm: 'Change type',
       recurring: (names) =>
         `This account has active recurring payments: ${names.join(', ')}. End them or move them to another account first.`,
+    },
+    deletedAccount: 'Deleted account',
+    delete: {
+      title: 'Delete account?',
+      button: 'Delete account',
+      goes: (d) => {
+        const parts = [
+          d.transactions && count(d.transactions, 'transaction'),
+          d.values && count(d.values, 'monthly value'),
+          d.recurring && count(d.recurring, 'recurring payment'),
+        ].filter(Boolean)
+        const list = new Intl.ListFormat('en-GB').format(parts as string[])
+        return `This deletes the account${list && ` with ${list}`}. Your past net worth, spending and income may change.`
+      },
+      stays: (n) =>
+        `${count(n, 'transfer')} with your other accounts ${n === 1 ? 'stays' : 'stay'} there, so their balances don’t change.`,
+      forGood: 'This can’t be undone.',
+      typeName: (name) => `Type “${name}” to confirm`,
+      wrongName: 'This isn’t the account’s name.',
     },
     archivedNote:
       'An archived account takes no new transactions. Its history stays, and it isn’t counted in your net worth.',

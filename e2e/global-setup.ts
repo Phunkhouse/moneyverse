@@ -47,6 +47,7 @@ import {
   E2E_STATE_CLOSED,
   E2E_STATE_TYPES,
   E2E_STATE_ARCHIVED,
+  E2E_STATE_DELETING,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
   E2E_STATE_PARTS,
@@ -258,6 +259,53 @@ export default async function globalSetup() {
     categoryId: spentOn.id,
   })
   await writeState(E2E_STATE_ARCHIVED, await signedSession(archivedUser.id))
+
+  // Accounts to delete (MON-67), one for each attempt, since deleting has no way back: each has
+  // spending of its own and a transfer to an account that stays.
+  const deletingUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-deleting@example.test',
+      name: 'Uživatel, který maže',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const deletingAccount = async (name: string, openingBalanceMinor: number) =>
+    (
+      await createAccount(db, deletingUser.id, {
+        name,
+        type: 'checking',
+        currency: 'CZK',
+        openingBalanceMinor,
+        openedOn: '2026-01-01',
+      })
+    ).id
+  const deletingFood = await createCategory(db, deletingUser.id, {
+    kind: 'expense',
+    name: 'Jídlo',
+  })
+  for (const attempt of [1, 2]) {
+    const staying = await deletingAccount(`Nový účet ${attempt}`, 1_000_000)
+    const going = await deletingAccount(`Zrušený účet ${attempt}`, 700_000)
+    await createTransaction(db, deletingUser.id, crypto.randomUUID(), {
+      kind: 'expense',
+      date: todayInPrague(),
+      accountId: going,
+      amountMinor: 45_000,
+      categoryId: deletingFood.id,
+      what: `Nákup ${attempt}`,
+    })
+    await createTransaction(db, deletingUser.id, crypto.randomUUID(), {
+      kind: 'transfer',
+      date: todayInPrague(),
+      accountId: going,
+      toAccountId: staying,
+      amountMinor: 200_000,
+      what: `Přesun ${attempt}`,
+    })
+    await updateAccount(db, deletingUser.id, going, { archived: true })
+  }
+  await writeState(E2E_STATE_DELETING, await signedSession(deletingUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
   // an older day in euros, and one in both currencies.

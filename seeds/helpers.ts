@@ -14,6 +14,7 @@ import {
   recurring,
   recurringMonth,
 } from '../src/server/db/schema.ts'
+import { deleteAccount } from '../src/server/money/delete-account.ts'
 import {
   createTransaction,
   nameKey,
@@ -72,6 +73,8 @@ export type SeedAccount = Required<
     /** The website that picture came from; none was asked. */
     pictureWebsite?: string
     archived?: boolean
+    /** Archived, then deleted: only its transfers with other accounts are left (ADR 0018). */
+    deleted?: boolean
   }
 export type SeedCategory = {
   key: string
@@ -224,11 +227,13 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
     await setRemindersClosedFor(db, userId, ledger.remindersClosedFor)
   if (ledger.includeArchived !== undefined)
     await setIncludeArchived(db, userId, ledger.includeArchived)
-  for (const a of ledger.accounts.filter((x) => x.archived)) {
+  for (const a of ledger.accounts.filter((x) => x.archived || x.deleted)) {
     await db.run(
       sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,
     )
   }
+  for (const a of ledger.accounts.filter((x) => x.deleted))
+    await deleteAccount(db, userId, uid(a.key), a.name)
   for (const c of ledger.categories.filter((x) => x.archived)) {
     await db.run(
       sql`update ${category} set archived = 1 where id = ${uid(c.key)}`,

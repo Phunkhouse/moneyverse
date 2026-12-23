@@ -165,6 +165,9 @@ export const moneyAccount = sqliteTable(
       .notNull()
       .default('monthly'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    // Deleted with its history (ADR 0018). The row stays, emptied, only while transfers with other
+    // accounts point at it; only listDeletedAccounts() in ledger.ts reads it.
+    deleted: integer('deleted', { mode: 'boolean' }).notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
