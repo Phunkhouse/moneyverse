@@ -2,18 +2,17 @@ import { RadioGroup } from '@subfloor/react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   ACCOUNT_COLORS,
-  ACCOUNT_ICONS,
   type AccountColor,
-  type AccountIcon,
+  type IconName,
   type AccountLook,
 } from '@/server/money/types.ts'
 import { useWords } from '#words'
 import styles from './IconPicker.module.scss'
-import { SpotIcon } from './SpotIcon.tsx'
+import { IconPicker } from './IconPicker.tsx'
 
 type Props = {
   value: AccountLook
-  onIconChange: (icon: AccountIcon) => void
+  onIconChange: (icon: IconName) => void
   onColorChange: (color: AccountColor) => void
   /** Shown in place of the icons: an account's own picture (R-29) still goes with a colour. */
   picture?: ReactNode
@@ -31,17 +30,10 @@ export function AccountLookPicker({
   return (
     <>
       {picture ?? (
-        <RadioGroup<AccountIcon>
-          look="tiles"
-          label={t.accounts.fields.icon}
+        <IconPicker
           value={value.icon}
           onValueChange={onIconChange}
-          options={ACCOUNT_ICONS.map((icon) => ({
-            value: icon,
-            label: t.accounts.icons[icon],
-            media: <SpotIcon name={icon} tint={value.color} />,
-          }))}
-          className={`${styles.picker} ${styles.compact}`}
+          tint={value.color}
         />
       )}
       <RadioGroup<AccountColor>

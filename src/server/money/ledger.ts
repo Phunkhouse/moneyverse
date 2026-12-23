@@ -26,11 +26,10 @@ import { assertMinor } from './arithmetic.ts'
 import { assertDay, assertMonth, assertMonthStart } from './calendar.ts'
 import {
   ACCOUNT_COLORS,
-  ACCOUNT_ICONS,
+  ICONS,
   ACCOUNT_TYPES,
   BASE_CURRENCY,
   CALENDAR_MONTH,
-  CATEGORY_ICONS,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
@@ -38,9 +37,8 @@ import {
   defaultAccountLook,
   fullCategoryName,
   type AccountColor,
-  type AccountIcon,
+  type IconName,
   type AccountType,
-  type CategoryIcon,
   type CategoryKind,
   type Currency,
   type Day,
@@ -131,7 +129,7 @@ export type NewAccount = {
   openingBalanceMinor?: number
   openedOn: Day
   /** Left out: the look of the type and currency. */
-  icon?: AccountIcon
+  icon?: IconName
   color?: AccountColor
   /** Left out: monthly. */
   valueReminder?: ValueReminder
@@ -154,7 +152,7 @@ export async function createAccount(db: Db, userId: string, input: NewAccount) {
         'openingBalanceMinor',
       ),
       openedOn: assertDay(input.openedOn, 'openedOn'),
-      icon: assertOneOf(input.icon ?? look.icon, ACCOUNT_ICONS, 'icon'),
+      icon: assertOneOf(input.icon ?? look.icon, ICONS, 'icon'),
       color: assertOneOf(input.color ?? look.color, ACCOUNT_COLORS, 'color'),
       valueReminder: assertOneOf(
         input.valueReminder ?? 'monthly',
@@ -196,7 +194,7 @@ export async function updateAccount(
   if (changes.openedOn !== undefined)
     set.openedOn = assertDay(changes.openedOn, 'openedOn')
   if (changes.icon !== undefined)
-    set.icon = assertOneOf(changes.icon, ACCOUNT_ICONS, 'icon')
+    set.icon = assertOneOf(changes.icon, ICONS, 'icon')
   if (changes.color !== undefined)
     set.color = assertOneOf(changes.color, ACCOUNT_COLORS, 'color')
   if (changes.valueReminder !== undefined)
@@ -353,7 +351,7 @@ export async function createCategory(
   input: {
     kind: CategoryKind
     name: string
-    icon?: CategoryIcon
+    icon?: IconName
     /** The main category it belongs to; without one it is a main category (ADR 0014). */
     parentId?: string | null
   },
@@ -362,7 +360,7 @@ export async function createCategory(
   const name = assertName(input.name, 'name')
   const icon = assertOneOf(
     input.icon ?? DEFAULT_CATEGORY_ICON[kind],
-    CATEGORY_ICONS,
+    ICONS,
     'icon',
   )
   const insert = async (db: Db, parentId: string | null) => {
@@ -403,7 +401,7 @@ export async function updateCategory(
   categoryId: string,
   changes: {
     name?: string
-    icon?: CategoryIcon
+    icon?: IconName
     archived?: boolean
     parentId?: string | null
   },
@@ -414,7 +412,7 @@ export async function updateCategory(
     set.nameKey = nameKey(set.name)
   }
   if (changes.icon !== undefined) {
-    set.icon = assertOneOf(changes.icon, CATEGORY_ICONS, 'icon')
+    set.icon = assertOneOf(changes.icon, ICONS, 'icon')
   }
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0 && changes.parentId === undefined) {

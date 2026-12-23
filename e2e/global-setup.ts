@@ -2,7 +2,7 @@
 // passkey ceremony itself cannot run headless), and a few invented accounts and categories.
 import type {
   AccountType,
-  CategoryIcon,
+  IconName,
   Currency,
 } from '../src/server/money/types.ts'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
@@ -565,7 +565,7 @@ export default async function globalSetup() {
     openingBalanceMinor: 1_000_000,
     openedOn: '2026-01-01',
   })
-  const partsCategory = (name: string, icon: CategoryIcon, parentId?: string) =>
+  const partsCategory = (name: string, icon: IconName, parentId?: string) =>
     createCategory(db, partsUser.id, { kind: 'expense', name, icon, parentId })
   const partsFood = await partsCategory('Jídlo', 'cart')
   const partsOut = await partsCategory('Restaurace', 'cup', partsFood.id)

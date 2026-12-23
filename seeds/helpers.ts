@@ -32,7 +32,7 @@ import { createRecurring, dueDayIn } from '../src/server/money/recurring.ts'
 import {
   DEFAULT_CATEGORY_ICON,
   defaultAccountLook,
-  type CategoryIcon,
+  type IconName,
   type CategoryKind,
   type Day,
   type Month,
@@ -82,7 +82,7 @@ export type SeedCategory = {
   kind: CategoryKind
   name: string
   /** Left out: the default of the kind, as when none is chosen. */
-  icon?: CategoryIcon
+  icon?: IconName
   /** The key of its main category (ADR 0014). */
   parent?: string
   archived?: boolean

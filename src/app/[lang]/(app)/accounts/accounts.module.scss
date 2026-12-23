@@ -1,9 +1,17 @@
+@use '../../../../ui/styles/sheet';
 @use '../../../../ui/styles/breakpoints' as bp;
 
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+}
+
+// Save stays in view however far down the icons go. What went wrong is said beside it.
+.foot {
+  @include sheet.foot;
+  display: grid;
+  gap: var(--sp-3);
 }
 
 // Two fields side by side, or one under another where a whole date would not fit (320 px).

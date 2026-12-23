@@ -21,7 +21,7 @@ import {
 import { parseAmount } from '@/server/money/parse.ts'
 import {
   ACCOUNT_COLORS,
-  ACCOUNT_ICONS,
+  ICONS,
   ACCOUNT_TYPES,
   CURRENCIES,
   MoneyError,
@@ -78,7 +78,7 @@ async function readFields(
     }
   }
   // Anything outside the sets means the default, or no change.
-  const icon = ACCOUNT_ICONS.find((known) => known === text(formData, 'icon'))
+  const icon = ICONS.find((known) => known === text(formData, 'icon'))
   const color = ACCOUNT_COLORS.find(
     (known) => known === text(formData, 'color'),
   )

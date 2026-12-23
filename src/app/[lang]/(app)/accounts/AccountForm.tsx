@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
+import { useFocusInvalid } from '@/app/_lib/focus-invalid.ts'
 import {
   ACCOUNT_TYPES,
   VALUE_TRACKED,
@@ -118,6 +119,7 @@ export function AccountForm({
   useEffect(() => {
     if (state.status === 'ok') onDone?.()
   }, [state, onDone])
+  useFocusInvalid(form, state)
 
   const openingLabel =
     type === 'credit_card'
@@ -255,28 +257,30 @@ export function AccountForm({
         onIconChange={(icon) => setChosen((c) => ({ ...c, icon }))}
         onColorChange={(color) => setChosen((c) => ({ ...c, color }))}
       />
-      {state.status === 'error' && !fields && (
-        <Banner tone="problem">{state.message}</Banner>
-      )}
-      {question && (
-        <>
-          <input type="hidden" name="confirmed" value={question.token} />
-          <Banner tone="attention" alert>
-            {t.accounts.changeType.question(
-              formatMoney(question.before, currency),
-              formatMoney(question.after, currency),
-            )}
-          </Banner>
-        </>
-      )}
-      <Button type="submit" block busy={pending}>
-        {question ? t.accounts.changeType.confirm : t.common.save}
-      </Button>
-      {question && (
-        <Button type="button" variant="ghost" block onClick={onDone}>
-          {t.common.cancel}
+      <div className={styles.foot}>
+        {state.status === 'error' && !fields && (
+          <Banner tone="problem">{state.message}</Banner>
+        )}
+        {question && (
+          <>
+            <input type="hidden" name="confirmed" value={question.token} />
+            <Banner tone="attention" alert>
+              {t.accounts.changeType.question(
+                formatMoney(question.before, currency),
+                formatMoney(question.after, currency),
+              )}
+            </Banner>
+          </>
+        )}
+        <Button type="submit" block busy={pending}>
+          {question ? t.accounts.changeType.confirm : t.common.save}
         </Button>
-      )}
+        {question && (
+          <Button type="button" variant="ghost" block onClick={onDone}>
+            {t.common.cancel}
+          </Button>
+        )}
+      </div>
     </form>
   )
 }

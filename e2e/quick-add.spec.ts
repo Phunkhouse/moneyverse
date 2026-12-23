@@ -195,8 +195,13 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
   await sheet.getByRole('radio', { name: 'Doprava' }).click()
   await sheet.getByRole('button', { name: '+ New' }).click()
   await sheet.getByLabel('Name of the new category').fill('Káva')
-  const icons = sheet.getByRole('radiogroup', { name: 'Icon' })
+  const icons = sheet.getByRole('group', { name: 'Icon' })
   await expect(icons.getByRole('radio', { name: 'Tag' })).toBeChecked()
+  // Enter in the search for one does nothing.
+  const search = icons.getByRole('searchbox', { name: 'Search icons' })
+  await search.fill('coffee')
+  await search.press('Enter')
+  await expect(sheet.getByLabel('Name of the new category')).toBeVisible()
   // Enter on an icon adds the category; it does not save the entry.
   await icons.getByRole('radio', { name: 'Cup' }).check()
   await page.keyboard.press('Enter')

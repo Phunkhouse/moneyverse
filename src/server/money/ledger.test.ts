@@ -33,8 +33,7 @@ import {
   ACCOUNT_TYPES,
   CURRENCIES,
   type AccountColor,
-  type AccountIcon,
-  type CategoryIcon,
+  type IconName,
 } from './types.ts'
 
 // Invented names and amounts only (public repository).
@@ -475,7 +474,7 @@ describe('categories and monthly values', () => {
       (await updateCategory(db, me, food.id, { name: 'Kavárny' })).icon,
     ).toBe('cup')
 
-    const unknown = 'dragon' as CategoryIcon
+    const unknown = 'dragon' as IconName
     await expect(
       createCategory(db, me, { kind: 'expense', name: 'X', icon: unknown }),
     ).rejects.toMatchObject({ code: 'INVALID' })
@@ -527,7 +526,7 @@ describe('categories and monthly values', () => {
     ).toMatchObject({ icon: 'home', color: 'clay' })
 
     await expect(
-      updateAccount(db, me, chosen.id, { icon: 'dragon' as AccountIcon }),
+      updateAccount(db, me, chosen.id, { icon: 'dragon' as IconName }),
     ).rejects.toMatchObject({ code: 'INVALID' })
     await expect(
       updateAccount(db, me, chosen.id, { color: 'red' as AccountColor }),

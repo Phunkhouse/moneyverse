@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm'
 import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core'
 import { describe, expect, it } from 'vitest'
 import * as schema from '../src/server/db/schema.ts'
+import { ICON_GROUPS } from '../src/server/money/types.ts'
 import {
   addMonths,
   monthOf,
@@ -54,6 +55,7 @@ describe('development seed', { timeout: 30_000 }, () => {
     const { db, cleanup } = await seeded(now)
     try {
       const missing: string[] = []
+      const icons = new Set<string>()
       for (const table of Object.values(schema)) {
         if (!(table instanceof SQLiteTable)) continue
         const { name, columns } = getTableConfig(table)
@@ -63,11 +65,19 @@ describe('development seed', { timeout: 30_000 }, () => {
             sql`select distinct ${sql.identifier(column.name)} as value from ${sql.identifier(name)}`,
           )
           const present = new Set(rows.map((r) => r.value))
+          // One icon of each group is enough: /dev/kit shows them all.
+          if (column.name === 'icon') {
+            for (const icon of present) icons.add(icon)
+            continue
+          }
           for (const value of column.enumValues)
             if (!present.has(value))
               missing.push(`${name}.${column.name}=${value}`)
         }
       }
+      for (const [group, names] of Object.entries(ICON_GROUPS))
+        if (!names.some((icon) => icons.has(icon)))
+          missing.push(`an icon of the group ${group}`)
       expect(missing).toEqual([])
 
       // Every record seeds/README.md marks `present` exists.

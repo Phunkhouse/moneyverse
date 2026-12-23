@@ -77,8 +77,9 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Text without spaces and a long note | `edge-tx-long-text` | Okrajové → Transactions | present |
 | No exchange rate at all | none | `pnpm db:reset --no-rates`, then Klára → Overview; Transactions, today says "no rate" | by command |
 | Invite waiting to be accepted | none | `pnpm invite:create --email invited@example.test --name Pozvaná` | by command |
-| Every category icon (R-26), chosen ones and the defaults `tag` and `cash` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Categories | present |
-| A chosen account icon and colour (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Accounts | present |
+| Category icons (R-26), chosen ones and the defaults `tag` and `cash`; every icon is at `/dev/kit` | `cat-groceries` to `cat-interest`; defaults: `cat-gifts`, `cat-salary` | Klára → Categories | present |
+| Every account colour (R-27) | `acc-cash`, `acc-crypto`, `acc-pension`, `acc-new`, `acc-old`, `acc-old-fund`; the rest by default | Klára → Accounts | present |
+| A chosen account icon (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Accounts | present |
 | An account's own picture (R-29), which others can use again | `acc-brokerage` | Klára → Accounts, Overview, Investment values; the form of any other account | present |
 | A picture from a website (R-29); the form opens on "Website" | `acc-crypto` | Klára → Accounts → Bitcoin → pencil | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Overview, the month's days under spending, and Settings → Your month | present |

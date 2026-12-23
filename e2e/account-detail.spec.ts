@@ -106,14 +106,14 @@ test.describe('an account’s icon and colour (R-27)', () => {
     const edit = page.getByRole('dialog', { name: 'Edit account' })
     await open.click()
     await expect(edit.getByRole('radio', { name: 'House' })).toBeChecked()
-    await edit.getByRole('radio', { name: 'Brown' }).check()
+    await edit.getByRole('radio', { name: 'Teal' }).check()
     await edit.getByRole('button', { name: 'Save' }).click()
     await expect(edit).toBeHidden()
 
     await page.reload()
     await open.click()
     await expect(edit.getByRole('radio', { name: 'House' })).toBeChecked()
-    await expect(edit.getByRole('radio', { name: 'Brown' })).toBeChecked()
+    await expect(edit.getByRole('radio', { name: 'Teal' })).toBeChecked()
   })
 })
 

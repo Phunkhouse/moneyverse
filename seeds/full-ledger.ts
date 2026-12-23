@@ -8,7 +8,7 @@ import {
 } from '../src/server/money/calendar.ts'
 import {
   CALENDAR_MONTH,
-  type CategoryIcon,
+  type IconName,
   type Day,
   type Month,
 } from '../src/server/money/types.ts'
@@ -491,7 +491,7 @@ export function fullLedger(today: Day): SeedLedger {
           start,
         ),
         icon: 'heart',
-        color: 'clay',
+        color: 'rose',
       },
       account(
         'acc-card',
@@ -524,6 +524,7 @@ export function fullLedger(today: Day): SeedLedger {
       {
         ...account('acc-crypto', 'Bitcoin', 'crypto', 'EUR', 1_900_00, start),
         valueReminder: 'yearly',
+        color: 'sky',
         picture: COIN_LOGO,
         pictureWebsite: 'mince.example.test',
       },
@@ -555,6 +556,7 @@ export function fullLedger(today: Day): SeedLedger {
         ),
         // Its last value is two months old, so the next one is not due yet (R-9).
         valueReminder: 'half_yearly',
+        color: 'stone',
       },
       // Opened this month: no earlier months in any chart.
       {
@@ -566,8 +568,8 @@ export function fullLedger(today: Day): SeedLedger {
           10_000 * CZK,
           `${current}-01`,
         ),
-        icon: 'shield',
-        color: 'slate',
+        icon: 'safe',
+        color: 'indigo',
       },
       {
         ...account(
@@ -578,8 +580,8 @@ export function fullLedger(today: Day): SeedLedger {
           8_000 * CZK,
           start,
         ),
-        icon: 'home',
-        color: 'stone',
+        icon: 'building',
+        color: 'teal',
         archived: true,
       },
       {
@@ -592,6 +594,7 @@ export function fullLedger(today: Day): SeedLedger {
           start,
         ),
         icon: 'bolt',
+        color: 'olive',
         archived: true,
       },
     ],
@@ -600,7 +603,7 @@ export function fullLedger(today: Day): SeedLedger {
       cat('cat-food', 'Jídlo', 'cart'),
       { ...cat('cat-groceries', 'Potraviny', 'cart'), parent: 'cat-food' },
       {
-        ...cat('cat-restaurants', 'Restaurace a kavárny', 'cup'),
+        ...cat('cat-restaurants', 'Restaurace a kavárny', 'cutlery'),
         parent: 'cat-food',
       },
       { ...cat('cat-food-other', 'Ostatní', 'cart'), parent: 'cat-food' },
@@ -609,11 +612,11 @@ export function fullLedger(today: Day): SeedLedger {
         ...cat('cat-transport-other', 'Ostatní', 'train'),
         parent: 'cat-transport',
       },
-      cat('cat-kids', 'Děti', 'heart'),
+      cat('cat-kids', 'Děti', 'pram'),
       { ...cat('cat-kids-clubs', 'Kroužky', 'ticket'), parent: 'cat-kids' },
       // Archived with its main one: "Mytí" was archived before, so restoring brings back "Benzín".
-      { ...cat('cat-car', 'Auto', 'train'), archived: true },
-      { ...cat('cat-car-fuel', 'Benzín', 'bolt'), parent: 'cat-car' },
+      { ...cat('cat-car', 'Auto', 'car'), archived: true },
+      { ...cat('cat-car-fuel', 'Benzín', 'fuel'), parent: 'cat-car' },
       {
         ...cat('cat-car-wash', 'Mytí', 'bag'),
         parent: 'cat-car',
@@ -624,7 +627,7 @@ export function fullLedger(today: Day): SeedLedger {
       cat('cat-household', 'Domácnost', 'bag'),
       cat('cat-subscriptions', 'Předplatné', 'repeat'),
       cat('cat-health', 'Zdraví', 'heart'),
-      cat('cat-clothes', 'Oblečení', 'bag'),
+      cat('cat-clothes', 'Oblečení', 'shirt'),
       cat('cat-fun', 'Zábava', 'ticket'),
       cat('cat-gifts', 'Dárky'),
       cat('cat-travel', 'Cestování', 'globe'),
@@ -633,7 +636,7 @@ export function fullLedger(today: Day): SeedLedger {
       { ...cat('cat-daycare', 'Školka'), archived: true },
       { key: 'cat-salary', kind: 'income', name: 'Mzda' },
       { key: 'cat-side-job', kind: 'income', name: 'Vedlejší příjem' },
-      { key: 'cat-interest', kind: 'income', name: 'Úroky', icon: 'shield' },
+      { key: 'cat-interest', kind: 'income', name: 'Úroky', icon: 'percent' },
       {
         key: 'cat-scholarship',
         kind: 'income',
@@ -866,7 +869,7 @@ function account(
   return { key, name, type, currency, openingBalanceMinor, openedOn }
 }
 
-const cat = (key: string, name: string, icon?: CategoryIcon) => ({
+const cat = (key: string, name: string, icon?: IconName) => ({
   key,
   kind: 'expense' as const,
   name,

@@ -11,7 +11,7 @@ import {
   updateTransaction,
   type TransactionInput,
 } from '@/server/money/ledger.ts'
-import type { CategoryIcon } from '@/server/money/types.ts'
+import type { IconName } from '@/server/money/types.ts'
 import { toInput } from '@/server/money/usage.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
@@ -139,7 +139,7 @@ export async function undoAction(
 export async function createCategoryInlineAction(
   kind: 'expense' | 'income',
   name: string,
-  icon: CategoryIcon,
+  icon: IconName,
   parentId: string | null,
 ): Promise<
   | {
