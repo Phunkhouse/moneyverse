@@ -74,21 +74,22 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Signing out with unsent entries** (MON-88, PR #79): "Sign out" waits until the page can react, and asks first when the device's storage cannot be read.
 - **Deleting an archived account** (MON-67, PR #80, owner checked on a phone): with its history ([ADR 0018](decisions/0018-deleting-an-account.md)). Production has its migration `0015_delete_account` (owner, 2026-12-23).
 - **Accounts in the user's own order** (MON-72, PR #81, owner checked on a phone): one on Účty and one on Přehled, by dragging or arrows. Production has its migration `0016_account_order` (owner, 2026-12-23).
-- **Subfloor `0.34.0`** (MON-90, PR #82, owner checked on a phone), without our own keyboard code. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 16:34 on.
+- **Subfloor `0.34.0`** (MON-90, PR #82, owner checked on a phone), without our own keyboard code.
 - **More icons and colours** (MON-70, PR #83, owner checked on a phone): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms.
 - **Category colours** (MON-74, PR #84, owner checked on a phone): a colour for each category, or its main category's ([ADR 0019](decisions/0019-category-colours.md)). Production has its migration `0017_category_color` (owner, 2026-12-23).
 - **Offline worker** (MON-77, PR #85, deployed): a new version takes over only once the app is closed, so it cannot hold back pages ([ADR 0012](decisions/0012-offline-entry.md)).
-- In review (branch `fix/whole-pixel-lines`, MON-91): text lines are whole pixels high on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
+- **Whole-pixel text lines** (MON-91, PR #86, deployed): on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)).
+- In review (branch `chore/subfloor-1.0.0`): Subfloor `1.0.0`, without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-91; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review and merge the Subfloor upgrade; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** the owner picks the next task from the Backlog.
+**Then:** MON-78, the everyday balance on Overview (started by the owner, 2026-12-23): current accounts and credit cards count at first, a savings account can be added in its form and stays under Savings, and the net worth chart moves out of Overview.
 
 ## Blockers and open questions
 
@@ -101,7 +102,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 552 tests and the build passed. `pnpm e2e` in four parts: 260 passed, 3 skipped. Screens and sheets compared before and after at 320, 375 and 1200 px in both themes: pages differ by 5 px in height at most.
-- **Revision:** branch `fix/whole-pixel-lines`, from `main` at `d61d33c`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 552 tests and the build passed. `pnpm e2e` in four parts: 260 passed, 3 skipped.
+- **Revision:** branch `chore/subfloor-1.0.0`, from `main` at `df8b3e1`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox.

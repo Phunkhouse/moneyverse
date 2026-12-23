@@ -176,11 +176,11 @@ importers:
         specifier: ^0.18.0
         version: 0.18.0
       '@subfloor/core':
-        specifier: 0.34.0
-        version: 0.34.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@subfloor/react':
-        specifier: 0.34.0
-        version: 0.34.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 1.0.0
+        version: 1.0.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       better-auth:
         specifier: ^1.7.28
         version: 1.7.28(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@libsql/client@0.18.0)(kysely@0.29.9))(next@16.4.6(@babel/core@7.29.13(supports-color@7.2.0))(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.108.2))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(sass@1.108.2)(tsx@4.23.15)))
@@ -1394,13 +1394,13 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@subfloor/core@0.34.0':
-    resolution: {integrity: sha512-s3RBOf8hYu3DVZs4UkrfpzM0hSExuYx4MA5grtw5ndSP8Ftz8B2Hy5ELsXP3iy+ECxmrikgfX3LVIFYaRURU+w==}
+  '@subfloor/core@1.0.0':
+    resolution: {integrity: sha512-hecRHDJrg071pef51V7KV3YGNm2C5AEy9OUTnv+f0eLlNzT3GcgwMGs7846RcLRYjm9T4p0QfbEQmvCDRdY76w==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@subfloor/react@0.34.0':
-    resolution: {integrity: sha512-EhY06cyiqvlR+x0XE+5hssXF/t/T+A7RO2FaNS0zHdquUO+RwCHyonRPbQGomZfAYoUkUWoPZmoCElQ3fNw4xw==}
+  '@subfloor/react@1.0.0':
+    resolution: {integrity: sha512-m7hyBzDnkmcyV2x+RjiEgVatHbpiZmPBMlcN0pjVtmltlZ3eGylxSuUIb/doPI6pDEqUtZNRRnlIdUwPn3mWUQ==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -4209,11 +4209,11 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@subfloor/core@0.34.0': {}
+  '@subfloor/core@1.0.0': {}
 
-  '@subfloor/react@0.34.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@subfloor/react@1.0.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@subfloor/core': 0.34.0
+      '@subfloor/core': 1.0.0
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 

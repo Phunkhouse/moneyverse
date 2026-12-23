@@ -11,10 +11,10 @@ allowBuilds:
   # Optional native file watcher for the sass CLI; Next compiles Sass itself.
   '@parcel/watcher': false
 
-# Installed on the day they came out (owner, 2026-12-23, MON-90). Remove from 2026-12-24 16:34 on.
+# Installed on the day they came out (owner, 2026-12-23). Remove from 2026-12-24 18:48 on.
 minimumReleaseAgeExclude:
-  - '@subfloor/core@0.34.0'
-  - '@subfloor/react@0.34.0'
+  - '@subfloor/core@1.0.0'
+  - '@subfloor/react@1.0.0'
 
 overrides:
   # drizzle-kit pulls esbuild 0.18 through the deprecated @esbuild-kit loader; versions up to
