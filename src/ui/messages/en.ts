@@ -504,6 +504,19 @@ export const en: Messages = {
     archivingLeaves: (amount) =>
       `This account’s balance is ${amount}. Once archived, it’s no longer counted in your net worth or its charts. Its spending and income stay in your totals.`,
   },
+  order: {
+    change: 'Change order',
+    title: 'Order of accounts',
+    accountsHint:
+      'Drag an account or use its arrows. Lists where you choose an account follow this order too.',
+    overviewHint: (n) =>
+      `Drag an account or use its arrows. Overview shows the first ${n}.`,
+    notShown: 'Not shown on Overview',
+    automatic: 'Automatic',
+    up: (name) => `Move ${name} up`,
+    down: (name) => `Move ${name} down`,
+    place: (name, place, all) => `${name}: ${place} of ${all}`,
+  },
   categories: {
     title: 'Categories',
     subtitle: 'Spending and income',

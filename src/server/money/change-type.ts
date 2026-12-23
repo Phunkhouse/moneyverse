@@ -15,6 +15,7 @@ import { loadRateBook } from './rates.ts'
 import { listRecurring } from './recurring.ts'
 import { computeMonthEndBalances } from './reports.ts'
 import {
+  ACCOUNT_GROUP,
   ACCOUNT_TYPES,
   MoneyError,
   VALUE_TRACKED,
@@ -57,11 +58,18 @@ export async function changeAccount(
     eq(moneyAccount.id, account.id),
     eq(moneyAccount.userId, userId),
   )
+  // In another group it goes last (MON-72).
+  const moved = {
+    type,
+    ...(ACCOUNT_GROUP[type] !== ACCOUNT_GROUP[account.type] && {
+      position: null,
+    }),
+  }
   const tracked = VALUE_TRACKED.has(type)
   if (tracked === VALUE_TRACKED.has(account.type)) {
     await updateAccount(db, userId, account.id, changes)
     if (type !== account.type)
-      await db.update(moneyAccount).set({ type }).where(mine)
+      await db.update(moneyAccount).set(moved).where(mine)
     return { status: 'saved' }
   }
 
@@ -117,7 +125,7 @@ export async function changeAccount(
     return { status: 'confirm', before, after, token }
 
   await updateAccount(db, userId, account.id, changes)
-  await db.update(moneyAccount).set({ type }).where(mine)
+  await db.update(moneyAccount).set(moved).where(mine)
   if (filled && summed.length > 0)
     await db.insert(monthValue).values(
       summed.map(({ month, minor }) => ({

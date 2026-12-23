@@ -14,6 +14,7 @@ import {
   recurring,
   recurringMonth,
 } from '../src/server/db/schema.ts'
+import { saveAccountOrder } from '../src/server/money/account-order.ts'
 import { deleteAccount } from '../src/server/money/delete-account.ts'
 import {
   createTransaction,
@@ -121,6 +122,9 @@ export type SeedLedger = {
   remindersClosedFor?: Month
   /** Left out: archived accounts are not in net worth (MON-68). */
   includeArchived?: boolean
+  /** The keys of accounts in the user's own order (MON-72); left out: none. */
+  accountOrder?: string[]
+  overviewOrder?: string[]
 }
 
 /** Writes one persona's ledger. Archiving comes last: archived rows take no new entries. */
@@ -227,6 +231,15 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
     await setRemindersClosedFor(db, userId, ledger.remindersClosedFor)
   if (ledger.includeArchived !== undefined)
     await setIncludeArchived(db, userId, ledger.includeArchived)
+  if (ledger.accountOrder)
+    await saveAccountOrder(db, userId, 'accounts', ledger.accountOrder.map(uid))
+  if (ledger.overviewOrder)
+    await saveAccountOrder(
+      db,
+      userId,
+      'overview',
+      ledger.overviewOrder.map(uid),
+    )
   for (const a of ledger.accounts.filter((x) => x.archived || x.deleted)) {
     await db.run(
       sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,

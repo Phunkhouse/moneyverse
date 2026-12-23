@@ -23,6 +23,7 @@ import {
   type BudgetReport,
   type BudgetUse,
 } from '@/server/money/budgets.ts'
+import { byGroup } from '@/server/money/account-order.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
@@ -251,15 +252,15 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
   return {
     userId,
     today: todayInPrague(),
-    accounts: accounts
-      .filter((a) => !a.archived)
-      .sort((a, b) => compareNames(a.name, b.name))
-      .map((a) => ({
-        id: a.id,
-        name: a.name,
-        currency: a.currency,
-        valueTracked: VALUE_TRACKED.has(a.type),
-      })),
+    accounts: byGroup(
+      accounts.filter((a) => !a.archived),
+      (a) => a.type,
+    ).map((a) => ({
+      id: a.id,
+      name: a.name,
+      currency: a.currency,
+      valueTracked: VALUE_TRACKED.has(a.type),
+    })),
     categories: categories
       .filter((c) => !c.archived)
       .sort(
@@ -459,7 +460,6 @@ export type MonthValuesData = {
 export async function monthValuesData(
   userId: string,
 ): Promise<MonthValuesData> {
-  const { compareNames } = await getWords()
   const today = todayInPrague()
   const { monthStart, remindersClosedFor } = await settingsOf(userId)
   const current = monthOf(today, monthStart)
@@ -477,12 +477,11 @@ export async function monthValuesData(
   const storedValue = (accountId: string, month: string) =>
     stored.find((v) => v.accountId === accountId && v.month === month)
       ?.valueMinor ?? null
-  const accounts = series
-    .filter(
-      ({ account }) => VALUE_TRACKED.has(account.type) && !account.archived,
-    )
-    .sort((a, b) => compareNames(a.account.name, b.account.name))
-    .map(({ account, months }) => {
+  const tracked = series.filter(
+    ({ account }) => VALUE_TRACKED.has(account.type) && !account.archived,
+  )
+  const accounts = byGroup(tracked, (s) => s.account.type).map(
+    ({ account, months }) => {
       const reminder = account.valueReminder
       const entered = stored
         .filter((v) => v.accountId === account.id)
@@ -515,7 +514,8 @@ export async function monthValuesData(
         due: values[previous]?.due ?? false,
         next: nextValueMonth(reminder, lastValueMonth(entered, openedIn)),
       }
-    })
+    },
+  )
   const dueCount = accounts.filter((a) => a.due).length
   return {
     months: [previous, current],

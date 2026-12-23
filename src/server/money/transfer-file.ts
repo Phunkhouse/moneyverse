@@ -65,8 +65,8 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours and pictures, value reminders, the month's start, budgets, recurring payments and
-// deleted accounts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
+// Icons, account colours and pictures, value reminders, the month's start, budgets, recurring payments,
+// deleted accounts and the order of accounts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -85,6 +85,9 @@ export type ExportFile = {
     valueReminder: ValueReminder
     /** Its own picture as base64, and the website it came from (ADR 0013); left out without one. */
     picture?: { image: string; website: string | null }
+    /** The user's own order (MON-72); left out without one. */
+    position?: number
+    overviewPosition?: number
     archived: boolean
     /** Emptied, kept only for transfers with other accounts (ADR 0018); left out otherwise. */
     deleted?: true
@@ -194,6 +197,10 @@ export async function exportLedger(
             website: picture.website,
           },
         }),
+        ...(a.position !== null && { position: a.position }),
+        ...(a.overviewPosition !== null && {
+          overviewPosition: a.overviewPosition,
+        }),
         archived: a.archived,
         ...(a.deleted && { deleted: true }),
       }
@@ -297,6 +304,12 @@ const int = (v: unknown, what: string) => {
   if (typeof v !== 'number' || !Number.isSafeInteger(v)) throw invalid(what)
   return v
 }
+
+const place = (v: unknown, what: string) => {
+  const n = int(v, what)
+  if (n < 0) throw invalid(what)
+  return n
+}
 const bool = (v: unknown, what: string) => {
   if (typeof v !== 'boolean') throw invalid(what)
   return v
@@ -367,6 +380,15 @@ export function parseExportFile(text: string): ExportFile {
               VALUE_REMINDERS,
               `accounts[${i}].valueReminder`,
             ),
+      ...(a.position !== undefined && {
+        position: place(a.position, `accounts[${i}].position`),
+      }),
+      ...(a.overviewPosition !== undefined && {
+        overviewPosition: place(
+          a.overviewPosition,
+          `accounts[${i}].overviewPosition`,
+        ),
+      }),
       ...(a.picture !== undefined && {
         picture: readPicture(a.picture, `accounts[${i}].picture`),
       }),
@@ -676,6 +698,17 @@ export async function importLedger(
         color: a.color,
         valueReminder: a.valueReminder,
       })
+      const { position, overviewPosition } = a
+      if (position !== undefined || overviewPosition !== undefined)
+        await t
+          .update(moneyAccount)
+          .set({ position, overviewPosition })
+          .where(
+            and(
+              eq(moneyAccount.id, created.id),
+              eq(moneyAccount.userId, userId),
+            ),
+          )
       const picture = pictures.get(a.id)
       if (picture) await setPicture(t, userId, created.id, picture)
       accountMap.set(a.id, {

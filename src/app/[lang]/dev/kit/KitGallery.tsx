@@ -28,6 +28,7 @@ import {
   IconButton,
   Money,
   Note,
+  OrderList,
   Row,
   RowList,
   SpotIcon,
@@ -520,6 +521,7 @@ export function KitGallery() {
           </Card>
           <Card title="Hledání">
             <SearchDemo />
+            <OrderDemo />
           </Card>
         </div>
         <Banner action={<Button variant="ghost">Zadat</Button>}>
@@ -534,6 +536,18 @@ export function KitGallery() {
         <Note tone="problem">Soubor se nepodařilo přečíst.</Note>
       </section>
     </main>
+  )
+}
+
+function OrderDemo() {
+  const [names, setNames] = useState(['Current', 'Savings', 'Cash', 'Fund'])
+  return (
+    <OrderList
+      label="Order"
+      items={names.map((name) => ({ id: name, name }))}
+      onChange={setNames}
+      cut={{ after: 3, label: 'Not shown' }}
+    />
   )
 }
 

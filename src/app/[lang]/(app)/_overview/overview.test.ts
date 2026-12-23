@@ -33,8 +33,13 @@ describe('setupSteps', () => {
 })
 
 describe('previewAccounts', () => {
-  const item = (name: string, type: AccountType, czk: number | null) => ({
-    account: { id: name, name, type },
+  const item = (
+    name: string,
+    type: AccountType,
+    czk: number | null,
+    overviewPosition: number | null = null,
+  ) => ({
+    account: { id: name, name, type, overviewPosition },
     balance: { czk },
   })
   const names = (
@@ -47,7 +52,7 @@ describe('previewAccounts', () => {
       items,
       new Map(Object.entries(uses)),
       count,
-    ).map((i) => i.account.name)
+    ).shown.map((i) => i.account.name)
 
   const many = [
     item('Penze', 'retirement', 190_000),
@@ -88,6 +93,41 @@ describe('previewAccounts', () => {
         1,
       ),
     ).toEqual(['Karta'])
+  })
+
+  it('follows the user’s order across groups, with new accounts last (MON-72)', () => {
+    const own = [
+      item('Nový', 'checking', 900_000),
+      item('Běžný', 'checking', 5, 2),
+      item('Spoření', 'savings', 7, 0),
+      item('Fond', 'managed_fund', 3, 1),
+    ]
+    const uses = new Map([['Nový', 50]])
+    const { shown, rest, arranged } = previewAccounts(
+      formatsFor('cs').compareNames,
+      own,
+      uses,
+      3,
+    )
+    expect(shown.map((i) => i.account.name)).toEqual([
+      'Spoření',
+      'Fond',
+      'Běžný',
+    ])
+    expect(rest.map((i) => i.account.name)).toEqual(['Nový'])
+    expect(arranged).toBe(true)
+  })
+
+  it('says which accounts are left out while it picks them itself', () => {
+    const { shown, rest, arranged } = previewAccounts(
+      formatsFor('cs').compareNames,
+      many,
+      new Map(),
+      6,
+    )
+    expect(shown).toHaveLength(6)
+    expect(rest.map((i) => i.account.name)).toEqual(['Karta', 'Běžný'])
+    expect(arranged).toBe(false)
   })
 
   it('shows every account when there are few, with or without a rate', () => {

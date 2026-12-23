@@ -42,9 +42,12 @@ import budgetStyles from '../_budgets/budgets.module.scss'
 import { nextUp } from '../_recurring/next-up.ts'
 import { Occurrences } from '../_recurring/Occurrences.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
+import { orderedAccount } from '../_order/account.ts'
+import { ChangeOrder } from '../_order/ChangeOrder.tsx'
+import orderStyles from '../_order/order.module.scss'
 import { NetWorth } from './NetWorth.tsx'
 import styles from './overview.module.scss'
-import { previewAccounts } from './preview.ts'
+import { PREVIEW_COUNT, previewAccounts } from './preview.ts'
 import { setupSteps, type SetupSteps } from './setup.ts'
 
 /** Přehled's content: net worth, values due, accounts and this month's spending (W-5, W-6). */
@@ -131,43 +134,57 @@ function Accounts({
 }) {
   const { t, compareNames } = useWords()
 
+  const { shown, rest, arranged } = previewAccounts(compareNames, items, uses)
   return (
     <Card
       className={styles.plain}
       icon={<AccountsIcon />}
       title={t.accounts.title}
       action={
-        <Link href="/accounts">{t.overview.allAccounts(items.length)}</Link>
+        <span className={orderStyles.action}>
+          {items.length > 1 && (
+            <ChangeOrder
+              list="overview"
+              sections={[
+                {
+                  title: t.accounts.title,
+                  accounts: [...shown, ...rest].map((i) => orderedAccount(i)),
+                },
+              ]}
+              shown={PREVIEW_COUNT}
+              arranged={arranged}
+            />
+          )}
+          <Link href="/accounts">{t.overview.allAccounts(items.length)}</Link>
+        </span>
       }
     >
       <RowList tinted>
-        {previewAccounts(compareNames, items, uses).map(
-          ({ account, balance, converted }) => (
-            <li key={account.id}>
-              <Row
-                href={`/accounts/${account.id}`}
-                tint={account.color}
-                lead={<AccountMark account={account} />}
-                title={account.name}
-                meta={`${t.accounts.types[account.type]} · ${account.currency}`}
-                trail={
-                  <Money
-                    minor={balance.minor}
-                    currency={account.currency}
-                    tone="debt"
-                  />
-                }
-                trailSub={
-                  converted ? (
-                    <>
-                      ≈ <Money {...converted} />
-                    </>
-                  ) : undefined
-                }
-              />
-            </li>
-          ),
-        )}
+        {shown.map(({ account, balance, converted }) => (
+          <li key={account.id}>
+            <Row
+              href={`/accounts/${account.id}`}
+              tint={account.color}
+              lead={<AccountMark account={account} />}
+              title={account.name}
+              meta={`${t.accounts.types[account.type]} · ${account.currency}`}
+              trail={
+                <Money
+                  minor={balance.minor}
+                  currency={account.currency}
+                  tone="debt"
+                />
+              }
+              trailSub={
+                converted ? (
+                  <>
+                    ≈ <Money {...converted} />
+                  </>
+                ) : undefined
+              }
+            />
+          </li>
+        ))}
       </RowList>
     </Card>
   )

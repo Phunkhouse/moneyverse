@@ -164,6 +164,10 @@ export const moneyAccount = sqliteTable(
     valueReminder: text('value_reminder', { enum: VALUE_REMINDERS })
       .notNull()
       .default('monthly'),
+    // The user's own order (MON-72, account-order.ts), lowest first and accounts without one last: on
+    // Účty within the account's group, and on Přehled, which picks accounts itself while none has one.
+    position: integer('position'),
+    overviewPosition: integer('overview_position'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     // Deleted with its history (ADR 0018). The row stays, emptied, only while transfers with other
     // accounts point at it; only listDeletedAccounts() in ledger.ts reads it.

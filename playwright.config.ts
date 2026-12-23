@@ -51,6 +51,7 @@ export default defineConfig({
         'offline-open.spec.ts',
         'account-picture.spec.ts',
         'keyboard.spec.ts',
+        'account-order.spec.ts',
         'old-addresses.spec.ts',
       ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },

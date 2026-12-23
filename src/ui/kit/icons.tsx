@@ -132,6 +132,32 @@ export const AlertIcon = () => (
   </svg>
 )
 
+export const ArrowUpIcon = () => (
+  <svg {...base}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+)
+
+export const ArrowDownIcon = () => (
+  <svg {...base}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+)
+
+/** Three lines: what to drag a row by. */
+export const GripIcon = () => (
+  <svg {...base}>
+    <path d="M5 8h14M5 12h14M5 16h14" />
+  </svg>
+)
+
+/** Two arrows up and down: change the order. */
+export const OrderIcon = () => (
+  <svg {...base}>
+    <path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4" />
+  </svg>
+)
+
 export const DownloadIcon = () => (
   <svg {...base}>
     <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16" />
