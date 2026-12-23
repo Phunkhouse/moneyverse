@@ -47,6 +47,7 @@ import {
   E2E_STATE_CLOSED,
   E2E_STATE_TYPES,
   E2E_STATE_ARCHIVED,
+  E2E_STATE_EVERYDAY,
   E2E_STATE_DELETING,
   E2E_STATE_ORDER,
   E2E_STATE_REMINDERS,
@@ -260,6 +261,29 @@ export default async function globalSetup() {
     categoryId: spentOn.id,
   })
   await writeState(E2E_STATE_ARCHIVED, await signedSession(archivedUser.id))
+
+  // The design board's everyday accounts (MON-78). Whether the savings count, the test decides.
+  const everydayUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-everyday@example.test',
+      name: 'Uživatel s kartou',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  for (const [name, type, openingBalanceMinor] of [
+    ['Karta', 'credit_card', -5_180_000],
+    ['Banka', 'checking', 357_000],
+    ['Rezerva', 'savings', 12_106_000],
+  ] as const)
+    await createAccount(db, everydayUser.id, {
+      name,
+      type,
+      currency: 'CZK',
+      openingBalanceMinor,
+      openedOn: '2026-01-01',
+    })
+  await writeState(E2E_STATE_EVERYDAY, await signedSession(everydayUser.id))
 
   // Eight accounts to put in order (MON-72), so that Přehled leaves two out.
   const orderUser = await internalAdapter.createUser(

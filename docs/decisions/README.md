@@ -25,3 +25,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0017 Changing an account's type](0017-changing-account-type.md) | accepted |
 | [0018 Deleting an archived account](0018-deleting-an-account.md) | accepted |
 | [0019 Category colours](0019-category-colours.md) | accepted |
+| [0020 The everyday balance](0020-everyday-balance.md) | accepted |

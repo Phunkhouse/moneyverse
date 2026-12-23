@@ -72,7 +72,9 @@ DM Sans only, weights 300 to 600.
 
 | Use | Size and weight |
 | --- | --- |
-| Net worth, entry amount | 52 (56 on desktop and in quick add), 300 |
+| Everyday balance | 36 to 48 by the width, 44 beside the tiles, 300 |
+| An everyday account's amount | 17, 400; 26 on desktop, 300 |
+| Net worth on Grafy, entry amount | 52 (56 on desktop and in quick add), 300 |
 | Net worth on Účty | 40 on desktop, 300 |
 | Group totals | 26, 300 |
 | Screen title | 26 (32 on desktop), 400 |
@@ -95,6 +97,9 @@ Large figures have tight letter spacing (-0.045em).
 - **Rows:** on Přehled, accounts are rows tinted by their colour (13 % over the surface, the most that keeps the small text at 4.5:1); on Účty, light rows inside a tinted group card.
 - **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
+- **Everyday balance** (owner, 2026-12-23, MON-78, [ADR 0020](../decisions/0020-everyday-balance.md)): Přehled's key figure, on ink, which is light in the dark theme. Below or, from 1100 px, beside it stands a tile for each account in it, in the account's colour and its own currency, credit cards last; the trends cover 12 months. On a phone the unit is left out where it is the total's, and long amounts stand two in a row instead of three. A foreign account shows its converted value instead of its type. The switch is in the account's form, which the boards don't have.
+- **Net worth on Přehled** (MON-78): one line under the tiles, with this month's change in percent; it opens Účty. Its chart is on Grafy only.
+- **The two Přehled boards are from 2026-12-23** and also show what is not built yet: account pictures as badges (MON-85), the icon-only menu and the floating dock (MON-87) and the digits in Geist (MON-89).
 - **Accounts on Přehled:** at most 6, the ones with the most transactions in the last 90 days first, whatever their type, then the largest (owner, 2026-12-23, MON-76; the board doesn't say). They stand in Účty's order of groups. Once the user sets their own order (MON-72), the first 6 in it, whatever their group; new accounts go last, and "Automatic" goes back.
 - **Order of accounts** (owner, 2026-12-23, MON-72; not on the boards): "Change order" opens a sheet, from the end of Účty and from an icon button beside Přehled's "All". Each account has a handle to drag and two arrows, and nothing changes until Save. Účty orders within each group; quick add and the values sheet follow it.
 - **Closing the values reminder** (MON-73): an X beside "Enter", in the corner of the wide card; the board has none. The message offers Undo. Values can still be entered from Účty and the account's page, which keeps marking the missing month.

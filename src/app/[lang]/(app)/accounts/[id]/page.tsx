@@ -150,6 +150,7 @@ async function Edit(props: Params) {
         archived: account.archived,
         picture: account.picture,
         pictureWebsite: account.pictureWebsite,
+        everyday: account.everyday,
       }}
       otherPictures={detail.otherPictures}
       deletion={deletion}

@@ -65,7 +65,7 @@ import {
 
 export const FILE_FORMAT = 'moneyverse-export'
 // Icons, colours, account pictures, value reminders, the month's start, budgets, recurring payments,
-// deleted accounts and the order of accounts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
+// deleted accounts, the order of accounts and the everyday setting came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -87,6 +87,8 @@ export type ExportFile = {
     /** The user's own order (MON-72); left out without one. */
     position?: number
     overviewPosition?: number
+    /** In the everyday balance or not, when chosen (ADR 0020); left out when it follows the type. */
+    everyday?: boolean
     archived: boolean
     /** Emptied, kept only for transfers with other accounts (ADR 0018); left out otherwise. */
     deleted?: true
@@ -202,6 +204,7 @@ export async function exportLedger(
         ...(a.overviewPosition !== null && {
           overviewPosition: a.overviewPosition,
         }),
+        ...(a.everyday !== null && { everyday: a.everyday }),
         archived: a.archived,
         ...(a.deleted && { deleted: true }),
       }
@@ -390,6 +393,9 @@ export function parseExportFile(text: string): ExportFile {
           a.overviewPosition,
           `accounts[${i}].overviewPosition`,
         ),
+      }),
+      ...(a.everyday !== undefined && {
+        everyday: bool(a.everyday, `accounts[${i}].everyday`),
       }),
       ...(a.picture !== undefined && {
         picture: readPicture(a.picture, `accounts[${i}].picture`),
@@ -707,6 +713,7 @@ export async function importLedger(
         icon: a.icon,
         color: a.color,
         valueReminder: a.valueReminder,
+        everyday: a.everyday,
       })
       const { position, overviewPosition } = a
       if (position !== undefined || overviewPosition !== undefined)

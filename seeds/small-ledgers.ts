@@ -191,6 +191,8 @@ export function edgeLedger(today: Day): SeedLedger {
         currency: 'CZK',
         openingBalanceMinor: 1_234_567_890_12,
         openedOn: start,
+        // Billions in the everyday balance (ADR 0020).
+        everyday: true,
       },
       {
         key: 'edge-acc-future',

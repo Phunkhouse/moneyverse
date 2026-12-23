@@ -329,7 +329,10 @@ export const en: Messages = {
     emptyTitle: 'Nothing here yet',
     emptyBody:
       'Once you add accounts and your first transactions, you’ll see your net worth, accounts and monthly spending here.',
-    accountsSoFar: (n) => `From ${count(n, 'account')} so far`,
+    everyday: 'Everyday balance',
+    thisMonth: 'this month',
+    missingRate:
+      'Some EUR or USD accounts aren’t in these totals, because their ČNB rate is missing.',
     chartSoon: 'Your chart starts filling in next month.',
     allAccounts: (n) => `All ${n}`,
     noEntries:
@@ -394,6 +397,9 @@ export const en: Messages = {
       retirement: 'Pension',
     },
     fields: {
+      everyday: 'Count in everyday balance',
+      everydayHint:
+        'Overview adds up the accounts you live on. What you owe on a card is subtracted.',
       name: 'Name',
       namePlaceholder: 'e.g. Current account',
       type: 'Type',
@@ -685,7 +691,6 @@ export const en: Messages = {
     savedShare: (percent) => `, which is ${percent} of income.`,
     overspent: 'You spent',
     overspentRest: 'more than came in.',
-    vsLastMonth: 'since the end of last month',
     spentIn: (month) => `${month} spending`,
     seeCharts: 'Charts',
   },

@@ -79,17 +79,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category colours** (MON-74, PR #84, owner checked on a phone): a colour for each category, or its main category's ([ADR 0019](decisions/0019-category-colours.md)). Production has its migration `0017_category_color` (owner, 2026-12-23).
 - **Offline worker** (MON-77, PR #85, deployed): a new version takes over only once the app is closed, so it cannot hold back pages ([ADR 0012](decisions/0012-offline-entry.md)).
 - **Whole-pixel text lines** (MON-91, PR #86, deployed): on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)).
-- In review (branch `chore/subfloor-1.0.0`): Subfloor `1.0.0`, without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on. No migration.
+- **Subfloor `1.0.0`** (PR #87, deployed), without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on.
+- In review (PR #88, branch `feat/everyday-balance`, MON-78): the everyday balance leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). **Needs migration `0018_everyday_accounts`.**
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the Subfloor upgrade; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review MON-78: back up on `main`, migrate on its branch, then merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-78, the everyday balance on Overview (started by the owner, 2026-12-23): current accounts and credit cards count at first, a savings account can be added in its form and stays under Savings, and the net worth chart moves out of Overview.
+**Then:** the owner picks the next task from the Backlog.
 
 ## Blockers and open questions
 
@@ -102,7 +103,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 552 tests and the build passed. `pnpm e2e` in four parts: 260 passed, 3 skipped.
-- **Revision:** branch `chore/subfloor-1.0.0`, from `main` at `df8b3e1`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 563 tests and the build passed (`.claude/` left out of the first two: another worktree's build files are there). `pnpm e2e` in four parts: 261 passed, 3 skipped, 1 failed (iPhone, `offline-entry`, "signing out waits for the page"); its part passed when run again, and the test 71 of 72 times alone and under load.
+- **Revision:** branch `feat/everyday-balance`, from `main` at `bb7c281`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox.
+- **Not run:** a real phone, Firefox, the production migration.

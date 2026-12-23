@@ -29,9 +29,20 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   // 9 000 Kč at today's 25 Kč, against 10 000 Kč at last month's 20 Kč.
   await page.goto('/')
   await expect(main.getByText(whole(36_000)).first()).toBeVisible()
-  await expect(main.getByText(whole(14_000)).first()).toBeVisible()
+  await expect(main.getByRole('link', { name: /^Net worth/ })).toContainText(
+    '▼ 28%',
+  )
+  // The everyday balance too.
+  await expect(
+    main
+      .getByRole('region', { name: 'Everyday balance' })
+      .getByRole('link', { name: /^Everyday balance/ }),
+  ).toContainText(whole(36_000))
   // The account keeps its crowns, with the dollars below.
-  const account = main.getByRole('link', { name: /^Běžný účet/ })
+  const account = main
+    .getByRole('listitem')
+    .filter({ hasText: usd(36_000) })
+    .getByRole('link', { name: /^Běžný účet/ })
   await expect(account.getByText(formatMoney(900_000, 'CZK'))).toBeVisible()
   await expect(account.getByText(usd(36_000))).toBeVisible()
 

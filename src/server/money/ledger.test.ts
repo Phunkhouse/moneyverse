@@ -838,6 +838,27 @@ describe('the language (R-25)', () => {
   })
 })
 
+describe('the everyday setting (ADR 0020)', () => {
+  it('is empty until chosen, saved per account, and never another user’s', async () => {
+    const savings = await createAccount(db, me, {
+      name: 'Rezerva',
+      type: 'savings',
+      currency: 'CZK',
+      openedOn: '2026-01-01',
+    })
+    const stored = async () => (await findAccount(db, me, savings.id)).everyday
+    expect(await stored()).toBeNull()
+    await updateAccount(db, me, savings.id, { everyday: true })
+    await updateAccount(db, me, savings.id, { name: 'Peníze stranou' })
+    expect(await stored()).toBe(true)
+    await expect(
+      updateAccount(db, other, savings.id, { everyday: false }),
+    ).rejects.toThrow('not found')
+    await updateAccount(db, me, savings.id, { everyday: null })
+    expect(await stored()).toBeNull()
+  })
+})
+
 describe('counting archived accounts (MON-68)', () => {
   it("is off until chosen, each user's own, and leaves the rest alone", async () => {
     expect((await getSettings(db, me)).includeArchived).toBe(false)

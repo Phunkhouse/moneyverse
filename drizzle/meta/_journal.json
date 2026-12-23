@@ -127,6 +127,13 @@
       "when": 1798045087407,
       "tag": "0017_category_color",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798048976588,
+      "tag": "0018_everyday_accounts",
+      "breakpoints": true
     }
   ]
 }

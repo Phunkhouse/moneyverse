@@ -27,6 +27,33 @@ const {
 // cs-CZ separates thousands and the currency with non-breaking spaces; compare with plain ones.
 const plain = (text: string) => text.replace(/[  ]/g, ' ')
 
+describe('moneyParts', () => {
+  it('splits off a unit that comes after the amount, without decimals', () => {
+    const cs = formatsFor('cs')
+    const en = formatsFor('en')
+    expect(en.moneyParts(357_050, 'CZK')).toEqual({
+      amount: '3,571',
+      unit: 'Kč',
+    })
+    expect(en.moneyParts(-5_180_000, 'CZK')).toEqual({
+      amount: '-51,800',
+      unit: 'Kč',
+    })
+    expect(en.moneyParts(123_600, 'EUR')).toEqual({
+      amount: '€1,236',
+      unit: null,
+    })
+    expect(cs.moneyParts(123_456_700, 'CZK')).toEqual({
+      amount: '1\u00a0234\u00a0567',
+      unit: 'Kč',
+    })
+    expect(cs.moneyParts(123_600, 'EUR')).toEqual({
+      amount: '1\u00a0236',
+      unit: '€',
+    })
+  })
+})
+
 describe('formatMoney', () => {
   it.each([
     [123450, 'CZK', '1 234,50 Kč'],

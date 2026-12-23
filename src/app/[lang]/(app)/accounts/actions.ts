@@ -25,6 +25,7 @@ import {
   ACCOUNT_TYPES,
   CURRENCIES,
   MoneyError,
+  ownEveryday,
   type AccountLook,
   type AccountType,
 } from '@/server/money/types.ts'
@@ -45,6 +46,7 @@ type AccountFields = Partial<AccountLook> & {
   name: string
   openingBalanceMinor: number
   openedOn: string
+  everyday?: boolean | null
 }
 
 /** Reads the fields both forms share; a credit card's opening debt is typed as a positive number. */
@@ -80,7 +82,16 @@ async function readFields(
   // Anything outside the sets means the default, or no change.
   const icon = ICONS.find((known) => known === text(formData, 'icon'))
   const color = COLORS.find((known) => known === text(formData, 'color'))
-  return { name, openingBalanceMinor, openedOn, icon, color }
+  // Left out for an investment, which keeps what it had in case it changes back.
+  const everyday = { yes: true, no: false }[text(formData, 'everyday')]
+  return {
+    name,
+    openingBalanceMinor,
+    openedOn,
+    icon,
+    color,
+    ...(everyday !== undefined && { everyday: ownEveryday(type, everyday) }),
+  }
 }
 
 /**

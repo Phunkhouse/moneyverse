@@ -28,6 +28,44 @@ $three: 1000px;
   grid-column: 1 / -1;
 }
 
+// The everyday balance and net worth belong together.
+.top {
+  display: grid;
+  gap: 10px;
+
+  @media (min-width: $three) {
+    gap: 14px;
+  }
+}
+
+.accounts,
+.spending,
+.reminder {
+  display: grid;
+}
+
+// With values due the desktop board has spending and the reminder in one row, the accounts and what
+// is coming up in the next. A phone has the reminder and the accounts first, as the page is read.
+.withReminder {
+  @media (min-width: $three) {
+    > .spending {
+      order: 1;
+    }
+
+    > .reminder {
+      order: 2;
+    }
+
+    > .accounts {
+      order: 3;
+    }
+
+    > .upcoming {
+      order: 4;
+    }
+  }
+}
+
 // On a phone these sections stand on the page, without a card around them.
 section.plain {
   @include bp.narrow {
@@ -37,32 +75,15 @@ section.plain {
   }
 }
 
-// ---- Net worth: on a phone the figure stands on the page and only the chart has a panel ----
+// ---- Spending, the checklist and the first entry ----
 
-.worth {
-  @include bp.wide {
-    box-sizing: border-box;
-    height: 100%;
-    padding: var(--sp-5);
-    border-radius: var(--r-card);
-    background: var(--panel);
-  }
-}
-
-.worthHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-4);
-}
-
-.eyebrow,
 .heading {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
   font-size: var(--fs-sm);
+  font-weight: var(--w-head);
 
   svg {
     width: 18px;
@@ -70,65 +91,6 @@ section.plain {
     color: var(--accent);
   }
 }
-
-.eyebrow {
-  font-weight: var(--w-text);
-  color: var(--ink-2);
-}
-
-.heading {
-  margin-bottom: var(--sp-3);
-  font-weight: var(--w-head);
-}
-
-.worthFigure {
-  margin-top: 6px;
-  font-size: var(--fs-2xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
-  --line-height: 1.05;
-  white-space: nowrap;
-
-  @media (min-width: $three) {
-    font-size: var(--fs-3xl);
-  }
-}
-
-.delta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-top: 10px;
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-
-.range {
-  --segmented-ground: color-mix(in srgb, var(--ink) 6%, var(--panel));
-
-  @include bp.narrow {
-    display: none;
-  }
-}
-
-.worthChart {
-  margin-top: 22px;
-
-  @include bp.narrow {
-    padding: var(--sp-4) var(--sp-3) var(--sp-3);
-    border-radius: 18px;
-    background: var(--panel);
-  }
-}
-
-.skeletonChart {
-  margin-top: 22px;
-  border-radius: 18px;
-}
-
-// ---- Spending, the checklist and the first entry ----
 
 .spent {
   display: flex;

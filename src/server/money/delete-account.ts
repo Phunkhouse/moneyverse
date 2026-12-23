@@ -153,6 +153,7 @@ export const emptied = (currency: typeof moneyAccount.$inferSelect.currency) =>
     valueReminder: 'monthly',
     position: null,
     overviewPosition: null,
+    everyday: null,
     archived: true,
     deleted: true,
   }) as const
