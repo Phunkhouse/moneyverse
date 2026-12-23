@@ -73,6 +73,8 @@ test.describe('with English chosen on another device', () => {
     const calendar = page.getByRole('dialog', { name: 'As of' })
     await expect(calendar.getByRole('columnheader').first()).toHaveText(/^M/)
     await page.keyboard.press('Escape')
+    // While it is open, it keeps the focus and what is typed.
+    await expect(calendar).toBeHidden()
     const opening = sheet.getByLabel('Opening balance')
     await opening.pressSequentially('1,50')
     await expect(opening).toHaveValue('1,50')
