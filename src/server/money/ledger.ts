@@ -157,7 +157,7 @@ export async function createAccount(db: Db, userId: string, input: NewAccount) {
   return account
 }
 
-/** Name, opening balance, opening day, look, value reminder and archiving can change; type and currency cannot. */
+/** Name, opening balance, opening day, look, value reminder and archiving. Its type: change-type.ts; its currency never changes. */
 export async function updateAccount(
   db: Db,
   userId: string,

@@ -21,7 +21,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-2 | Record transfers between own accounts, including paying off a credit card, without counting them as spending |
 | R-3 | Edit, delete and immediately undo a transaction |
 | R-4 | Manage own categories |
-| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement |
+| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)) |
 | R-8 | A monthly value per investment account, with its history |
 | R-10 | Net worth over time, and its composition by kind of account |
 | R-11 | Balance over time per account |

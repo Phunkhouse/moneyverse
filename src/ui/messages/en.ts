@@ -405,8 +405,8 @@ export const en: Messages = {
       privateDebtHint:
         'Money you’ve lent out, directly or through a fund. Enter what it is worth now, without what has been repaid.',
       openedOn: 'As of',
-      fixedAfterCreate:
-        'The type and currency can’t be changed once the account exists.',
+      currencyFixed: (currency) =>
+        `In ${currency}. The currency can’t be changed.`,
       icon: 'Icon',
       color: 'Colour',
       iconFrom: 'Account icon',
@@ -459,6 +459,17 @@ export const en: Messages = {
     valueOf: (month) => `Value from ${month}`,
     transactionsTitle: 'Transactions',
     noTransactions: 'No transactions yet. Tap + to add your first one.',
+    changeType: {
+      toValues:
+        'You’ll enter this account’s value each month. Past months keep their balances, and transactions no longer change them.',
+      toTransactions:
+        'The balance will come from the opening balance and transactions. Values you’ve entered are kept but not used.',
+      question: (before, after) =>
+        `This changes the balance from ${before} to ${after}. Nothing is deleted, so you can change the type back.`,
+      confirm: 'Change type',
+      recurring: (names) =>
+        `This account has active recurring payments: ${names.join(', ')}. End them or move them to another account first.`,
+    },
     archivedNote:
       'An archived account takes no new transactions. Its history stays, and it still counts towards your net worth.',
   },

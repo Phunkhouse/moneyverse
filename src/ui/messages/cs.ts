@@ -420,7 +420,7 @@ export const cs = {
       privateDebtHint:
         'Peníze, které jste půjčili přímo nebo přes fond. Zadejte, jakou mají hodnotu teď, bez toho, co už se vrátilo.',
       openedOn: 'Ke dni',
-      fixedAfterCreate: 'Typ a měnu po založení změnit nejde.',
+      currencyFixed: (currency: string) => `V ${currency}. Měnu změnit nejde.`,
       icon: 'Ikona',
       color: 'Barva',
       iconFrom: 'Ikona účtu',
@@ -475,6 +475,17 @@ export const cs = {
       `Hodnota za ${month.toLocaleLowerCase('cs-CZ')}`,
     transactionsTitle: 'Transakce',
     noTransactions: 'Zatím žádné transakce. Přidejte první tlačítkem +.',
+    changeType: {
+      toValues:
+        'Hodnotu účtu budete zadávat každý měsíc. Minulé měsíce si nechají své zůstatky a transakce už je nezmění.',
+      toTransactions:
+        'Zůstatek se bude počítat z počátečního zůstatku a transakcí. Zadané hodnoty zůstanou uložené, ale nepoužijí se.',
+      question: (before: string, after: string) =>
+        `Zůstatek se tím změní z ${before} na ${after}. Nic se nesmaže, takže typ můžete vrátit.`,
+      confirm: 'Změnit typ',
+      recurring: (names: string[]) =>
+        `Účet má aktivní pravidelné platby: ${names.join(', ')}. Nejdřív je ukončete, nebo přesuňte na jiný účet.`,
+    },
     archivedNote:
       'Do archivovaného účtu nejde zapisovat nové transakce. Historie zůstává a účet se dál počítá do čistého jmění.',
   },

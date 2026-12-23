@@ -222,6 +222,24 @@ export function edgeLedger(today: Day): SeedLedger {
         openedOn: `${addMonths(monthOf(today, CALENDAR_MONTH), -4)}-01`,
         valueReminder: 'quarterly',
       },
+      // Two whose type was changed (MON-69): a current account with spending that became an
+      // investment, and a fund that became savings and kept its values, unused.
+      {
+        key: 'edge-acc-was-current',
+        name: 'Půjčka, dřív běžný účet',
+        type: 'private_debt',
+        currency: 'CZK',
+        openingBalanceMinor: 20_000_00,
+        openedOn: start,
+      },
+      {
+        key: 'edge-acc-was-fund',
+        name: 'Spoření, dřív fond',
+        type: 'savings',
+        currency: 'CZK',
+        openingBalanceMinor: 9_000_00,
+        openedOn: start,
+      },
     ],
     categories: [
       {
@@ -239,6 +257,14 @@ export function edgeLedger(today: Day): SeedLedger {
         'edge-acc-long-name',
         'edge-cat-same-name',
         1,
+      ),
+      expense(
+        'edge-tx-was-current',
+        addDays(today, -40),
+        'edge-acc-was-current',
+        'edge-cat-same-name',
+        1_500_00,
+        { what: 'Utraceno před změnou typu' },
       ),
       expense(
         'edge-tx-large',
@@ -296,7 +322,18 @@ export function edgeLedger(today: Day): SeedLedger {
         },
       ),
     ],
-    values: [],
+    values: [
+      {
+        account: 'edge-acc-was-current',
+        month: addMonths(monthOf(today, CALENDAR_MONTH), -1),
+        valueMinor: 18_500_00,
+      },
+      {
+        account: 'edge-acc-was-fund',
+        month: addMonths(monthOf(today, CALENDAR_MONTH), -1),
+        valueMinor: 9_640_00,
+      },
+    ],
     recurring: [
       {
         key: 'edge-rec-long-name',

@@ -49,7 +49,6 @@ import {
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
-  VALUE_TRACKED,
   defaultAccountLook,
   type AccountColor,
   type AccountIcon,
@@ -740,12 +739,7 @@ export async function importLedger(
     const seenMonths = new Set<string>()
     const valueRows = file.monthValues.map((v, i) => {
       const account = accountMap.get(v.accountId)!
-      if (!VALUE_TRACKED.has(account.type)) {
-        throw new MoneyError(
-          'INVALID',
-          `monthValues[${i}]: only investment accounts take monthly values`,
-        )
-      }
+      // Any account may have them: one that was an investment earlier keeps its own (MON-69).
       const key = `${account.id}:${v.month}`
       if (seenMonths.has(key))
         throw new MoneyError('INVALID', `monthValues[${i}]: repeated month`)

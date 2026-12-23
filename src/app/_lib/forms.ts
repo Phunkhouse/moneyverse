@@ -13,6 +13,15 @@ export type FormState =
       /** What was submitted: React resets a form after its action, so fields show these again. */
       values?: Record<string, string>
     }
+  | {
+      /** Nothing is saved yet: the balance would change, in the account's currency (MON-69). */
+      status: 'confirm'
+      before: number
+      after: number
+      /** Sent back as `confirmed` to agree to exactly this change. */
+      token: string
+      values?: Record<string, string>
+    }
 
 export const idle: FormState = { status: 'idle' }
 
@@ -38,9 +47,9 @@ export async function formError(
   return { status: 'error', message: t.forms.failed }
 }
 
-/** Keeps the submitted text fields on an error, so the user does not retype them. */
+/** Keeps the submitted text fields on an error or a question, so the user does not retype them. */
 export function withValues(state: FormState, formData: FormData): FormState {
-  if (state.status !== 'error') return state
+  if (state.status !== 'error' && state.status !== 'confirm') return state
   const values: Record<string, string> = {}
   for (const [key, value] of formData) {
     // A picture is long, and the form still has it.
