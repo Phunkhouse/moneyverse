@@ -31,6 +31,7 @@ What it builds on:
 - Waiting entries carry their user's id. They are shown and sent only for that user, and the server checks that it matches the session.
 - Not encrypted: a key kept beside the data would add nothing. The phone's lock protects it, as it does the signed-in session.
 - `navigator.storage.persist()` is asked for, where the browser has it.
+- Signing out clears it all. It asks first when entries wait, and also when the storage cannot be read, because then there may be some (MON-88).
 
 ### Sending
 

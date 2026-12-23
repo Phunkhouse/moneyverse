@@ -1,24 +1,34 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { clearDevice, countWaiting } from '@/app/_outbox/outbox.ts'
 import { Banner, Button, Sheet } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { authClient } from '@/app/_lib/auth-client.ts'
 import styles from './SignOutButton.module.scss'
 
+const never = () => () => {}
+
 /**
  * Signs out and clears what the app stored on this device. Entries still waiting to be sent would
- * be lost with it, so it asks first (ADR 0012).
+ * be lost with it, so it asks first (ADR 0012), also when it cannot tell whether there are any. Until
+ * the page has loaded its scripts a press would be lost, so the button waits for them.
  */
 export function SignOutButton() {
   const { t } = useWords()
 
   const router = useRouter()
   const [busy, setBusy] = useState(false)
-  const [waiting, setWaiting] = useState(0)
+  const [asking, setAsking] = useState(false)
+  /** Null when the device's storage could not be read. */
+  const [waiting, setWaiting] = useState<number | null>(0)
   const [failed, setFailed] = useState(false)
+  const ready = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  )
 
   async function signOut() {
     setBusy(true)
@@ -36,8 +46,9 @@ export function SignOutButton() {
 
   async function ask() {
     const count = await countWaiting()
-    if (count > 0) setWaiting(count)
-    else await signOut()
+    if (count === 0) return signOut()
+    setWaiting(count)
+    setAsking(true)
   }
 
   const problem = failed && (
@@ -45,25 +56,29 @@ export function SignOutButton() {
   )
   return (
     <>
-      <Button variant="ghost" busy={busy} onClick={ask}>
+      <Button variant="ghost" busy={busy} disabled={!ready} onClick={ask}>
         {t.auth.signOut}
       </Button>
-      {waiting === 0 && problem}
+      {!asking && problem}
       <Sheet
-        open={waiting > 0}
+        open={asking}
         onClose={() => {
-          setWaiting(0)
+          setAsking(false)
           setFailed(false)
         }}
         title={t.outbox.signOutTitle}
       >
         <div className={styles.confirm}>
-          <p>{t.outbox.signOutWarning(waiting)}</p>
+          <p>
+            {waiting === null
+              ? t.outbox.signOutUnknown
+              : t.outbox.signOutWarning(waiting)}
+          </p>
           {problem}
           <div className={styles.buttons}>
             <Button
               variant="ghost"
-              onClick={() => setWaiting(0)}
+              onClick={() => setAsking(false)}
               disabled={busy}
             >
               {t.common.cancel}

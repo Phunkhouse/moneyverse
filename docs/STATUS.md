@@ -70,13 +70,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Closing the values reminder** (MON-73, PR #75, migrated, owner checked on a phone): until the next month's values are due.
 - **Private debt** (MON-71, PR #76): an account type for money lent out, among investments.
 - **Changing an account's type** (MON-69, PR #77, owner checked on a phone): in its form ([ADR 0017](decisions/0017-changing-account-type.md)).
-- In review (branch `feat/archived-in-charts`, MON-68): archived accounts are out of net worth and its charts, with a switch to include them. Needs migration `0014_include_archived` before merging. The same PR makes the browser tests faster (MON-86, owner's word): four parts at the same time, in CI and locally.
+- **Archived accounts out of net worth** (MON-68, PR #78, owner checked on a phone): and its charts, with a switch to include them. The same PR runs the browser tests in four parts at the same time (MON-86; open until two more CI runs stay under 4 minutes).
+- In review (branch `fix/sign-out-warning`, MON-88): "Sign out" waits until the page can react, and asks first when the device's storage cannot be read.
 
 ## Next step
 
 **Owner:**
 
-1. Back up, migrate and merge MON-68, then try the switch on a phone; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review and merge MON-88; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -93,7 +94,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 513 tests and the build passed. `pnpm e2e` in four parts: 236 passed, 2 skipped. Earlier runs failed once each in `display-currency.spec.ts` (the page had no title for a moment; not reproduced, cause unknown) and `a11y.spec.ts` (contrast measured during a colour change on an overloaded computer; it now waits). Grafy, Účty and the edit sheet looked over at 320 px (light), 375 px (dark) and 1280 px (light, Grafy only) as the seed's Klára.
-- **Revision:** branch `feat/archived-in-charts`, from `main` at `384e6a5`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 513 tests and the build passed. `pnpm e2e` in four parts: 240 passed, 2 skipped. The new warning looked over at 320 px (dark, Czech).
+- **Revision:** branch `fix/sign-out-warning`, from `main` at `d2682f3`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Safari's engine for the switch, Firefox.
+- **Not run:** a real phone, Firefox.
