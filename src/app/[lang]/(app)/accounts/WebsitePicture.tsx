@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import type { WebsiteIcon } from '@/app/api/website-icon/route.ts'
-import { Button, Note, PictureTile, TextField } from '@/ui/kit/index.ts'
+import type { ColorName } from '@/server/money/types.ts'
+import { Button, Note, PictureBadge, TextField } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
 import styles from './accounts.module.scss'
@@ -11,12 +12,14 @@ import type { PictureChoice } from './PicturePicker.tsx'
 type Props = {
   value: PictureChoice | null
   onChange: (value: PictureChoice) => void
+  /** The account's colour, for the spot behind the picture. */
+  color: ColorName
   /** The server refused the picture. */
   error?: string
 }
 
 /** A website's icon as an account's picture (R-29, ADR 0013): loaded once, saved with the form. */
-export function WebsitePicture({ value, onChange, error }: Props) {
+export function WebsitePicture({ value, onChange, color, error }: Props) {
   const { t } = useWords()
 
   const [address, setAddress] = useState(value?.website ?? '')
@@ -62,7 +65,7 @@ export function WebsitePicture({ value, onChange, error }: Props) {
         error={problem ?? error}
       />
       <div className={styles.website}>
-        {value && <PictureTile src={value.src} />}
+        {value && <PictureBadge src={value.src} tint={color} />}
         <p aria-live="polite">
           {value?.website && t.accounts.fields.iconOf(value.website)}
         </p>

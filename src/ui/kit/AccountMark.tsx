@@ -1,4 +1,5 @@
-import type { AccountLook } from '@/server/money/types.ts'
+import type { CSSProperties } from 'react'
+import type { ColorName, AccountLook } from '@/server/money/types.ts'
 import styles from './AccountMark.module.scss'
 import { SpotIcon } from './SpotIcon.tsx'
 
@@ -14,12 +15,16 @@ type Props = {
 export const pictureUrl = (accountId: string, hash: string) =>
   `/api/pictures/${accountId}?v=${hash}`
 
-/** A picture on its white tile, in light and dark. Decorative: what is beside it names the account. */
-export function PictureTile({ src }: { src: string }) {
+/** A picture as a round badge over the account's spot. Decorative: what is beside it names the account. */
+export function PictureBadge({ src, tint }: { src: string; tint: ColorName }) {
   return (
-    <span className={styles.tile} aria-hidden="true">
+    <span
+      className={styles.badge}
+      style={{ '--tint': `var(--${tint})` } as CSSProperties}
+      aria-hidden="true"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- private, already small (ADR 0013) */}
-      <img src={src} alt="" width={26} height={26} decoding="async" />
+      <img src={src} alt="" width={27} height={27} decoding="async" />
     </span>
   )
 }
@@ -27,7 +32,10 @@ export function PictureTile({ src }: { src: string }) {
 /** An account in a row: its own picture, or its drawn icon in its colour. */
 export function AccountMark({ account }: Props) {
   return account.picture ? (
-    <PictureTile src={pictureUrl(account.id, account.picture)} />
+    <PictureBadge
+      src={pictureUrl(account.id, account.picture)}
+      tint={account.color}
+    />
   ) : (
     <SpotIcon name={account.icon} tint={account.color} />
   )

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { FileField, PictureTile, pictureUrl } from '@/ui/kit/index.ts'
+import type { ColorName } from '@/server/money/types.ts'
+import { FileField, PictureBadge, pictureUrl } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './accounts.module.scss'
 
@@ -20,6 +21,8 @@ type Props = {
   value: PictureChoice | null
   onChange: (value: PictureChoice) => void
   others: OtherPicture[]
+  /** The account's colour, for the spot behind the picture. */
+  color: ColorName
   /** The server refused the picture. */
   error?: string
 }
@@ -28,7 +31,13 @@ type Props = {
 const SENT_SIZE = 256
 
 /** An account's own picture (R-29): a file from the device, or one another account has. */
-export function PicturePicker({ value, onChange, others, error }: Props) {
+export function PicturePicker({
+  value,
+  onChange,
+  others,
+  color,
+  error,
+}: Props) {
   const { t } = useWords()
 
   const [unreadable, setUnreadable] = useState(false)
@@ -48,7 +57,7 @@ export function PicturePicker({ value, onChange, others, error }: Props) {
         label={t.accounts.fields.picture}
         accept="image/*"
         choose={t.accounts.fields.choosePicture}
-        lead={value && <PictureTile src={value.src} />}
+        lead={value && <PictureBadge src={value.src} tint={color} />}
         error={unreadable ? t.accounts.fields.pictureInvalid : error}
         onPick={pick}
       />
@@ -67,7 +76,7 @@ export function PicturePicker({ value, onChange, others, error }: Props) {
                   onChange({ field: `copy:${accountId}`, src })
                 }}
               >
-                <PictureTile src={src} />
+                <PictureBadge src={src} tint={color} />
               </button>
             )
           })}

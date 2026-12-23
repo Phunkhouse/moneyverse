@@ -51,7 +51,7 @@ Tried on 2026-12-22 with Node 26.13 and `sharp` 0.35.5, which Next already bring
 
 ### On the screen
 
-- As on the board: icon set, website or upload, then the colour. The picture sits on a white tile, in light and dark, everywhere the account's icon shows. Pictures of the user's other accounts are offered for reuse, as copies.
+- As on the board: icon set, website or upload, then the colour. The picture is a round badge over the account's coloured spot, in light and dark, everywhere the account's icon shows (owner, 2026-12-23, MON-85; a white tile before). Stored pictures are already on white, so a logo with a ground of its own fills the badge and any other stands on white. Pictures of the user's other accounts are offered for reuse, as copies.
 - A drawn icon can be chosen again at any time, which deletes the picture. Pictures need a connection.
 
 ### Order of work

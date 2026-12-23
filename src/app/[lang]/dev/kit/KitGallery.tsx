@@ -35,7 +35,7 @@ import {
   IconPicker,
   AccountLookPicker,
   AccountMark,
-  PictureTile,
+  PictureBadge,
   Segmented,
   Switch,
   Select,
@@ -51,6 +51,17 @@ import { ThemeSwitch } from '../../(app)/_shell/ThemeSwitch.tsx'
 import styles from './KitGallery.module.scss'
 
 // Invented sample values only (public repository).
+/** On white, filled, a rounded app icon and a wide wordmark: on white, as stored pictures are. */
+const logos = [
+  '<circle cx="12" cy="12" r="7" fill="none" stroke="#111" stroke-width="3"/><path d="M12 5v14" stroke="#111" stroke-width="3"/>',
+  '<rect width="24" height="24" fill="#1f3a5f"/><path d="M5 12h3.5v7H5zM10.25 8h3.5v11h-3.5zM15.5 5H19v14h-3.5z" fill="#fff"/>',
+  '<rect width="24" height="24" rx="5.5" fill="#0b7a5b"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6"/>',
+  '<path d="M1 15V9l2.5 4L6 9v6M8.5 9h3.5M8.5 15H12M8.5 9v6M8.5 12h3M14 15V9l4 6V9M20.5 9v6H23" fill="none" stroke="#c2372e" stroke-width="1.5"/>',
+].map(
+  (drawing) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/>${drawing}</svg>`)}`,
+)
+
 const colours = [
   'bg',
   'panel',
@@ -255,7 +266,9 @@ export function KitGallery() {
           <Card title="Účet v řádku: ikona nebo vlastní obrázek">
             <div className={styles.row}>
               <AccountMark account={{ id: 'kit', picture: null, ...look }} />
-              <PictureTile src="/icon.svg" />
+              {logos.map((src) => (
+                <PictureBadge key={src} src={src} tint={look.color} />
+              ))}
             </div>
           </Card>
 

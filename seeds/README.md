@@ -83,6 +83,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Every account colour (R-27) | `acc-cash`, `acc-crypto`, `acc-pension`, `acc-new`, `acc-old`, `acc-old-fund`; the rest by default | Klára → Accounts | present |
 | A chosen account icon (R-27); the others have their type's | `acc-cash`, `acc-new`, `acc-old`, `acc-old-fund` | Klára → Accounts | present |
 | An account's own picture (R-29), which others can use again | `acc-brokerage` | Klára → Accounts, Overview, Investment values; the form of any other account | present |
+| Kinds of logo in the round badge: filled, on white, a rounded app icon, a wide wordmark | `acc-brokerage`, `acc-crypto`, `acc-savings`, `acc-eur` | Klára → Accounts; the last two also on Overview's tiles | present |
 | A picture from a website (R-29); the form opens on "Website" | `acc-crypto` | Klára → Accounts → Bitcoin → pencil | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Overview, the month's days under spending, and Settings → Your month | present |
 | Czech chosen, so the page switches after signing in, and English chosen (R-25) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → any screen; amounts and dates | present |

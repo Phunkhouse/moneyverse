@@ -200,7 +200,7 @@ section.group {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1);
-  // The tiles, not their touch targets, line up with the fields.
+  // The pictures, not their touch targets, line up with the fields.
   margin-left: -5px;
   font-size: var(--fs-sm);
   color: var(--ink-2);
@@ -212,7 +212,7 @@ section.group {
     height: 48px;
     padding: 0;
     border: 2px solid transparent;
-    border-radius: 15px;
+    border-radius: 50%;
     background: none;
     cursor: pointer;
 
