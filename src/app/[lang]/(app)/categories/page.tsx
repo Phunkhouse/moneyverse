@@ -43,7 +43,13 @@ async function AddCategoryData() {
     <AddCategory
       mains={categories
         .filter((c) => !c.parentId && !c.archived)
-        .map(({ id, kind, name, icon }) => ({ id, kind, name, icon }))
+        .map(({ id, kind, name, icon, color }) => ({
+          id,
+          kind,
+          name,
+          icon,
+          color,
+        }))
         .sort((a, b) => compareNames(a.name, b.name))}
     />
   )
@@ -62,6 +68,8 @@ async function CategoriesData() {
           name: c.name,
           fullName: c.fullName,
           icon: c.icon,
+          color: c.color,
+          ownColor: c.ownColor,
           parentId: c.parentId,
           archived: c.archived,
         }))

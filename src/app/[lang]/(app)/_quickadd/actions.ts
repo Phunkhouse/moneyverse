@@ -10,8 +10,9 @@ import {
   listDeletedAccounts,
   updateTransaction,
   type TransactionInput,
+  listCategories,
 } from '@/server/money/ledger.ts'
-import type { IconName } from '@/server/money/types.ts'
+import type { ColorName, IconName } from '@/server/money/types.ts'
 import { toInput } from '@/server/money/usage.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
@@ -140,6 +141,7 @@ export async function createCategoryInlineAction(
   kind: 'expense' | 'income',
   name: string,
   icon: IconName,
+  color: ColorName | null,
   parentId: string | null,
 ): Promise<
   | {
@@ -156,8 +158,13 @@ export async function createCategoryInlineAction(
       kind,
       name,
       icon,
+      color,
       parentId,
     })
+    // With its main category's colour, when it takes that.
+    const listed = (await listCategories(getDb(), user.id)).find(
+      (c) => c.id === created.id,
+    )!
     refresh()
     return {
       status: 'ok',
@@ -166,6 +173,7 @@ export async function createCategoryInlineAction(
         kind: created.kind,
         name: created.name,
         icon: created.icon,
+        color: listed.color,
         parentId: created.parentId,
       },
     }

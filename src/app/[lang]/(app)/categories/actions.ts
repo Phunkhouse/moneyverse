@@ -2,7 +2,12 @@
 
 import { refresh } from 'next/cache'
 import { createCategory, updateCategory } from '@/server/money/ledger.ts'
-import { ICONS, type IconName } from '@/server/money/types.ts'
+import {
+  COLORS,
+  type ColorName,
+  ICONS,
+  type IconName,
+} from '@/server/money/types.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
 import { getDb } from '@/app/_lib/db.ts'
@@ -31,6 +36,12 @@ async function readName(formData: FormData): Promise<string | FormState> {
 function readIcon(formData: FormData): IconName | undefined {
   const icon = text(formData, 'icon')
   return ICONS.find((known) => known === icon)
+}
+
+/** The chosen colour; '' follows the main category or the icon, and anything else changes nothing. */
+function readColor(formData: FormData): ColorName | null | undefined {
+  const color = formData.get('color')
+  return color === '' ? null : COLORS.find((known) => known === color)
 }
 
 /** The main category chosen; '' makes a main one, and a form without the choice changes nothing. */
@@ -63,6 +74,7 @@ async function createCategory_(
       kind,
       name,
       icon: readIcon(formData),
+      color: readColor(formData),
       parentId: readParent(formData),
     })
   } catch (error) {
@@ -91,6 +103,7 @@ async function editCategory_(
     await updateCategory(getDb(), user.id, text(formData, 'id'), {
       name,
       icon: readIcon(formData),
+      color: readColor(formData),
       parentId: readParent(formData),
     })
   } catch (error) {

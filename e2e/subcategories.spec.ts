@@ -158,3 +158,74 @@ test('an entry goes to a subcategory, found under its main one', async ({
       .first(),
   ).toHaveAccessibleName(/Ostatní$/)
 })
+
+test('a subcategory takes its main category’s colour, or has its own', async ({
+  page,
+}) => {
+  // Names of its own: other browsers and a retry share the user.
+  const run = Date.now()
+  const [main, sub] = [`Barvy ${run}`, `Odstín ${run}`]
+  await page.goto('/categories')
+  const row = (name: string) =>
+    page.getByRole('main').getByRole('button', { name, exact: true })
+  const colorOf = (name: string) =>
+    row(name)
+      .locator('[style*="--tint"]')
+      .first()
+      .evaluate((spot) =>
+        (spot as HTMLElement).style.getPropertyValue('--tint'),
+      )
+
+  await page.getByRole('button', { name: 'Add category' }).click()
+  const add = page.getByRole('dialog', { name: 'New category' })
+  const same = add.getByRole('switch', { name: /^Same colour as/ })
+  await expect(same).toHaveCount(0)
+  // The icon's colour, until one is chosen; a failed save keeps the choice.
+  await expect(add.getByRole('radio', { name: 'Sage' })).toBeChecked()
+  await add.getByRole('radio', { name: 'Teal' }).click()
+  await add.getByRole('button', { name: 'Save' }).click()
+  await expect(add.getByLabel('Name')).toBeFocused()
+  await expect(add.getByRole('radio', { name: 'Teal' })).toBeChecked()
+  await add.getByLabel('Name').fill(main)
+  await add.getByRole('button', { name: 'Save' }).click()
+  await expect(add).toBeHidden()
+  expect(await colorOf(main)).toBe('var(--teal)')
+
+  // A new subcategory follows it, also after a failed save.
+  await page.getByRole('button', { name: 'Add category' }).click()
+  await add.getByLabel('Belongs under').selectOption(main)
+  await expect(same).toBeChecked()
+  await expect(add.getByRole('radio', { name: 'Teal' })).toBeChecked()
+  await noViolations(page)
+  await add.getByRole('button', { name: 'Save' }).click()
+  await expect(add.getByLabel('Name')).toBeFocused()
+  await expect(same).toBeChecked()
+  await add.getByLabel('Name').fill(sub)
+  await add.getByRole('button', { name: 'Save' }).click()
+  await expect(add).toBeHidden()
+  expect(await colorOf(sub)).toBe('var(--teal)')
+
+  const edit = page.getByRole('dialog', { name: 'Edit category' })
+  const color = async (name: string, choose: () => Promise<void>) => {
+    await row(name).click()
+    await choose()
+    await edit.getByRole('button', { name: 'Save' }).click()
+    await expect(edit).toBeHidden()
+  }
+  await color(main, () => edit.getByRole('radio', { name: 'Indigo' }).click())
+  await expect.poll(() => colorOf(sub)).toBe('var(--indigo)')
+
+  // One of its own turns the switch off, and stays when the main one changes.
+  const editSame = edit.getByRole('switch', { name: `Same colour as ${main}` })
+  await color(sub, async () => {
+    await edit.getByRole('radio', { name: 'Pink' }).click()
+    await expect(editSame).not.toBeChecked()
+  })
+  await expect.poll(() => colorOf(sub)).toBe('var(--rose)')
+  await color(main, () => edit.getByRole('radio', { name: 'Olive' }).click())
+  await expect.poll(() => colorOf(main)).toBe('var(--olive)')
+  expect(await colorOf(sub)).toBe('var(--rose)')
+
+  await color(sub, () => editSame.click())
+  await expect.poll(() => colorOf(sub)).toBe('var(--olive)')
+})

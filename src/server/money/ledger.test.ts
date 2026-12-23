@@ -32,7 +32,9 @@ import {
 import {
   ACCOUNT_TYPES,
   CURRENCIES,
-  type AccountColor,
+  type ColorName,
+  ICON_COLORS,
+  ICONS,
   type IconName,
 } from './types.ts'
 
@@ -529,7 +531,7 @@ describe('categories and monthly values', () => {
       updateAccount(db, me, chosen.id, { icon: 'dragon' as IconName }),
     ).rejects.toMatchObject({ code: 'INVALID' })
     await expect(
-      updateAccount(db, me, chosen.id, { color: 'red' as AccountColor }),
+      updateAccount(db, me, chosen.id, { color: 'red' as ColorName }),
     ).rejects.toMatchObject({ code: 'INVALID' })
     await expect(
       updateAccount(db, other, chosen.id, { color: 'plum' }),
@@ -960,5 +962,71 @@ describe('entries that waited on a device (ADR 0012)', () => {
     await withdrawTransaction(db, me, txId)
     await withdrawTransaction(db, me, txId)
     expect(await saved()).toEqual([])
+  })
+})
+
+describe('category colours (ADR 0019)', () => {
+  const add = (
+    name: string,
+    icon: IconName,
+    parentId?: string,
+    color?: ColorName | null,
+  ) => createCategory(db, me, { kind: 'expense', name, icon, parentId, color })
+  const shown = async () =>
+    Object.fromEntries(
+      (await listCategories(db, me)).map((c) => [c.name, c.color]),
+    )
+
+  it('takes the icon’s colour, or the main category’s, until one is chosen', async () => {
+    const food = await add('Jídlo', 'cart')
+    await add('Oběd', 'cutlery', food.id)
+    await add('Káva', 'cup', food.id, 'rose')
+    expect(await shown()).toEqual({ Jídlo: 'sage', Oběd: 'sage', Káva: 'rose' })
+
+    // Follows a new icon, and then a chosen colour.
+    await updateCategory(db, me, food.id, { icon: 'cup' })
+    expect(await shown()).toMatchObject({ Jídlo: 'ochre', Oběd: 'ochre' })
+    await updateCategory(db, me, food.id, { color: 'teal' })
+    await updateCategory(db, me, food.id, { icon: 'cart' })
+    expect(await shown()).toEqual({ Jídlo: 'teal', Oběd: 'teal', Káva: 'rose' })
+  })
+
+  it('follows a move, unless the category has a colour of its own', async () => {
+    const food = await add('Jídlo', 'cart', undefined, 'teal')
+    const fun = await add('Zábava', 'ticket', undefined, 'sky')
+    const lunch = await add('Oběd', 'cutlery', food.id)
+    const coffee = await add('Káva', 'cup', food.id, 'rose')
+    for (const { id } of [lunch, coffee])
+      await updateCategory(db, me, id, { parentId: fun.id })
+    expect(await shown()).toMatchObject({ Oběd: 'sky', Káva: 'rose' })
+
+    // Back to the main category's, and as a main one to its icon's.
+    await updateCategory(db, me, coffee.id, { color: null })
+    await updateCategory(db, me, lunch.id, { parentId: null })
+    expect(await shown()).toMatchObject({ Oběd: 'ochre', Káva: 'sky' })
+  })
+
+  it('refuses a colour outside the set and another user’s category', async () => {
+    const red = 'red' as ColorName
+    await expect(add('X', 'tag', undefined, red)).rejects.toMatchObject({
+      code: 'INVALID',
+    })
+    const food = await add('Jídlo', 'cart')
+    await expect(
+      updateCategory(db, me, food.id, { color: red }),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(
+      updateCategory(db, other, food.id, { color: 'sky' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('keeps today’s colour of every existing category in the migration', async () => {
+    const main = await add('Hlavní', 'home')
+    for (const icon of ICONS) await add(icon, icon, main.id)
+    const file = await readFile('drizzle/0017_category_color.sql', 'utf8')
+    await db.run(sql.raw(file.split('--> statement-breakpoint')[1]))
+    expect(await shown()).toEqual({ Hlavní: 'terra', ...ICON_COLORS })
+    const stored = (await listCategories(db, me)).find((c) => c.id === main.id)
+    expect(stored!.ownColor).toBeNull()
   })
 })

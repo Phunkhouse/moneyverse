@@ -262,6 +262,45 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(JSON.stringify(old))).toThrow('icon')
   })
 
+  it('carries category colours, and which follow another (ADR 0019)', async () => {
+    const add = (
+      name: string,
+      icon: 'cart' | 'cup',
+      parentId?: string,
+      color?: 'teal' | 'rose',
+    ) =>
+      createCategory(db, me, { kind: 'expense', name, icon, parentId, color })
+    const food = await add('Jídlo', 'cart', undefined, 'teal')
+    await add('Oběd', 'cup', food.id)
+    await add('Káva', 'cup', food.id, 'rose')
+    const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    const imported = async (content: unknown) => {
+      const user = await createTestUser(db, 'Další')
+      await importLedger(db, user, parseExportFile(JSON.stringify(content)))
+      return Object.fromEntries(
+        (await listCategories(db, user)).map((c) => [
+          c.name,
+          [c.color, c.ownColor],
+        ]),
+      )
+    }
+    expect(await imported(file)).toEqual({
+      Jídlo: ['teal', 'teal'],
+      Oběd: ['teal', null],
+      Káva: ['rose', 'rose'],
+    })
+
+    // From before colours: everything looks as it did then.
+    for (const c of file.categories) delete c.color
+    expect(await imported(file)).toEqual({
+      Jídlo: ['sage', null],
+      Oběd: ['ochre', 'ochre'],
+      Káva: ['ochre', 'ochre'],
+    })
+    file.categories[0].color = 'red'
+    expect(() => parseExportFile(JSON.stringify(file))).toThrow('color')
+  })
+
   it('carries subcategories, each with its own archived state (ADR 0014)', async () => {
     const add = (name: string, parentId?: string) =>
       createCategory(db, me, { kind: 'expense', name, parentId })
