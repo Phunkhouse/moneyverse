@@ -1,7 +1,7 @@
 // Writing the ledger: accounts, categories, transactions and monthly values. Every function takes
 // the signed-in user's id and touches only that user's rows (A-9, AC-12). Input is validated
 // here, on the server, whatever the form already checked.
-import { and, eq, getTableColumns, sql } from 'drizzle-orm'
+import { and, between, count, eq, getTableColumns, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
 import { isLanguage, type Language } from '../language.ts'
@@ -687,6 +687,30 @@ export async function listTransactions(db: Db, userId: string) {
     .select()
     .from(moneyTransaction)
     .where(eq(moneyTransaction.userId, userId))
+}
+
+/** How many transactions each account has in a range of days; a transfer counts on both sides. */
+export async function countByAccount(
+  db: Db,
+  userId: string,
+  { from, to }: { from: Day; to: Day },
+): Promise<Map<string, number>> {
+  const { accountId, toAccountId, date } = moneyTransaction
+  const sides = await Promise.all(
+    [accountId, toAccountId].map((side) =>
+      db
+        .select({ id: side, uses: count() })
+        .from(moneyTransaction)
+        .where(
+          and(eq(moneyTransaction.userId, userId), between(date, from, to)),
+        )
+        .groupBy(side),
+    ),
+  )
+  const uses = new Map<string, number>()
+  for (const row of sides.flat())
+    if (row.id) uses.set(row.id, (uses.get(row.id) ?? 0) + row.uses)
+  return uses
 }
 
 // ---- Monthly values ----

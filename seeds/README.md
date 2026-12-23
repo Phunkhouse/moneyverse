@@ -58,6 +58,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Net worth in all four groups with a debt, and more than a year for "All" (R-13) | `acc-card`, `acc-pension` | Klára → Charts | present |
 | Debts and hardly anything owned | `debt-acc-checking` | Dana → Charts | present |
 | Only a few days of data | `first-acc-checking` | Petr → Charts | present |
+| Overview lists the most used accounts (MON-76): a small one beside a card with a larger debt, while larger investments are left out | `acc-cash`, `acc-card`, `acc-fund`, `acc-crypto` | Klára → Overview, Accounts | present |
 | Overdrawn current account | `debt-acc-checking` | Dana → Accounts | present |
 | Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Accounts → Kryptopeněženka | present |
 | Account name of 80 characters | `edge-acc-long-name` | Okrajové → Accounts | present |

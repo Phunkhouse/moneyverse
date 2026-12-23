@@ -65,13 +65,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **English texts and the choice of language** (MON-62, PR #70, owner approved the wording and checked on a phone): Settings → Language.
 - **English is the default** (MON-63, PR #71, owner checked on a phone): for everyone who has not chosen Czech; signed out, a device set to Czech or Slovak still gets Czech.
 - **Room for the keyboard** (MON-75, PR #72, owner checked on a phone): a phone's keyboard no longer covers the field being typed in; every sheet makes room for it (`src/ui/kit/KeyboardRoom.tsx`), until Subfloor's dialog does it itself (SUB-130).
-- In review (branch `feat/english-addresses`, MON-66): page addresses are English in both languages, and the old Czech ones redirect (`next.config.ts`). No migration.
+- **English addresses** (MON-66, PR #73, owner checked the installed app on a phone): the same in both languages; the old Czech ones redirect (`next.config.ts`).
+- In review (branch `feat/overview-everyday-account`, MON-76): Přehled lists the accounts used most in the last 90 days first, then the largest. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Merge MON-66 and check that the installed app opens on a phone; try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Merge MON-76 and check Přehled's accounts on a phone; try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -88,7 +89,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 498 tests and the build passed. `pnpm e2e`: 233 passed, 2 skipped, with every old address opened in Chromium and WebKit.
-- **Revision:** branch `feat/english-addresses`, from `main` at `cdc8a1b`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 501 tests and the build passed. `pnpm e2e`: 233 passed, 2 skipped. Přehled looked over at 375 px, light and dark, as the seed's Klára.
+- **Revision:** branch `feat/overview-everyday-account`, from `main` at `483d7a8`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** the installed app on a real phone, Firefox.
+- **Not run:** a real phone, Firefox.

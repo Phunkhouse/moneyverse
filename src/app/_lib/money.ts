@@ -8,6 +8,7 @@ import type { ValueReminder } from '@/server/money/types.ts'
 import { cache } from 'react'
 import { getWords } from '@/ui/use-words.server.ts'
 import {
+  addDays,
   addMonths,
   lastDayOf,
   monthOf,
@@ -24,6 +25,7 @@ import {
 import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
+  countByAccount,
   getSettings,
   listAccounts,
   listCategories,
@@ -143,6 +145,15 @@ export async function accountsWithBalances(userId: string) {
       balance,
       converted: convertedOn(display, today, account.currency, balance),
     }
+  })
+}
+
+/** How often each account was used in the last 90 days, today included, for Přehled's list. */
+export function recentAccountUse(userId: string) {
+  const today = todayInPrague()
+  return countByAccount(getDb(), userId, {
+    from: addDays(today, -89),
+    to: today,
   })
 }
 

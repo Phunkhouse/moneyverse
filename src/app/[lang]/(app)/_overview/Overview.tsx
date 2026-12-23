@@ -5,6 +5,7 @@ import {
   insightsData,
   monthValuesData,
   recurringOverview,
+  recentAccountUse,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
@@ -51,9 +52,10 @@ export async function Overview() {
   const { t } = await getWords()
 
   const user = await requireUser()
-  const [data, items, values, budgets, recurring] = await Promise.all([
+  const [data, items, uses, values, budgets, recurring] = await Promise.all([
     insightsData(user.id),
     accountsWithBalances(user.id),
+    recentAccountUse(user.id),
     monthValuesData(user.id),
     budgetsOverview(user.id),
     recurringOverview(user.id),
@@ -93,7 +95,7 @@ export async function Overview() {
           <Setup steps={steps} />
         </div>
       )}
-      <Accounts items={active} />
+      <Accounts items={active} uses={uses} />
       <div className={styles.two}>
         {data.firstEntry === null ? (
           <NoEntries />
@@ -120,8 +122,10 @@ export async function Overview() {
 
 function Accounts({
   items,
+  uses,
 }: {
   items: Awaited<ReturnType<typeof accountsWithBalances>>
+  uses: Awaited<ReturnType<typeof recentAccountUse>>
 }) {
   const { t, compareNames } = useWords()
 
@@ -135,7 +139,7 @@ function Accounts({
       }
     >
       <RowList tinted>
-        {previewAccounts(compareNames, items).map(
+        {previewAccounts(compareNames, items, uses).map(
           ({ account, balance, converted }) => (
             <li key={account.id}>
               <Row

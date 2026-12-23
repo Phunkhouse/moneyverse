@@ -8,6 +8,7 @@ import {
   listAccounts,
   createAccount,
   createCategory,
+  countByAccount,
   createTransaction,
   deleteMonthValue,
   deleteTransaction,
@@ -589,6 +590,43 @@ describe('categories and monthly values', () => {
         valueMinor: 1,
       }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+})
+
+describe('how often accounts are used (MON-76)', () => {
+  it("counts the days asked for, both sides of a transfer, and only the user's own", async () => {
+    const bank = await checking()
+    const euros = await checking(me, 'EUR')
+    const food = await createCategory(db, me, {
+      name: 'Jídlo',
+      kind: 'expense',
+    })
+    const spend = (date: string) =>
+      createTransaction(db, me, id(), {
+        kind: 'expense',
+        date,
+        accountId: bank.id,
+        amountMinor: 100,
+        categoryId: food.id,
+      })
+    for (const date of ['2026-08-31', '2026-09-01', '2026-11-30', '2026-12-01'])
+      await spend(date)
+    await createTransaction(db, me, id(), {
+      kind: 'transfer',
+      date: '2026-10-05',
+      accountId: bank.id,
+      amountMinor: 2500,
+      toAccountId: euros.id,
+      toAmountMinor: 100,
+    })
+    const range = { from: '2026-09-01', to: '2026-11-30' }
+    expect(await countByAccount(db, me, range)).toEqual(
+      new Map([
+        [bank.id, 3],
+        [euros.id, 1],
+      ]),
+    )
+    expect(await countByAccount(db, other, range)).toEqual(new Map())
   })
 })
 
