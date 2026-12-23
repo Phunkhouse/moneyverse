@@ -3,6 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { Dialog } from '@subfloor/react'
 import { useWords } from '#words'
+import { KeyboardRoom } from './KeyboardRoom.tsx'
 import styles from './Sheet.module.scss'
 
 type Props = {
@@ -48,6 +49,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
       closeLabel={t.common.close}
       keepMounted={false}
     >
+      <KeyboardRoom />
       {children}
     </Dialog>
   )
