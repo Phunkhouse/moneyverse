@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { withoutLanguage } from '@/server/language.ts'
 import { Brand } from '@/ui/brand/Brand.tsx'
-import { Button } from '@/ui/kit/Button.tsx'
 import { IconButton } from '@/ui/kit/IconButton.tsx'
 import {
   AccountsIcon,
   ChartsIcon,
+  GearIcon,
   HomeIcon,
+  ListIcon,
   PlanIcon,
   PlusIcon,
 } from '@/ui/kit/icons.tsx'
@@ -20,16 +21,25 @@ import styles from './Nav.module.scss'
 
 type Item = {
   href: string
-  name: 'overview' | 'accounts' | 'plan' | 'charts'
+  name:
+    'overview' | 'transactions' | 'accounts' | 'plan' | 'charts' | 'settings'
   icon: ReactNode
 }
 
 const items: Item[] = [
   { href: '/', name: 'overview', icon: <HomeIcon /> },
+  { href: '/transactions', name: 'transactions', icon: <ListIcon /> },
   { href: '/accounts', name: 'accounts', icon: <AccountsIcon /> },
   { href: '/plan', name: 'plan', icon: <PlanIcon /> },
   { href: '/charts', name: 'charts', icon: <ChartsIcon /> },
 ]
+
+/** In the header only: on phones the gear is in each screen's top row (Screen). */
+const settings: Item = {
+  href: '/settings',
+  name: 'settings',
+  icon: <GearIcon />,
+}
 
 function isCurrent(pathname: string, href: string) {
   return href === '/'
@@ -46,21 +56,24 @@ export function CurrentNav() {
   return <NavBar pathname={withoutLanguage(usePathname())} />
 }
 
-/** Bottom bar of icons around a round + on phones; from 760 px a header with labelled pills. */
+/**
+ * On phones a dock that floats at the bottom, with a round + beside it; from 760 px a header with
+ * the same icons in its middle. Neither shows names: they are read, and in the header a tooltip.
+ */
 export function NavBar({ pathname }: { pathname: string | null }) {
   const { t } = useWords()
 
-  const link = (item: Item) => (
+  const link = (item: Item, className = '') => (
     <Link
       key={item.href}
       href={item.href}
-      className={styles.link}
+      className={`${styles.link} ${styles.tipped} ${className}`}
       aria-current={
         pathname && isCurrent(pathname, item.href) ? 'page' : undefined
       }
     >
       {item.icon}
-      <span className={styles.label}>{t.nav[item.name]}</span>
+      <span className={styles.tip}>{t.nav[item.name]}</span>
     </Link>
   )
   return (
@@ -68,40 +81,34 @@ export function NavBar({ pathname }: { pathname: string | null }) {
       <div className={styles.brand}>
         <Brand />
       </div>
-      {items.map(link)}
-      <AddButton />
+      <div className={styles.dock}>{items.map((item) => link(item))}</div>
+      <div className={styles.end}>
+        {link(settings, styles.settings)}
+        <AddButton />
+      </div>
     </nav>
   )
 }
 
-/** Opens quick add; waits until quick add has its data. */
-function useAdd() {
-  const { data, open } = useQuickAdd()
-  return {
-    'aria-disabled': data ? undefined : ('true' as const),
-    onClick: () => data && open(),
-  }
-}
-
-/** The round +: in the middle of the phone's bar, at the header's right end from 760 px. */
+/** The round +, which opens quick add; it waits until quick add has its data. */
 function AddButton() {
   const { t } = useWords()
+  const { data, open } = useQuickAdd()
 
   return (
-    <IconButton className={styles.add} label={t.nav.add} {...useAdd()}>
-      <PlusIcon />
-    </IconButton>
-  )
-}
-
-/** "Přidat transakci" in Přehled's top bar, on phones only: the header has its own +. */
-export function AddPill() {
-  const { t } = useWords()
-
-  return (
-    <Button className={styles.pill} {...useAdd()}>
-      <PlusIcon />
-      <span className={styles.pillLabel}>{t.nav.add}</span>
-    </Button>
+    <span className={`${styles.addSpot} ${styles.tipped}`}>
+      <IconButton
+        className={styles.add}
+        label={t.nav.add}
+        title=""
+        aria-disabled={data ? undefined : 'true'}
+        onClick={() => data && open()}
+      >
+        <PlusIcon />
+      </IconButton>
+      <span className={styles.tip} aria-hidden="true">
+        {t.nav.add}
+      </span>
+    </span>
   )
 }

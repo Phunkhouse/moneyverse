@@ -32,11 +32,7 @@ export default function SettingsPage() {
   ]
 
   return (
-    <Screen
-      gear={false}
-      title={t.settings.title}
-      back={{ href: '/', label: t.settings.back, phoneOnly: true }}
-    >
+    <Screen settings title={t.settings.title}>
       <div className={styles.cards}>
         <Card title={t.settings.display}>
           <div className={styles.stack}>

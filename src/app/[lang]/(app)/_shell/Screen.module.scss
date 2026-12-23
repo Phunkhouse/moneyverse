@@ -28,14 +28,8 @@
   margin-left: -12px;
 }
 
-.phoneOnly {
-  @include bp.wide {
-    display: none;
-  }
-}
-
-.titles,
-.homeTitles {
+.titles {
+  flex: 1;
   min-width: 0;
 
   h1 {
@@ -46,23 +40,11 @@
   }
 }
 
-// Read, not shown: the logo stands in its place.
-.homeTitles {
-  @include bp.narrow {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-}
-
 // The mark's box has empty sides: pulled left, so the spot starts where the content does.
 .mark {
   display: flex;
   flex: none;
-  margin: -6px 0 -6px -9px;
+  margin-left: -7px;
 
   @include bp.wide {
     display: none;
@@ -74,10 +56,7 @@
   color: var(--ink-3);
 }
 
-// Beside a back button the title stays at the left, next to it.
 .back + .titles {
-  flex: 1;
-
   // A name its owner typed can be long: two lines here, the whole of it in the edit form.
   h1 {
     display: -webkit-box;
@@ -93,6 +72,19 @@
   flex: none;
   align-items: center;
   gap: var(--sp-2);
+}
+
+// On phones only: the header has its own.
+.gear {
+  --sf-button-bg: transparent;
+  --sf-button-border-color: transparent;
+  // On Settings itself: filled as the dock's current icon.
+  --sf-button-current-bg: var(--surface-2);
+  --sf-button-current-color: var(--ink);
+
+  @include bp.wide {
+    display: none;
+  }
 }
 
 // A screen's skeleton (ScreenSkeleton) stands in for the body's children, with their spacing.
