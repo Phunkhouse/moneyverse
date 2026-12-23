@@ -36,7 +36,7 @@ The boards also show things that are not in the redesign. The decisions below wi
 
 ## Visual system
 
-Warm, flat and quiet: cream background, tinted panels, dark ink for everything that acts. No shadows, transparency or blended colours on surfaces; only the phone's dock and its **+** have a shadow, because they float over the content.
+Warm, flat and quiet: cream background, tinted panels, dark ink for everything that acts (in dark mode a brown, MON-93). No shadows, transparency or blended colours on surfaces; only the phone's dock and its **+** have a shadow, because they float over the content.
 
 ### Colours
 
@@ -48,7 +48,9 @@ The prototype's last block of styles, marked "2026-12 redesign", holds the final
 | Panel (hero, segmented control, active pill) | `#efe4d6` | `#2a241f` |
 | Surface (cards, chips, fields) | `#fbf8f3` | `#241f1b` |
 | Line | `#e3d9cc` | `#3a332c` |
-| Ink; also primary buttons, chosen chips and the **+** | `#2a2420` | `#f3ece3` |
+| Ink | `#2a2420` | `#f3ece3` |
+| Primary buttons, everything chosen and the **+**: ground, words (MON-93) | `#2a2420`, `#f6f1ea` | `#5a4c3f`, `#f3ece3` |
+| The everyday balance's ground, figure, quiet words, trend, below zero (MON-93) | `#2a2420`, `#f6f1ea`, 82 % of the figure's, `#c9b8a3`, `#f0937f` | `#453a30`, `#f3ece3`, `#d6cabb`, `#d8c3a5`, `#ffab98` |
 | Secondary ink | `#6f655c` | `#c2b5a6` |
 | Third ink | `#6f655c` (prototype: `#7a6f64`) | `#a49686` |
 | Accent (links, section icons), soft | `#93492f`, `#f1e4d6` | `#e3a68a`, `#3a2c24` |
@@ -72,8 +74,9 @@ DM Sans, weights 400 to 600. In large figures the digits, separators and signs a
 
 | Use | Size and weight |
 | --- | --- |
-| Everyday balance | 36 to 48 by the width, 42 beside the tiles, Geist |
-| An everyday account's amount | 17; 26 on desktop, Geist |
+| Everyday balance | up to 60, 72 beside the tiles, smaller when it would not fit, Geist |
+| An everyday account's amount | 17; up to 21 on desktop, Geist |
+| Net worth on Přehled | 20; 24 on desktop, Geist |
 | An account's balance, entry amount | 40 to 52 by the width (56 on desktop and in quick add), Geist |
 | Net worth on Účty | 32 to 40 by the width, Geist |
 | Group totals | 26, Geist |
@@ -91,15 +94,15 @@ In a large figure the currency and the decimals are 56 % of its size, at least 1
 
 - **Corners:** cards 22 px, banners 18, rows 16, buttons, chips and pills fully round. Sheets are square, with a handle.
 - **Spacing:** 28 px at a phone's sides; sections 32 to 52 px apart.
-- **Buttons:** ink with background-coloured text; secondary ones are a surface with a line; destructive ones are negative on its soft colour.
+- **Buttons:** ink with background-coloured text, in dark mode brown with light text (owner, 2026-12-23, MON-93), as chosen chips, segments, tabs and days, the **+** and the header's hover labels; the toast stays on ink; secondary ones are a surface with a line; destructive ones are negative on its soft colour.
 - **Icons:** thin line icons. In rows, a "spot icon": the line icon over an offset, half-transparent circle in one of the named colours (R-26, R-27). `src/ui/kit/SpotIcon.tsx` holds the drawings, `src/server/money/types.ts` the names and each icon's own colour (`ICON_COLORS`). Accounts and categories choose from the same 64 (owner, 2026-12-23, MON-70), all in view under seven group names, with a search above them that also knows related words (`iconWords` in the texts). A new category's default is a tag, or a banknote for income. **Adding an icon:** a name in `ICON_GROUPS`, a colour, a drawing, and its name and words in both languages; TypeScript asks for each. Names are stored and exported, so none is renamed or removed.
 - **A category's colour** (MON-74, [ADR 0019](../decisions/0019-category-colours.md)): one of the accounts' 12, chosen under the icons, which then all show in it; until chosen, a main category has its icon's. A subcategory has a switch above the colours to take its main category's, on for a new one. The colour is also its bar's and its part of the spending arc.
 - **Save stays in view** in the forms with icons (owner, 2026-12-23, MON-70): pinned to the sheet's end as quick add's, with what went wrong beside it. A failed save goes to the first wrong field.
 - **Rows:** on Přehled, accounts are rows tinted by their colour (13 % over the surface, the most that keeps the small text at 4.5:1); on Účty, light rows inside a tinted group card.
 - **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
-- **Everyday balance** (owner, 2026-12-23, MON-78, [ADR 0020](../decisions/0020-everyday-balance.md)): Přehled's key figure, on ink, which is light in the dark theme. Below or, from 1100 px, beside it stands a tile for each account in it, in the account's colour and its own currency, credit cards last; the trends cover 12 months. On a phone the unit is left out where it is the total's, and long amounts stand two in a row instead of three. A foreign account shows its converted value instead of its type. The switch is in the account's form, which the boards don't have.
-- **Net worth on Přehled** (MON-78): one line under the tiles, with this month's change in percent; it opens Účty. Its chart is on Grafy only.
+- **Everyday balance** (owner, 2026-12-23, MON-78, [ADR 0020](../decisions/0020-everyday-balance.md)): Přehled's key figure, on ink, or on its own brown in the dark theme (owner, 2026-12-23, MON-93, [boards](https://claude.ai/artifact/4GxcMb6AchYphRqRvvfgd9), page "B, half width"). Its trend is under it, over the full width. Below or, from 1100 px, beside it, sharing the other half of the row, stands a tile for each account in it, in the account's colour and its own currency, credit cards last; the trends cover 12 months. On a phone the unit is left out where it is the total's, and long amounts stand two in a row instead of three. A foreign account shows its converted value instead of its type. The switch is in the account's form, which the boards don't have.
+- **Net worth on Přehled** (MON-78): a strip under the tiles, about 75 px tall on a phone and 90 on desktop (MON-93), with its name above the amount, this month's change in percent and, from 760 px, its trend; it opens Účty. Its chart is on Grafy only.
 - **Accounts on Přehled:** at most 6, the ones with the most transactions in the last 90 days first, whatever their type, then the largest (owner, 2026-12-23, MON-76; the board doesn't say). They stand in Účty's order of groups. Once the user sets their own order (MON-72), the first 6 in it, whatever their group; new accounts go last, and "Automatic" goes back.
 - **Order of accounts** (owner, 2026-12-23, MON-72; not on the boards): "Change order" opens a sheet, from the end of Účty and from an icon button beside Přehled's "All". Each account has a handle to drag and two arrows, and nothing changes until Save. Účty orders within each group; quick add and the values sheet follow it.
 - **Closing the values reminder** (MON-73): an X beside "Enter", in the corner of the wide card; the board has none. The message offers Undo. Values can still be entered from Účty and the account's page, which keeps marking the missing month.

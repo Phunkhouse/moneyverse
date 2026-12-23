@@ -36,7 +36,13 @@
   --on-ink-pos: #3f6e4c;
   --on-ink-neg: #a33a2a;
   --on-ink-accent: #93492f;
-  --on-ink-trend: #8c7a66;
+  --balance: #453a30;
+  --on-balance: #f3ece3;
+  --on-balance-2: #d6cabb;
+  --on-balance-neg: #ffab98;
+  --on-balance-trend: #d8c3a5;
+  --chosen: #5a4c3f;
+  --on-chosen: #f3ece3;
 }
 
 :root {
@@ -87,11 +93,22 @@
   // The logo's spot (src/ui/brand/mark.ts)
   --spot-opacity: 0.5;
 
-  // Marks on an ink ground (the toast, the everyday balance), which is dark in the light theme and light in the dark one
+  // Marks on an ink ground (the toast), which is dark in the light theme and light in the dark one
   --on-ink-pos: #93c29a;
   --on-ink-neg: #f0937f;
   --on-ink-accent: #e3a68a;
-  --on-ink-trend: #c9b8a3;
+
+  // The everyday balance's tile (MON-93): ink in light, a brown in dark, where ink is too bright
+  --balance: var(--ink);
+  --on-balance: var(--bg);
+  --on-balance-2: color-mix(in srgb, var(--bg) 82%, var(--ink));
+  --on-balance-neg: #f0937f;
+  --on-balance-trend: #c9b8a3;
+
+  // Main buttons, the + and everything chosen: ink in light, a brown in dark (MON-93)
+  --chosen: var(--ink);
+  --on-chosen: var(--bg);
+  --on-chosen-neg: #f0937f;
 
   // Type: DM Sans, and Geist for a large figure's digits (both set by the root layout)
   --font-body:
@@ -148,21 +165,21 @@
   --sf-color-danger: var(--neg);
   --sf-color-current: color-mix(in srgb, var(--accent) 14%, transparent);
   --sf-color-hover: color-mix(in srgb, var(--ink) 6%, transparent);
-  // The chosen day in a date field's calendar: ink, as everything chosen.
-  --sf-calendar-selected-bg: var(--ink);
-  --sf-calendar-selected-color: var(--bg);
+  // The chosen day in a date field's calendar, as everything chosen.
+  --sf-calendar-selected-bg: var(--chosen);
+  --sf-calendar-selected-color: var(--on-chosen);
   --sf-color-backdrop: rgba(28, 24, 21, 0.45);
-  // Chips (ChoiceChips, ActionChip): a surface with a line, the chosen one ink, as primary buttons.
-  --sf-choice-checked-bg: var(--ink);
-  --sf-choice-checked-color: var(--bg);
+  // Chips (ChoiceChips, ActionChip): a surface with a line, the chosen one filled, as primary buttons.
+  --sf-choice-checked-bg: var(--chosen);
+  --sf-choice-checked-color: var(--on-chosen);
 
   --sf-chip-gap: var(--sp-2);
   --sf-chip-padding: 14px;
   --sf-chip-bg: var(--surface);
   --sf-chip-color: var(--ink);
   --sf-chip-border-color: var(--line);
-  --sf-chip-checked-bg: var(--ink);
-  --sf-chip-checked-color: var(--bg);
+  --sf-chip-checked-bg: var(--chosen);
+  --sf-chip-checked-color: var(--on-chosen);
   // A Note's words at the kit's small size.
   --sf-note-font-size: var(--fs-sm);
   // Loading shapes: the line colour alone is too faint on a card.

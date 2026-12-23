@@ -1,4 +1,4 @@
-// Moneyverse's pills on Subfloor's Segmented: a flat panel, the chosen one ink.
+// Moneyverse's pills on Subfloor's Segmented: a flat panel, the chosen one filled.
 // Through its tokens and part classes, never its behaviour (consumer-rules.md).
 .group {
   // A panel under it sets --segmented-ground, or the row would vanish into it.
@@ -6,7 +6,7 @@
   --sf-segmented-gap: 4px;
   --sf-segmented-padding: 14px;
   --sf-radius-segmented: var(--r-pill);
-  --sf-segmented-current-bg: var(--ink);
+  --sf-segmented-current-bg: var(--chosen);
   // The chosen one stands apart by its fill and its weight, not by its colour alone.
   --sf-segmented-current-border: transparent;
 
@@ -19,7 +19,7 @@
   }
 
   :global(.sf-segmented__item:has(:checked)) {
-    color: var(--bg);
+    color: var(--on-chosen);
     font-weight: var(--w-head);
   }
 }

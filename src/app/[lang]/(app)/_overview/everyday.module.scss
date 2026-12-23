@@ -4,6 +4,11 @@
 // The total stands beside the tiles from here, above them below (MON-81).
 $beside: 1100px;
 
+// The largest size at which a figure `--ems` wide fits its container without `$sides`.
+@mixin fit($largest, $sides: 0px) {
+  font-size: min($largest, calc((100cqi - #{$sides}) / var(--ems)));
+}
+
 .everyday {
   display: grid;
   gap: var(--sp-2);
@@ -13,69 +18,63 @@ $beside: 1100px;
   }
 
   @media (min-width: $beside) {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr);
-    min-height: 220px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 280px;
   }
 }
 
-// ---- The total, on ink ----
+// ---- The total, on its own ground ----
 
 .total {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-3);
+  flex-direction: column;
   min-width: 0;
   padding: 20px;
   border-radius: var(--r-card);
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--balance);
+  color: var(--on-balance);
   text-decoration: none;
 
-  @media (min-width: $beside) {
-    flex-flow: column;
-    align-items: stretch;
+  @include bp.wide {
+    padding: 26px 28px;
   }
 }
 
 .totalText {
   display: grid;
-  min-width: 0;
-  max-width: 100%;
+  container-type: inline-size;
 }
 
 .label,
 .formula {
-  color: color-mix(in srgb, var(--bg) 82%, var(--ink));
+  color: var(--on-balance-2);
 }
 
 .label {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   font-weight: var(--w-head);
+
+  @media (min-width: $beside) {
+    font-size: var(--fs-md);
+  }
 }
 
-// On ink, as the label.
 .figure {
-  --figure-quiet: color-mix(in srgb, var(--bg) 82%, var(--ink));
+  --figure-quiet: var(--on-balance-2);
 
   margin-top: var(--sp-1);
-  font-size: clamp(36px, 11vw, 48px);
+  @include fit(60px);
   @include figure.type;
-  --line-height: 1.05;
+  --line-height: 1.1;
   white-space: nowrap;
 
   @media (min-width: $beside) {
-    font-size: 42px;
-  }
-
-  // From ten million on.
-  &[data-long] {
-    font-size: 28px;
+    margin-top: 6px;
+    @include fit(72px);
   }
 
   &[data-debt] {
-    color: var(--on-ink-neg);
+    color: var(--on-balance-neg);
     --figure-quiet: currentcolor;
   }
 }
@@ -86,27 +85,27 @@ $beside: 1100px;
   @include bp.wide {
     display: block;
     overflow: hidden;
-    margin-top: 6px;
-    font-size: var(--fs-xs);
+    margin-top: var(--sp-1);
+    font-size: var(--fs-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 }
 
 .totalTrend {
-  flex: 1 1 64px;
-  max-width: 96px;
-  margin-left: auto;
+  margin-top: auto;
+  padding-top: 14px;
 
-  @include bp.wide {
-    max-width: 260px;
+  svg {
+    height: 64px;
   }
 
   @media (min-width: $beside) {
-    flex: none;
-    width: 100%;
-    max-width: none;
-    margin-top: auto;
+    padding-top: 18px;
+
+    svg {
+      height: 88px;
+    }
   }
 }
 
@@ -128,6 +127,7 @@ $beside: 1100px;
   > li {
     display: grid;
     min-width: 0;
+    container-type: inline-size;
   }
 
   // The last one alone in a row of two takes all of it.
@@ -150,7 +150,7 @@ $beside: 1100px;
   text-decoration: none;
 
   @include bp.wide {
-    padding: 18px;
+    padding: 16px;
     border-radius: 20px;
   }
 }
@@ -161,9 +161,7 @@ $beside: 1100px;
   min-width: 0;
 
   @include bp.wide {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--sp-2);
+    gap: 10px;
   }
 }
 
@@ -197,8 +195,8 @@ $beside: 1100px;
   }
 
   @include bp.wide {
-    margin-top: var(--sp-2);
-    font-size: 26px;
+    margin-top: var(--sp-1);
+    @include fit(21px, 32px);
   }
 }
 
@@ -223,7 +221,11 @@ $beside: 1100px;
 
 .trend {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: var(--sp-3);
+
+  svg {
+    height: 48px;
+  }
 }
 
 // ---- Net worth ----
@@ -231,24 +233,19 @@ $beside: 1100px;
 .strip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 10px 14px;
+  gap: var(--sp-3);
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--surface);
   font-size: var(--fs-sm);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 
-  b {
-    font-weight: var(--w-head);
-  }
-
   @include bp.wide {
-    padding: 14px 20px;
-    border-radius: 18px;
+    padding: 20px 28px;
+    border-radius: var(--r-card);
   }
 }
 
@@ -256,6 +253,27 @@ $beside: 1100px;
 .period,
 .forward {
   color: var(--ink-2);
+}
+
+.stripLabel {
+  display: block;
+}
+
+.worth {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-top: 2px;
+}
+
+.stripFigure {
+  font-size: 20px;
+  @include figure.type;
+  --line-height: 1.1;
+
+  @include bp.wide {
+    font-size: 24px;
+  }
 }
 
 .up,
@@ -282,8 +300,8 @@ $beside: 1100px;
   display: flex;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 
   @include bp.narrow {
@@ -292,10 +310,56 @@ $beside: 1100px;
 }
 
 .stripTrend {
-  width: 260px;
+  width: 320px;
   margin-left: auto;
 
   svg {
-    height: 28px;
+    height: 48px;
+  }
+}
+
+// ---- Still loading: as large as three accounts and net worth ----
+
+.loading {
+  display: grid;
+  gap: 10px;
+
+  @include bp.wide {
+    gap: 14px;
+  }
+}
+
+.totalShape {
+  height: 208px;
+  border-radius: var(--r-card);
+
+  @include bp.wide {
+    height: 244px;
+  }
+
+  @media (min-width: $beside) {
+    height: 288px;
+  }
+}
+
+.tileShape {
+  height: 110px;
+  border-radius: 18px;
+
+  @include bp.wide {
+    height: 210px;
+  }
+
+  @media (min-width: $beside) {
+    height: 288px;
+  }
+}
+
+.stripShape {
+  height: 75px;
+  border-radius: 18px;
+
+  @include bp.wide {
+    height: 90px;
   }
 }

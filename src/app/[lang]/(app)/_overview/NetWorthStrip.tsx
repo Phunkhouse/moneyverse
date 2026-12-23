@@ -6,7 +6,7 @@ import { ForwardIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import styles from './everyday.module.scss'
 
-/** Net worth in one line under the everyday balance; its chart is on Grafy. */
+/** Net worth in a strip under the everyday balance; its chart is on Grafy. */
 export function NetWorthStrip({
   now,
   currency,
@@ -23,24 +23,30 @@ export function NetWorthStrip({
 
   return (
     <Link href="/accounts" className={styles.strip}>
-      <span className={styles.stripLabel}>{t.charts.netWorth}</span>
-      <b>
-        <Money
-          minor={now.total}
-          currency={currency}
-          decimals="never"
-          tone="debt"
-          estimated={now.estimated}
-        />
-      </b>
-      {!!change && (
-        <>
-          <span className={change > 0 ? styles.up : styles.down}>
-            {change > 0 ? '▲' : '▼'} {formatPercent(Math.abs(change) / 1000)}
+      <span>
+        <span className={styles.stripLabel}>{t.charts.netWorth}</span>
+        <span className={styles.worth}>
+          <span className={styles.stripFigure}>
+            <Money
+              figure
+              minor={now.total}
+              currency={currency}
+              decimals="never"
+              tone="debt"
+              estimated={now.estimated}
+            />
           </span>
-          <span className={styles.period}>{t.overview.thisMonth}</span>
-        </>
-      )}
+          {!!change && (
+            <>
+              <span className={change > 0 ? styles.up : styles.down}>
+                {change > 0 ? '▲' : '▼'}{' '}
+                {formatPercent(Math.abs(change) / 1000)}
+              </span>
+              <span className={styles.period}>{t.overview.thisMonth}</span>
+            </>
+          )}
+        </span>
+      </span>
       <span className={styles.forward}>
         <ForwardIcon />
       </span>

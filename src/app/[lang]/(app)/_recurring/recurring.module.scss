@@ -94,12 +94,12 @@
 }
 
 .day[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--chosen);
+  color: var(--on-chosen);
   font-weight: var(--w-head);
 
   .open {
-    background: var(--on-ink-neg);
+    background: var(--on-chosen-neg);
   }
 }
 
@@ -160,9 +160,9 @@
 }
 
 .actions .confirm {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+  border-color: var(--chosen);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 
 .totals {

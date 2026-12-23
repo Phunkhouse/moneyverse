@@ -133,8 +133,8 @@
     left: 50%;
     padding: 5px 10px;
     border-radius: var(--r-sm);
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--chosen);
+    color: var(--on-chosen);
     font-size: var(--fs-xs);
     font-weight: var(--w-head);
     white-space: nowrap;
@@ -171,12 +171,12 @@
   }
 }
 
-// The kit's IconButton in ink and larger, through Subfloor's tokens. The element is named so that
+// The kit's IconButton filled and larger, through Subfloor's tokens. The element is named so that
 // these beat the kit's own.
 button.add {
-  --sf-button-bg: var(--ink);
-  --sf-button-color: var(--bg);
-  --sf-button-border-color: var(--ink);
+  --sf-button-bg: var(--chosen);
+  --sf-button-color: var(--on-chosen);
+  --sf-button-border-color: var(--chosen);
   --sf-touch-target: var(--dock);
 
   svg {

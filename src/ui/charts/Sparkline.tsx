@@ -12,8 +12,8 @@ export function Sparkline({
   tint,
 }: {
   values: number[]
-  /** `on-ink-trend` is for a card on ink. */
-  tint: Tint | 'on-ink-trend'
+  /** `on-balance-trend` is for the everyday balance's own ground. */
+  tint: Tint | 'on-balance-trend'
 }) {
   if (values.length < 2) return null
   const min = Math.min(...values)
