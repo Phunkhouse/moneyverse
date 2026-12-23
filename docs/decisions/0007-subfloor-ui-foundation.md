@@ -88,3 +88,7 @@ These break a rule. They are follow-up tasks in Backlog, captured on the owner's
 - No global element rules, no sideways scrolling rows, no scroll lock or focus trap of our own.
 
 Muted paragraphs that introduce a card or a sheet are body text, not hints, and stay. The small uppercase labels above sections are ours by the rules.
+
+## Added since: room for the keyboard (2026-12-23, MON-75)
+
+Subfloor's dialog (up to `0.33.2`) keeps the page behind it still, so on a phone the keyboard covers a low field with no way to scroll to it. `src/ui/kit/KeyboardRoom.tsx` and the `--keyboard` rules in `Sheet.module.scss` work around it for every sheet. The behaviour belongs in Subfloor's dialog, on by default (owner, 2026-12-23; Vikunja SUB-130); once it is there, both go away and `e2e/keyboard.spec.ts` stays.
