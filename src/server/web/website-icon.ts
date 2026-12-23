@@ -5,6 +5,7 @@ import type { Db } from '../db/client.ts'
 import { rateLimit } from '../db/schema.ts'
 import { PICTURE_INPUT_MAX_BYTES } from '../money/limits.ts'
 import { preparePicture, type Picture } from '../money/pictures.ts'
+import { pictureInIco } from './ico.ts'
 import {
   fetchPublic,
   publicUrl,
@@ -73,7 +74,7 @@ export async function websiteIcon(
         signal,
         network,
       })
-      return await preparePicture(pngInIco(body) ?? body, {
+      return await preparePicture((await pictureInIco(body)) ?? body, {
         website: site.hostname.replace(/^www\./, ''),
         minSize: MIN_SIZE,
       })
@@ -120,24 +121,6 @@ export function iconLinks(html: string, page: URL): string[] {
     .sort((a, b) => b.size - a.size)
     .slice(0, MAX_NAMED)
     .map(({ href }) => href)
-}
-
-/** The largest PNG inside an ICO file; null for any other file, or an ICO of older pictures only. */
-export function pngInIco(file: Buffer): Buffer | null {
-  if (file.length < 6 || file.readUInt32LE(0) !== 0x00010000) return null
-  let largest: Buffer | null = null
-  const count = Math.min(file.readUInt16LE(4), 32)
-  for (let i = 0; i < count && 6 + (i + 1) * 16 <= file.length; i++) {
-    const length = file.readUInt32LE(6 + i * 16 + 8)
-    const start = file.readUInt32LE(6 + i * 16 + 12)
-    const png = file.subarray(start, start + length)
-    if (
-      png.subarray(0, 4).toString('latin1') === '\x89PNG' &&
-      png.length > (largest?.length ?? 0)
-    )
-      largest = png
-  }
-  return largest
 }
 
 const TRIES = 20

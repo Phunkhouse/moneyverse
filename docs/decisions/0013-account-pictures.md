@@ -32,7 +32,7 @@ Tried on 2026-12-22 with Node 26.13 and `sharp` 0.35.5, which Next already bring
 
 ### Website
 
-- The user types an address; the server looks in the page for the site's icon, prefers the largest, and falls back to `/apple-touch-icon.png` and `/favicon.ico`. From an ICO file it takes a PNG inside, if there is one. SVG icons are skipped.
+- The user types an address; the server looks in the page for the site's icon, prefers the largest, and falls back to `/apple-touch-icon.png` and `/favicon.ico`. From an ICO file it takes the largest picture inside, a PNG or, in older files, an uncompressed bitmap, which our own code reads (`src/server/web/ico.ts`; added 2026-12-23, because some banks have nothing else). SVG icons are skipped.
 - The result comes back as a preview and is saved with the form, through the same checks as an upload. The site is never asked again.
 - **Limits on every request, redirects included:**
   - `https` on port 443 only, no user name or password in the address, and no IP address in place of a name,
@@ -71,7 +71,7 @@ One pull request each; the migration comes with the first. Each is tested agains
 
 ## Consequences
 
-- Some sites block requests from servers, or have only an SVG or an old ICO icon. Then the user uploads a picture.
+- Some sites block requests from servers, or have only an SVG icon or one smaller than 32 px. Then the user uploads a picture.
 - The app decodes files from outside, so security updates of `sharp` matter more; Dependabot reports them.
 - The site sees one visit from the hosting provider, with no link to the user.
 - A browser may keep copies of shown pictures after signing out, until its cache is cleared.

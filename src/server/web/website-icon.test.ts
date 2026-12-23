@@ -6,7 +6,6 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
-import sharp from 'sharp'
 import {
   afterAll,
   afterEach,
@@ -18,6 +17,7 @@ import {
 } from 'vitest'
 import type { Db } from '../db/client.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
+import { bitmap, ico, png } from '../test/ico.ts'
 import {
   fetchPublic,
   INTERNET,
@@ -25,12 +25,7 @@ import {
   publicUrl,
   type Network,
 } from './public-fetch.ts'
-import {
-  countIconTry,
-  iconLinks,
-  pngInIco,
-  websiteIcon,
-} from './website-icon.ts'
+import { countIconTry, iconLinks, websiteIcon } from './website-icon.ts'
 
 // Invented sites on this computer only: no test opens a real one.
 
@@ -123,38 +118,6 @@ describe('iconLinks', () => {
     iconLinks(`<link ${'a '.repeat(990)}>`.repeat(250), page)
     iconLinks(`<link ${'a'.repeat(1_990)}>`.repeat(250), page)
     expect(performance.now() - start).toBeLessThan(1_000)
-  })
-})
-
-/** An ICO file with these pictures inside. */
-function ico(...pictures: Buffer[]) {
-  const head = Buffer.alloc(6 + pictures.length * 16)
-  head.writeUInt16LE(1, 2)
-  head.writeUInt16LE(pictures.length, 4)
-  let start = head.length
-  pictures.forEach((picture, i) => {
-    head.writeUInt32LE(picture.length, 6 + i * 16 + 8)
-    head.writeUInt32LE(start, 6 + i * 16 + 12)
-    start += picture.length
-  })
-  return Buffer.concat([head, ...pictures])
-}
-const png = (size: number, background = '#1f3a5f') =>
-  sharp({ create: { width: size, height: size, channels: 3, background } })
-    .png()
-    .toBuffer()
-
-describe('pngInIco', () => {
-  it('finds the largest PNG, and nothing in other or broken files', async () => {
-    const [small, large] = [await png(16), await png(256)]
-    expect(pngInIco(ico(small, large, Buffer.alloc(900)))).toEqual(large)
-    expect(pngInIco(ico(Buffer.alloc(40)))).toBeNull()
-    expect(pngInIco(small)).toBeNull()
-    expect(pngInIco(Buffer.from([0, 0, 1, 0, 255, 255]))).toBeNull()
-    expect(pngInIco(Buffer.alloc(0))).toBeNull()
-    const lying = ico(small)
-    lying.writeUInt32LE(0xfffffff0, 18)
-    expect(pngInIco(lying)).toBeNull()
   })
 })
 
@@ -267,6 +230,16 @@ describe('with a site', () => {
       'bank.example.test/apple-touch-icon.png',
       'bank.example.test/favicon.ico',
     ])
+  })
+
+  it('takes a bitmap from an older favicon when the site has nothing else', async () => {
+    site({
+      '/': '<link rel="icon" type="image/x-icon" href="/favicon.ico">',
+      '/favicon.ico': ico(bitmap(48, 8), bitmap(32, 8), bitmap(16, 8)),
+    })
+    expect(await websiteIcon('bank.example.test', network)).toHaveProperty(
+      'data',
+    )
   })
 
   it('takes nothing that is no picture or too small', async () => {

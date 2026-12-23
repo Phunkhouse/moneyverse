@@ -80,13 +80,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Offline worker** (MON-77, PR #85, deployed): a new version takes over only once the app is closed, so it cannot hold back pages ([ADR 0012](decisions/0012-offline-entry.md)).
 - **Whole-pixel text lines** (MON-91, PR #86, deployed): on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)).
 - **Subfloor `1.0.0`** (PR #87, deployed), without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on.
-- In review (PR #88, branch `feat/everyday-balance`, MON-78): the everyday balance leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). **Needs migration `0018_everyday_accounts`.**
+- **Everyday balance** (MON-78, PR #88, merged): it leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). It needs migration `0018_everyday_accounts` in production; the owner has not said here that it ran.
+- In review (branch `fix/old-ico-icons`): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-78: back up on `main`, migrate on its branch, then merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Confirm production has migration `0018_everyday_accounts`; review and merge the older icons fix, then try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -103,7 +104,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 563 tests and the build passed (`.claude/` left out of the first two: another worktree's build files are there). `pnpm e2e` in four parts: 261 passed, 3 skipped, 1 failed (iPhone, `offline-entry`, "signing out waits for the page"); its part passed when run again, and the test 71 of 72 times alone and under load.
-- **Revision:** branch `feat/everyday-balance`, from `main` at `bb7c281`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 571 tests and the build passed. `pnpm e2e account-picture --project=phone`: 5 passed. The new code loaded the icon from the real rb.cz on the owner's Mac.
+- **Revision:** branch `fix/old-ico-icons`, from `main` at `a52c018`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, the production migration.
+- **Not run:** the full `pnpm e2e` (CI runs it), a real phone, Firefox, rb.cz from Vercel's servers.
