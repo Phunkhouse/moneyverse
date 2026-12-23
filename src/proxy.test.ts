@@ -24,7 +24,7 @@ describe('proxy', () => {
     const response = proxy(request())
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe(
-      'http://localhost:3000/prihlaseni',
+      'http://localhost:3000/sign-in',
     )
   })
 
@@ -33,35 +33,40 @@ describe('proxy', () => {
     expect(response.headers.get('location')).toBeNull()
   })
 
-  it.each(['/prihlaseni', '/prihlaseni/ukazka', '/pozvanka', '/offline'])(
+  it.each(['/sign-in', '/sign-in/demo', '/invite', '/offline'])(
     'shows %s to everyone',
     (path) =>
       expect(servedFrom(undefined, path)).toBe(`/${DEFAULT_LANGUAGE}${path}`),
   )
 
-  it.each(['/ucty', '/prihlaseni-x', '/offlineX', '/api/other', '/cs/ucty'])(
-    'does not show %s without a session cookie',
-    (path) => expect(proxy(request(undefined, path)).status).toBe(307),
+  it.each([
+    '/accounts',
+    '/sign-in-x',
+    '/offlineX',
+    '/api/other',
+    '/cs/accounts',
+  ])('does not show %s without a session cookie', (path) =>
+    expect(proxy(request(undefined, path)).status).toBe(307),
   )
 
   it('serves the page in the language the device remembers', () => {
-    expect(servedFrom(`${SESSION}; mv-lang=en`, '/ucty?a=1')).toBe(
-      '/en/ucty?a=1',
+    expect(servedFrom(`${SESSION}; mv-lang=en`, '/accounts?a=1')).toBe(
+      '/en/accounts?a=1',
     )
     expect(servedFrom(`${SESSION}; mv-lang=cs`)).toBe('/cs')
-    expect(servedFrom('mv-lang=en', '/prihlaseni')).toBe('/en/prihlaseni')
+    expect(servedFrom('mv-lang=en', '/sign-in')).toBe('/en/sign-in')
   })
 
   it('serves a device that remembers nothing in its own language, or English', () => {
     const on = (language: string) =>
-      servedFrom(undefined, '/pozvanka', { 'accept-language': language })
-    expect(on('cs-CZ,cs;q=0.9')).toBe('/cs/pozvanka')
-    expect(on('de-DE,cs;q=0.5')).toBe('/en/pozvanka')
+      servedFrom(undefined, '/invite', { 'accept-language': language })
+    expect(on('cs-CZ,cs;q=0.9')).toBe('/cs/invite')
+    expect(on('de-DE,cs;q=0.5')).toBe('/en/invite')
   })
 
   it('ignores a language the app does not have', () => {
-    expect(servedFrom(`${SESSION}; mv-lang=../api`, '/ucty')).toBe(
-      `/${DEFAULT_LANGUAGE}/ucty`,
+    expect(servedFrom(`${SESSION}; mv-lang=../api`, '/accounts')).toBe(
+      `/${DEFAULT_LANGUAGE}/accounts`,
     )
   })
 
@@ -84,11 +89,11 @@ describe('proxy matcher', () => {
 
   it.each([
     '/',
-    '/ucty',
+    '/accounts',
     '/plan',
     '/dev/kit',
-    '/prihlaseni',
-    '/pozvanka',
+    '/sign-in',
+    '/invite',
     '/offline',
     '/api/other',
     '/iconsX',

@@ -59,4 +59,4 @@ const { token, expiresAt } = await createInvite(internalAdapter, {
 
 // The token travels in the URL fragment, which browsers never send to the server.
 console.log(`Invite link (single use, valid until ${expiresAt.toISOString()}):`)
-console.log(`${new URL('/pozvanka', env.baseURL)}#${token}`)
+console.log(`${new URL('/invite', env.baseURL)}#${token}`)

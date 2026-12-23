@@ -17,7 +17,7 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   const main = page.getByRole('main')
   const choice = (name: string) => main.getByRole('radio', { name })
 
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await expect(choice('Koruna')).toBeChecked()
   await choice('Dollar').check()
   await expect(page.getByText('Currency for totals: Dollar')).toBeVisible()
@@ -35,14 +35,14 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   await expect(account.getByText(formatMoney(900_000, 'CZK'))).toBeVisible()
   await expect(account.getByText(usd(36_000))).toBeVisible()
 
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(main.getByText(whole(36_000)).first()).toBeVisible()
 
-  await page.goto('/grafy')
+  await page.goto('/charts')
   await expect(main.getByText(whole(36_000)).first()).toBeVisible()
   await expect(main.getByText(/Amounts in USD are converted/)).toBeVisible()
 
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await expect(main.getByText(usd(-4_000)).first()).toBeVisible()
 
   // Budgets are shown converted, and still set in crowns.
@@ -57,7 +57,7 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   ).toBeVisible()
 
   // Without any rate the totals stay in crowns and Nastavení says so; Undo returns to dollars.
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await choice('Euro').check()
   await expect(
     main.getByText(/There is no ČNB exchange rate yet/),

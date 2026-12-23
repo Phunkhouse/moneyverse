@@ -28,7 +28,7 @@ import {
 import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
-import { DISPLAY_GROUPS } from '../ucty/view.ts'
+import { DISPLAY_GROUPS } from '../accounts/view.ts'
 import { periodOf } from '../_month/period.ts'
 import styles from './insights.module.scss'
 

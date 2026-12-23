@@ -38,7 +38,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   await page.goto('/')
   await expect(main.getByText(spentWith(1)).first()).toBeVisible()
 
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await expect(main.getByText('Calendar month')).toBeVisible()
 
   await page
@@ -67,11 +67,11 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
     main.getByText(`${formatMonthName(month)} spending`),
   ).toBeVisible()
 
-  await page.goto('/grafy')
+  await page.goto('/charts')
   await expect(main.getByText(period)).toBeVisible()
 
   // The values are for the end of the user's last month, and due from this one's first day.
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: 'Enter', exact: true }).click()
   const first = firstDayOf(month, start)
   await expect(
@@ -84,7 +84,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   ).toBeVisible()
 
   // Back to the calendar month, and Undo returns the set day.
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await page
     .getByRole('button', { name: 'Change the start of the month' })
     .click()

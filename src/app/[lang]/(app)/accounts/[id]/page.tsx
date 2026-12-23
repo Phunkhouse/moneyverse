@@ -45,12 +45,12 @@ type Detail = NonNullable<Awaited<ReturnType<typeof accountDetail>>>
 
 export default function AccountPage({
   params,
-}: PageProps<'/[lang]/ucty/[id]'>) {
+}: PageProps<'/[lang]/accounts/[id]'>) {
   const { t } = useWords()
 
   return (
     <Screen
-      back={{ href: '/ucty', label: t.accounts.backToList }}
+      back={{ href: '/accounts', label: t.accounts.backToList }}
       title={
         <Suspense
           fallback={

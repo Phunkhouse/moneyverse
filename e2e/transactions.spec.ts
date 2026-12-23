@@ -8,7 +8,7 @@ test.use({ storageState: E2E_STATE_LIST })
 test('each day has its total, and a filter counts one account', async ({
   page,
 }) => {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   const main = page.getByRole('main')
   // 2 000 Kč in, 500 Kč spent; the 300 Kč transfer counts as neither.
   const day = (name: string) =>
@@ -41,7 +41,7 @@ test('each day has its total, and a filter counts one account', async ({
 test('search finds by name, category and note, and adds up what it found (R-6)', async ({
   page,
 }) => {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   const main = page.getByRole('main')
   const search = main.getByRole('searchbox', { name: 'Search transactions' })
   const result = main.locator('p[aria-live="polite"]')
@@ -92,7 +92,7 @@ test.describe('on a computer', () => {
   test('the month stands in numbers above a table that opens an entry', async ({
     page,
   }) => {
-    await page.goto('/transakce')
+    await page.goto('/transactions')
     const month = page.getByRole('region', { name: /in numbers/ })
     await expect(month).toContainText(/Income in \S+?\+2,000\sKč/)
     await expect(month).toContainText(/Spent in \S+?500\sKč/)

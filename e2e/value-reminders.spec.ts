@@ -70,7 +70,7 @@ test('only accounts that are due are in the reminder and among the fields', asyn
 test('how often an account asks is set on its page, with Undo', async ({
   page,
 }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('link', { name: /^Fond měsíční/ }).click()
   const main = page.getByRole('main')
   const often = (name: string) => main.getByRole('radio', { name, exact: true })

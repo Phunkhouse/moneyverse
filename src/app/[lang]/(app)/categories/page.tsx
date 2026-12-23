@@ -21,7 +21,7 @@ export default function CategoriesPage() {
     <Screen
       title={t.categories.title}
       subtitle={t.categories.subtitle}
-      back={{ href: '/nastaveni', label: t.settings.backTo }}
+      back={{ href: '/settings', label: t.settings.backTo }}
       actions={
         <Suspense fallback={<HeaderAddButton label={t.categories.add} />}>
           <AddCategoryData />

@@ -31,7 +31,7 @@ test('Přehled and Grafy open what a main category is made of', async ({
   await expect(main.getByText('No subcategory')).toBeVisible()
   await expectAccessible(page)
 
-  await page.goto('/grafy')
+  await page.goto('/charts')
   // 1 000 Kč against last month's 400 Kč.
   await expect(food).toContainText('+150')
   await food.click()
@@ -61,7 +61,7 @@ test('Přehled and Grafy open what a main category is made of', async ({
 test('searching for a main category finds its subcategories (R-6)', async ({
   page,
 }) => {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await page.getByRole('searchbox').fill('jidlo')
   await expect(page.getByRole('main')).toContainText('4 entries')
   await expect(page.getByRole('main').getByText('Doprava')).toHaveCount(0)

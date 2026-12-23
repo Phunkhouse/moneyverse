@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // The new account's type is a select (Subfloor's): the opening field follows the chosen type.
 // Nothing is saved, so the other tests' ledger stays as it is.
 test('choosing a type changes the opening field', async ({ page }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: 'Add account' }).click()
   const sheet = page.getByRole('dialog', { name: 'New account' })
   await expect(sheet.getByLabel('Opening balance')).toBeVisible()
@@ -23,7 +23,7 @@ test('choosing a type changes the opening field', async ({ page }) => {
 // The day the account starts is Subfloor's DateField: its calendar is in Czech and a chosen day
 // lands in the field. Nothing is saved.
 test('a day chosen in the calendar fills the date field', async ({ page }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: 'Add account' }).click()
   const sheet = page.getByRole('dialog', { name: 'New account' })
   await sheet.getByRole('button', { name: 'Pick a date' }).click()

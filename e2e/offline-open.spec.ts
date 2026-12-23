@@ -11,7 +11,7 @@ const heading = (page: Page) =>
 
 /** Opens the app once with a connection, until it is ready to open without one. */
 async function visit(page: Page) {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
     if (!navigator.serviceWorker.controller)
@@ -57,7 +57,7 @@ test('opens without a connection, takes an entry and sends it when back online',
   await expect(offline.getByRole('button', { name: what })).toBeVisible()
 
   // Closed and opened again, still without a connection.
-  const again = await openOffline(offline, context, '/transakce')
+  const again = await openOffline(offline, context, '/transactions')
   await expect(again.getByRole('button', { name: what })).toBeVisible()
 
   // Back online it returns to the app by itself, which sends the entry.
@@ -67,12 +67,24 @@ test('opens without a connection, takes an entry and sends it when back online',
       name: 'Add transaction',
     }),
   ).toBeVisible({ timeout: 20_000 })
-  await again.goto('/transakce')
+  await again.goto('/transactions')
   await expect(
     again
       .getByRole('table', { name: 'Transactions' })
       .getByRole('button', { name: what }),
   ).toHaveCount(1)
+})
+
+test('an old Czech address opens with and without a connection', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  await page.goto('/ucty')
+  await expect(page).toHaveURL('/accounts')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accounts')
+  // Another one, so the browser has no remembered redirect for it.
+  await openOffline(page, context, '/transakce')
 })
 
 test('a newer build replaces the stored files, and the page still opens', async ({
@@ -101,11 +113,11 @@ test('shows the offline page when the connection hangs', async ({
   await visit(page)
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
-  await context.route('**/ucty', async (route) => {
+  await context.route('**/accounts', async (route) => {
     await held
     await route.abort()
   })
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(page).toHaveURL(/\/offline$/)
   await expect(heading(page)).toBeVisible()
   release()
@@ -116,7 +128,7 @@ test('keeps no page or answer with financial data on the device', async ({
 }) => {
   await visit(page)
   await page.goto('/')
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   const stored = await page.evaluate(async () => {
     const urls: string[] = []
     for (const name of await caches.keys())
@@ -167,9 +179,9 @@ test('after signing out, offers nothing of the last user', async ({
     route.fulfill({ json: { success: true } }),
   )
   await visit(page)
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page).toHaveURL(/\/prihlaseni/)
+  await expect(page).toHaveURL(/\/sign-in/)
 
   const offline = await openOffline(page, context)
   await expect(offline.getByText(/Connect to the internet/)).toBeVisible()

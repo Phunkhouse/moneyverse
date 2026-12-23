@@ -100,7 +100,7 @@ await writeFile(
 )
 console.log(
   `✓ Seeded ${file} in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
-    'Sign in at http://localhost:3000/prihlaseni/ukazka (restart `pnpm dev` if it is running).',
+    'Sign in at http://localhost:3000/sign-in/demo (restart `pnpm dev` if it is running).',
 )
 
 async function removeDatabase(name: string) {

@@ -1,6 +1,6 @@
 import type { Formats } from '@/ui/format.ts'
 import { ACCOUNT_GROUP, type AccountType } from '@/server/money/types.ts'
-import { DISPLAY_GROUPS } from '../ucty/view.ts'
+import { DISPLAY_GROUPS } from '../accounts/view.ts'
 
 type Item = {
   account: { name: string; type: AccountType }

@@ -347,7 +347,7 @@ export function QuickAddForm({
     return (
       <div className={styles.form}>
         <p>{t.quickAdd.noAccounts}</p>
-        <Link href="/ucty">{t.quickAdd.goToAccounts}</Link>
+        <Link href="/accounts">{t.quickAdd.goToAccounts}</Link>
       </div>
     )
   }

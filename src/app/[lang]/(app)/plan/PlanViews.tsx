@@ -5,7 +5,7 @@ import { Segmented } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './plan.module.scss'
 
-export type PlanView = 'rozpocty' | 'kalendar'
+export type PlanView = 'budgets' | 'calendar'
 
 /** Budgets or the calendar. The choice is in the address, so a link and a reload keep it. */
 export function PlanViews({
@@ -31,16 +31,16 @@ export function PlanViews({
             window.history.replaceState(
               null,
               '',
-              next === 'kalendar' ? '/plan?zobrazeni=kalendar' : '/plan',
+              next === 'calendar' ? '/plan?view=calendar' : '/plan',
             )
           }}
           options={[
-            { value: 'rozpocty', label: t.plan.budgets },
-            { value: 'kalendar', label: t.plan.calendar },
+            { value: 'budgets', label: t.plan.budgets },
+            { value: 'calendar', label: t.plan.calendar },
           ]}
         />
       </div>
-      {view === 'kalendar' ? calendar : budgets}
+      {view === 'calendar' ? calendar : budgets}
     </div>
   )
 }

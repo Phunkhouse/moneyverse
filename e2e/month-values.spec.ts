@@ -54,7 +54,7 @@ test('last month’s values are entered on one screen, and the current month car
   await expect(reminder).toHaveCount(0)
 
   // The account carries last month's value into this month, which is still open.
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('link', { name: /Fond/ }).click()
   const main = page.getByRole('main')
   await expect(
@@ -78,7 +78,7 @@ test('last month’s values are entered on one screen, and the current month car
 
 test('Undo puts the month back as it was', async ({ page }) => {
   const { current } = months()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: /^Enter/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await sheet.getByRole('radio', { name: current, exact: true }).click()
@@ -97,7 +97,7 @@ test('Undo puts the month back as it was', async ({ page }) => {
 test('a value that is not an amount is refused next to its field', async ({
   page,
 }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: /^Enter/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await sheet.getByLabel('Fond').fill('12x')

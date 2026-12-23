@@ -28,7 +28,7 @@ const photo = async () => ({
 })
 
 async function openNew(page: Page) {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: 'Add account' }).click()
   return page.getByRole('dialog', { name: 'New account' })
 }
@@ -47,7 +47,7 @@ async function create(page: Page, name: string) {
   await file(sheet).setInputFiles(await photo())
   await expect(sheet.locator('img[src^="data:"]')).toBeVisible()
   await save(sheet)
-  await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
+  await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
 }
 // The sheet's opening has ended; endless and scroll-driven animations never do (a11y.spec.ts).
 async function settled(page: Page) {
@@ -77,7 +77,7 @@ test('a large photo becomes a small picture, only for its owner', async ({
 }) => {
   const name = unique('Makléř')
   await create(page, name)
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   const picture = pictureIn(page, name)
   await expect(picture).toBeVisible()
   await expect
@@ -126,9 +126,9 @@ test('another account can use the same picture, and give it up for an icon', asy
     .first()
     .click()
   await save(sheet)
-  await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
+  await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
   const address = page.url()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(pictureIn(page, second)).toBeVisible()
 
   // Changing something else keeps it.
@@ -138,7 +138,7 @@ test('another account can use the same picture, and give it up for an icon', asy
   await edit.getByRole('radio', { name: 'Terracotta' }).click()
   await save(edit)
   await expect(edit).toBeHidden()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(pictureIn(page, second)).toBeVisible()
 
   await page.goto(address)
@@ -146,7 +146,7 @@ test('another account can use the same picture, and give it up for an icon', asy
   await edit.getByRole('radio', { name: 'Icon set' }).click()
   await save(edit)
   await expect(edit).toBeHidden()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(page.getByRole('link', { name: second })).toBeVisible()
   await expect(pictureIn(page, second)).toHaveCount(0)
   await expect(pictureIn(page, first)).toBeVisible()
@@ -177,7 +177,7 @@ test('a website gives its icon, kept with where it came from', async ({
   await sheet.getByLabel('Website address').press('Enter')
   await expect(sheet.getByText('Icon from broker.example.test')).toBeVisible()
   await save(sheet)
-  await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
+  await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
 
   // The form opens where the picture came from, and keeps it.
   await page.getByRole('button', { name: 'Edit account' }).click()
@@ -186,7 +186,7 @@ test('a website gives its icon, kept with where it came from', async ({
   await expect(edit.getByText('Icon from broker.example.test')).toBeVisible()
   await save(edit)
   await expect(edit).toBeHidden()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(pictureIn(page, name)).toBeVisible()
   expect(asked).toEqual([{ address: 'broker.example.test' }])
 })

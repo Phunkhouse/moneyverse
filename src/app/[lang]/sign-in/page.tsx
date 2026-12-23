@@ -29,7 +29,7 @@ export default function SignInPage() {
       {devSignIn && (
         // A route, not a page: it signs in and redirects, so a full load is right.
         // eslint-disable-next-line @next/next/no-html-link-for-pages
-        <a href="/prihlaseni/ukazka">Ukázková data (jen vývoj)</a>
+        <a href="/sign-in/demo">Ukázková data (jen vývoj)</a>
       )}
     </AuthPanel>
   )

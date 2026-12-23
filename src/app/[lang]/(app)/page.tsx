@@ -17,7 +17,7 @@ export default function OverviewPage() {
       home
       title={t.overview.title}
       actions={
-        <ButtonLink href="/transakce" label={t.transactions.all}>
+        <ButtonLink href="/transactions" label={t.transactions.all}>
           <ListIcon />
         </ButtonLink>
       }

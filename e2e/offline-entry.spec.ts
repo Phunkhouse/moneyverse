@@ -9,7 +9,7 @@ test.use({ storageState: E2E_STATE_OFFLINE })
 const unique = (word: string) => `${word} ${crypto.randomUUID().slice(0, 8)}`
 
 async function open(page: Page) {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await expect(
     page
       .getByRole('navigation')
@@ -128,7 +128,7 @@ test('stays open when the connection drops right after an entry was sent', async
   const what = unique('Jízdenka')
   // The entry gets through; loading the screen's new state does not.
   let cut = 0
-  await page.route('**/transakce*', async (route) => {
+  await page.route('**/transactions*', async (route) => {
     cut += 1
     await route.abort('connectionreset')
   })
@@ -138,7 +138,7 @@ test('stays open when the connection drops right after an entry was sent', async
   await expect(
     page.getByRole('heading', { name: 'Transactions', level: 1 }),
   ).toBeVisible()
-  await page.unroute('**/transakce*')
+  await page.unroute('**/transactions*')
   await open(page)
   await expect(recorded(page, what)).toHaveCount(1)
 })
@@ -222,7 +222,7 @@ test('warns before signing out deletes waiting entries', async ({ page }) => {
   await add(page, unique('Dárek'))
   await expect(toast(page, 'Saved on this phone')).toBeVisible()
 
-  await page.goto('/nastaveni')
+  await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
   const warning = page.getByRole('dialog', {
     name: 'Delete unsent entries?',
@@ -234,7 +234,7 @@ test('warns before signing out deletes waiting entries', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Sign out' }).click()
   await warning.getByRole('button', { name: 'Delete and sign out' }).click()
-  await expect(page).toHaveURL(/\/prihlaseni/)
+  await expect(page).toHaveURL(/\/sign-in/)
   await open(page)
   await expect(page.getByText(/Waiting to be sent:/)).toHaveCount(0)
 })

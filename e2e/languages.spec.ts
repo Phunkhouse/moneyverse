@@ -18,8 +18,15 @@ const signedOut = { cookies: [], origins: [] }
 
 /** Every screen, with an account and an address that do not exist. */
 const SCREENS = [
-  ...['/', '/ucty', '/transakce', '/plan', '/plan?zobrazeni=kalendar'],
-  ...['/grafy', '/kategorie', '/nastaveni', '/data', '/ucty/none', '/none'],
+  ...['/', '/accounts', '/transactions', '/plan', '/plan?view=calendar'],
+  ...[
+    '/charts',
+    '/categories',
+    '/settings',
+    '/data',
+    '/accounts/none',
+    '/none',
+  ],
 ]
 
 /** What a screen shows, what only screen readers get, and the tab's title, line by line. */
@@ -44,7 +51,7 @@ test.describe('signed out', () => {
   test('sign-in, invites and the offline page are in English', async ({
     page,
   }) => {
-    for (const path of ['/prihlaseni', '/pozvanka', '/offline']) {
+    for (const path of ['/sign-in', '/invite', '/offline']) {
       await page.goto(path)
       await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     }
@@ -60,12 +67,12 @@ test.describe('signed out', () => {
     context,
   }) => {
     await context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }])
-    await page.goto('/prihlaseni')
+    await page.goto('/sign-in')
     await expect(html(page)).toHaveAttribute('lang', 'cs')
     await expect(
       page.getByRole('button', { name: 'Přihlásit se přístupovým klíčem' }),
     ).toBeVisible()
-    await expect(page).toHaveURL(`${E2E_URL}/prihlaseni`)
+    await expect(page).toHaveURL(`${E2E_URL}/sign-in`)
   })
 
   test.describe('on a device set to Czech', () => {
@@ -100,7 +107,7 @@ test.describe('signed out', () => {
         },
       })
 
-      await page.goto(`/pozvanka#${token}`)
+      await page.goto(`/invite#${token}`)
       await expect(html(page)).toHaveAttribute('lang', 'cs')
       await page
         .getByRole('button', { name: 'Vytvořit přístupový klíč' })
@@ -116,7 +123,7 @@ test.describe('signed out', () => {
       })
       await other.clearCookies({ name: 'mv-lang' })
       const there = await other.newPage()
-      await there.goto(`${E2E_URL}/nastaveni`)
+      await there.goto(`${E2E_URL}/settings`)
       await expect(
         there
           .getByRole('radiogroup', { name: 'Jazyk' })
@@ -130,7 +137,7 @@ test.describe('signed out', () => {
 test('an address the app does not have is not found, a language in it included', async ({
   page,
 }) => {
-  for (const path of ['/neznama', '/neznama/stranka', '/cs/ucty', '/en']) {
+  for (const path of ['/neznama', '/neznama/stranka', '/cs/accounts', '/en']) {
     await page.goto(path)
     await expect(
       page.getByRole('heading', { name: 'Page not found' }),
@@ -146,9 +153,9 @@ test.describe('with Czech chosen on another device', () => {
     page,
     context,
   }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await expect(html(page)).toHaveAttribute('lang', 'cs')
-    await expect(page).toHaveURL(`${E2E_URL}/ucty`)
+    await expect(page).toHaveURL(`${E2E_URL}/accounts`)
     await expect(page.getByRole('main')).toContainText('20\u00a0100\u00a0Kč')
     const cookies = await context.cookies()
     expect(cookies.find((c) => c.name === 'mv-lang')?.value).toBe('cs')
@@ -158,10 +165,10 @@ test.describe('with Czech chosen on another device', () => {
       .getByRole('navigation')
       .getByRole('link', { name: 'Grafy' })
       .click()
-    await expect(page).toHaveURL(`${E2E_URL}/grafy`)
+    await expect(page).toHaveURL(`${E2E_URL}/charts`)
     await expect(html(page)).toHaveAttribute('lang', 'cs')
 
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await page.getByRole('button', { name: 'Přidat účet' }).click()
     const sheet = page.getByRole('dialog', { name: 'Nový účet' })
     await sheet.getByLabel('Název').fill('Spoření')
@@ -240,7 +247,7 @@ test.describe('in Czech', () => {
     await expect.poll(() => asked).toBe(1)
     await page.waitForLoadState('networkidle')
     // It stays usable in the device's language, on the next page too.
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await page.waitForLoadState('networkidle')
     await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     expect(asked).toBe(1)
@@ -270,7 +277,7 @@ test.describe('choosing a language', () => {
     page,
     browser,
   }) => {
-    await page.goto('/nastaveni')
+    await page.goto('/settings')
     const choice = page.getByRole('radiogroup', { name: 'Language' })
     await expect(choice.getByRole('radio', { name: 'English' })).toBeChecked()
     await choice.getByRole('radio', { name: 'Čeština' }).click()
@@ -278,7 +285,7 @@ test.describe('choosing a language', () => {
       page.getByRole('heading', { level: 1, name: 'Nastavení' }),
     ).toBeVisible()
     await expect(html(page)).toHaveAttribute('lang', 'cs')
-    await expect(page).toHaveURL(`${E2E_URL}/nastaveni`)
+    await expect(page).toHaveURL(`${E2E_URL}/settings`)
 
     // A move inside the app, then another device that remembers nothing.
     await page
@@ -297,7 +304,7 @@ test.describe('choosing a language', () => {
     ).toBeVisible()
     await other.close()
 
-    await page.goto('/nastaveni')
+    await page.goto('/settings')
     await page
       .getByRole('radiogroup', { name: 'Jazyk' })
       .getByRole('radio', { name: 'English' })
@@ -328,7 +335,7 @@ test.describe('without a choice', () => {
   test('commas between thousands go once they can be told from a decimal comma', async ({
     page,
   }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     await page.getByRole('button', { name: 'Add account' }).click()
     const sheet = page.getByRole('dialog', { name: 'New account' })

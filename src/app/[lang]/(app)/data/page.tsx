@@ -23,7 +23,7 @@ export default function DataPage() {
     <Screen
       title={t.data.title}
       subtitle={t.data.subtitle}
-      back={{ href: '/nastaveni', label: t.settings.backTo }}
+      back={{ href: '/settings', label: t.settings.backTo }}
     >
       <div className={styles.cards}>
         <Card hero icon={<DownloadIcon />} title={t.data.exportTitle}>

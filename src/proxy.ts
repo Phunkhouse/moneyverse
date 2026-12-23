@@ -8,7 +8,7 @@ import {
 } from './server/language.ts'
 
 /** Open to everyone: the sign-in and invite pages, and /offline, which holds no data (ADR 0012). */
-const OPEN = /^\/(?:prihlaseni|pozvanka|offline)(?:\/|$)/
+const OPEN = /^\/(?:sign-in|invite|offline)(?:\/|$)/
 
 /**
  * Two jobs. It sends visitors without a session cookie to the sign-in page: an optimistic check
@@ -19,7 +19,7 @@ const OPEN = /^\/(?:prihlaseni|pozvanka|offline)(?:\/|$)/
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (!OPEN.test(pathname) && !getSessionCookie(request))
-    return NextResponse.redirect(new URL('/prihlaseni', request.url))
+    return NextResponse.redirect(new URL('/sign-in', request.url))
   if (pathname.startsWith('/api/')) return NextResponse.next()
   const url = request.nextUrl.clone()
   url.pathname = `/${languageOf(request)}${pathname === '/' ? '' : pathname}`

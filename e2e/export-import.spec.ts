@@ -35,7 +35,7 @@ test('downloads all data and imports it into an empty ledger (AC-13)', async ({
   await expect(
     other.getByText(/^Uploaded: 3 accounts, 3 categories/),
   ).toBeVisible()
-  await other.goto('/ucty')
+  await other.goto('/accounts')
   await expect(other.getByRole('link', { name: /Běžný účet/ })).toBeVisible()
   await expect(other.getByRole('link', { name: /Fond/ })).toBeVisible()
   await empty.close()

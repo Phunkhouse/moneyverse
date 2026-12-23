@@ -18,7 +18,7 @@ There is no reference layer (the app needs no rows to run), no staging and no vo
 
 ## Personas
 
-With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, also linked from the sign-in page. Open it again to switch person. The page answers 404 in production builds.
+With `pnpm dev` running, sign in at <http://localhost:3000/sign-in/demo>, also linked from the sign-in page. Open it again to switch person. The page answers 404 in production builds.
 
 | Persona | Id | Shows |
 | --- | --- | --- |

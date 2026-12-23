@@ -4,9 +4,9 @@ import { expect, test } from '@playwright/test'
 
 const tabs = [
   { name: 'Overview', path: '/' },
-  { name: 'Accounts', path: '/ucty' },
+  { name: 'Accounts', path: '/accounts' },
   { name: 'Plan', path: '/plan' },
-  { name: 'Charts', path: '/grafy' },
+  { name: 'Charts', path: '/charts' },
 ]
 
 for (const width of [375, 760, 900, 1440]) {
@@ -16,7 +16,7 @@ for (const width of [375, 760, 900, 1440]) {
     test('every tab opens its screen and is marked as the current one', async ({
       page,
     }) => {
-      await page.goto('/kategorie')
+      await page.goto('/categories')
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
       for (const { name, path } of tabs) {
         const link = nav.getByRole('link', { name, exact: true })
@@ -70,7 +70,7 @@ test('Přehled on a phone: the top bar adds a transaction and opens the list', a
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
   await top.getByRole('link', { name: 'All transactions' }).click()
-  await expect(page).toHaveURL('/transakce')
+  await expect(page).toHaveURL('/transactions')
 })
 
 for (const width of [375, 1280]) {
@@ -81,9 +81,9 @@ for (const width of [375, 1280]) {
     const top = page.getByRole('banner')
     const main = page.getByRole('main')
     const title = page.getByRole('heading', { level: 1 })
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await top.getByRole('link', { name: 'Settings', exact: true }).click()
-    await expect(page).toHaveURL('/nastaveni')
+    await expect(page).toHaveURL('/settings')
     await expect(
       top.getByRole('link', { name: 'Settings', exact: true }),
     ).toHaveCount(0)

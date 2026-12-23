@@ -24,7 +24,7 @@ export default function SettingsPage() {
   const { t } = useWords()
   const links = [
     {
-      href: '/kategorie',
+      href: '/categories',
       title: t.categories.title,
       meta: t.settings.categories,
     },
