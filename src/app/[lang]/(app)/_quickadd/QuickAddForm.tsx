@@ -119,7 +119,10 @@ export function QuickAddForm({
   const { t, formatMoney, currencySymbol, decimalMark } = useWords()
 
   const from = edit ? fieldsOf(edit) : waiting?.payload
-  const cashAccounts = data.accounts.filter((a) => !a.valueTracked)
+  // An entry from before its account became an investment keeps it (MON-69).
+  const cashAccounts = data.accounts.filter(
+    (a) => !a.valueTracked || a.id === from?.accountId,
+  )
   const defaultAccount =
     cashAccounts.find((a) => a.id === data.lastAccountId)?.id ??
     cashAccounts[0]?.id ??

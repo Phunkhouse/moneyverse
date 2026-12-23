@@ -45,6 +45,7 @@ import {
   E2E_STATE_PICTURES,
   E2E_STATE_RECURRING,
   E2E_STATE_CLOSED,
+  E2E_STATE_TYPES,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
   E2E_STATE_PARTS,
@@ -195,6 +196,29 @@ export default async function globalSetup() {
     openedOn: '2026-01-01',
   })
   await writeState(E2E_STATE_CLOSED, await signedSession(closingUser.id))
+
+  // A fund worth more than its opening value, whose type a test changes (MON-69).
+  const typesUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-types@example.test',
+      name: 'Uživatel, který mění typ účtu',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const changing = await createAccount(db, typesUser.id, {
+    name: 'Fond',
+    type: 'managed_fund',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  await setMonthValue(db, typesUser.id, {
+    accountId: changing.id,
+    month: addMonths(todayInPrague().slice(0, 7), -1),
+    valueMinor: 1_200_000,
+  })
+  await writeState(E2E_STATE_TYPES, await signedSession(typesUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
   // an older day in euros, and one in both currencies.

@@ -2,7 +2,8 @@
 
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { isDay } from '@/server/money/calendar.ts'
+import { isDay, todayInPrague } from '@/server/money/calendar.ts'
+import { changeAccount } from '@/server/money/change-type.ts'
 import {
   createAccount,
   findAccount,
@@ -35,6 +36,7 @@ import {
   withValues,
   type FormState,
 } from '@/app/_lib/forms.ts'
+import { monthStartOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 
 type AccountFields = Partial<AccountLook> & {
@@ -170,18 +172,42 @@ async function updateAccount_(
 ): Promise<FormState> {
   const user = await requireUser()
   try {
-    // The type comes from the stored account, never from the form: it decides the card's sign.
     const account = await findAccount(getDb(), user.id, text(formData, 'id'))
-    const fields = await readFields(formData, account.type)
+    // The opening balance is typed in the form of the type chosen there: a card's as a debt.
+    const type =
+      ACCOUNT_TYPES.find((known) => known === text(formData, 'type')) ??
+      account.type
+    const fields = await readFields(formData, type)
     if (isState(fields)) return fields
     const picture = await readPicture(user.id, formData)
     if (isState(picture)) return picture
-    await getDb().transaction(async (tx) => {
+    const monthStart = await monthStartOf(user.id)
+    const result = await getDb().transaction(async (tx) => {
       const db = tx as unknown as Db
-      await updateAccount(db, user.id, account.id, fields)
-      if (picture !== undefined)
+      const changed = await changeAccount(
+        db,
+        user.id,
+        account.id,
+        type,
+        fields,
+        {
+          today: todayInPrague(),
+          monthStart,
+          confirmed: text(formData, 'confirmed'),
+        },
+      )
+      if (changed.status === 'saved' && picture !== undefined)
         await setPicture(db, user.id, account.id, picture)
+      return changed
     })
+    if (result.status === 'confirm') return result
+    if (result.status === 'recurring') {
+      const { t } = await actionWords()
+      return {
+        status: 'error',
+        message: t.accounts.changeType.recurring(result.names),
+      }
+    }
   } catch (error) {
     return await formError(error)
   }

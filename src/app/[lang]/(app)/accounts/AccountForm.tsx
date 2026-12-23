@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
 import {
   ACCOUNT_TYPES,
@@ -8,6 +8,7 @@ import {
   defaultAccountLook,
   type AccountLook,
   type AccountType,
+  type Currency,
 } from '@/server/money/types.ts'
 import {
   AccountLookPicker,
@@ -36,12 +37,12 @@ const idle: FormState = { status: 'idle' }
 
 type Props = {
   action: (previous: FormState, formData: FormData) => Promise<FormState>
-  /** Editing an existing account: type and currency are fixed. */
+  /** Editing an existing account: its currency is fixed. */
   account?: {
     id: string
     name: string
     type: AccountType
-    currency: string
+    currency: Currency
     opening: string
     openedOn: string
     /** The hash of its own picture. */
@@ -63,11 +64,11 @@ export function AccountForm({
   today,
   onDone,
 }: Props) {
-  const { t } = useWords()
+  const { t, formatMoney } = useWords()
 
   const [state, formAction, pending] = useActionState(action, idle)
   const [type, setType] = useState<AccountType>(account?.type ?? 'checking')
-  const [currency, setCurrency] = useState(account?.currency ?? 'CZK')
+  const [currency, setCurrency] = useState<Currency>(account?.currency ?? 'CZK')
   // Each follows the type and currency until one is chosen.
   const [chosen, setChosen] = useState<Partial<AccountLook>>(
     account ? { icon: account.icon, color: account.color } : {},
@@ -87,7 +88,32 @@ export function AccountForm({
       : null,
   )
   const fields = state.status === 'error' ? state.fields : undefined
-  const values = state.status === 'error' ? state.values : undefined
+  const values = 'values' in state ? state.values : undefined
+  const form = useRef<HTMLFormElement>(null)
+  /** The opening amount after its sign was turned, until the next answer from the server. */
+  const [turned, setTurned] = useState<{
+    after: FormState
+    to: AccountType
+    value: number | null
+  } | null>(null)
+  const opening =
+    turned?.after === state
+      ? turned.value
+      : amountFromText(values?.opening ?? account?.opening)
+  // The question is about the type it was asked for.
+  const question =
+    state.status === 'confirm' && values?.type === type ? state : null
+
+  /** A card's form shows a debt as a positive number, so the same money changes its sign there. */
+  function chooseType(next: AccountType) {
+    if (account && (next === 'credit_card') !== (type === 'credit_card')) {
+      const input = form.current?.elements.namedItem('opening')
+      const shown =
+        input instanceof HTMLInputElement ? amountFromText(input.value) : null
+      setTurned({ after: state, to: next, value: shown ? -shown : shown })
+    }
+    setType(next)
+  }
 
   useEffect(() => {
     if (state.status === 'ok') onDone?.()
@@ -108,6 +134,7 @@ export function AccountForm({
 
   return (
     <form
+      ref={form}
       action={formAction}
       onSubmit={settleAmounts}
       className={styles.form}
@@ -125,48 +152,53 @@ export function AccountForm({
         autoComplete="off"
         error={fields?.name}
       />
-      {account ? (
-        <Note>
-          {t.accounts.types[account.type]} · {account.currency}.{' '}
-          {t.accounts.fields.fixedAfterCreate}
-        </Note>
-      ) : (
-        // React resets the form after a failed save, and a select on screen would go back to its first
-        // option. The key puts in a new one whose default is what was sent.
-        <div className={styles.pair}>
-          <Select
-            key={`type-${values?.type}`}
-            label={t.accounts.fields.type}
-            name="type"
-            defaultValue={values?.type ?? 'checking'}
-            onValueChange={(value) => setType(value as AccountType)}
-            options={ACCOUNT_TYPES.map((value) => ({
-              value,
-              label: t.accounts.types[value],
-            }))}
-          />
+      {/* React resets the form after a failed save, and a select on screen would go back to its
+          first option. The key puts in a new one whose default is what was sent. */}
+      <div className={account ? undefined : styles.pair}>
+        <Select
+          key={`type-${values?.type}`}
+          label={t.accounts.fields.type}
+          name="type"
+          defaultValue={values?.type ?? account?.type ?? 'checking'}
+          onValueChange={(value) => chooseType(value as AccountType)}
+          options={ACCOUNT_TYPES.map((value) => ({
+            value,
+            label: t.accounts.types[value],
+          }))}
+        />
+        {!account && (
           <Select
             key={`currency-${values?.currency}`}
             label={t.accounts.fields.currency}
             name="currency"
             defaultValue={values?.currency ?? 'CZK'}
-            onValueChange={setCurrency}
+            onValueChange={(value) => setCurrency(value as Currency)}
             options={[
               { value: 'CZK', label: 'CZK' },
               { value: 'EUR', label: 'EUR' },
               { value: 'USD', label: 'USD' },
             ]}
           />
-        </div>
+        )}
+      </div>
+      {account && (
+        <Note>
+          {VALUE_TRACKED.has(type) === VALUE_TRACKED.has(account.type)
+            ? t.accounts.fields.currencyFixed(account.currency)
+            : VALUE_TRACKED.has(type)
+              ? t.accounts.changeType.toValues
+              : t.accounts.changeType.toTransactions}
+        </Note>
       )}
       {type === 'private_debt' && (
         <Note>{t.accounts.fields.privateDebtHint}</Note>
       )}
       <div className={styles.pair}>
         <AmountField
+          key={turned?.after === state ? `turned-${turned.to}` : undefined}
           label={openingLabel}
           name="opening"
-          defaultValue={amountFromText(values?.opening ?? account?.opening)}
+          defaultValue={opening}
           placeholder="0"
           autoComplete="off"
           error={fields?.opening}
@@ -226,9 +258,25 @@ export function AccountForm({
       {state.status === 'error' && !fields && (
         <Banner tone="problem">{state.message}</Banner>
       )}
+      {question && (
+        <>
+          <input type="hidden" name="confirmed" value={question.token} />
+          <Banner tone="attention" alert>
+            {t.accounts.changeType.question(
+              formatMoney(question.before, currency),
+              formatMoney(question.after, currency),
+            )}
+          </Banner>
+        </>
+      )}
       <Button type="submit" block busy={pending}>
-        {t.common.save}
+        {question ? t.accounts.changeType.confirm : t.common.save}
       </Button>
+      {question && (
+        <Button type="button" variant="ghost" block onClick={onDone}>
+          {t.common.cancel}
+        </Button>
+      )}
     </form>
   )
 }

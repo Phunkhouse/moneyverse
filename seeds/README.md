@@ -45,6 +45,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Change this year (R-28): growth, a fall to nothing, none for a debt | `acc-checking`, `debt-acc-crypto`, `acc-card` | Klára and Dana → Accounts | present |
 | A month skipped long ago (carried value) beside two still open | `acc-fund` | Klára → Accounts → Podílový fond | present |
 | Money lent out (MON-71), counted as an investment, with a part repaid | `acc-lending` | Klára → Accounts → Půjčky firmám | present |
+| An account whose type changed between the two kinds (MON-69): spending on what is now an investment, and unused values on what is now savings | `edge-acc-was-current`, `edge-tx-was-current`, `edge-acc-was-fund` | Okrajové → Accounts, the pencil | present |
 | Account opened this month | `acc-new` | Klára → Accounts → Rezerva na auto | present |
 | Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Accounts → Archived | present |
 | Archived investment account | `acc-old-fund` | Klára → Accounts → Archived; not in Investment values | present |
