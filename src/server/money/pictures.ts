@@ -9,7 +9,7 @@ import { findAccount } from './ledger.ts'
 import { PICTURE_INPUT_MAX_BYTES } from './limits.ts'
 import { MoneyError } from './types.ts'
 
-/** Pixels each way: the tile is at most 48 px, on screens with up to three pixels to one. */
+/** Pixels each way: plenty for a badge of 27 px, on screens with up to three pixels to one. */
 export const PICTURE_SIZE = 128
 export const PICTURE_MAX_BYTES = 32 * 1024
 const MAX_PIXELS = 25_000_000

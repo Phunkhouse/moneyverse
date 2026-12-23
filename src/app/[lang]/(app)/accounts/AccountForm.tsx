@@ -267,6 +267,7 @@ export function AccountForm({
             <WebsitePicture
               value={picture}
               onChange={setPicture}
+              color={look.color}
               error={fields?.picture}
             />
           ) : from === 'file' ? (
@@ -274,6 +275,7 @@ export function AccountForm({
               value={picture}
               onChange={setPicture}
               others={otherPictures}
+              color={look.color}
               error={fields?.picture}
             />
           ) : undefined

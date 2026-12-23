@@ -152,6 +152,44 @@ test('another account can use the same picture, and give it up for an icon', asy
   await expect(pictureIn(page, first)).toBeVisible()
 })
 
+test('a picture is a round badge over the account’s colour, as large as a drawn icon (MON-85)', async ({
+  page,
+}) => {
+  const sheet = await openNew(page)
+  const mark = (img: Locator) =>
+    img.evaluate((el: HTMLImageElement) => {
+      const { width, height } = el.parentElement!.getBoundingClientRect()
+      const probe = document.createElement('i')
+      probe.style.color = 'var(--terra)'
+      document.body.append(probe)
+      const chosen = getComputedStyle(probe).color
+      probe.remove()
+      const spot = getComputedStyle(el.parentElement!, '::before')
+      return {
+        size: [width, height],
+        picture: [el.offsetWidth, el.offsetHeight],
+        round: getComputedStyle(el).borderRadius,
+        chosen: spot.backgroundColor === chosen,
+      }
+    })
+  const name = unique('Odznak')
+  await sheet.getByLabel('Name').fill(name)
+  await own(sheet)
+  await file(sheet).setInputFiles(await photo())
+  const preview = sheet.locator('img[src^="data:"]')
+  const badge = { size: [38, 38], picture: [27, 27], round: '50%' }
+  await expect(preview).toBeVisible()
+  await settled(page)
+  // The preview follows the colour as it is chosen.
+  expect(await mark(preview)).toEqual({ ...badge, chosen: false })
+  await sheet.getByRole('radio', { name: 'Terracotta' }).click()
+  expect(await mark(preview)).toEqual({ ...badge, chosen: true })
+  await save(sheet)
+  await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
+  await page.goto('/accounts')
+  expect(await mark(pictureIn(page, name))).toEqual({ ...badge, chosen: true })
+})
+
 test('a website gives its icon, kept with where it came from', async ({
   page,
 }) => {

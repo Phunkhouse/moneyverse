@@ -33,11 +33,17 @@ const COIN_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="1
   <circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="12"/>
 </svg>`
 
-/** The first day of the full persona's history; the rates start there too. */
 /** The logo of an invented broker, from the account icon mockup. */
 const BROKER_LOGO =
   '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24"><rect width="24" height="24" fill="#1f3a5f"/><path d="M5 12h3.5v7H5zM10.25 8h3.5v11h-3.5zM15.5 5H19v14h-3.5z" fill="#fff"/></svg>'
 
+/** Two more invented banks: a rounded app icon, and a wide wordmark without a ground. */
+const SAVINGS_LOGO =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#0b7a5b"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6"/></svg>'
+const TRAVEL_LOGO =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="80" viewBox="0 8 24 7.5"><path d="M1 15V9l2.5 4L6 9v6M8.5 9h3.5M8.5 15H12M8.5 9v6M8.5 12h3M14 15V9l4 6V9M20.5 9v6H23" fill="none" stroke="#c2372e" stroke-width="1.5"/></svg>'
+
+/** The first day of the full persona's history; the rates start there too. */
 export const historyStart = (today: Day): Day =>
   `${addMonths(monthOf(today, CALENDAR_MONTH), -HISTORY_MONTHS)}-01`
 
@@ -514,8 +520,19 @@ export function fullLedger(today: Day): SeedLedger {
           start,
         ),
         everyday: true,
+        picture: SAVINGS_LOGO,
       },
-      account('acc-eur', 'Cestovní účet', 'checking', 'EUR', 450_00, start),
+      {
+        ...account(
+          'acc-eur',
+          'Cestovní účet',
+          'checking',
+          'EUR',
+          450_00,
+          start,
+        ),
+        picture: TRAVEL_LOGO,
+      },
       {
         ...account(
           'acc-brokerage',
