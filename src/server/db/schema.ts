@@ -22,6 +22,7 @@ import {
   ACCOUNT_COLORS,
   VALUE_REMINDERS,
   ACCOUNT_ICONS,
+  ACCOUNT_TYPES,
   CATEGORY_ICONS,
 } from '../money/types.ts'
 
@@ -150,17 +151,7 @@ export const moneyAccount = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
-    type: text('type', {
-      enum: [
-        'checking',
-        'credit_card',
-        'savings',
-        'brokerage',
-        'crypto',
-        'managed_fund',
-        'retirement',
-      ],
-    }).notNull(),
+    type: text('type', { enum: ACCOUNT_TYPES }).notNull(),
     currency: text('currency', { enum: ['CZK', 'EUR', 'USD'] }).notNull(),
     // Signed: a card's debt is negative. For value-tracked types it is the value until the first
     // monthly value.

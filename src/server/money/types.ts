@@ -12,6 +12,8 @@ export const ACCOUNT_TYPES = [
   'brokerage',
   'crypto',
   'managed_fund',
+  // Money lent out, directly or through a fund (MON-71): owned, never owed.
+  'private_debt',
   'retirement',
 ] as const
 export type AccountType = (typeof ACCOUNT_TYPES)[number]
@@ -34,6 +36,7 @@ export const ACCOUNT_GROUP: Record<AccountType, AccountGroup> = {
   brokerage: 'investments',
   crypto: 'investments',
   managed_fund: 'investments',
+  private_debt: 'investments',
   retirement: 'retirement',
 }
 
@@ -46,6 +49,7 @@ export const VALUE_TRACKED: ReadonlySet<AccountType> = new Set([
   'brokerage',
   'crypto',
   'managed_fund',
+  'private_debt',
   'retirement',
 ])
 
@@ -89,6 +93,7 @@ export const ACCOUNT_ICONS = [
   'pie',
   'coin',
   'umbrella',
+  'contract',
   'home',
   'euro',
   'shield',
@@ -128,6 +133,7 @@ const DEFAULT_LOOK: Record<AccountType, AccountLook> = {
   brokerage: { icon: 'trend', color: 'slate' },
   crypto: { icon: 'coin', color: 'ochre' },
   managed_fund: { icon: 'pie', color: 'sage' },
+  private_debt: { icon: 'contract', color: 'clay' },
   retirement: { icon: 'umbrella', color: 'plum' },
 }
 

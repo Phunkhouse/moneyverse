@@ -40,10 +40,11 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Entry today at the last known rate (no list yet) | `tx-eur-today` | Klára → Transactions | present |
 | Days with a total in crowns and euros together, in euros only, and with a transfer only | `tx-eur-today`, `tx-eur-recent`, `edge-tx-usd-to-eur` | Klára and Okrajové → Transactions | present |
 | Investment in dollars, topped up by transfers from crowns | `acc-brokerage` | Klára → Accounts → Akciové portfolio | present |
-| Values due: last month entered for two accounts, missing for two, of which one is due | `acc-fund`, `acc-pension` | Klára → Overview, the reminder | present |
+| Values due: last month entered for three accounts, missing for two, of which one is due | `acc-fund`, `acc-pension` | Klára → Overview, the reminder | present |
 | A month without any values, carried forward | `acc-crypto` | Klára → Accounts → Bitcoin, seven months ago | present |
 | Change this year (R-28): growth, a fall to nothing, none for a debt | `acc-checking`, `debt-acc-crypto`, `acc-card` | Klára and Dana → Accounts | present |
 | A month skipped long ago (carried value) beside two still open | `acc-fund` | Klára → Accounts → Podílový fond | present |
+| Money lent out (MON-71), counted as an investment, with a part repaid | `acc-lending` | Klára → Accounts → Půjčky firmám | present |
 | Account opened this month | `acc-new` | Klára → Accounts → Rezerva na auto | present |
 | Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Accounts → Archived | present |
 | Archived investment account | `acc-old-fund` | Klára → Accounts → Archived; not in Investment values | present |

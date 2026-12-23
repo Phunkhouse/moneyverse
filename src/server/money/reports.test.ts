@@ -120,7 +120,7 @@ describe('credit card payment (AC-2)', () => {
 })
 
 describe('net worth (AC-5)', () => {
-  it('counts all seven account types, by group and with debts apart', async () => {
+  it('counts every account type, by group and with debts apart', async () => {
     await account('checking', 1_000_000)
     await account('savings', 2_000_000)
     await account('credit_card', -300_000)
@@ -129,6 +129,8 @@ describe('net worth (AC-5)', () => {
     await account('brokerage', 4_000_000)
     await account('crypto', 500_000)
     await account('managed_fund', 600_000)
+    // Money lent out is owned: it adds to investments, never to debts (MON-71).
+    await account('private_debt', 250_000)
     await account('retirement', 700_000)
     const [month] = await netWorthByMonth(db, me, {
       from: '2026-11',
@@ -139,11 +141,11 @@ describe('net worth (AC-5)', () => {
     expect(month.assets).toEqual({
       everyday: 1_000_000,
       savings: 2_000_000,
-      investments: 5_100_000,
+      investments: 5_350_000,
       retirement: 700_000,
     })
     expect(month.debtCzk).toBe(-350_000)
-    expect(month.totalCzk).toBe(8_450_000)
+    expect(month.totalCzk).toBe(8_700_000)
   })
 })
 

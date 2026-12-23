@@ -62,7 +62,7 @@ const checking = (userId = me, currency: 'CZK' | 'EUR' = 'CZK') =>
   })
 
 describe('accounts', () => {
-  it('creates all seven account types (AC-5)', async () => {
+  it('creates every account type (AC-5)', async () => {
     for (const type of ACCOUNT_TYPES) {
       const account = await createAccount(db, me, {
         name: `Účet ${type}`,
@@ -537,7 +537,8 @@ describe('categories and monthly values', () => {
   })
 
   it('gives accounts from before R-27 the default look in the migration', async () => {
-    for (const type of ACCOUNT_TYPES)
+    // Private debt came later (MON-71), so no such account went through it.
+    for (const type of ACCOUNT_TYPES.filter((t) => t !== 'private_debt'))
       for (const currency of CURRENCIES)
         await createAccount(db, me, {
           name: `${type} ${currency}`,

@@ -76,6 +76,13 @@ async function seed(userId: string) {
     openingBalanceMinor: 1_000_000,
     openedOn: '2026-01-01',
   })
+  await createAccount(db, userId, {
+    name: 'Půjčka známému',
+    type: 'private_debt',
+    currency: 'CZK',
+    openingBalanceMinor: 300_000,
+    openedOn: '2026-01-01',
+  })
   const old = await createAccount(db, userId, {
     name: 'Starý účet',
     type: 'checking',
@@ -170,7 +177,7 @@ describe('export and re-import (AC-13)', () => {
     const parsed = parseExportFile(JSON.stringify(file))
     const summary = await importLedger(db, other, parsed)
     expect(summary).toEqual({
-      accounts: 4,
+      accounts: 5,
       categories: 3,
       transactions: 4,
       monthValues: 1,
@@ -227,6 +234,7 @@ describe('export and re-import (AC-13)', () => {
       'Běžný účet': ['wallet', 'ochre'],
       'Účet v EUR': ['piggy', 'sage'],
       Fond: ['heart', 'stone'],
+      'Půjčka známému': ['contract', 'clay'],
       'Starý účet': ['wallet', 'ochre'],
     })
     expect(
@@ -378,7 +386,7 @@ describe('export and re-import (AC-13)', () => {
       importLedger(db, other, file),
     ])
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
-    expect(await listAccounts(db, other)).toHaveLength(4)
+    expect(await listAccounts(db, other)).toHaveLength(5)
     expect(await listTransactions(db, other)).toHaveLength(4)
   })
 

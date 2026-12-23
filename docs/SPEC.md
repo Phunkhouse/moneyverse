@@ -21,7 +21,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-2 | Record transfers between own accounts, including paying off a credit card, without counting them as spending |
 | R-3 | Edit, delete and immediately undo a transaction |
 | R-4 | Manage own categories |
-| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund and retirement |
+| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement |
 | R-8 | A monthly value per investment account, with its history |
 | R-10 | Net worth over time, and its composition by kind of account |
 | R-11 | Balance over time per account |
@@ -70,7 +70,7 @@ The owner opens the app from the home screen, types the amount on a keypad that 
 
 When the month turns, the app shows that values are due. One screen lists every investment account with last month's value; the owner types the new values and net worth updates. A skipped month carries the last value forward, marked as carried.
 
-- [x] **AC-5** All seven account types can be created, and each appears in net worth with the right sign (debt negative); test (R-7) — Covered by `ledger.test.ts` and `reports.test.ts` (all seven types, debt negative), with the Účty screen since PR #6.
+- [x] **AC-5** All eight account types can be created, and each appears in net worth with the right sign (debt negative); test (R-7) — Covered by `ledger.test.ts` and `reports.test.ts` (every type, debt negative), with the Účty screen since PR #6.
 - [ ] **AC-6** All investment values for a month are entered on one screen; a skipped month carries the last value forward and is marked as carried; walkthrough (R-8)
 
 ### W-6 Review

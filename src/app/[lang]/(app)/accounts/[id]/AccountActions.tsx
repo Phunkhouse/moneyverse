@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
 import { Banner, Button, IconButton, Sheet } from '@/ui/kit/index.ts'
 import { EditIcon } from '@/ui/kit/icons.tsx'
-import type { AccountLook } from '@/server/money/types.ts'
+import type { AccountLook, AccountType } from '@/server/money/types.ts'
 import { useWords } from '#words'
 import styles from './account.module.scss'
 import { AccountForm } from '../AccountForm.tsx'
@@ -16,14 +16,7 @@ type Props = {
   account: {
     id: string
     name: string
-    type:
-      | 'checking'
-      | 'credit_card'
-      | 'savings'
-      | 'brokerage'
-      | 'crypto'
-      | 'managed_fund'
-      | 'retirement'
+    type: AccountType
     currency: string
     opening: string
     openedOn: string

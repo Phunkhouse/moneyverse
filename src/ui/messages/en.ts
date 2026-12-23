@@ -254,7 +254,7 @@ export const en: Messages = {
     save: (month) => `Save ${month} values`,
     saved: (n, month) =>
       n === 0 ? 'No changes' : `Saved ${count(n, 'value')} for ${month}`,
-    none: 'No investment accounts yet. Add a brokerage, crypto, mutual fund or pension account in Accounts.',
+    none: 'No investment accounts yet. Add a brokerage, crypto, mutual fund, private debt or pension account in Accounts.',
     cardTitle: 'Monthly investment values',
     cardBody:
       'You enter the values of your portfolio, funds, crypto and pension by hand, each in its own currency.',
@@ -385,6 +385,7 @@ export const en: Messages = {
       brokerage: 'Brokerage',
       crypto: 'Crypto',
       managed_fund: 'Mutual fund',
+      private_debt: 'Private debt',
       retirement: 'Pension',
     },
     fields: {
@@ -401,6 +402,8 @@ export const en: Messages = {
         'What you owe on the card on that day, as a positive number.',
       openingValueHint:
         'The value on that day. You’ll enter further values once a month.',
+      privateDebtHint:
+        'Money you’ve lent out, directly or through a fund. Enter what it is worth now, without what has been repaid.',
       openedOn: 'As of',
       fixedAfterCreate:
         'The type and currency can’t be changed once the account exists.',
@@ -433,6 +436,7 @@ export const en: Messages = {
       pie: 'Pie chart',
       coin: 'Coin',
       umbrella: 'Umbrella',
+      contract: 'Contract',
       home: 'House',
       euro: 'Euro',
       shield: 'Shield',

@@ -36,6 +36,7 @@ const SAME = [
   /^data\.title$/,
   /^accounts\.(approx|lessThan)\(/,
   /^accounts\.icons\.euro$/,
+  /^accounts\.types\.private_debt$/,
   /^values\.last\(/,
   /^recurring\.about\(/,
   /^charts\.(share|averageIs)\(/,

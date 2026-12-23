@@ -119,7 +119,7 @@ describe('development seed', { timeout: 30_000 }, () => {
       const values = await listMonthValues(db, 'usr-full')
       const entered = (month: string) =>
         values.filter((v) => v.month === month).length
-      expect(entered(addMonths(current, -1))).toBe(2)
+      expect(entered(addMonths(current, -1))).toBe(3)
       expect(entered(current)).toBe(1)
     } finally {
       await cleanup()

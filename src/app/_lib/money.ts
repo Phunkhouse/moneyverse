@@ -62,6 +62,7 @@ import {
 } from '@/server/money/usage.ts'
 import {
   CALENDAR_MONTH,
+  VALUE_TRACKED,
   type AccountColor,
   type AccountGroup,
   type AccountIcon,
@@ -234,13 +235,6 @@ export type QuickAddData = {
   lastAccountId: string | null
 }
 
-const VALUE_TRACKED_TYPES = new Set([
-  'brokerage',
-  'crypto',
-  'managed_fund',
-  'retirement',
-])
-
 export async function quickAddData(userId: string): Promise<QuickAddData> {
   const { compareNames } = await getWords()
   const db = getDb()
@@ -260,7 +254,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
         id: a.id,
         name: a.name,
         currency: a.currency,
-        valueTracked: VALUE_TRACKED_TYPES.has(a.type),
+        valueTracked: VALUE_TRACKED.has(a.type),
       })),
     categories: categories
       .filter((c) => !c.archived)
@@ -475,8 +469,7 @@ export async function monthValuesData(
       ?.valueMinor ?? null
   const accounts = series
     .filter(
-      ({ account }) =>
-        VALUE_TRACKED_TYPES.has(account.type) && !account.archived,
+      ({ account }) => VALUE_TRACKED.has(account.type) && !account.archived,
     )
     .sort((a, b) => compareNames(a.account.name, b.account.name))
     .map(({ account, months }) => {
