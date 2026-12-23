@@ -170,6 +170,8 @@ export const en: Messages = {
     signOutTitle: 'Delete unsent entries?',
     signOutWarning: (n) =>
       `Waiting on this phone: ${entries(n)}. Signing out deletes ${n === 1 ? 'it' : 'them'}.`,
+    signOutUnknown:
+      'We can’t check whether entries are still waiting on this phone. If there are any, signing out deletes them.',
     signOutConfirm: 'Delete and sign out',
     signOutFailed: 'Signing out failed. Check your connection.',
   },

@@ -239,6 +239,57 @@ test('warns before signing out deletes waiting entries', async ({ page }) => {
   await expect(page.getByText(/Waiting to be sent:/)).toHaveCount(0)
 })
 
+test('signing out waits for the page, so the warning is never missed (MON-88)', async ({
+  page,
+}) => {
+  await page.route('**/api/entries', (route) => route.abort())
+  await open(page)
+  await add(page, unique('Kniha'))
+  await expect(toast(page, 'Saved on this phone')).toBeVisible()
+
+  let load = () => {}
+  const loading = new Promise<void>((resolve) => (load = resolve))
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await loading
+    await route.continue()
+  })
+  await page.goto('/settings', { waitUntil: 'commit' })
+  const signOut = page.getByRole('button', { name: 'Sign out' })
+  await expect(signOut).toBeDisabled()
+  load()
+  await signOut.click()
+  await expect(
+    page.getByRole('dialog', { name: 'Delete unsent entries?' }),
+  ).toContainText('1 entry')
+})
+
+test('asks before signing out when the device cannot be read (MON-88)', async ({
+  page,
+}) => {
+  let signedOut = false
+  await page.route('**/api/auth/sign-out', (route) => {
+    signedOut = true
+    return route.fulfill({ json: { success: true } })
+  })
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('Not readable', 'UnknownError')
+    }
+  })
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  const warning = page.getByRole('dialog', { name: 'Delete unsent entries?' })
+  await expect(warning).toContainText('We can’t check')
+  await warning.getByRole('button', { name: 'Cancel' }).click()
+  await expect(warning).toBeHidden()
+  expect(signedOut).toBe(false)
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await warning.getByRole('button', { name: 'Delete and sign out' }).click()
+  await expect(page).toHaveURL(/\/sign-in/)
+  expect(signedOut).toBe(true)
+})
+
 test('the notice and the waiting list have no accessibility problems', async ({
   page,
   context,

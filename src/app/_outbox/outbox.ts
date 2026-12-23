@@ -279,12 +279,15 @@ async function saveDirectly(entry: WaitingEntry): Promise<SaveOutcome> {
   return { status: 'sent' }
 }
 
-/** Every entry waiting on this device, whoever's it is: signing out clears them all. */
-export async function countWaiting(): Promise<number> {
+/**
+ * Every entry waiting on this device, whoever's it is: signing out clears them all. Null when the
+ * storage cannot be read, because then there may be some.
+ */
+export async function countWaiting(): Promise<number | null> {
   try {
     return (await allEntries()).filter((e) => !e.withdrawn).length
   } catch {
-    return 0
+    return null
   }
 }
 

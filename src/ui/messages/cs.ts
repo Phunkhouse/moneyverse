@@ -167,6 +167,8 @@ export const cs = {
     signOutTitle: 'Smazat neodeslané záznamy?',
     signOutWarning: (n: number) =>
       `V telefonu čeká na odeslání: ${entries(n)}. Odhlášením se ${n === 1 ? 'smaže' : 'smažou'}.`,
+    signOutUnknown:
+      'Nejde zjistit, jestli v telefonu ještě čekají neodeslané záznamy. Pokud ano, odhlášením se smažou.',
     signOutConfirm: 'Smazat a odhlásit',
     signOutFailed: 'Odhlášení se nepovedlo. Zkontrolujte připojení.',
   },
