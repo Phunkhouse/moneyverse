@@ -1,7 +1,7 @@
 'use client'
 
 import './globals.scss'
-import { LANGUAGE_COOKIE, languageFor } from '@/server/language.ts'
+import { LANGUAGE_COOKIE, languageFor, PAGE_LANG } from '@/server/language.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { wordsFor } from '@/ui/words.ts'
 import { ErrorView } from './_components/ErrorView.tsx'
@@ -20,7 +20,7 @@ export default function GlobalError(props: {
         )?.[1]
   const language = languageFor(remembered, null)
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html lang={PAGE_LANG[language]} suppressHydrationWarning>
       <body>
         <title>{wordsFor(language).t.error.title}</title>
         <LanguageProvider language={language}>

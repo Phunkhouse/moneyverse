@@ -27,7 +27,7 @@ With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, a
 | Jana Čerstvá | `usr-no-entries` | One account opened today, no transactions or categories. |
 | Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history, totals in euros, Czech chosen. |
 | Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder, a month that starts on payday, the 9th. |
-| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars, English chosen (its texts come with MON-62). |
+| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars, English chosen. |
 
 ## Inventory
 

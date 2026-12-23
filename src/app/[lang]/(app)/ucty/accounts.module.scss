@@ -6,9 +6,10 @@
   gap: var(--sp-4);
 }
 
+// Two fields side by side, or one under another where a whole date would not fit (320 px).
 .pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
   gap: var(--sp-3);
 }
 

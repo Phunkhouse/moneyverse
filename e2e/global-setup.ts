@@ -1,6 +1,10 @@
 // Prepares the end-to-end run: a fresh migrated database, an invented user with a session (the
 // passkey ceremony itself cannot run headless), and a few invented accounts and categories.
-import type { CategoryIcon } from '../src/server/money/types.ts'
+import type {
+  AccountType,
+  CategoryIcon,
+  Currency,
+} from '../src/server/money/types.ts'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { createAuth } from '../src/server/auth/auth.ts'
@@ -15,6 +19,7 @@ import {
   updateAccount,
   updateCategory,
 } from '../src/server/money/ledger.ts'
+import { createRecurring } from '../src/server/money/recurring.ts'
 import { saveBudgets } from '../src/server/money/budgets.ts'
 import { exchangeRate, exchangeRateDay } from '../src/server/db/schema.ts'
 import {
@@ -32,6 +37,7 @@ import {
   E2E_STATE_EMPTY,
   E2E_STATE_ENGLISH,
   E2E_STATE_FIRST,
+  E2E_STATE_LANGUAGE,
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
   E2E_STATE_OFFLINE,
@@ -187,20 +193,24 @@ export default async function globalSetup() {
   const englishUser = await internalAdapter.createUser(
     {
       email: 'e2e-english@example.test',
-      name: 'Angličtina',
+      name: 'English speaker',
       emailVerified: true,
     },
     { method: 'e2e-setup' },
   )
   await setLanguage(db, englishUser.id, 'en')
-  await createAccount(db, englishUser.id, {
-    name: 'Everyday',
-    type: 'checking',
-    currency: 'CZK',
-    openingBalanceMinor: 123_450,
-    openedOn: '2026-01-01',
-  })
+  await seedEnglish(englishUser.id)
   await writeState(E2E_STATE_ENGLISH, await signedSession(englishUser.id))
+
+  const languageUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-language@example.test',
+      name: 'Uživatel dvou jazyků',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await writeState(E2E_STATE_LANGUAGE, await signedSession(languageUser.id))
 
   // One expense yesterday and one today: a month that starts today leaves out the first.
   const monthUser = await internalAdapter.createUser(
@@ -463,6 +473,76 @@ export default async function globalSetup() {
     { categoryId: displayFood.id, amountMinor: 200_000 },
   ])
   await writeState(E2E_STATE_DISPLAY, await signedSession(displayUser.id))
+
+  // Names in English, so any Czech on this user's screens is the app's own.
+  async function seedEnglish(userId: string) {
+    const today = todayInPrague()
+    const account = (
+      name: string,
+      type: AccountType,
+      openingBalanceMinor: number,
+      currency: Currency = 'CZK',
+    ) =>
+      createAccount(db, userId, {
+        name,
+        type,
+        currency,
+        openingBalanceMinor,
+        openedOn: '2026-01-01',
+      })
+    const everyday = await account('Everyday', 'checking', 123_450)
+    const card = await account('Blue card', 'credit_card', -50_000)
+    const savings = await account('Rainy day fund', 'savings', 2_000_000)
+    await account('Travel', 'checking', 12_000, 'EUR')
+    await account('Index fund', 'managed_fund', 5_000_000)
+    const old = await account('Old account', 'checking', 0)
+    await updateAccount(db, userId, old.id, { archived: true })
+    const category = (name: string, parentId?: string) =>
+      createCategory(db, userId, { kind: 'expense', name, parentId })
+    const food = await category('Food')
+    const out = await category('Dining out', food.id)
+    const home = await category('Housing')
+    const pay = await createCategory(db, userId, {
+      kind: 'income',
+      name: 'Salary',
+    })
+    for (const [kind, categoryId, accountId, amountMinor, daysAgo] of [
+      ['income', pay.id, everyday.id, 4_000_000, 40],
+      ['expense', food.id, card.id, 45_000, 40],
+      ['expense', food.id, card.id, 30_000, 0],
+      ['expense', out.id, card.id, 25_000, 0],
+      ['expense', home.id, everyday.id, 90_000, 1],
+    ] as const)
+      await createTransaction(db, userId, crypto.randomUUID(), {
+        kind,
+        categoryId,
+        accountId,
+        amountMinor,
+        date: addDays(today, -daysAgo),
+      })
+    await createTransaction(db, userId, crypto.randomUUID(), {
+      kind: 'transfer',
+      accountId: everyday.id,
+      toAccountId: savings.id,
+      amountMinor: 10_000,
+      date: today,
+    })
+    await saveBudgets(db, userId, today.slice(0, 7), [
+      { categoryId: food.id, amountMinor: 50_000 },
+      { categoryId: home.id, amountMinor: 500_000 },
+    ])
+    await createRecurring(db, userId, crypto.randomUUID(), {
+      everyMonths: 1,
+      entry: {
+        kind: 'expense',
+        what: 'Rent',
+        accountId: everyday.id,
+        categoryId: home.id,
+        amountMinor: 90_000,
+        date: today,
+      },
+    })
+  }
 
   async function seedList(userId: string) {
     const [bank, card, euro] = await Promise.all(

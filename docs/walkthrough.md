@@ -55,5 +55,5 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 
 ## AC-16 One language everywhere (R-25)
 
-1. Visit every screen (Přehled, Účty, an account, Transakce, Plán, Grafy, Kategorie, Data, a 404 such as /neexistuje) in light and dark.
-2. Every text is in the chosen language, Czech until MON-63; in Czech, amounts look like 1 234,50 Kč and dates like 26. 11. 2026.
+1. Nastavení → **Jazyk** → English: the page loads again in English, and another signed-in device follows when it next opens a page. Then visit every screen (Přehled, Účty, an account, Transakce, Plán, Grafy, Kategorie, Data, a 404 such as /neexistuje) in light and dark.
+2. Every text is in the chosen language, Czech until MON-63; amounts and dates look like 1,234.50 Kč and 26 November 2026 in English, 1 234,50 Kč and 26. 11. 2026 in Czech.

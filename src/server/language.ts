@@ -12,6 +12,12 @@ export const LANGUAGE_COOKIE = 'mv-lang'
 /** How the service worker names the language it stores the offline page in (public/sw.js). */
 export const LANGUAGE_HEADER = 'x-mv-lang'
 
+/**
+ * How a page names its language. British for English: from a plain "en" Subfloor's date field takes
+ * American dates (12/23/2026) and weeks that start on Sunday.
+ */
+export const PAGE_LANG: Record<Language, string> = { en: 'en-GB', cs: 'cs' }
+
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.includes(value as Language)
 }

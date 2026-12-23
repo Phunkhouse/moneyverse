@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { E2E_STATE_ENGLISH, E2E_URL } from './env.ts'
 
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
 
@@ -129,6 +130,37 @@ test.describe('dark theme', () => {
 
   sheetTests()
   signedOutTests()
+})
+
+// Names and labels are other words in English; colours and layout are the same, so once is enough.
+test.describe('in English', () => {
+  test.use({
+    storageState: E2E_STATE_ENGLISH,
+    viewport: { width: 375, height: 900 },
+  })
+  test.beforeEach(({ context }) =>
+    context.addCookies([{ name: 'mv-lang', value: 'en', url: E2E_URL }]),
+  )
+
+  for (const path of [...screens, '/plan?zobrazeni=kalendar'])
+    test(`${path} has no axe violations`, async ({ page }) => {
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+      await expectNoViolations(page)
+    })
+
+  test('the quick add sheet has no axe violations', async ({ page }) => {
+    await page.goto('/')
+    const add = page
+      .getByRole('navigation')
+      .getByRole('button', { name: 'Add transaction' })
+    await expect(add).not.toHaveAttribute('aria-disabled', 'true')
+    await add.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.waitForFunction(settled)
+    await expectNoViolations(page)
+  })
 })
 
 test.describe('on a phone', () => {

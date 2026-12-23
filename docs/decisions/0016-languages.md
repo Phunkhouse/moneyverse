@@ -53,6 +53,8 @@ About 70 files read one Czech list of texts, and formats and sorting are fixed t
 - MON-61 moves almost every page's file, so its pull request is large although nothing changes on screen.
 - Every new text is written twice, and the browser tests that read texts need both languages where wording matters.
 - `Kč` in an English sentence is not standard, so the formatter puts it together itself.
-- The trial ran on a local server. That Vercel serves the right language from its cache is to be checked on the pull request's preview deployment.
+- Checked on the deployed app on 2026-12-23: Vercel's cache serves each language its own page.
+- English pages say `en-GB`, not `en`: Subfloor's date field takes its format and first weekday from the page, and a plain `en` means American dates.
+- A device that keeps no cookies cannot remember a language, so a page switches by itself at most once per tab.
 - Replaces "Czech only" in R-25, AC-16 and C-01, first in the discovery brief, then in the SPEC, the assumptions and AGENTS.md.
 - Revisit with a third language, or when the lists slow the first load.
