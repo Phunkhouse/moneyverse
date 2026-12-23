@@ -29,7 +29,7 @@ About 70 files read one Czech list of texts, and formats and sorting are fixed t
 - Pages move under `src/app/[lang]/`, and `src/proxy.ts` picks the language and serves the matching version. **The address does not show the language**, and pages for both are still prepared at build time. API routes stay where they are.
 - Tried on Next.js 16.4.6 in a throwaway app: both languages at one address, moving between pages, and saving. After switching, the open page keeps its old language, so the app loads it again.
 - Server components read the language from `next/root-params`, client components from a context. Server actions can use neither, so they read the cookie by the same rule as the proxy.
-- The offline page is stored in the device's language, and again after a switch (extends ADR 0012).
+- The offline page is stored in the device's language, and again after a switch (extends ADR 0012). The new one is used once the app has been closed (MON-77).
 
 **Texts and formats**
 

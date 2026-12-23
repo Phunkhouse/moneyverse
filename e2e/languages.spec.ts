@@ -186,6 +186,7 @@ test.describe('with Czech chosen on another device', () => {
 
   test('the keypad and the page kept for no connection are Czech too', async ({
     page,
+    context,
   }) => {
     await page.goto('/')
     await expect(html(page)).toHaveAttribute('lang', 'cs')
@@ -206,9 +207,22 @@ test.describe('with Czech chosen on another device', () => {
       'Uloženo 1,50\u00a0Kč · Jídlo',
     )
 
-    // The first page came in English and may have stored its own: the Czech one replaces it.
+    // The first page came in English and may have stored its own: the Czech one replaces it once the
+    // app is closed.
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready
+      while (
+        registration.installing ||
+        !(registration.waiting ?? registration.active)!.scriptURL.endsWith('cs')
+      )
+        await new Promise((resolve) => setTimeout(resolve, 50))
+    })
+    const next = await context.newPage()
+    await page.close()
+    await next.waitForTimeout(500)
+    await next.goto('/offline')
     const keptIn = () =>
-      page.evaluate(async () => {
+      next.evaluate(async () => {
         const kept = await caches.match('/offline', { ignoreVary: true })
         return /<html lang="([\w-]+)"/.exec((await kept?.text()) ?? '')?.[1]
       })

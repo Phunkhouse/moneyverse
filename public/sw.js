@@ -11,25 +11,32 @@ const CACHE = PREFIX + (SETUP.get('v') ?? '') + (LANGUAGE && `-${LANGUAGE}`)
 const PAGE = '/offline'
 /** A signal without data can leave a request hanging: then /offline comes after this long. */
 const PATIENCE = 10_000
+/** The longest a new version may keep a page waiting while it takes over. */
+const TAKE_OVER = 1_000
 
+const after = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// A new version waits until every window of the app is closed. Taking over while one is open would
+// catch pages on their way: the browser holds them back until the change is over, or drops them.
 self.addEventListener('install', (event) => {
-  event.waitUntil(download().then(() => self.skipWaiting()))
+  event.waitUntil(download())
 })
 
+// Pages opened now are held back until this ends, so it ends even if the browser's storage hangs.
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((names) =>
-        Promise.all(
-          names
-            .filter((name) => name.startsWith(PREFIX) && name !== CACHE)
-            .map((name) => caches.delete(name)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  )
+  event.waitUntil(Promise.race([takeOver(), after(TAKE_OVER)]))
 })
+
+/** Serves the first page ever opened too, and removes what older versions stored. */
+async function takeOver() {
+  await self.clients.claim()
+  const names = await caches.keys()
+  await Promise.all(
+    names
+      .filter((name) => name.startsWith(PREFIX) && name !== CACHE)
+      .map((name) => caches.delete(name)),
+  )
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event
@@ -51,8 +58,10 @@ async function stored(key, request) {
 }
 
 async function pageOrOffline(request) {
-  const late = new Promise((resolve) => setTimeout(resolve, PATIENCE))
-  const page = await Promise.race([fetch(request).catch(() => null), late])
+  const page = await Promise.race([
+    fetch(request).catch(() => null),
+    after(PATIENCE),
+  ])
   return page ?? Response.redirect(PAGE)
 }
 
