@@ -8,6 +8,7 @@ import { Card, Row, RowList, Skeleton, SkeletonLine } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { getWords } from '@/ui/use-words.server.ts'
 import { CurrencySetting } from '../_currency/CurrencySetting.tsx'
+import { LanguageSetting } from '../_language/LanguageSetting.tsx'
 import { MonthStartSetting } from '../_month/MonthStartSetting.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import { SignOutButton } from '../_shell/SignOutButton.tsx'
@@ -42,6 +43,10 @@ export default function SettingsPage() {
             <div>
               <p className={styles.label}>{t.theme.label}</p>
               <ThemeSwitch />
+            </div>
+            <div>
+              <p className={styles.label}>{t.settings.language}</p>
+              <LanguageSetting />
             </div>
             <div>
               <p className={styles.label}>{t.settings.currency}</p>

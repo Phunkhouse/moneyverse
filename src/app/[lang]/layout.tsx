@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { DM_Sans } from 'next/font/google'
 
 import { themeScript } from '@subfloor/core'
-import { LANGUAGES } from '@/server/language.ts'
+import { LANGUAGES, PAGE_LANG } from '@/server/language.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
 import { THEME_STORAGE_KEY } from '@/ui/theme.ts'
@@ -52,7 +52,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   const { language } = await getWords()
   return (
-    <html lang={language} className={dmSans.variable} suppressHydrationWarning>
+    <html
+      lang={PAGE_LANG[language]}
+      className={dmSans.variable}
+      suppressHydrationWarning
+    >
       <head>
         {/* Subfloor's: applies the saved theme before the first paint (ADR 0007). */}
         <script

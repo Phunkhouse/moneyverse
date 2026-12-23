@@ -21,7 +21,7 @@ export function NetWorth({
   currency: InsightsData['currency']
   accountCount: number
 }) {
-  const { t, formatMoney, formatMonthShort, formatMonthLong, formatCount } =
+  const { t, formatMoney, formatMonthShort, formatMonthLong, formatPercent } =
     useWords()
 
   // The choice is offered on wide screens only (the boards); a phone keeps 12 months.
@@ -31,9 +31,7 @@ export function NetWorth({
   const delta = before ? now.total - before.total : null
   const percent =
     before && before.total !== 0
-      ? formatCount(
-          Math.round((Math.abs(delta!) / Math.abs(before.total)) * 1_000) / 10,
-        )
+      ? formatPercent(Math.abs(delta!) / Math.abs(before.total))
       : null
   const shown = range === 'all' ? history : history.slice(-Number(range))
   const months = shown.map((m) => m.month)
@@ -57,7 +55,7 @@ export function NetWorth({
               <Tag tone={delta >= 0 ? 'done' : 'problem'}>
                 {delta >= 0 ? '▲' : '▼'}{' '}
                 {formatMoney(Math.abs(delta), currency, { decimals: 'never' })}
-                {percent && ` · ${percent} %`}
+                {percent && ` · ${percent}`}
               </Tag>
               <span>{t.charts.vsLastMonth}</span>
             </div>

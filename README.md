@@ -1,6 +1,6 @@
 # moneyverse
 
-A personal money tracker: fast manual entry, every account including investments, and charts of where money goes and how net worth develops. English and Czech interface (Czech until the English texts are done); CZK, EUR and USD. Built for one person now, maybe a few friends later. The app is not open for sign-up.
+A personal money tracker: fast manual entry, every account including investments, and charts of where money goes and how net worth develops. English and Czech interface (Czech unless English is chosen in Settings); CZK, EUR and USD. Built for one person now, maybe a few friends later. The app is not open for sign-up.
 
 ## How it works
 

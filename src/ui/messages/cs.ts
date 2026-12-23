@@ -35,6 +35,9 @@ export const cs = {
     back: 'Zpět na Přehled',
     backTo: 'Zpět na Nastavení',
     display: 'Zobrazení',
+    language: 'Jazyk',
+    // Each in its own language, so people find theirs whatever is shown.
+    languages: { en: 'English', cs: 'Čeština' },
     currency: 'Měna součtů',
     currencies: { CZK: 'Koruny', EUR: 'Eura', USD: 'Dolary' },
     currencyHint:
