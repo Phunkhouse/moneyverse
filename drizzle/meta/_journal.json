@@ -92,6 +92,13 @@
       "when": 1797981962149,
       "tag": "0012_language",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798024772293,
+      "tag": "0013_close_reminder",
+      "breakpoints": true
     }
   ]
 }

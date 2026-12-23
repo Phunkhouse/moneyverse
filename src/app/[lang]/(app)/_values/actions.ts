@@ -1,12 +1,18 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { assertMonth } from '@/server/money/calendar.ts'
+import {
+  addMonths,
+  assertMonth,
+  monthOf,
+  todayInPrague,
+} from '@/server/money/calendar.ts'
 import {
   deleteMonthValue,
   findAccount,
   listMonthValues,
   setMonthValue,
+  setRemindersClosedFor,
   updateAccount,
 } from '@/server/money/ledger.ts'
 import { parseAmount } from '@/server/money/parse.ts'
@@ -14,6 +20,7 @@ import { VALUE_TRACKED, type ValueReminder } from '@/server/money/types.ts'
 import { actionWords } from '@/app/_lib/action-words.ts'
 import { getDb } from '@/app/_lib/db.ts'
 import { formError } from '@/app/_lib/forms.ts'
+import { monthStartOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 
 /** How to put the values back as they were before a save: a number, or none (carried). */
@@ -131,6 +138,34 @@ export async function setValueReminderAction(
     if (!VALUE_TRACKED.has(account.type) || account.archived)
       return { status: 'error', message: t.forms.invalid }
     await updateAccount(db, user.id, account.id, { valueReminder })
+    refresh()
+    return { status: 'ok' }
+  } catch (error) {
+    const state = await formError(error)
+    return {
+      status: 'error',
+      message: state.status === 'error' ? state.message : t.forms.failed,
+    }
+  }
+}
+
+/**
+ * Closes the reminder for a month's values on every screen and device (R-9, MON-73), or with null
+ * shows it again. No month after the last one, so a later reminder can't be closed in advance.
+ */
+export async function closeReminderAction(
+  month: string | null,
+): Promise<{ status: 'ok' } | { status: 'error'; message: string }> {
+  const user = await requireUser()
+  const { t } = await actionWords()
+
+  try {
+    if (month !== null) {
+      const current = monthOf(todayInPrague(), await monthStartOf(user.id))
+      if (assertMonth(month, 'month') > addMonths(current, -1))
+        return { status: 'error', message: t.forms.invalid }
+    }
+    await setRemindersClosedFor(getDb(), user.id, month)
     refresh()
     return { status: 'ok' }
   } catch (error) {

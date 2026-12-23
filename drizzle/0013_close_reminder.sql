@@ -1,0 +1,1 @@
+ALTER TABLE `user_setting` ADD `reminders_closed_for` text;

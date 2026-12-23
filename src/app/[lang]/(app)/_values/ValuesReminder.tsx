@@ -2,6 +2,7 @@ import type { MonthValuesData } from '@/app/_lib/money.ts'
 
 import { ClockIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
+import { CloseReminder } from './CloseReminder.tsx'
 import { MonthValuesButton } from './MonthValues.tsx'
 import styles from './reminder.module.scss'
 
@@ -38,6 +39,7 @@ export function ValuesReminder({
         variant="primary"
         month={data.months[0]}
       />
+      <CloseReminder months={data.months} />
     </section>
   )
 }

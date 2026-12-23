@@ -269,9 +269,10 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
   const [previous, current] = data.months
   const tracked = data.accounts.at(0)
   const due = tracked?.due ?? false
+  const reminding = due && !data.reminderClosed
   return (
     <div className={styles.side}>
-      {due && (
+      {reminding && (
         <ValuesReminder
           data={data}
           text={t.values.missing(formatMonthName(previous))}
@@ -282,11 +283,11 @@ async function Values({ userId, detail }: { userId: string; detail: Detail }) {
         icon={<ListIcon />}
         title={t.values.history}
         action={
-          !due && data.accounts.length > 0 ? (
+          !reminding && data.accounts.length > 0 ? (
             <MonthValuesButton
               data={data}
               label={t.values.enterShort}
-              month={current}
+              month={due ? previous : current}
             />
           ) : undefined
         }

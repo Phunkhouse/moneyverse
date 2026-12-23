@@ -134,7 +134,7 @@ async function Accounts() {
   const { currency } = display
   const totals = accountTotals(items, monthEnd, show)
   const groups = accountGroups(items, show)
-  const due = values.dueCount > 0
+  const due = values.dueCount > 0 && !values.reminderClosed
   const arriving = monthlyArrivals(recurring.payments)
   return (
     <>

@@ -79,7 +79,7 @@ export async function Overview() {
       </>
     )
   }
-  const due = values.dueCount > 0
+  const due = values.dueCount > 0 && !values.reminderClosed
   return (
     <div className={styles.grid}>
       <div className={due ? styles.two : styles.all}>

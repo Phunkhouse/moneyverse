@@ -774,6 +774,8 @@ export type Settings = {
   displayCurrency: Currency
   /** Null until the user chooses one: the app's default then (ADR 0016). */
   language: Language | null
+  /** The latest month whose values reminder the user closed (R-9). */
+  remindersClosedFor: Month | null
 }
 
 /** What the user set; the calendar month (R-31) and crowns (R-23) until they choose. */
@@ -783,6 +785,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       monthStart: userSetting.monthStart,
       displayCurrency: userSetting.displayCurrency,
       language: userSetting.language,
+      remindersClosedFor: userSetting.remindersClosedFor,
     })
     .from(userSetting)
     .where(eq(userSetting.userId, userId))
@@ -791,6 +794,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       monthStart: CALENDAR_MONTH,
       displayCurrency: BASE_CURRENCY,
       language: null,
+      remindersClosedFor: null,
     }
   )
 }
@@ -819,6 +823,23 @@ export async function setDisplayCurrency(
     .onConflictDoUpdate({
       target: userSetting.userId,
       set: { displayCurrency: input, updatedAt: new Date() },
+    })
+}
+
+/** Closes the reminder for a month's values (R-9), or with null shows it again. */
+export async function setRemindersClosedFor(
+  db: Db,
+  userId: string,
+  input: Month | null,
+) {
+  const remindersClosedFor =
+    input === null ? null : assertMonth(input, 'remindersClosedFor')
+  await db
+    .insert(userSetting)
+    .values({ userId, remindersClosedFor })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { remindersClosedFor, updatedAt: new Date() },
     })
 }
 

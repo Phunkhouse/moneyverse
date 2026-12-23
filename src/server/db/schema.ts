@@ -448,6 +448,8 @@ export const userSetting = sqliteTable(
       .notNull()
       .default('CZK'),
     language: text('language', { enum: LANGUAGES }),
+    /** The month whose values reminder was closed (R-9); a later month's shows again. */
+    remindersClosedFor: text('reminders_closed_for'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

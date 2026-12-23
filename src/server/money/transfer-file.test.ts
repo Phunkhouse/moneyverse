@@ -181,6 +181,7 @@ describe('export and re-import (AC-13)', () => {
       monthStart: 8,
       displayCurrency: 'USD',
       language: 'en',
+      remindersClosedFor: null,
     })
     const names = new Map(
       (await listCategories(db, other)).map((c) => [c.id, c.name]),
@@ -665,6 +666,7 @@ describe('export and re-import (AC-13)', () => {
       monthStart: 15,
       displayCurrency: 'EUR',
       language: 'en',
+      remindersClosedFor: null,
     })
   })
 })
