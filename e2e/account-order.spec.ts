@@ -12,9 +12,11 @@ const NAMES = [
 
 /** The accounts the page lists, first to last. */
 async function listed(page: Page) {
-  const links = page.getByRole('main').getByRole('link', {
-    name: new RegExp(`^(${NAMES.join('|')})`),
-  })
+  // Not Overview's tiles, which follow the order on Accounts.
+  const links = page
+    .getByRole('main')
+    .getByRole('link', { name: new RegExp(`^(${NAMES.join('|')})`) })
+    .and(page.locator(':not([aria-label="Everyday balance"] *)'))
   await expect(links.first()).toBeVisible()
   return (await links.allInnerTexts()).map((text) =>
     NAMES.find((n) => text.trim().startsWith(n))!,

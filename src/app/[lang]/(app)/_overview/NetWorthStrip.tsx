@@ -1,0 +1,52 @@
+import Link from 'next/link'
+import type { InsightsData } from '@/app/_lib/money.ts'
+import { Sparkline } from '@/ui/charts/Sparkline.tsx'
+import { Money } from '@/ui/kit/index.ts'
+import { ForwardIcon } from '@/ui/kit/icons.tsx'
+import { useWords } from '#words'
+import styles from './everyday.module.scss'
+
+/** Net worth in one line under the everyday balance; its chart is on Grafy. */
+export function NetWorthStrip({
+  now,
+  currency,
+  change,
+  trend,
+}: {
+  now: InsightsData['netWorth'][number]
+  currency: InsightsData['currency']
+  /** Since the end of last month, in tenths of a percent; null when it would mislead. */
+  change: number | null
+  trend: number[]
+}) {
+  const { t, formatPercent } = useWords()
+
+  return (
+    <Link href="/accounts" className={styles.strip}>
+      <span className={styles.stripLabel}>{t.charts.netWorth}</span>
+      <b>
+        <Money
+          minor={now.total}
+          currency={currency}
+          decimals="never"
+          tone="debt"
+          estimated={now.estimated}
+        />
+      </b>
+      {!!change && (
+        <>
+          <span className={change > 0 ? styles.up : styles.down}>
+            {change > 0 ? '▲' : '▼'} {formatPercent(Math.abs(change) / 1000)}
+          </span>
+          <span className={styles.period}>{t.overview.thisMonth}</span>
+        </>
+      )}
+      <span className={styles.forward}>
+        <ForwardIcon />
+      </span>
+      <span className={styles.stripTrend}>
+        <Sparkline values={trend} tint="sage" />
+      </span>
+    </Link>
+  )
+}

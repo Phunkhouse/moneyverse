@@ -65,6 +65,8 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Only a few days of data | `first-acc-checking` | Petr → Charts | present |
 | Overview lists the most used accounts (MON-76): a small one beside a card with a larger debt, while larger investments are left out | `acc-cash`, `acc-card`, `acc-fund`, `acc-crypto` | Klára → Overview, Accounts | present |
 | Accounts in the user's own order (MON-72), another one on Overview across the groups; Klára has none | `edge-acc-usd`, `edge-acc-large`, `edge-acc-long-name` | Okrajové → Accounts and Overview | present |
+| The everyday balance (ADR 0020): savings that count, a current account that does not, a card's debt and an account in euros | `acc-savings`, `acc-cash`, `acc-card`, `acc-eur` | Klára → Overview | present |
+| The everyday balance in billions and with a long name; and below zero | `edge-acc-large`, `edge-acc-long-name`; `debt-acc-checking` | Okrajové and Dana → Overview | present |
 | Overdrawn current account | `debt-acc-checking` | Dana → Accounts | present |
 | Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Accounts → Kryptopeněženka | present |
 | Account name of 80 characters | `edge-acc-long-name` | Okrajové → Accounts | present |

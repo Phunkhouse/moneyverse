@@ -36,6 +36,7 @@
   --on-ink-pos: #3f6e4c;
   --on-ink-neg: #a33a2a;
   --on-ink-accent: #93492f;
+  --on-ink-trend: #8c7a66;
 }
 
 :root {
@@ -86,10 +87,11 @@
   // The logo's spot (src/ui/brand/mark.ts)
   --spot-opacity: 0.5;
 
-  // Marks on an ink ground (the toast), which is dark in the light theme and light in the dark one
+  // Marks on an ink ground (the toast, the everyday balance), which is dark in the light theme and light in the dark one
   --on-ink-pos: #93c29a;
   --on-ink-neg: #f0937f;
   --on-ink-accent: #e3a68a;
+  --on-ink-trend: #c9b8a3;
 
   // Type: DM Sans (set by the root layout)
   --font-body:

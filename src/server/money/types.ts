@@ -59,6 +59,26 @@ export const VALUE_TRACKED: ReadonlySet<AccountType> = new Set([
   'retirement',
 ])
 
+// ---- The everyday balance (ADR 0020) ----
+
+/** What counts until its owner chooses: current accounts and credit cards (owner, 2026-12-23). */
+export const everydayByType = (type: AccountType) =>
+  ACCOUNT_GROUP[type] === 'everyday'
+
+/** Investments and pensions never count: their balance is a value, not money to spend. */
+export const canBeEveryday = (type: AccountType) => !VALUE_TRACKED.has(type)
+
+export const isEveryday = (account: {
+  type: AccountType
+  everyday: boolean | null
+}) =>
+  canBeEveryday(account.type) &&
+  (account.everyday ?? everydayByType(account.type))
+
+/** What is stored for a choice: nothing when it is the type's own, so it follows a changed type. */
+export const ownEveryday = (type: AccountType, chosen: boolean | null) =>
+  chosen === everydayByType(type) ? null : chosen
+
 export type TransactionKind = 'expense' | 'income' | 'transfer'
 export type CategoryKind = 'expense' | 'income'
 

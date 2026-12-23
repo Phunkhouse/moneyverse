@@ -23,7 +23,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-4 | Manage own categories |
 | R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)). An archived account can be deleted with its history; transfers with other accounts stay there (owner, 2026-12-23, MON-67, [ADR 0018](decisions/0018-deleting-an-account.md)). The user can put accounts in their own order: one within each group on Účty, which the lists for choosing an account follow, and one for Přehled (owner, 2026-12-23, MON-72) |
 | R-8 | A monthly value per investment account, with its history |
-| R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68) |
+| R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68); one line on Overview, charts on Charts (owner, 2026-12-23, MON-78) |
 | R-11 | Balance over time per account |
 | R-12 | Spending by category compared between months |
 | R-17 | Login required; nobody can sign up without an invite |
@@ -45,6 +45,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account can show a picture instead of its icon: uploaded, or a website's icon fetched once by the server (owner, 2026-12-22, MON-57, [ADR 0013](decisions/0013-account-pictures.md)). Built: both |
 | R-32 | A category can sit under a main one, one level deep; an entry can go to either (owner, 2026-12-22, MON-64, [ADR 0014](decisions/0014-subcategories.md)). A main category's total and budget include its subcategories (owner, 2026-12-22, MON-65, [ADR 0015](decisions/0015-subcategory-totals.md)) |
+| R-33 | Overview starts with the everyday balance: the accounts chosen as everyday money, less card debt, in the currency totals are shown in (owner, 2026-12-23, MON-78, [ADR 0020](decisions/0020-everyday-balance.md)) |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 | R-14 | A monthly budget in CZK per expense category, with progress and overspending; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md)) |
 | R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |

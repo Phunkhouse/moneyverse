@@ -32,11 +32,11 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
 
   await expect(steps).toContainText('1 of 4 done')
   await expect(
-    page.getByText('From 1 account so far').filter({ visible: true }),
+    page
+      .getByRole('region', { name: 'Everyday balance' })
+      .getByRole('link', { name: /^První účet/ }),
   ).toBeVisible()
-  await expect(
-    page.getByText('Your chart starts filling in').filter({ visible: true }),
-  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Net worth/ })).toBeVisible()
   await expect(
     page.getByText('No transactions yet').filter({ visible: true }),
   ).toBeVisible()
@@ -44,9 +44,6 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await expect(page).toHaveURL('/accounts')
   await addAccount('První portfolio', 'Brokerage')
 
-  await expect(
-    page.getByText('From 2 accounts so far').filter({ visible: true }),
-  ).toBeVisible()
   await expect(steps).toContainText('2 of 4 done')
   await steps.getByRole('link', { name: /Set budgets/ }).click()
   await expect(page).toHaveURL('/plan')
@@ -73,9 +70,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await payment.getByRole('button', { name: 'Save payment' }).click()
   await expect(payment).toBeHidden()
   await page.goto('/')
-  await expect(
-    page.getByText('From 2 accounts so far').filter({ visible: true }),
-  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Net worth/ })).toBeVisible()
   await expect(steps).toHaveCount(0)
   await page.getByRole('link', { name: 'All 2' }).click()
   await expect(page).toHaveURL('/accounts')

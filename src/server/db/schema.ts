@@ -167,6 +167,9 @@ export const moneyAccount = sqliteTable(
     // Účty within the account's group, and on Přehled, which picks accounts itself while none has one.
     position: integer('position'),
     overviewPosition: integer('overview_position'),
+    // Whether it counts in the everyday balance (ADR 0020); empty follows the type.
+    // isEveryday() in types.ts works it out.
+    everyday: integer('everyday', { mode: 'boolean' }),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     // Deleted with its history (ADR 0018). The row stays, emptied, only while transfers with other
     // accounts point at it; only listDeletedAccounts() in ledger.ts reads it.

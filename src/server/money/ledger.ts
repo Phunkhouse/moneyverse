@@ -138,6 +138,8 @@ export type NewAccount = {
   color?: ColorName
   /** Left out: monthly. */
   valueReminder?: ValueReminder
+  /** In the everyday balance (ADR 0020). Left out or null: by its type. */
+  everyday?: boolean | null
 }
 
 export async function createAccount(db: Db, userId: string, input: NewAccount) {
@@ -164,6 +166,7 @@ export async function createAccount(db: Db, userId: string, input: NewAccount) {
         VALUE_REMINDERS,
         'valueReminder',
       ),
+      everyday: input.everyday ?? null,
     })
     .returning()
   return account
@@ -183,6 +186,7 @@ export async function updateAccount(
       | 'icon'
       | 'color'
       | 'valueReminder'
+      | 'everyday'
     >
   > & {
     archived?: boolean
@@ -208,6 +212,7 @@ export async function updateAccount(
       VALUE_REMINDERS,
       'valueReminder',
     )
+  if (changes.everyday !== undefined) set.everyday = changes.everyday
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0) {
     throw new MoneyError('INVALID', 'Nothing to change')

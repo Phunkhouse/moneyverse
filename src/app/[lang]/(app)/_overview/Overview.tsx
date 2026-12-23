@@ -2,11 +2,13 @@ import Link from 'next/link'
 import {
   accountsWithBalances,
   budgetsOverview,
+  everydayOverview,
   insightsData,
   monthValuesData,
   recurringOverview,
   recentAccountUse,
 } from '@/app/_lib/money.ts'
+import { netWorthChange } from '@/server/money/reports.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
 
@@ -45,24 +47,27 @@ import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import { orderedAccount } from '../_order/account.ts'
 import { ChangeOrder } from '../_order/ChangeOrder.tsx'
 import orderStyles from '../_order/order.module.scss'
-import { NetWorth } from './NetWorth.tsx'
+import { Everyday } from './Everyday.tsx'
+import { NetWorthStrip } from './NetWorthStrip.tsx'
 import styles from './overview.module.scss'
 import { PREVIEW_COUNT, previewAccounts } from './preview.ts'
 import { setupSteps, type SetupSteps } from './setup.ts'
 
-/** Přehled's content: net worth, values due, accounts and this month's spending (W-5, W-6). */
+/** Přehled's content: the everyday balance, net worth, values due, accounts and this month's spending (W-5, W-6). */
 export async function Overview() {
   const { t } = await getWords()
 
   const user = await requireUser()
-  const [data, items, uses, values, budgets, recurring] = await Promise.all([
-    insightsData(user.id),
-    accountsWithBalances(user.id),
-    recentAccountUse(user.id),
-    monthValuesData(user.id),
-    budgetsOverview(user.id),
-    recurringOverview(user.id),
-  ])
+  const [data, everyday, items, uses, values, budgets, recurring] =
+    await Promise.all([
+      insightsData(user.id),
+      everydayOverview(user.id),
+      accountsWithBalances(user.id),
+      recentAccountUse(user.id),
+      monthValuesData(user.id),
+      budgetsOverview(user.id),
+      recurringOverview(user.id),
+    ])
   const active = items.filter((i) => !i.account.archived)
   const steps = setupSteps(
     active.map((i) => i.account.type),
@@ -83,25 +88,35 @@ export async function Overview() {
     )
   }
   const due = values.dueCount > 0 && !values.reminderClosed
+  const netWorth = data.netWorth.slice(data.netWorthFrom)
   return (
-    <div className={styles.grid}>
-      <div className={due ? styles.two : styles.all}>
-        <NetWorth
-          history={data.netWorth
-            .slice(data.netWorthFrom)
-            .map(({ month, total }) => ({ month, total }))}
+    <div className={`${styles.grid} ${due ? styles.withReminder : ''}`}>
+      <div className={`${styles.all} ${styles.top}`}>
+        {everyday && <Everyday balance={everyday} />}
+        <NetWorthStrip
+          now={netWorth.at(-1)!}
           currency={data.currency}
-          accountCount={active.length}
+          change={netWorthChange(netWorth, 1)?.tenths ?? null}
+          trend={netWorth.slice(-12).map((m) => m.total)}
         />
+        {(everyday?.missingRate || netWorth.at(-1)!.missingRate) && (
+          <Note>{t.overview.missingRate}</Note>
+        )}
       </div>
-      {due && <ValuesReminder data={values} beside />}
+      {due && (
+        <div className={styles.reminder}>
+          <ValuesReminder data={values} beside />
+        </div>
+      )}
       {steps && (
         <div className={styles.all}>
           <Setup steps={steps} />
         </div>
       )}
-      <Accounts items={active} uses={uses} />
-      <div className={styles.two}>
+      <div className={styles.accounts}>
+        <Accounts items={active} uses={uses} />
+      </div>
+      <div className={`${styles.two} ${styles.spending}`}>
         {data.firstEntry === null ? (
           <NoEntries />
         ) : budgets.total ? (
@@ -111,7 +126,7 @@ export async function Overview() {
         )}
       </div>
       {upcoming.length > 0 && (
-        <div className={styles.all}>
+        <div className={`${due ? styles.two : styles.all} ${styles.upcoming}`}>
           <Card
             icon={<PlanIcon />}
             title={t.recurring.upcoming}

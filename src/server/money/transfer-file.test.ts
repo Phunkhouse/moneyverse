@@ -65,6 +65,7 @@ async function seed(userId: string) {
     name: 'Účet v EUR',
     type: 'savings',
     currency: 'EUR',
+    everyday: true,
     openedOn: '2026-01-01',
   })
   const fund = await createAccount(db, userId, {
@@ -245,6 +246,11 @@ describe('export and re-import (AC-13)', () => {
         .filter((a) => a.archived)
         .map((a) => a.name),
     ).toEqual(['Starý účet'])
+    expect(
+      (await listAccounts(db, other))
+        .filter((a) => a.everyday !== null)
+        .map((a) => [a.name, a.everyday]),
+    ).toEqual([['Účet v EUR', true]])
   })
 
   it('imports a file from before category icons, with the default ones', async () => {
@@ -358,6 +364,7 @@ describe('export and re-import (AC-13)', () => {
       delete a.icon
       delete a.color
       delete a.valueReminder
+      delete a.everyday
     }
     await importLedger(db, other, parseExportFile(JSON.stringify(old)))
     const fund = (await listAccounts(db, other)).find((a) => a.name === 'Fond')
@@ -365,6 +372,7 @@ describe('export and re-import (AC-13)', () => {
       icon: 'pie',
       color: 'sage',
       valueReminder: 'monthly',
+      everyday: null,
     })
 
     const file = (change: object) =>
@@ -374,6 +382,7 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(file({ valueReminder: 'daily' }))).toThrow(
       'valueReminder',
     )
+    expect(() => parseExportFile(file({ everyday: 'yes' }))).toThrow('everyday')
   })
 
   it('carries an account’s own picture, checked again like an upload', async () => {

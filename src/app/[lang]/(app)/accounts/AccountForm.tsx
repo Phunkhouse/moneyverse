@@ -6,7 +6,9 @@ import { useFocusInvalid } from '@/app/_lib/focus-invalid.ts'
 import {
   ACCOUNT_TYPES,
   VALUE_TRACKED,
+  canBeEveryday,
   defaultAccountLook,
+  everydayByType,
   type AccountLook,
   type AccountType,
   type Currency,
@@ -23,6 +25,7 @@ import {
   pictureUrl,
   Segmented,
   Select,
+  Switch,
   TextField,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
@@ -50,6 +53,8 @@ type Props = {
     picture: string | null
     /** The website that came from. */
     pictureWebsite: string | null
+    /** Chosen to count in the everyday balance or not; null follows the type. */
+    everyday: boolean | null
   } & AccountLook
   /** Pictures of the user's other accounts, to use again. */
   otherPictures: OtherPicture[]
@@ -75,6 +80,8 @@ export function AccountForm({
     account ? { icon: account.icon, color: account.color } : {},
   )
   const look = { ...defaultAccountLook(type, currency), ...chosen }
+  const [everydayChoice, setEveryday] = useState(account?.everyday ?? null)
+  const everyday = everydayChoice ?? everydayByType(type)
   // An own picture stays at hand while the set is looked at; only what shows is sent.
   const [from, setFrom] = useState<'set' | 'website' | 'file'>(
     !account?.picture ? 'set' : account.pictureWebsite ? 'website' : 'file',
@@ -214,6 +221,23 @@ export function AccountForm({
         />
       </div>
       <Note>{openingHint}</Note>
+      {canBeEveryday(type) && (
+        <>
+          <input
+            type="hidden"
+            name="everyday"
+            value={everyday ? 'yes' : 'no'}
+          />
+          <Switch
+            // Out of the form: React resets that after its action, and this would lose the choice.
+            form=""
+            label={t.accounts.fields.everyday}
+            hint={t.accounts.fields.everydayHint}
+            checked={everyday}
+            onCheckedChange={setEveryday}
+          />
+        </>
+      )}
       <input type="hidden" name="icon" value={look.icon} />
       <input type="hidden" name="color" value={look.color} />
       <input

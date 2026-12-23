@@ -135,6 +135,20 @@ function createFormats(language: Language) {
       })
     },
 
+    /** An amount without decimals, and its unit where that comes after: "3,570" and "Kč". */
+    moneyParts(
+      minor: number,
+      currency: Currency,
+    ): { amount: string; unit: string | null } {
+      const text = currencyText(minorToDecimal(BigInt(minor)), currency, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+        roundingMode: 'halfExpand',
+      })
+      const [, amount, unit] = /^(.*\d)\s(\D+)$/u.exec(text) ?? []
+      return amount ? { amount, unit } : { amount: text, unit: null }
+    },
+
     /** The currency's sign: Kč, €, and US$ or, in English, $. */
     currencySymbol: (currency: Currency): string =>
       ({ CZK: 'Kč', EUR: '€', USD: english ? '$' : 'US$' })[currency],

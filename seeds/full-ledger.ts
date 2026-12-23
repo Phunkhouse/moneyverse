@@ -492,6 +492,8 @@ export function fullLedger(today: Day): SeedLedger {
         ),
         icon: 'heart',
         color: 'rose',
+        // Set aside, so it does not count in the everyday balance (ADR 0020).
+        everyday: false,
       },
       account(
         'acc-card',
@@ -501,14 +503,18 @@ export function fullLedger(today: Day): SeedLedger {
         -6_200 * CZK,
         start,
       ),
-      account(
-        'acc-savings',
-        'Spořicí účet',
-        'savings',
-        'CZK',
-        120_000 * CZK,
-        start,
-      ),
+      // Money for daily life kept on savings, so it counts in the everyday balance (ADR 0020).
+      {
+        ...account(
+          'acc-savings',
+          'Spořicí účet',
+          'savings',
+          'CZK',
+          120_000 * CZK,
+          start,
+        ),
+        everyday: true,
+      },
       account('acc-eur', 'Cestovní účet', 'checking', 'EUR', 450_00, start),
       {
         ...account(

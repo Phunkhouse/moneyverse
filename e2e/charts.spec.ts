@@ -3,45 +3,22 @@ import { E2E_STATE_LIST } from './env.ts'
 
 // AC-7 and R-10 to R-12 with invented data from global-setup.ts.
 
-test('Přehled shows net worth, and its chart gives the same exact value for this month (AC-7)', async ({
+test('Overview gives net worth in one line, the same as the chart on Charts (AC-7)', async ({
   page,
 }) => {
   await page.goto('/')
-  const hero = page
-    .locator('section', { has: page.getByText('Net worth', { exact: true }) })
-    .first()
-  // The big number: a div whose whole text is an amount, such as "59 700 Kč".
-  const figure = (
-    await hero
-      .locator('div')
-      .filter({ hasText: /^-?[\d,\u00a0]+Kč$/ })
-      .first()
-      .innerText()
-  ).trim()
-  expect(figure).toMatch(/\d/)
+  const strip = page.getByRole('main').getByRole('link', { name: /^Net worth/ })
+  await expect(strip).toHaveAttribute('href', '/accounts')
+  const [figure] = /-?[\d,]+\sKč/.exec(await strip.innerText())!
 
   // Keyboard: focus the chart, and the left arrow selects the latest month.
-  const chart = hero.getByRole('group', { name: 'Net worth' })
+  await page.goto('/charts')
+  const chart = page.getByRole('group', {
+    name: 'What your net worth is made of',
+  })
   await chart.focus()
   await page.keyboard.press('ArrowLeft')
   await expect(chart.getByRole('status')).toContainText(figure)
-})
-
-test('the net worth chart covers 6 or 12 months on a wide screen, and 12 on a phone', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto('/')
-  const chart = page.getByRole('group', { name: 'Net worth' })
-  const range = page.getByRole('radiogroup', { name: 'Period' })
-  const months = chart.locator('tbody tr')
-  const all = await months.count()
-  await range.getByRole('radio', { name: '6 months' }).check()
-  await expect(months).toHaveCount(6)
-  await page.setViewportSize({ width: 375, height: 812 })
-  await expect(range).toBeHidden()
-  await page.reload()
-  await expect(months).toHaveCount(all)
 })
 
 test('Grafy splits net worth into the account groups, with exact values on hover (AC-7)', async ({

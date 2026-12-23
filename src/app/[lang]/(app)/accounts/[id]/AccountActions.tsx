@@ -29,6 +29,7 @@ type Props = {
     archived: boolean
     picture: string | null
     pictureWebsite: string | null
+    everyday: boolean | null
   } & AccountLook
   otherPictures: OtherPicture[]
   /** The balance archiving would take out of net worth; 0 when it takes nothing (MON-68). */

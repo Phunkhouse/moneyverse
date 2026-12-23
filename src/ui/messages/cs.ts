@@ -344,8 +344,10 @@ export const cs = {
     emptyTitle: 'Zatím tu nic není',
     emptyBody:
       'Až přidáte účty a první transakce, uvidíte tu čisté jmění, účty a výdaje za měsíc.',
-    accountsSoFar: (n: number) =>
-      `Zatím ${n === 1 ? '1 účet' : n <= 4 ? `${n} účty` : `${n} účtů`}`,
+    everyday: 'Peníze na každý den',
+    thisMonth: 'tento měsíc',
+    missingRate:
+      'Některé účty v EUR nebo USD v součtech chybí, protože k nim není kurz ČNB.',
     chartSoon: 'Graf se začne plnit příští měsíc.',
     allAccounts: (n: number) => `Všechny (${n})`,
     noEntries:
@@ -410,6 +412,9 @@ export const cs = {
       retirement: 'Penzijní spoření',
     },
     fields: {
+      everyday: 'Počítat do peněz na každý den',
+      everydayHint:
+        'Přehled sčítá účty, ze kterých běžně žijete. Dluh na kartě se odečte.',
       name: 'Název',
       namePlaceholder: 'Např. Běžný účet',
       type: 'Typ',
@@ -733,7 +738,6 @@ export const cs = {
     savedShare: (percent: string) => `, to je ${percent} příjmů.`,
     overspent: 'Utraceno o',
     overspentRest: 'víc, než přišlo.',
-    vsLastMonth: 'oproti konci minulého měsíce',
     // "za listopad": the accusative equals the nominative for Czech month names, so the plain
     // lower-case name is correct; the locative ("v říjnu") is not, so it is avoided.
     spentIn: (month: string) => `Výdaje za ${month.toLocaleLowerCase('cs-CZ')}`,

@@ -29,6 +29,8 @@ export const E2E_STATE_DISPLAY = `${PREFIX}-state-display.json`
 /** A user of their own with investments that ask for values at different times. */
 export const E2E_STATE_REMINDERS = `${PREFIX}-state-reminders.json`
 export const E2E_STATE_ARCHIVED = `${PREFIX}-state-archived.json`
+/** Three accounts for the everyday balance (ADR 0020). */
+export const E2E_STATE_EVERYDAY = `${PREFIX}-state-everyday.json`
 /** A user of their own with accounts to put in order. */
 export const E2E_STATE_ORDER = `${PREFIX}-state-order.json`
 /** A user of their own with accounts to delete. */
