@@ -441,6 +441,10 @@ export const userSetting = sqliteTable(
     language: text('language', { enum: LANGUAGES }),
     /** The month whose values reminder was closed (R-9); a later month's shows again. */
     remindersClosedFor: text('reminders_closed_for'),
+    /** Net worth and its charts count archived accounts too (MON-68). */
+    includeArchived: integer('include_archived', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

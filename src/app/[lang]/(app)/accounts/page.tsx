@@ -7,6 +7,7 @@ import {
   picturesOf,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
+import { countedAccounts } from '@/server/money/reports.ts'
 import { nextValueMonth } from '@/server/money/reminders.ts'
 import type { Currency, ValueReminder } from '@/server/money/types.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
@@ -29,6 +30,7 @@ import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Words } from '@/ui/words.ts'
 import { getWords } from '@/ui/use-words.server.ts'
+import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
 import { monthlyArrivals } from '../_recurring/next-up.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import { MonthValuesButton } from '../_values/MonthValues.tsx'
@@ -109,12 +111,15 @@ async function Accounts() {
   const { t } = await getWords()
 
   const user = await requireUser()
-  const [{ items, today, month, monthEnd, display }, values, recurring] =
-    await Promise.all([
-      accountsOverview(user.id),
-      monthValuesData(user.id),
-      recurringOverview(user.id),
-    ])
+  const [
+    { items, today, month, monthEnd, display, includeArchived },
+    values,
+    recurring,
+  ] = await Promise.all([
+    accountsOverview(user.id),
+    monthValuesData(user.id),
+    recurringOverview(user.id),
+  ])
   if (items.length === 0) {
     return (
       <Card>
@@ -132,8 +137,9 @@ async function Accounts() {
   const show = (czkMinor: number, inMonth = month) =>
     display.inMonth(czkMinor, inMonth)
   const { currency } = display
-  const totals = accountTotals(items, monthEnd, show)
-  const groups = accountGroups(items, show)
+  const counted = countedAccounts(items, includeArchived)
+  const totals = accountTotals(counted, monthEnd, show)
+  const groups = accountGroups(counted, show)
   const due = values.dueCount > 0 && !values.reminderClosed
   const arriving = monthlyArrivals(recurring.payments)
   return (
@@ -181,6 +187,9 @@ async function Accounts() {
               ))}
             </RowList>
           </Disclosure>
+          <div className={styles.include}>
+            <IncludeArchived included={includeArchived} />
+          </div>
         </Card>
       )}
     </>
@@ -288,6 +297,11 @@ function GroupCard({
       <div className={styles.groupTotal}>
         <Money minor={group.total} currency={currency} tone="debt" />
       </div>
+      {group.archived > 0 && (
+        <p className={styles.muted}>
+          {t.accounts.withArchived(group.archived)}
+        </p>
+      )}
       <div className={styles.trend}>
         <Sparkline values={group.trend} tint={group.tint} />
       </div>

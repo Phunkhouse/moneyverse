@@ -49,6 +49,8 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Account opened this month | `acc-new` | Klára → Accounts → Rezerva na auto | present |
 | Archived account with history | `acc-old`, `tx-close-old-account` | Klára → Accounts → Archived | present |
 | Archived investment account | `acc-old-fund` | Klára → Accounts → Archived; not in Investment values | present |
+| Archived accounts with money left, out of net worth until the switch is on (MON-68) | `acc-old-fund` | Klára → Charts, and Accounts → Archived | present |
+| Archived accounts counted in net worth, one with a debt | `edge-acc-archived-debt` | Okrajové → Charts and Accounts | present |
 | Archived categories with entries | `cat-daycare`, `cat-scholarship`, `tx-scholarship` | Klára → Categories → Archived | present |
 | Subcategories (R-32): a main category also used by itself, and one name under two main ones | `cat-food`, `cat-food-other`, `cat-transport-other`, `tx-food-main`, `tx-food-other`, `tx-transport-other` | Klára → Categories; Transactions, two and three days ago; + → More… | present |
 | An archived main category with one subcategory archived earlier | `cat-car`, `cat-car-fuel`, `cat-car-wash`, `tx-car-fuel` | Klára → Categories → Archived | present |

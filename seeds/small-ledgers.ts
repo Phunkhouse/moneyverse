@@ -170,6 +170,8 @@ export function edgeLedger(today: Day): SeedLedger {
     language: 'en',
     // Closed last month's reminder, so it is due without a card (R-9, MON-73).
     remindersClosedFor: addMonths(monthOf(today, CALENDAR_MONTH), -1),
+    // Counts archived accounts in net worth, a debt among them (MON-68).
+    includeArchived: true,
     accounts: [
       {
         key: 'edge-acc-long-name',
@@ -221,6 +223,15 @@ export function edgeLedger(today: Day): SeedLedger {
         // Four months ago, so its first value every three months is already due (R-9).
         openedOn: `${addMonths(monthOf(today, CALENDAR_MONTH), -4)}-01`,
         valueReminder: 'quarterly',
+      },
+      {
+        key: 'edge-acc-archived-debt',
+        name: 'Zrušená karta s dluhem',
+        type: 'credit_card',
+        currency: 'CZK',
+        openingBalanceMinor: -2_500_00,
+        openedOn: start,
+        archived: true,
       },
       // Two whose type was changed (MON-69): a current account with spending that became an
       // investment, and a fund that became savings and kept its values, unused.

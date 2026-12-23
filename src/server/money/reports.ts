@@ -165,6 +165,14 @@ export async function monthEndBalances(db: Db, userId: string, range: Range) {
   return computeMonthEndBalances(accounts, transactions, values, book, range)
 }
 
+/** The accounts net worth counts: archived ones only when the user includes them (MON-68). */
+export function countedAccounts<T extends { account: { archived: boolean } }>(
+  items: T[],
+  includeArchived: boolean,
+): T[] {
+  return includeArchived ? items : items.filter((i) => !i.account.archived)
+}
+
 export type NetWorthMonth = {
   month: Month
   /** Sum of every account in CZK minor units; accounts without a known rate are left out. */
@@ -234,6 +242,10 @@ export function netWorthChange(
   return tenths < MAX_CHANGE ? { months, tenths: toSafeNumber(tenths) } : null
 }
 
+/**
+ * Net worth of every account, archived ones too, for tests. A screen passes its accounts through
+ * `countedAccounts` first (MON-68).
+ */
 export async function netWorthByMonth(db: Db, userId: string, range: Range) {
   const series = await monthEndBalances(db, userId, range)
   const current = monthOf(range.today, range.monthStart)

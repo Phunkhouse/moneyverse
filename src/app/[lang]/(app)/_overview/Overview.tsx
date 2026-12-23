@@ -84,7 +84,9 @@ export async function Overview() {
     <div className={styles.grid}>
       <div className={due ? styles.two : styles.all}>
         <NetWorth
-          history={data.netWorth.map(({ month, total }) => ({ month, total }))}
+          history={data.netWorth
+            .slice(data.netWorthFrom)
+            .map(({ month, total }) => ({ month, total }))}
           currency={data.currency}
           accountCount={active.length}
         />

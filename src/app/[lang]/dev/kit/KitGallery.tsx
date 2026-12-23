@@ -36,6 +36,7 @@ import {
   AccountMark,
   PictureTile,
   Segmented,
+  Switch,
   Select,
   Sheet,
   Skeleton,
@@ -208,6 +209,7 @@ export function KitGallery() {
                 onChange={() => {}}
                 disabled
               />
+              <Switch label="Nastavení" hint="Uloží se hned." defaultChecked />
             </div>
           </Card>
           <Card title="Karty s vysvětlením">

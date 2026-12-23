@@ -28,6 +28,7 @@ import {
 import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
+import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
 import { DISPLAY_GROUPS } from '../accounts/view.ts'
 import { periodOf } from '../_month/period.ts'
 import styles from './insights.module.scss'
@@ -91,6 +92,9 @@ export function Insights({ data }: { data: InsightsData }) {
         .some((m) => m.missingRate) && (
         <Banner tone="attention">{t.charts.missingNote}</Banner>
       )}
+      {data.archived.any && (
+        <IncludeArchived included={data.archived.included} />
+      )}
       <div className={styles.grid}>
         <NetWorth {...shown} />
         <Spending {...shown} />
@@ -105,6 +109,8 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
   const { t, formatPercent } = useWords()
 
   const whole = useWhole(data.currency)
+  // Not cut at `netWorthFrom`, as on Přehled: the charts here share their months, so ones before the
+  // first counted account stay empty (MON-68). The change is measured only from that account on.
   const months = data.netWorth.slice(from)
   const now = months.at(-1)!
   const groups = DISPLAY_GROUPS.map(({ key, tint }) => ({

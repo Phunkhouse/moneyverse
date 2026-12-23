@@ -18,7 +18,9 @@ import { loadRateBook } from './rates.ts'
 import {
   changeThisYear,
   computeMonthlyFlows,
+  computeNetWorth,
   computeSpending,
+  countedAccounts,
   flowTotals,
   mainCategoryOf,
   monthEndBalances,
@@ -146,6 +148,33 @@ describe('net worth (AC-5)', () => {
     })
     expect(month.debtCzk).toBe(-350_000)
     expect(month.totalCzk).toBe(8_700_000)
+  })
+})
+
+describe('archived accounts in net worth (MON-68)', () => {
+  const series = (type: AccountType, czk: number, archived: boolean) => ({
+    account: { type, archived },
+    months: [{ month: '2026-11', minor: czk, czk, carried: false }],
+  })
+
+  it('are left out, or counted with their debts when included', () => {
+    const all = [
+      series('checking', 50_000, false),
+      series('savings', 12_000, true),
+      series('credit_card', -2_000, true),
+    ] as unknown as Parameters<typeof computeNetWorth>[0]
+    const worth = (include: boolean) =>
+      computeNetWorth(countedAccounts(all, include), ['2026-11'])[0]
+    expect(worth(false)).toMatchObject({
+      totalCzk: 50_000,
+      assets: { everyday: 50_000, savings: 0 },
+      debtCzk: 0,
+    })
+    expect(worth(true)).toMatchObject({
+      totalCzk: 60_000,
+      assets: { everyday: 50_000, savings: 12_000 },
+      debtCzk: -2_000,
+    })
   })
 })
 

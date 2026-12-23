@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import {
   E2E_ENV,
+  E2E_PART,
   E2E_PORT,
   E2E_STATE,
   E2E_STATE_IPHONE,
@@ -8,9 +9,11 @@ import {
 } from './e2e/env.ts'
 
 // End-to-end tests for the flows users depend on (AGENTS.md): quick add, Undo, edit, delete, and
-// axe on every screen. They run against a production build on a separate database file.
+// axe on every screen. They run against a production build on a separate database file. The files
+// share users, so one server takes its tests one at a time; `pnpm e2e` runs several (scripts/e2e.ts).
 export default defineConfig({
   testDir: 'e2e',
+  outputDir: `test-results/${E2E_PART || 'all'}`,
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: false,
   workers: 1,
@@ -54,10 +57,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && pnpm start --port ${E2E_PORT}`,
+    // A part of a split run finds the build made for all of them.
+    command: `${E2E_PART ? '' : 'pnpm build && '}pnpm start --port ${E2E_PORT}`,
     url: `${E2E_URL}/sign-in`,
     env: E2E_ENV,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !E2E_PART,
     timeout: 240_000,
   },
 })

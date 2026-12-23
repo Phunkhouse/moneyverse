@@ -18,6 +18,8 @@ const settled = () =>
     )
 
 async function expectNoViolations(page: Page) {
+  // A button's colours fade in on a busy computer long enough to be measured halfway.
+  await page.waitForFunction(settled)
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     // The Next.js development indicator is not part of the app; production builds have none.

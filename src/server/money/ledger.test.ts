@@ -19,6 +19,7 @@ import {
   listCategories,
   listTransactions,
   setDisplayCurrency,
+  setIncludeArchived,
   setLanguage,
   setMonthStart,
   setMonthValue,
@@ -823,6 +824,7 @@ describe('the language (R-25)', () => {
       displayCurrency: 'CZK',
       language: 'en',
       remindersClosedFor: null,
+      includeArchived: false,
     })
     expect((await getSettings(db, other)).language).toBeNull()
   })
@@ -835,6 +837,24 @@ describe('the language (R-25)', () => {
   })
 })
 
+describe('counting archived accounts (MON-68)', () => {
+  it("is off until chosen, each user's own, and leaves the rest alone", async () => {
+    expect((await getSettings(db, me)).includeArchived).toBe(false)
+    await setMonthStart(db, me, 8)
+    await setIncludeArchived(db, me, true)
+    expect(await getSettings(db, me)).toMatchObject({
+      monthStart: 8,
+      includeArchived: true,
+    })
+    expect((await getSettings(db, other)).includeArchived).toBe(false)
+    await setIncludeArchived(db, me, false)
+    expect((await getSettings(db, me)).includeArchived).toBe(false)
+    await expect(
+      setIncludeArchived(db, me, 'yes' as never),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+  })
+})
+
 describe('the currency totals are shown in (R-23)', () => {
   it("is crowns until chosen, each user's own, and apart from the month", async () => {
     expect(await getSettings(db, me)).toEqual({
@@ -842,6 +862,7 @@ describe('the currency totals are shown in (R-23)', () => {
       displayCurrency: 'CZK',
       language: null,
       remindersClosedFor: null,
+      includeArchived: false,
     })
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'EUR')
@@ -851,6 +872,7 @@ describe('the currency totals are shown in (R-23)', () => {
       displayCurrency: 'USD',
       language: null,
       remindersClosedFor: null,
+      includeArchived: false,
     })
     expect((await getSettings(db, other)).displayCurrency).toBe('CZK')
   })

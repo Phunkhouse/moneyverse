@@ -776,6 +776,8 @@ export type Settings = {
   language: Language | null
   /** The latest month whose values reminder the user closed (R-9). */
   remindersClosedFor: Month | null
+  /** Net worth and its charts count archived accounts too (MON-68). */
+  includeArchived: boolean
 }
 
 /** What the user set; the calendar month (R-31) and crowns (R-23) until they choose. */
@@ -786,6 +788,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       displayCurrency: userSetting.displayCurrency,
       language: userSetting.language,
       remindersClosedFor: userSetting.remindersClosedFor,
+      includeArchived: userSetting.includeArchived,
     })
     .from(userSetting)
     .where(eq(userSetting.userId, userId))
@@ -795,6 +798,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       displayCurrency: BASE_CURRENCY,
       language: null,
       remindersClosedFor: null,
+      includeArchived: false,
     }
   )
 }
@@ -823,6 +827,22 @@ export async function setDisplayCurrency(
     .onConflictDoUpdate({
       target: userSetting.userId,
       set: { displayCurrency: input, updatedAt: new Date() },
+    })
+}
+
+export async function setIncludeArchived(
+  db: Db,
+  userId: string,
+  input: boolean,
+) {
+  if (typeof input !== 'boolean')
+    throw new MoneyError('INVALID', 'includeArchived must be true or false')
+  await db
+    .insert(userSetting)
+    .values({ userId, includeArchived: input })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { includeArchived: input, updatedAt: new Date() },
     })
 }
 
