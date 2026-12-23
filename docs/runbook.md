@@ -4,7 +4,7 @@ How this project is deployed and operated. Only verified commands; anything not 
 
 ## Environments
 
-- **Local:** `pnpm dev` with `.env.local` (copy `.env.example`; set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`). The database is the file `.data/dev.db`, built with invented data by `pnpm dev` or `pnpm db:reset`; sign in at `/prihlaseni/ukazka` ([seeds/README.md](../seeds/README.md)). Verified 2026-12-21.
+- **Local:** `pnpm dev` with `.env.local` (copy `.env.example`; set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`). The database is the file `.data/dev.db`, built with invented data by `pnpm dev` or `pnpm db:reset`; sign in at `/sign-in/demo` ([seeds/README.md](../seeds/README.md)). Verified 2026-12-21.
 - **Production:** https://money.david-krapka.eu on Vercel Hobby (region `fra1`), with the Turso database `moneyverse` on the free plan. First deployed 2026-11-27 by the owner. Vercel deploys only `main` and branches named `preview/…` (`vercel.json`); commits that change only `docs/` or Markdown files skip the build.
 
 ## First deploy (done 2026-11-27)
@@ -34,7 +34,7 @@ Done once by the owner; kept here for a rebuild or a move. Steps 2, 3, 5 and 7 w
 
 4. **Migrate:** `pnpm db:migrate:prod`. In any terminal where the Turso CLI is logged in, it asks the CLI for the database URL and a token valid for one day (the CLI's shortest), so step 3's variables are not needed for this step; if both are set in the terminal, it uses them instead. It prints `Migrating PRODUCTION database: moneyverse-….turso.io` and ends with `✓ N migrations applied; all … tables present.` (Since 2026-11-28. Before that, plain `pnpm db:migrate` silently migrated the local file when the variables were missing: on the first deploy, and again for PRs #5 and #6, which broke every screen after PR #7.)
 5. **Vercel:** import `Phunkhouse/moneyverse` (framework Next.js). Settings → Environment Variables, **Production** only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (copy each with `echo "$NAME"`, then clear the terminal). Settings → Domains: add the domain and create the CNAME record Vercel shows at the domain's DNS provider (with Cloudflare: DNS only, not proxied). Redeploy after setting the variables.
-6. **Check:** the site redirects to `/prihlaseni` and responses carry the security headers from `next.config.ts`.
+6. **Check:** the site redirects to `/sign-in` and responses carry the security headers from `next.config.ts`.
 7. **Invite yourself** in the same terminal, open the link on the device that should hold the passkey, create it, and check you land signed in:
 
    ```sh
@@ -166,6 +166,6 @@ A run missed while the Pi was off starts when it is back (`Persistent=true`). A 
 
 ## Incidents
 
-No alerting yet. `Website icon not loaded: <kind>` in the logs is a site that gave no icon, not a fault of the app. Errors are in the Vercel project's logs; a screen that fails shows "Něco se pokazilo" with a code (`Kód chyby`) that matches the log entry's `digest`. First checks: the site redirects to `/prihlaseni`; `/api/auth/get-session` answers; the Turso database is reachable; `turso db shell moneyverse ".tables"` lists the tables in `src/server/db/target.ts`.
+No alerting yet. `Website icon not loaded: <kind>` in the logs is a site that gave no icon, not a fault of the app. Errors are in the Vercel project's logs; a screen that fails shows "Něco se pokazilo" with a code (`Kód chyby`) that matches the log entry's `digest`. First checks: the site redirects to `/sign-in`; `/api/auth/get-session` answers; the Turso database is reachable; `turso db shell moneyverse ".tables"` lists the tables in `src/server/db/target.ts`.
 
 - **2026-11-28, every app screen failed after PR #7:** `no such table: money_account`. The PR #5 and #6 migrations had gone to the local file because `DATABASE_URL` was not set in the terminal. Fixed by migrating Turso; prevented by `pnpm db:migrate:prod`, and a failing quick-add load no longer takes every page down.

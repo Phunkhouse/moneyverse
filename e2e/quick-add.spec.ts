@@ -27,7 +27,7 @@ async function typeAmount(
 test('saves an expense in two taps after the amount, with account and date pre-filled (AC-1)', async ({
   page,
 }) => {
-  const sheet = await openQuickAdd(page, '/transakce')
+  const sheet = await openQuickAdd(page, '/transactions')
   await typeAmount(sheet, '129')
   // Pre-filled: the account used last and today.
   await expect(sheet.getByRole('radio', { name: 'Karta' })).toBeChecked()
@@ -136,7 +136,7 @@ test('a transfer to the same account is refused', async ({ page }) => {
 })
 
 test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
-  const sheet = await openQuickAdd(page, '/transakce')
+  const sheet = await openQuickAdd(page, '/transactions')
   await typeAmount(sheet, '777')
   await sheet.getByRole('radio', { name: 'Doprava' }).click()
   await sheet.getByRole('button', { name: /Save expense/ }).click()
@@ -155,7 +155,7 @@ test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
 test('editing and deleting update the list and the balance (AC-3)', async ({
   page,
 }) => {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await page.getByRole('button', { name: /Pečivo/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Edit transaction' })
   // 50 Kč → 500 Kč
@@ -167,12 +167,12 @@ test('editing and deleting update the list and the balance (AC-3)', async ({
   ).toBeVisible()
 
   // The bank account started at 50 000 Kč and now has the 500 Kč expense.
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(
     page.getByRole('link', { name: /Běžný účet.*49,500\sKč/ }),
   ).toBeVisible()
 
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await page.getByRole('button', { name: /Pečivo/ }).click()
   await page
     .getByRole('dialog', { name: 'Edit transaction' })
@@ -204,7 +204,7 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
   await sheet.getByRole('button', { name: /Save expense/ }).click()
   await expect(page.getByRole('status')).toContainText('Saved 45 Kč · Káva')
 
-  await page.goto('/kategorie')
+  await page.goto('/categories')
   await page.getByRole('button', { name: 'Káva' }).click()
   await expect(
     page.getByRole('dialog').getByRole('radio', { name: 'Cup' }),

@@ -62,7 +62,7 @@ export function Screen({
         <div className={styles.actions}>
           {actions}
           {gear && (
-            <ButtonLink href="/nastaveni" label={t.settings.title}>
+            <ButtonLink href="/settings" label={t.settings.title}>
               <GearIcon />
             </ButtonLink>
           )}

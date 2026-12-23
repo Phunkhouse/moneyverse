@@ -26,9 +26,9 @@ type Item = {
 
 const items: Item[] = [
   { href: '/', name: 'overview', icon: <HomeIcon /> },
-  { href: '/ucty', name: 'accounts', icon: <AccountsIcon /> },
+  { href: '/accounts', name: 'accounts', icon: <AccountsIcon /> },
   { href: '/plan', name: 'plan', icon: <PlanIcon /> },
-  { href: '/grafy', name: 'charts', icon: <ChartsIcon /> },
+  { href: '/charts', name: 'charts', icon: <ChartsIcon /> },
 ]
 
 function isCurrent(pathname: string, href: string) {
@@ -39,7 +39,7 @@ function isCurrent(pathname: string, href: string) {
 
 /**
  * The navigation with the current tab marked. Reading the URL waits for the request on dynamic
- * routes such as /ucty/[id], so AppShell renders it inside <Suspense> with NavBar as fallback.
+ * routes such as /accounts/[id], so AppShell renders it inside <Suspense> with NavBar as fallback.
  */
 export function CurrentNav() {
   // On the server this has the language in it, in the browser it does not.

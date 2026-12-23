@@ -17,7 +17,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
     await sheet.getByLabel('Type').selectOption({ label: type })
     await sheet.getByRole('button', { name: 'Save' }).click()
     // Saving opens the new account's own page.
-    await expect(page).toHaveURL(/\/ucty\/.+/)
+    await expect(page).toHaveURL(/\/accounts\/.+/)
     await page.goto('/')
   }
 
@@ -27,7 +27,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   ).toBeVisible()
   await expect(steps).toContainText('0 of 4 done')
   await steps.getByRole('link', { name: /Add your accounts/ }).click()
-  await expect(page).toHaveURL('/ucty')
+  await expect(page).toHaveURL('/accounts')
   await addAccount('První účet', 'Current')
 
   await expect(steps).toContainText('1 of 4 done')
@@ -41,7 +41,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
     page.getByText('No transactions yet').filter({ visible: true }),
   ).toBeVisible()
   await steps.getByRole('link', { name: /Add investments/ }).click()
-  await expect(page).toHaveURL('/ucty')
+  await expect(page).toHaveURL('/accounts')
   await addAccount('První portfolio', 'Brokerage')
 
   await expect(
@@ -51,7 +51,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await steps.getByRole('link', { name: /Set budgets/ }).click()
   await expect(page).toHaveURL('/plan')
   await page.getByRole('link', { name: 'Add category' }).click()
-  await expect(page).toHaveURL('/kategorie')
+  await expect(page).toHaveURL('/categories')
   await page.getByRole('button', { name: 'Add category' }).click()
   const category = page.getByRole('dialog')
   await category.getByLabel('Name').fill('Jídlo')
@@ -78,5 +78,5 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   ).toBeVisible()
   await expect(steps).toHaveCount(0)
   await page.getByRole('link', { name: 'All 2' }).click()
-  await expect(page).toHaveURL('/ucty')
+  await expect(page).toHaveURL('/accounts')
 })

@@ -20,7 +20,7 @@ import { TransactionListSkeleton } from '../_quickadd/TransactionListSkeleton.ts
 import { Screen } from '../_shell/Screen.tsx'
 import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
 import { FilteredTransactions } from './FilteredTransactions.tsx'
-import styles from './transakce.module.scss'
+import styles from './transactions.module.scss'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords()

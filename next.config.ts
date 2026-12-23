@@ -26,6 +26,19 @@ const securityHeaders = [
 // Names the service worker's files (public/sw.js), so every build brings its own.
 const buildVersion = process.env.VERCEL_DEPLOYMENT_ID ?? Date.now().toString(36)
 
+// Addresses were Czech until MON-66 (ADR 0016). Saved links and open invites still use them; the
+// browser carries an invite's token, the part after #, over by itself.
+const oldAddresses = {
+  '/ucty/:path*': '/accounts/:path*',
+  '/transakce': '/transactions',
+  '/kategorie': '/categories',
+  '/grafy': '/charts',
+  '/nastaveni': '/settings',
+  '/prihlaseni': '/sign-in',
+  '/prihlaseni/ukazka': '/sign-in/demo',
+  '/pozvanka': '/invite',
+}
+
 const nextConfig: NextConfig = {
   env: { BUILD_VERSION: buildVersion },
   cacheComponents: true,
@@ -34,6 +47,23 @@ const nextConfig: NextConfig = {
   experimental: {
     // Imports of an export file (AC-13) arrive through a server action; about ten years of data.
     serverActions: { bodySizeLimit: IMPORT_MAX_BYTES },
+  },
+  async redirects() {
+    return [
+      ...Object.entries(oldAddresses).map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
+      {
+        source: '/plan',
+        has: [{ type: 'query', key: 'zobrazeni', value: 'kalendar' }],
+        // Next passes the old query on, so without this it would redirect to itself for ever.
+        missing: [{ type: 'query', key: 'view' }],
+        destination: '/plan?view=calendar',
+        permanent: true,
+      },
+    ]
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]

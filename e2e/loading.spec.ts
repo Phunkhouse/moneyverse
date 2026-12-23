@@ -4,13 +4,17 @@ import { expect, test } from '@playwright/test'
 // Without JavaScript the streamed content never replaces the fallback, so it can be checked at
 // rest; with it, nothing busy is left once the content is there.
 const screens = [
-  { path: '/ucty', title: 'Accounts', headings: [] },
+  { path: '/accounts', title: 'Accounts', headings: [] },
   // The skeleton shows before the account is looked up, so any id will do.
-  { path: '/ucty/nacitani', title: 'Account', headings: [] },
+  { path: '/accounts/nacitani', title: 'Account', headings: [] },
   // Both cards are always there, so their headings are real from the start.
-  { path: '/kategorie', title: 'Categories', headings: ['Spending', 'Income'] },
-  { path: '/transakce', title: 'Transactions', headings: [] },
-  { path: '/grafy', title: 'Charts', headings: [] },
+  {
+    path: '/categories',
+    title: 'Categories',
+    headings: ['Spending', 'Income'],
+  },
+  { path: '/transactions', title: 'Transactions', headings: [] },
+  { path: '/charts', title: 'Charts', headings: [] },
 ]
 
 test.describe('before the data arrives', () => {
@@ -31,7 +35,7 @@ test.describe('before the data arrives', () => {
   }
 })
 
-for (const path of ['/ucty', '/kategorie', '/transakce', '/grafy']) {
+for (const path of ['/accounts', '/categories', '/transactions', '/charts']) {
   test(`${path} replaces the skeleton with its content`, async ({ page }) => {
     await page.goto(path)
     const main = page.getByRole('main')

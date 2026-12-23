@@ -6,7 +6,7 @@ import { E2E_STATE_CURRENCY } from './env.ts'
 test('the chart gives the exact balance of a month by keyboard, pointer and table (AC-7)', async ({
   page,
 }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('link', { name: /^Běžný účet/ }).click()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
@@ -44,7 +44,7 @@ test('the chart gives the exact balance of a month by keyboard, pointer and tabl
 test('the account is edited and archived from its top bar, and the arrow leads back', async ({
   page,
 }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('link', { name: /^Karta/ }).click()
   const edit = page.getByRole('button', { name: 'Edit account' })
   const sheet = page.getByRole('dialog', { name: 'Edit account' })
@@ -74,7 +74,7 @@ test.describe('an account’s icon and colour (R-27)', () => {
   test.use({ storageState: E2E_STATE_CURRENCY })
 
   test('follow the type until chosen, and can be changed', async ({ page }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await page.getByRole('button', { name: 'Add account' }).click()
     const add = page.getByRole('dialog', { name: 'New account' })
     const icon = (name: string) => add.getByRole('radio', { name, exact: true })
@@ -123,7 +123,7 @@ test.describe('an archived investment', () => {
   test('keeps its carried values and offers no way to enter new ones', async ({
     page,
   }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     const main = page.getByRole('main')
     await main.getByText('Archived').click()
     await main.getByRole('link', { name: /^Starý fond/ }).click()

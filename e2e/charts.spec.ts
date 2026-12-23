@@ -47,7 +47,7 @@ test('the net worth chart covers 6 or 12 months on a wide screen, and 12 on a ph
 test('Grafy splits net worth into the account groups, with exact values on hover (AC-7)', async ({
   page,
 }) => {
-  await page.goto('/grafy')
+  await page.goto('/charts')
   const composition = page.getByRole('group', {
     name: 'What your net worth is made of',
   })
@@ -82,7 +82,7 @@ test.describe('Grafy’s spending', () => {
   test('compares this month with the average, and what came in with what went out', async ({
     page,
   }) => {
-    await page.goto('/grafy')
+    await page.goto('/charts')
     const food = page.getByRole('listitem').filter({ hasText: 'Jídlo' })
     await expect(food).toContainText(/500\sKč/)
     await expect(food).toContainText(/average \d+\sKč/)

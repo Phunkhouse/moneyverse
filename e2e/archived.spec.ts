@@ -7,8 +7,8 @@ import { E2E_STATE_CURRENCY } from './env.ts'
 test.use({ storageState: E2E_STATE_CURRENCY })
 
 for (const [path, archived, count] of [
-  ['/ucty', 'Stará karta', 2],
-  ['/kategorie', 'Kino', 1],
+  ['/accounts', 'Stará karta', 2],
+  ['/categories', 'Kino', 1],
 ] as const) {
   test(`archived items on ${path} open from their folded row`, async ({
     page,

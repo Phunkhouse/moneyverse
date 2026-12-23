@@ -108,9 +108,7 @@ export async function Overview() {
           <Card
             icon={<PlanIcon />}
             title={t.recurring.upcoming}
-            action={
-              <Link href="/plan?zobrazeni=kalendar">{t.plan.calendar}</Link>
-            }
+            action={<Link href="/plan?view=calendar">{t.plan.calendar}</Link>}
           >
             <Occurrences items={upcoming} today={recurring.today} brief />
           </Card>
@@ -132,14 +130,16 @@ function Accounts({
       className={styles.plain}
       icon={<AccountsIcon />}
       title={t.accounts.title}
-      action={<Link href="/ucty">{t.overview.allAccounts(items.length)}</Link>}
+      action={
+        <Link href="/accounts">{t.overview.allAccounts(items.length)}</Link>
+      }
     >
       <RowList tinted>
         {previewAccounts(compareNames, items).map(
           ({ account, balance, converted }) => (
             <li key={account.id}>
               <Row
-                href={`/ucty/${account.id}`}
+                href={`/accounts/${account.id}`}
                 tint={account.color}
                 lead={<AccountMark account={account} />}
                 title={account.name}
@@ -241,7 +241,7 @@ function Spending({
       hero
       icon={<TagIcon />}
       title={t.charts.spentIn(month)}
-      action={<Link href="/grafy">{t.charts.seeCharts}</Link>}
+      action={<Link href="/charts">{t.charts.seeCharts}</Link>}
     >
       {period && <p className={styles.muted}>{period}</p>}
       <div className={styles.spent}>
@@ -291,14 +291,14 @@ function Setup({ steps }: { steps: SetupSteps }) {
       done: steps.accounts,
       icon: 'wallet',
       tint: 'ochre',
-      href: '/ucty',
+      href: '/accounts',
     },
     {
       ...t.overview.setup.investments,
       done: steps.investments,
       icon: 'trend',
       tint: 'slate',
-      href: '/ucty',
+      href: '/accounts',
     },
     {
       ...t.overview.setup.budgets,
@@ -312,7 +312,7 @@ function Setup({ steps }: { steps: SetupSteps }) {
       done: steps.recurring,
       icon: 'umbrella',
       tint: 'plum',
-      href: '/plan?zobrazeni=kalendar',
+      href: '/plan?view=calendar',
     },
   ] as const
   const done = list.filter((step) => step.done).length

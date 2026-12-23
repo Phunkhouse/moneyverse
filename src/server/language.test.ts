@@ -22,11 +22,11 @@ describe('the language of a page (ADR 0016)', () => {
 
 describe('withoutLanguage', () => {
   it.each([
-    ['/cs/ucty/abc', '/ucty/abc'],
+    ['/cs/accounts/abc', '/accounts/abc'],
     ['/en', '/'],
-    ['/ucty', '/ucty'],
+    ['/accounts', '/accounts'],
     ['/', '/'],
-    ['/csx/ucty', '/csx/ucty'],
+    ['/csx/accounts', '/csx/accounts'],
   ])('turns %s into %s', (path, shown) =>
     expect(withoutLanguage(path)).toBe(shown),
   )

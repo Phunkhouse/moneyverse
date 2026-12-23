@@ -15,7 +15,7 @@ export async function requireUser(): Promise<CurrentUser> {
   // reaches the auth instance, which needs runtime secrets.
   const requestHeaders = await headers()
   const session = await getAuth().api.getSession({ headers: requestHeaders })
-  if (!session) redirect('/prihlaseni')
+  if (!session) redirect('/sign-in')
   const { id, name, email } = session.user
   return { id, name, email }
 }

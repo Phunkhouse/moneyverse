@@ -19,12 +19,12 @@ async function setKeyboard(page: Page, height: number) {
 
 const SHEETS = [
   { path: '/', open: 'Add transaction', title: 'New transaction' },
-  { path: '/ucty', open: 'Add account', title: 'New account' },
-  { path: '/ucty', open: 'Enter', title: 'Investment values' },
-  { path: '/kategorie', open: 'Add category', title: 'New category' },
+  { path: '/accounts', open: 'Add account', title: 'New account' },
+  { path: '/accounts', open: 'Enter', title: 'Investment values' },
+  { path: '/categories', open: 'Add category', title: 'New category' },
   { path: '/plan', open: 'Edit budgets', title: 'Monthly budgets' },
   {
-    path: '/plan?zobrazeni=kalendar',
+    path: '/plan?view=calendar',
     open: 'Add payment',
     title: 'New recurring payment',
   },
@@ -113,7 +113,7 @@ test('moving to another field with the keyboard open brings it into view', async
 })
 
 test('a change of the page height alone is noticed', async ({ page }) => {
-  await page.goto('/kategorie')
+  await page.goto('/categories')
   await page.getByRole('button', { name: 'Add category' }).first().click()
   const sheet = page.getByRole('dialog', { name: 'New category' })
   await sheet.getByRole('textbox').first().focus()

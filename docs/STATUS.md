@@ -32,7 +32,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Archived sections on Subfloor** (MON-53, PR #36, owner checked on a phone): archived accounts and categories fold in the kit's `Disclosure`; `e2e/archived.spec.ts` opens both.
 - **Skeletons on Subfloor** (MON-54, PR #37, owner confirmed the look): Účty, an account's page, Kategorie and Transakce load behind the kit's `Skeleton`. Grafy's loading words are noted on MON-31.
 - **Redesign decided** (MON-18, PR #38): the owner's 11 redesign decisions of 2026-12-21, in [the design README](design/README.md#redesign-owner-2026-12-21-mon-18) and the SPEC's new "Next release" scope.
-- **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with six invented people ([seeds/README.md](../seeds/README.md)); `/prihlaseni/ukazka` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
+- **Seed data** (PR #39): the starter pack's `seed-data` recipe. `pnpm dev` and `pnpm db:reset` build a local database with six invented people ([seeds/README.md](../seeds/README.md)); `/sign-in/demo` signs in as them on localhost only. The MVP profile matches the pack at `1c3b787`.
 - **Two bugs found with the seed** (PR #40): no false "missing ČNB rate" note for an account opening in a later month (MON-55), and no sign on transfers in the lists of all accounts (MON-56).
 - **Design in the repository** (MON-19, PR #41): the redesign's 18 mockups and prototype are in `docs/design`, and its README describes the new look. The former design is in Git at `46dcde7`.
 - **Redesign's colours, type, kit and charts** (MON-20, PR #42, owner checked on a phone): light and dark, DM Sans, no gradients, glass or shadows.
@@ -64,17 +64,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Ready for two languages** (MON-61, PR #69; R-25, [ADR 0016](decisions/0016-languages.md)). Production has its migration `0012_language` (owner, 2026-12-23).
 - **English texts and the choice of language** (MON-62, PR #70, owner approved the wording and checked on a phone): Settings → Language.
 - **English is the default** (MON-63, PR #71, owner checked on a phone): for everyone who has not chosen Czech; signed out, a device set to Czech or Slovak still gets Czech.
-- In review (branch `fix/keyboard-covers-field`, MON-75): a phone's keyboard no longer covers the field being typed in; every sheet makes room for it (`src/ui/kit/KeyboardRoom.tsx`), until Subfloor's dialog does it itself (SUB-130). No migration.
+- **Room for the keyboard** (MON-75, PR #72, owner checked on a phone): a phone's keyboard no longer covers the field being typed in; every sheet makes room for it (`src/ui/kit/KeyboardRoom.tsx`), until Subfloor's dialog does it itself (SUB-130).
+- In review (branch `feat/english-addresses`, MON-66): page addresses are English in both languages, and the old Czech ones redirect (`next.config.ts`). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Merge MON-75 and check quick add's What and Note on a phone; try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Merge MON-66 and check that the installed app opens on a phone; try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-66 (English addresses), when the owner starts it.
+**Then:** the owner picks the next task from the Backlog.
 
 ## Blockers and open questions
 
@@ -87,7 +88,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, tests (498 passed) and the build passed. `pnpm e2e`: 209 passed, the new keyboard tests in Chromium and WebKit among them. In the iPhone simulator (iOS 27, Safari): quick add and a payment's amount in light, a new account in dark.
-- **Revision:** branch `fix/keyboard-covers-field`, from `main` at `4f4bd93`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 498 tests and the build passed. `pnpm e2e`: 233 passed, 2 skipped, with every old address opened in Chromium and WebKit.
+- **Revision:** branch `feat/english-addresses`, from `main` at `cdc8a1b`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Android's keyboard, the installed app, Firefox.
+- **Not run:** the installed app on a real phone, Firefox.

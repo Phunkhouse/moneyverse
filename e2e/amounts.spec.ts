@@ -9,7 +9,7 @@ test.use({ storageState: E2E_STATE_CURRENCY })
 test('an opening balance is checked as typed and saved as shown', async ({
   page,
 }) => {
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await page.getByRole('button', { name: 'Add account' }).click()
   const sheet = page.getByRole('dialog', { name: 'New account' })
   await sheet.getByLabel('Name').fill('Savings')
@@ -68,7 +68,7 @@ test('a transfer into another currency saves the amount that arrived', async ({
   await save.click()
 
   await expect(page.getByRole('status')).toContainText('Saved 100 Kč')
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   const travel = page.getByRole('link', { name: /Cesty/ })
   await expect(travel).toContainText(/€4\.05/)
   // The tests' database has no ČNB rates, so euros really cannot be converted (MON-55).
@@ -85,7 +85,7 @@ test('a transfer into another currency saves the amount that arrived', async ({
     .filter({ hasText: /→ Cesty/ })
   await travel.click()
   await expect(row).toContainText(/\+€4\.05/)
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await expect(row).toContainText(/100\sKč/)
   await expect(row).not.toContainText(/[+\-−]\s?100\sKč/)
 })

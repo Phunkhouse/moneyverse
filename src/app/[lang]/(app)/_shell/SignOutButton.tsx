@@ -31,7 +31,7 @@ export function SignOutButton() {
       return
     }
     await clearDevice()
-    router.replace('/prihlaseni')
+    router.replace('/sign-in')
   }
 
   async function ask() {

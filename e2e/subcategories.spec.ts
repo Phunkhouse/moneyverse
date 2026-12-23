@@ -34,7 +34,7 @@ const group = (page: Page, main: string) =>
 test('a category is added under a main one, moved, and made a main one', async ({
   page,
 }) => {
-  await page.goto('/kategorie')
+  await page.goto('/categories')
   await page.getByRole('button', { name: 'Add category' }).click()
   const add = page.getByRole('dialog', { name: 'New category' })
   const under = add.getByLabel('Belongs under')
@@ -86,7 +86,7 @@ test('a category is added under a main one, moved, and made a main one', async (
 test('a main category is archived and restored with its subcategories', async ({
   page,
 }) => {
-  await page.goto('/kategorie')
+  await page.goto('/categories')
   const edit = page.getByRole('dialog', { name: 'Edit category' })
   const archived = page.getByRole('group').filter({ hasText: 'Archived' })
 
@@ -116,7 +116,7 @@ test('a main category is archived and restored with its subcategories', async ({
 test('an entry goes to a subcategory, found under its main one', async ({
   page,
 }) => {
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   const open = page
     .getByRole('navigation')
     .getByRole('button', { name: 'Add transaction' })

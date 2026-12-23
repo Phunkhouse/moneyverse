@@ -8,7 +8,7 @@ test.use({ storageState: E2E_STATE_CURRENCY })
 test('a category gets an icon, and the icon can be changed', async ({
   page,
 }) => {
-  await page.goto('/kategorie')
+  await page.goto('/categories')
   await page.getByRole('button', { name: 'Add category' }).click()
   const add = page.getByRole('dialog', { name: 'New category' })
   // Until one is chosen, the icon follows the kind.

@@ -154,7 +154,7 @@ async function createAccount_(
   } catch (error) {
     return await formError(error)
   }
-  redirect(`/ucty/${id}`)
+  redirect(`/accounts/${id}`)
 }
 
 export async function updateAccountAction(

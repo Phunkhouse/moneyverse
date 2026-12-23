@@ -104,7 +104,7 @@ export function Calendar({ data }: { data: RecurringData }) {
           {noAccounts ? (
             <>
               {t.recurring.noAccounts}{' '}
-              <Link href="/ucty">{t.quickAdd.goToAccounts}</Link>
+              <Link href="/accounts">{t.quickAdd.goToAccounts}</Link>
             </>
           ) : (
             t.recurring.emptyBody

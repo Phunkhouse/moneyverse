@@ -88,7 +88,7 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 - `seeds/README.md` lists the personas and the inventory of seeded scenarios. Read it before adding seed data and keep it true: an entry is `present` only when the seed has it.
 - Every state and feature the app has gets an example in the development seed, added in the same PR as the feature, state or rule, like its tests. A bug that depends on production data gets an invented record with the same shape and a regression test, never a copy of real rows.
 - Write seed records with scenario ids and obviously invented data on reserved domains (`example.test`). Compute date-dependent states from one `now` at seed time. Rebuild with `pnpm db:reset`; never use a skip-on-conflict insert that can hide rejected rows.
-- Signing in as a persona (`/prihlaseni/ukazka`) is for localhost only and must stay out of production builds.
+- Signing in as a persona (`/sign-in/demo`) is for localhost only and must stay out of production builds.
 - Every feature PR description has a seed line: `Seed: added <record ids>` or `Seed: not needed because <reason>`.
 
 ## Product and UI rules

@@ -39,7 +39,7 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
 
   await page.goto('/plan')
   await main.getByRole('radio', { name: 'Calendar' }).check()
-  await expect(page).toHaveURL('/plan?zobrazeni=kalendar')
+  await expect(page).toHaveURL('/plan?view=calendar')
   await main.getByRole('button', { name: 'Add payment' }).click()
   await form.getByRole('button', { name: 'Save payment' }).click()
   await expect(form.getByText('Enter a name')).toBeVisible()
@@ -53,7 +53,7 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   // Due today, and nothing is recorded yet.
   await expect(confirm).toBeVisible()
   await expectAccessible(page)
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await expect(main.getByText('Telefon')).toHaveCount(0)
 
   // Confirmed with one tap on Přehled, and taken back.
@@ -76,11 +76,11 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   await expect(
     main.getByRole('button', { name: /^Telefon.*Monthly/ }),
   ).toContainText(czk(-499_00))
-  await page.goto('/transakce')
+  await page.goto('/transactions')
   await expect(main.getByText(czk(-612_50)).first()).toBeVisible()
 
   // Next month is skipped ahead, and the skip is taken back.
-  await page.goto('/plan?zobrazeni=kalendar')
+  await page.goto('/plan?view=calendar')
   await main.getByRole('button', { name: 'Next month' }).click()
   await main.getByRole('button', { name: /1 payment/ }).click()
   await main.getByRole('button', { name: /^Skip this month Telefon/ }).click()
@@ -100,7 +100,7 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
 
 test('a monthly transfer shows on the account it goes to', async ({ page }) => {
   const main = page.getByRole('main')
-  await page.goto('/plan?zobrazeni=kalendar')
+  await page.goto('/plan?view=calendar')
   await main.getByRole('button', { name: 'Add payment' }).click()
   const form = page.getByRole('dialog')
   await form.getByRole('radio', { name: 'Transfer' }).check()
@@ -109,7 +109,7 @@ test('a monthly transfer shows on the account it goes to', async ({ page }) => {
   await form.getByLabel('To account').selectOption({ label: 'Spoření (CZK)' })
   await form.getByRole('button', { name: 'Save payment' }).click()
   await expect(form).toBeHidden()
-  await page.goto('/ucty')
+  await page.goto('/accounts')
   await expect(
     main.getByText(
       `${formatMoney(7_500_00, 'CZK', { signed: true })} every month`,

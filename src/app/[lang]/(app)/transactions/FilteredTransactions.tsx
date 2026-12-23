@@ -9,7 +9,7 @@ import { useWords } from '#words'
 import { TransactionList } from '../_quickadd/TransactionList.tsx'
 import { searchTotalsAction, type FoundTotals } from './actions.ts'
 import { transactionSearch } from './search.ts'
-import styles from './transakce.module.scss'
+import styles from './transactions.module.scss'
 
 type Totals = Record<string, DayTotal>
 type Props = {

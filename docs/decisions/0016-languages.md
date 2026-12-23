@@ -38,7 +38,7 @@ About 70 files read one Czech list of texts, and formats and sorting are fixed t
 - **Typed amounts:** spaces separate thousands and a comma or a dot starts the decimals, as today. In English, a comma followed by exactly three digits separates thousands: `1,234` is 1234 and `1,50` is still 1.50. In Czech `1,234` stays an error, as it is more likely a slip. Subfloor's field reads `1,234` as 1.234 in every language, so the kit's `AmountField` must handle it first, and the server is told the language and applies the same rule.
 - What people typed (accounts, categories, notes) is never translated. The rule for two categories with the same name does not depend on the language.
 
-**Page addresses** change in a task of their own (MON-66), after the English texts. They are then English in both languages, and old ones redirect, so saved links, open invites and the installed app keep working.
+**Page addresses** are English in both languages since MON-66: `/accounts`, `/transactions`, `/categories`, `/charts`, `/settings`, `/sign-in`, `/invite` and `/plan?view=calendar`; `/plan`, `/data` and `/offline` stayed. The Czech ones redirect permanently (`next.config.ts`), so saved links, open invites and the installed app keep working. Browsers remember a permanent redirect, so an old address must not get a new page.
 
 ## Alternatives considered
 

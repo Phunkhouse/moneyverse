@@ -49,7 +49,7 @@ export function WaitingEntries() {
             alert={false}
             action={
               notice.signIn ? (
-                <Link href="/prihlaseni">{t.outbox.signIn}</Link>
+                <Link href="/sign-in">{t.outbox.signIn}</Link>
               ) : (
                 entries.length > 0 && (
                   <Button

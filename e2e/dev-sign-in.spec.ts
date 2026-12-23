@@ -6,11 +6,11 @@ test('the local sign-in is not in a production build', async ({
   page,
   request,
 }) => {
-  const path = '/prihlaseni/ukazka'
+  const path = '/sign-in/demo'
   expect((await request.get(path)).status()).toBe(404)
   const post = await request.post(path, { form: { id: 'usr-full' } })
   expect(post.status()).toBe(404)
   expect(post.headers()['set-cookie']).toBeUndefined()
-  await page.goto('/prihlaseni')
+  await page.goto('/sign-in')
   await expect(page.getByRole('link', { name: /Ukázková data/ })).toHaveCount(0)
 })

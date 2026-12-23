@@ -48,14 +48,14 @@ async function PlanData({
   searchParams,
 }: Pick<PageProps<'/[lang]/plan'>, 'searchParams'>) {
   const user = await requireUser()
-  const [{ zobrazeni }, budgets, recurring] = await Promise.all([
+  const [{ view }, budgets, recurring] = await Promise.all([
     searchParams,
     budgetsOverview(user.id),
     recurringOverview(user.id),
   ])
   return (
     <PlanViews
-      initial={zobrazeni === 'kalendar' ? 'kalendar' : 'rozpocty'}
+      initial={view === 'calendar' ? 'calendar' : 'budgets'}
       budgets={<BudgetsView data={budgets} />}
       calendar={<Calendar data={recurring} />}
     />
@@ -76,7 +76,7 @@ function BudgetsView({
           icon={<PlanIcon />}
           title={t.budgets.emptyTitle}
           action={
-            <ButtonLink href="/kategorie">{t.budgets.toCategories}</ButtonLink>
+            <ButtonLink href="/categories">{t.budgets.toCategories}</ButtonLink>
           }
         >
           {t.budgets.noCategories}

@@ -32,24 +32,24 @@ async function expectNoViolations(page: Page) {
 
 const screens = [
   '/',
-  '/ucty',
-  '/kategorie',
-  '/transakce',
+  '/accounts',
+  '/categories',
+  '/transactions',
   '/plan',
-  '/grafy',
+  '/charts',
   '/data',
-  '/nastaveni',
+  '/settings',
   // Someone else's or a deleted account: the "not found" screen inside the app.
-  '/ucty/neexistuje',
+  '/accounts/neexistuje',
   // An address the app does not have.
   '/nic-tu-neni',
 ]
 
 // Without a session: sign-in, and an invite with and without its token.
 const signedOut = [
-  { path: '/prihlaseni', shows: 'Sign in with a passkey' },
-  { path: '/pozvanka#ukazkovy-token', shows: 'Create passkey' },
-  { path: '/pozvanka', shows: 'The invitation link is incomplete.' },
+  { path: '/sign-in', shows: 'Sign in with a passkey' },
+  { path: '/invite#ukazkovy-token', shows: 'Create passkey' },
+  { path: '/invite', shows: 'The invitation link is incomplete.' },
 ]
 
 function signedOutTests() {
@@ -69,7 +69,7 @@ function signedOutTests() {
 // An account's page and the two sheets, for every size and theme below.
 function sheetTests() {
   test("an account's page has no axe violations", async ({ page }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await page.getByRole('link', { name: /Běžný účet/ }).click()
     await expect(
       page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
@@ -79,7 +79,7 @@ function sheetTests() {
   })
 
   test('the monthly values sheet has no axe violations', async ({ page }) => {
-    await page.goto('/ucty')
+    await page.goto('/accounts')
     await page.getByRole('button', { name: /^Enter/ }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForFunction(settled)
@@ -142,7 +142,7 @@ test.describe('in Czech', () => {
     context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }]),
   )
 
-  for (const path of [...screens, '/plan?zobrazeni=kalendar'])
+  for (const path of [...screens, '/plan?view=calendar'])
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
@@ -167,7 +167,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 } })
 
   test('Grafy does not scroll sideways', async ({ page }) => {
-    await page.goto('/grafy')
+    await page.goto('/charts')
     await expect(
       page.getByRole('group', { name: 'Income and spending' }),
     ).toBeVisible()
@@ -184,6 +184,6 @@ test.describe('signed out', () => {
 
   test('the app leads to sign-in', async ({ page }) => {
     await page.goto('/')
-    await expect(page).toHaveURL(/\/prihlaseni$/)
+    await expect(page).toHaveURL(/\/sign-in$/)
   })
 })

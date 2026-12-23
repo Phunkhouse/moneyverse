@@ -350,7 +350,7 @@ function AccountRow({
   return (
     <li>
       <Row
-        href={`/ucty/${account.id}`}
+        href={`/accounts/${account.id}`}
         raised={raised}
         lead={<AccountMark account={account} />}
         title={account.name}
