@@ -82,15 +82,16 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Subfloor `1.0.0`** (PR #87, deployed), without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on.
 - **Everyday balance** (MON-78, PR #88, merged): it leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). Migration `0018_everyday_accounts` ran in production, and the owner checked it on the phone (2026-12-23).
 - **Account badges** (MON-85, PR #90, merged): an account's picture is a round badge over the account's coloured spot, instead of a white tile. No migration.
-- **Navigation of icons** (MON-87, PR #91, merged; the owner has yet to check the dock on the iPhone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
-- In review (branch `feat/geist-digits`, MON-89): large amounts in Geist's digits, with small, quiet decimals and currency. No migration.
+- **Navigation of icons** (MON-87, PR #91, merged, owner checked on a phone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
+- In review (branch `feat/calm-dark-balance`, MON-93): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
+- **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-89; check the dock on the iPhone (MON-87); try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
+1. Review MON-93; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -107,7 +108,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 581 tests and the build passed (`.claude/` left out of format and lint: another worktree's build files are there). `pnpm e2e` in four parts: every test passed or was skipped as usual, except two older ones that expected an amount's text once on the page; corrected, their files passed.
-- **Revision:** branch `feat/geist-digits`, from `main` at `f55ddb3`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 581 tests and the build passed (`.claude/` left out of format and lint: another worktree's build files are there). `pnpm e2e` in four parts: every test passed or was skipped as usual; after it only the loading shape's heights changed, by up to 8 px.
+- **Revision:** branch `feat/calm-dark-balance`, from `main` at `27d812c`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, a real screen reader, Firefox.

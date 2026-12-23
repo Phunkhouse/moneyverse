@@ -5,12 +5,20 @@
 
 // On a button or link with words.
 @mixin look {
-  // Primary: ink with the page's colour on it, over 13:1 in both themes. Hover and press step
-  // towards the page, and stay above 6:1.
-  --sf-button-primary-bg: var(--ink);
-  --sf-button-primary-color: var(--bg);
-  --sf-button-primary-hover-bg: color-mix(in srgb, var(--ink), var(--bg) 14%);
-  --sf-button-primary-pressed-bg: color-mix(in srgb, var(--ink), var(--bg) 24%);
+  // Primary: over 13:1 in light and 7:1 in dark. Hover and press step towards the page, and stay
+  // above 6:1.
+  --sf-button-primary-bg: var(--chosen);
+  --sf-button-primary-color: var(--on-chosen);
+  --sf-button-primary-hover-bg: color-mix(
+    in srgb,
+    var(--chosen),
+    var(--bg) 14%
+  );
+  --sf-button-primary-pressed-bg: color-mix(
+    in srgb,
+    var(--chosen),
+    var(--bg) 24%
+  );
   // Ghost (Subfloor's secondary).
   --sf-button-bg: var(--surface);
   --sf-button-color: var(--ink);

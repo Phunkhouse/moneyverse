@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { E2E_STATE_EVERYDAY } from './env.ts'
 
 // MON-78 with an invented user: 3,570 Kč in the bank, 121,060 Kč on savings and a card's debt of
@@ -92,4 +92,45 @@ test('the total stands beside the tiles from 1100 px, and above them below', asy
   expect(await place(375)).toBe('above')
   expect(await place(1099)).toBe('above')
   expect(await place(1100)).toBe('beside')
+})
+
+test('the total takes half the row on a computer, and all of it on a phone', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const total = balance(page).getByRole('link', { name: /^Everyday balance/ })
+  const sizes = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 })
+    const [all, own] = await Promise.all([
+      balance(page).boundingBox(),
+      total.boundingBox(),
+    ])
+    return { share: own!.width / all!.width, height: own!.height }
+  }
+  const wide = await sizes(1280)
+  expect(wide.share).toBeCloseTo(0.5, 1)
+  expect(wide.height).toBeGreaterThanOrEqual(280)
+  expect((await sizes(375)).share).toBe(1)
+})
+
+test('in dark, the balance and what is chosen stand on brown, not on the light ink', async ({
+  page,
+}) => {
+  const ground = (locator: Locator) =>
+    locator.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const total = balance(page).getByRole('link', { name: /^Everyday balance/ })
+  const add = page.getByRole('navigation').getByRole('button')
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  expect(await ground(total)).toBe('rgb(69, 58, 48)')
+  expect(await ground(add)).toBe('rgb(90, 76, 63)')
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
+
+  await page.emulateMedia({ colorScheme: 'light' })
+  expect(await ground(total)).toBe('rgb(42, 36, 32)')
+  await expect.poll(() => ground(add)).toBe('rgb(42, 36, 32)')
 })

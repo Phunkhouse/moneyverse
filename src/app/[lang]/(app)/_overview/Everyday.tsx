@@ -11,6 +11,15 @@ type Balance = NonNullable<Awaited<ReturnType<typeof everydayOverview>>>
 /** The most characters of an amount that fit when three tiles share a phone's row. */
 const SHORT = 7
 
+/**
+ * Roughly how wide a figure is, in its own font size and never too little: it is drawn as large as
+ * its box allows, up to a limit (`fit` in the styles).
+ */
+const ems = (figure: string) => {
+  const digits = figure.replace(/\D/g, '').length
+  return digits * 0.62 + (figure.length - digits) * 0.35
+}
+
 /** Přehled's key figure (ADR 0020): the everyday balance, and a tile for each account in it. */
 export function Everyday({ balance }: { balance: Balance }) {
   const { t, formatMoney } = useWords()
@@ -42,8 +51,8 @@ export function Everyday({ balance }: { balance: Balance }) {
           <h2 className={styles.label}>{t.overview.everyday}</h2>
           <span
             className={styles.figure}
-            data-long={figure.length > 13 || undefined}
             data-debt={total < 0 || undefined}
+            style={{ '--ems': ems(figure) } as CSSProperties}
             title={balance.estimated ? t.money.estimated : undefined}
           >
             <Figure text={figure} />
@@ -58,7 +67,7 @@ export function Everyday({ balance }: { balance: Balance }) {
           </span>
         </div>
         <div className={styles.totalTrend}>
-          <Sparkline values={balance.trend} tint="on-ink-trend" />
+          <Sparkline values={balance.trend} tint="on-balance-trend" />
         </div>
       </Link>
       <ul className={styles.tiles} data-pairs={phoneColumns === 2 || undefined}>
@@ -76,6 +85,7 @@ export function Everyday({ balance }: { balance: Balance }) {
               <span
                 className={styles.amount}
                 data-debt={own.minor < 0 || undefined}
+                style={{ '--ems': ems(amounts[i]) } as CSSProperties}
               >
                 <Figure
                   text={amounts[i]}
