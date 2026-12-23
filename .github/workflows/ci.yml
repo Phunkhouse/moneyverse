@@ -29,10 +29,19 @@ jobs:
       - run: pnpm run --if-present test
       - run: pnpm build
 
-  # End-to-end flows and axe (AC-1, AC-3, AC-4) against a production build with invented data.
-  e2e:
+  # End-to-end flows and axe (AC-1, AC-3, AC-4) against a production build with invented data, in
+  # parts at the same time (MON-86). The image has the browsers and their system packages, so a slow
+  # package mirror cannot hold the job up; its version must match @playwright/test in the lockfile.
+  e2e-part:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -41,12 +50,23 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm e2e
+      - run: pnpm e2e --shard=${{ matrix.part }}/4
       # Only invented data from e2e/global-setup.ts can appear in the report (public repository).
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
+
+  # The check the branch rules require: passes only when every part passed. It must run whatever
+  # happened to the parts, because a skipped check would count as passed.
+  e2e:
+    needs: e2e-part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.e2e-part.result }}
