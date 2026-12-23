@@ -32,13 +32,18 @@ describe('accountGroups', () => {
     expect(groups.retirement.share).toBe(0.6)
   })
 
-  it('counts an archived account in the share, but does not list it', () => {
+  it('counts an archived account it is given, but does not list it', () => {
     const { savings } = byKey([
-      item('savings', 100),
-      item('savings', 100, { archived: true }),
+      item('savings', 100, { months: [50, 100] }),
+      item('savings', 100, { archived: true, months: [70, 100] }),
       item('checking', 200),
     ])
-    expect(savings).toMatchObject({ share: 0.5, total: 100 })
+    expect(savings).toMatchObject({
+      share: 0.5,
+      total: 200,
+      trend: [120, 200],
+      archived: 1,
+    })
     expect(savings.items).toHaveLength(1)
   })
 

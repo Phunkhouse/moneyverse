@@ -125,7 +125,7 @@ test.describe('an archived investment', () => {
   }) => {
     await page.goto('/accounts')
     const main = page.getByRole('main')
-    await main.getByText('Archived').click()
+    await main.getByRole('group').getByText('Archived').click()
     await main.getByRole('link', { name: /^Starý fond/ }).click()
 
     // The newest month is carried, so it would read "Zatím nezadáno" if it could be entered.

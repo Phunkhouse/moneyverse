@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { Banner, Button, IconButton, Sheet } from '@/ui/kit/index.ts'
+import { Banner, Button, IconButton, Note, Sheet } from '@/ui/kit/index.ts'
 import { EditIcon } from '@/ui/kit/icons.tsx'
 import type {
   AccountLook,
@@ -29,11 +29,18 @@ type Props = {
     pictureWebsite: string | null
   } & AccountLook
   otherPictures: OtherPicture[]
+  /** The balance archiving would take out of net worth; 0 when it takes nothing (MON-68). */
+  leaving: number
 }
 
 /** The pencil in the top bar: the account's form, and archiving below it. */
-export function AccountActions({ today, account, otherPictures }: Props) {
-  const { t } = useWords()
+export function AccountActions({
+  today,
+  account,
+  otherPictures,
+  leaving,
+}: Props) {
+  const { t, formatMoney } = useWords()
 
   const [editing, setEditing] = useState(false)
   const [archiving, startArchiving] = useTransition()
@@ -70,6 +77,13 @@ export function AccountActions({ today, account, otherPictures }: Props) {
           <Button variant="ghost" block busy={archiving} onClick={archive}>
             {account.archived ? t.common.unarchive : t.common.archive}
           </Button>
+          {leaving !== 0 && (
+            <Note>
+              {t.accounts.archivingLeaves(
+                formatMoney(leaving, account.currency),
+              )}
+            </Note>
+          )}
           {result?.status === 'error' && (
             <Banner tone="problem">{result.message}</Banner>
           )}

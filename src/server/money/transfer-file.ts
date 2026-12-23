@@ -25,6 +25,7 @@ import {
   listTransactions,
   optionalText,
   setDisplayCurrency,
+  setIncludeArchived,
   setLanguage,
   setMonthStart,
 } from './ledger.ts'
@@ -112,6 +113,8 @@ export type ExportFile = {
   displayCurrency?: Currency
   /** The interface's language, if the user chose one (ADR 0016). */
   language?: Language
+  /** Net worth and its charts count archived accounts too (MON-68). */
+  includeArchived?: boolean
   /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
   budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
@@ -221,6 +224,7 @@ export async function exportLedger(
     monthStart: settings.monthStart,
     displayCurrency: settings.displayCurrency,
     ...(settings.language && { language: settings.language }),
+    includeArchived: settings.includeArchived,
     budgets: budgets
       .sort((a, b) =>
         a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0,
@@ -440,7 +444,7 @@ export function parseExportFile(text: string): ExportFile {
       valueMinor: int(v.valueMinor, `monthValues[${i}].valueMinor`),
     }
   })
-  const { monthStart, displayCurrency, language } = root
+  const { monthStart, displayCurrency, language, includeArchived } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
   if (
@@ -449,6 +453,8 @@ export function parseExportFile(text: string): ExportFile {
   )
     throw invalid('displayCurrency')
   if (language !== undefined && !isLanguage(language)) throw invalid('language')
+  if (includeArchived !== undefined && typeof includeArchived !== 'boolean')
+    throw invalid('includeArchived')
   const budgetCategories = new Set(
     categories.filter((c) => c.kind === 'expense').map((c) => c.id),
   )
@@ -550,6 +556,7 @@ export function parseExportFile(text: string): ExportFile {
       displayCurrency: displayCurrency as Currency,
     }),
     ...(language !== undefined && { language }),
+    ...(includeArchived !== undefined && { includeArchived }),
     ...(budgets !== undefined && { budgets }),
     ...(recurring !== undefined && { recurring }),
   }
@@ -815,6 +822,8 @@ export async function importLedger(
     if (file.displayCurrency !== undefined)
       await setDisplayCurrency(t, userId, file.displayCurrency)
     if (file.language !== undefined) await setLanguage(t, userId, file.language)
+    if (file.includeArchived !== undefined)
+      await setIncludeArchived(t, userId, file.includeArchived)
 
     const archivedAccounts = file.accounts
       .filter((a) => a.archived)

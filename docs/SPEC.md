@@ -23,7 +23,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-4 | Manage own categories |
 | R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)) |
 | R-8 | A monthly value per investment account, with its history |
-| R-10 | Net worth over time, and its composition by kind of account |
+| R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68) |
 | R-11 | Balance over time per account |
 | R-12 | Spending by category compared between months |
 | R-17 | Login required; nobody can sign up without an invite |

@@ -69,13 +69,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Přehled's accounts** (MON-76, PR #74, owner checked on a phone): the most used in the last 90 days first, then the largest.
 - **Closing the values reminder** (MON-73, PR #75, migrated, owner checked on a phone): until the next month's values are due.
 - **Private debt** (MON-71, PR #76): an account type for money lent out, among investments.
-- In review (branch `feat/change-account-type`, MON-69): an account's type can be changed in its form ([ADR 0017](decisions/0017-changing-account-type.md)). No migration.
+- **Changing an account's type** (MON-69, PR #77, owner checked on a phone): in its form ([ADR 0017](decisions/0017-changing-account-type.md)).
+- In review (branch `feat/archived-in-charts`, MON-68): archived accounts are out of net worth and its charts, with a switch to include them. Needs migration `0014_include_archived` before merging.
 
 ## Next step
 
 **Owner:**
 
-1. Merge MON-69 and change an account's type on a phone; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Back up, migrate and merge MON-68, then try the switch on a phone; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -92,7 +93,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 511 tests and the build passed. `pnpm e2e`: 235 passed, 2 skipped. The form and its question looked over at 320 px (light) and 375 px (dark) as the seed's Klára.
-- **Revision:** branch `feat/change-account-type`, from `main` at `dba555f`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 513 tests and the build passed. `pnpm e2e`: 236 passed, 2 skipped. The run before it failed once in `display-currency.spec.ts` (the page had no title for a moment); not reproduced since, cause unknown. Grafy, Účty and the edit sheet looked over at 320 px (light), 375 px (dark) and 1280 px (light, Grafy only) as the seed's Klára.
+- **Revision:** branch `feat/archived-in-charts`, from `main` at `384e6a5`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox.
+- **Not run:** a real phone, Safari's engine for the switch, Firefox.

@@ -28,6 +28,7 @@ import {
 import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
+import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
 import { DISPLAY_GROUPS } from '../accounts/view.ts'
 import { periodOf } from '../_month/period.ts'
 import styles from './insights.module.scss'
@@ -90,6 +91,9 @@ export function Insights({ data }: { data: InsightsData }) {
         .filter((m) => m.month >= months[0])
         .some((m) => m.missingRate) && (
         <Banner tone="attention">{t.charts.missingNote}</Banner>
+      )}
+      {data.archived.any && (
+        <IncludeArchived included={data.archived.included} />
       )}
       <div className={styles.grid}>
         <NetWorth {...shown} />

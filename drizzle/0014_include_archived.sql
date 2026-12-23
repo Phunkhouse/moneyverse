@@ -1,0 +1,1 @@
+ALTER TABLE `user_setting` ADD `include_archived` integer DEFAULT false NOT NULL;

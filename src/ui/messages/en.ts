@@ -471,7 +471,14 @@ export const en: Messages = {
         `This account has active recurring payments: ${names.join(', ')}. End them or move them to another account first.`,
     },
     archivedNote:
+      'An archived account takes no new transactions. Its history stays, and it isn’t counted in your net worth.',
+    archivedCounted:
       'An archived account takes no new transactions. Its history stays, and it still counts towards your net worth.',
+    includeArchived: 'Include archived accounts',
+    includeArchivedHint: 'In your net worth and its charts.',
+    withArchived: (n) => `Including ${count(n, 'archived account')}`,
+    archivingLeaves: (amount) =>
+      `This account’s balance is ${amount}. Once archived, it’s no longer counted in your net worth or its charts. Its spending and income stay in your totals.`,
   },
   categories: {
     title: 'Categories',

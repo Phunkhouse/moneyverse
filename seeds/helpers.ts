@@ -18,6 +18,7 @@ import {
   createTransaction,
   nameKey,
   setDisplayCurrency,
+  setIncludeArchived,
   setLanguage,
   setMonthStart,
   setRemindersClosedFor,
@@ -115,6 +116,8 @@ export type SeedLedger = {
   language?: Language
   /** The month whose values reminder was closed (R-9). */
   remindersClosedFor?: Month
+  /** Left out: archived accounts are not in net worth (MON-68). */
+  includeArchived?: boolean
 }
 
 /** Writes one persona's ledger. Archiving comes last: archived rows take no new entries. */
@@ -219,6 +222,8 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
     await setLanguage(db, userId, ledger.language)
   if (ledger.remindersClosedFor !== undefined)
     await setRemindersClosedFor(db, userId, ledger.remindersClosedFor)
+  if (ledger.includeArchived !== undefined)
+    await setIncludeArchived(db, userId, ledger.includeArchived)
   for (const a of ledger.accounts.filter((x) => x.archived)) {
     await db.run(
       sql`update ${moneyAccount} set archived = 1 where id = ${uid(a.key)}`,

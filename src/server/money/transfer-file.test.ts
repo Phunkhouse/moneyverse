@@ -12,6 +12,7 @@ import {
   listCategories,
   listTransactions,
   setDisplayCurrency,
+  setIncludeArchived,
   setLanguage,
   setMonthStart,
   setMonthValue,
@@ -170,6 +171,7 @@ describe('export and re-import (AC-13)', () => {
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'USD')
     await setLanguage(db, me, 'en')
+    await setIncludeArchived(db, me, true)
     const file = await exportLedger(db, me, new Date('2026-11-28T10:00:00Z'))
     expect(file).toMatchObject({ format: 'moneyverse-export', version: 1 })
     expect(JSON.stringify(file)).not.toContain(me)
@@ -189,6 +191,7 @@ describe('export and re-import (AC-13)', () => {
       displayCurrency: 'USD',
       language: 'en',
       remindersClosedFor: null,
+      includeArchived: true,
     })
     const names = new Map(
       (await listCategories(db, other)).map((c) => [c.id, c.name]),
@@ -535,6 +538,9 @@ describe('export and re-import (AC-13)', () => {
     expect(() =>
       parseExportFile(broken((f) => (f.displayCurrency = 'GBP'))),
     ).toThrow('displayCurrency')
+    expect(() =>
+      parseExportFile(broken((f) => (f.includeArchived = 'yes'))),
+    ).toThrow('includeArchived')
     expect(() => parseExportFile(broken((f) => (f.language = 'de')))).toThrow(
       'language',
     )
@@ -665,8 +671,14 @@ describe('export and re-import (AC-13)', () => {
     await setMonthStart(db, other, 15)
     await setDisplayCurrency(db, other, 'EUR')
     await setLanguage(db, other, 'en')
-    const { monthStart, displayCurrency, ...older } = await exportLedger(db, me)
-    expect([monthStart, displayCurrency]).toEqual([1, 'CZK'])
+    const { monthStart, displayCurrency, includeArchived, ...older } =
+      await exportLedger(db, me)
+    expect([monthStart, displayCurrency, includeArchived]).toEqual([
+      1,
+      'CZK',
+      false,
+    ])
+    await setIncludeArchived(db, other, true)
     // Not chosen, so not in the file: the default may change (ADR 0016).
     expect(older).not.toHaveProperty('language')
     await importLedger(db, other, parseExportFile(JSON.stringify(older)))
@@ -675,6 +687,7 @@ describe('export and re-import (AC-13)', () => {
       displayCurrency: 'EUR',
       language: 'en',
       remindersClosedFor: null,
+      includeArchived: true,
     })
   })
 })

@@ -147,6 +147,9 @@ async function Edit(props: Params) {
         pictureWebsite: account.pictureWebsite,
       }}
       otherPictures={detail.otherPictures}
+      leaving={
+        account.archived || detail.includeArchived ? 0 : detail.balance.minor
+      }
     />
   )
 }
@@ -161,7 +164,13 @@ async function AccountContent(props: Params) {
     <div className={styles.columns}>
       <div className={styles.main}>
         <KeyFigure detail={detail} />
-        {account.archived && <Note>{t.accounts.archivedNote}</Note>}
+        {account.archived && (
+          <Note>
+            {detail.includeArchived
+              ? t.accounts.archivedCounted
+              : t.accounts.archivedNote}
+          </Note>
+        )}
         <Trend detail={detail} />
       </div>
       {VALUE_TRACKED.has(account.type) ? (

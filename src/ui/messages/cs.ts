@@ -487,7 +487,15 @@ export const cs = {
         `Účet má aktivní pravidelné platby: ${names.join(', ')}. Nejdřív je ukončete, nebo přesuňte na jiný účet.`,
     },
     archivedNote:
+      'Do archivovaného účtu nejde zapisovat nové transakce. Historie zůstává a účet se nepočítá do čistého jmění.',
+    archivedCounted:
       'Do archivovaného účtu nejde zapisovat nové transakce. Historie zůstává a účet se dál počítá do čistého jmění.',
+    includeArchived: 'Započítat archivované účty',
+    includeArchivedHint: 'Do čistého jmění a jeho grafů.',
+    withArchived: (n: number) =>
+      `Včetně ${n === 1 ? 'archivovaného účtu' : `${n} archivovaných účtů`}`,
+    archivingLeaves: (amount: string) =>
+      `Zůstatek účtu je ${amount}. Po archivaci se přestane počítat do čistého jmění a jeho grafů. Útraty a příjmy z něj v součtech zůstanou.`,
   },
   categories: {
     title: 'Kategorie',

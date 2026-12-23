@@ -16,8 +16,8 @@ type Show = (czkMinor: number, month?: Month) => number
 
 /**
  * The account groups of Účty, summed in CZK and shown through `show`, which converts a past month
- * at its own rate. A group's list, total and trend cover its active accounts;
- * its share is of all assets, archived accounts included, so the shares add up to the whole.
+ * at its own rate. `items` are the accounts net worth counts, so totals, trends and shares add up
+ * to it; an archived one is counted but not listed.
  */
 export function accountGroups<T extends Item>(
   items: T[],
@@ -33,9 +33,10 @@ export function accountGroups<T extends Item>(
       key,
       tint,
       items: active,
-      total: show(active.reduce((sum, i) => sum + (i.balance.czk ?? 0), 0)),
+      archived: all.length - active.length,
+      total: show(all.reduce((sum, i) => sum + (i.balance.czk ?? 0), 0)),
       share: assets > 0 ? assetsOf(all) / assets : 0,
-      trend: trendOf(active, show),
+      trend: trendOf(all, show),
     }
   })
 }

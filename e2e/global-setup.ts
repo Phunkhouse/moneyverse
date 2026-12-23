@@ -46,6 +46,7 @@ import {
   E2E_STATE_RECURRING,
   E2E_STATE_CLOSED,
   E2E_STATE_TYPES,
+  E2E_STATE_ARCHIVED,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
   E2E_STATE_PARTS,
@@ -219,6 +220,44 @@ export default async function globalSetup() {
     valueMinor: 1_200_000,
   })
   await writeState(E2E_STATE_TYPES, await signedSession(typesUser.id))
+
+  // An archived account with money left and spending this month (MON-68).
+  const archivedUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-archived@example.test',
+      name: 'Uživatel s archivovaným účtem',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const [, leftOver] = await Promise.all(
+    (
+      [
+        ['Běžný účet', 5_000_000],
+        ['Staré spoření', 1_250_000],
+      ] as const
+    ).map(([name, openingBalanceMinor], i) =>
+      createAccount(db, archivedUser.id, {
+        name,
+        type: i === 0 ? 'checking' : 'savings',
+        currency: 'CZK',
+        openingBalanceMinor,
+        openedOn: '2026-01-01',
+      }),
+    ),
+  )
+  const spentOn = await createCategory(db, archivedUser.id, {
+    kind: 'expense',
+    name: 'Jídlo',
+  })
+  await createTransaction(db, archivedUser.id, crypto.randomUUID(), {
+    kind: 'expense',
+    date: todayInPrague(),
+    accountId: leftOver.id,
+    amountMinor: 50_000,
+    categoryId: spentOn.id,
+  })
+  await writeState(E2E_STATE_ARCHIVED, await signedSession(archivedUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
   // an older day in euros, and one in both currencies.

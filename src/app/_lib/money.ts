@@ -46,6 +46,7 @@ import {
   computeMonthEndBalances,
   computeMonthlyFlows,
   computeNetWorth,
+  countedAccounts,
   computeSpending,
   mainCategoryOf,
   sumByMain,
@@ -165,8 +166,8 @@ export function recentAccountUse(userId: string) {
  */
 export const accountsOverview = cache(async (userId: string) => {
   const today = todayInPrague()
-  const [monthStart, display] = await Promise.all([
-    monthStartOf(userId),
+  const [{ monthStart, includeArchived }, display] = await Promise.all([
+    settingsOf(userId),
     displayOf(userId),
   ])
   const current = monthOf(today, monthStart)
@@ -184,6 +185,8 @@ export const accountsOverview = cache(async (userId: string) => {
     month: current,
     monthEnd: lastDayOf(current, monthStart),
     display,
+    /** Net worth counts archived accounts too (MON-68). */
+    includeArchived,
     items: series.map((one) => {
       // Accounts opened later than today have no balance yet; show their opening balance.
       const balance = one.months.find((m) => m.month === current) ?? {
@@ -534,15 +537,17 @@ export function picturesOf(
  * when the user has no such account; another user's id is simply not found.
  */
 export const accountDetail = cache(async (userId: string, id: string) => {
-  const [{ items, today, month, display }, values] = await Promise.all([
-    accountsOverview(userId),
-    listMonthValues(getDb(), userId),
-  ])
+  const [{ items, today, month, display, includeArchived }, values] =
+    await Promise.all([
+      accountsOverview(userId),
+      listMonthValues(getDb(), userId),
+    ])
   const item = items.find((i) => i.account.id === id)
   if (!item) return null
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
   return {
     ...item,
+    includeArchived,
     today,
     month,
     display,
@@ -952,6 +957,10 @@ export type InsightsData = {
   hasAccounts: boolean
   /** The day of the earliest transaction; null before the first one. */
   firstEntry: string | null
+  /** The user has an archived account, and whether net worth counts it (MON-68). */
+  archived: { any: boolean; included: boolean }
+  /** The index of the first month with an account net worth counts. */
+  netWorthFrom: number
   /** One per month. */
   netWorth: {
     month: string
@@ -1022,7 +1031,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     transactions,
     values,
     book,
-    monthStart,
+    { monthStart, includeArchived },
     display,
   ] = await Promise.all([
     listAccounts(db, userId),
@@ -1030,7 +1039,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     listTransactions(db, userId),
     listMonthValues(db, userId),
     rateBook(),
-    monthStartOf(userId),
+    settingsOf(userId),
     displayOf(userId),
   ])
   const current = monthOf(today, monthStart)
@@ -1047,7 +1056,13 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     today,
     monthStart,
   })
-  const netWorth = computeNetWorth(series, months).map((m) => {
+  const counted = countedAccounts(series, includeArchived)
+  // Hiding an old account can leave the first months without any.
+  const since = counted
+    .map((one) => monthOf(one.account.openedOn, monthStart))
+    .reduce((first, m) => (m < first ? m : first), current)
+  const netWorthFrom = Math.max(months.indexOf(since), 0)
+  const netWorth = computeNetWorth(counted, months).map((m) => {
     const show = (czkMinor: number) => display.inMonth(czkMinor, m.month)
     return {
       month: m.month,
@@ -1107,7 +1122,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     })
     const totals = flowTotals(flows.slice(-span))
     return {
-      change: netWorthChange(netWorth, span),
+      change: netWorthChange(netWorth.slice(netWorthFrom), span),
       spending: {
         monthsInAverage: report.monthsInAverage,
         average: report.average,
@@ -1137,6 +1152,11 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       (first, t) => (first === null || t.date < first ? t.date : first),
       null,
     ),
+    archived: {
+      any: accounts.some((a) => a.archived),
+      included: includeArchived,
+    },
+    netWorthFrom,
     netWorth,
     flows: flows.map(({ month, spent, income, missingRate }) => ({
       month,

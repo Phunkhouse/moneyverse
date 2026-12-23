@@ -6,8 +6,8 @@ type Item = {
 }
 
 /**
- * The Účty summary, summed in CZK and shown through `show`. Net worth counts archived accounts too,
- * as the reports do (ADR 0005). `monthEnd` is the current month's last day.
+ * The Účty summary, summed in CZK and shown through `show`. `items` are the accounts
+ * net worth counts (MON-68). `monthEnd` is the current month's last day.
  */
 export function accountTotals(
   items: Item[],

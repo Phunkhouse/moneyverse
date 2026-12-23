@@ -139,6 +139,9 @@
   --sf-calendar-selected-color: var(--bg);
   --sf-color-backdrop: rgba(28, 24, 21, 0.45);
   // Chips (ChoiceChips, ActionChip): a surface with a line, the chosen one ink, as primary buttons.
+  --sf-choice-checked-bg: var(--ink);
+  --sf-choice-checked-color: var(--bg);
+
   --sf-chip-gap: var(--sp-2);
   --sf-chip-padding: 14px;
   --sf-chip-bg: var(--surface);
