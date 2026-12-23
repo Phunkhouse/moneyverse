@@ -14,17 +14,18 @@ import { Donut } from '@/ui/charts/Donut.tsx'
 import { Sparkline } from '@/ui/charts/Sparkline.tsx'
 
 import {
+  AccountMark,
   Banner,
   Card,
   Disclosure,
   EmptyState,
+  Figure,
   Money,
   Row,
   RowList,
   Skeleton,
   SkeletonButton,
   SkeletonLine,
-  AccountMark,
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
@@ -237,7 +238,7 @@ function NetWorth({
     <Card hero>
       <h2 className={styles.eyebrow}>{t.accounts.netWorth}</h2>
       <div className={`${styles.worth} ${netWorth < 0 ? styles.down : ''}`}>
-        {formatMoney(netWorth, currency, { decimals: 'never' })}
+        <Figure text={formatMoney(netWorth, currency, { decimals: 'never' })} />
       </div>
       <dl className={styles.sides}>
         <div>
@@ -310,7 +311,7 @@ function GroupCard({
         )}
       </div>
       <div className={styles.groupTotal}>
-        <Money minor={group.total} currency={currency} tone="debt" />
+        <Money figure minor={group.total} currency={currency} tone="debt" />
       </div>
       {group.archived > 0 && (
         <p className={styles.muted}>

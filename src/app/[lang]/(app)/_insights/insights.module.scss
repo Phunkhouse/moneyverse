@@ -1,4 +1,5 @@
 @use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
 
 .grid {
   display: grid;
@@ -62,8 +63,7 @@ section.plain {
 
 .figure {
   font-size: 24px;
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
+  @include figure.type;
   white-space: nowrap;
 }
 
@@ -126,6 +126,8 @@ section.plain {
   }
 
   > .income {
+    --figure-quiet: color-mix(in srgb, var(--ink-2) 70%, var(--ink));
+
     background: color-mix(in srgb, var(--sage) 18%, var(--bg));
   }
 
@@ -137,7 +139,7 @@ section.plain {
   dd {
     margin: 4px 0 0;
     font-size: 19px;
-    font-variant-numeric: tabular-nums;
+    @include figure.type;
     overflow-wrap: anywhere;
   }
 }

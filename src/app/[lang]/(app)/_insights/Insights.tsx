@@ -17,6 +17,7 @@ import {
   Banner,
   Card,
   ChoiceChips,
+  Figure,
   FoldRow,
   Money,
   Note,
@@ -137,7 +138,9 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
       title={t.charts.netWorth}
     >
       <div className={styles.worth}>
-        <span className={styles.figure}>{whole(now.total)}</span>
+        <span className={styles.figure}>
+          <Figure text={whole(now.total)} />
+        </span>
         {sums.change && (
           <span
             className={styles.change}
@@ -391,11 +394,15 @@ function IncomeAndSpending({ data, sums, from, labels, tipLabels }: Shown) {
       <dl className={styles.tiles}>
         <div className={styles.income}>
           <dt>{t.charts.income}</dt>
-          <dd>{whole(sums.income)}</dd>
+          <dd>
+            <Figure text={whole(sums.income)} />
+          </dd>
         </div>
         <div>
           <dt>{t.charts.spending}</dt>
-          <dd>{whole(sums.spent)}</dd>
+          <dd>
+            <Figure text={whole(sums.spent)} />
+          </dd>
         </div>
       </dl>
       {sums.saved < 0 ? (

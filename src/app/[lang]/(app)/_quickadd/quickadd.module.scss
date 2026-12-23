@@ -1,4 +1,5 @@
 @use '../../../../ui/styles/sheet';
+@use '../../../../ui/styles/figure';
 
 .form {
   display: flex;
@@ -19,9 +20,7 @@
   align-items: baseline;
   gap: 6px;
   font-size: var(--fs-3xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
   --line-height: 1.1;
 }
 
@@ -41,18 +40,13 @@
 
 .income {
   color: var(--pos);
+  --figure-quiet: currentcolor;
 }
 
 // Many digits stay on one line on a narrow phone; QuickAddForm sets it from the length, which
 // depends on the size above.
 .long {
   font-size: 36px;
-}
-
-.currency {
-  font-size: var(--fs-xl);
-  letter-spacing: 0;
-  color: var(--ink-2);
 }
 
 .field {

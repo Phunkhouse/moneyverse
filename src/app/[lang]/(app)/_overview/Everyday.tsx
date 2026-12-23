@@ -2,25 +2,27 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import type { everydayOverview } from '@/app/_lib/money.ts'
 import { Sparkline } from '@/ui/charts/Sparkline.tsx'
-import { AccountMark, Money } from '@/ui/kit/index.ts'
+import { AccountMark, Figure, Money } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './everyday.module.scss'
 
 type Balance = NonNullable<Awaited<ReturnType<typeof everydayOverview>>>
 
 /** The most characters of an amount that fit when three tiles share a phone's row. */
-const SHORT = 9
+const SHORT = 7
 
 /** Přehled's key figure (ADR 0020): the everyday balance, and a tile for each account in it. */
 export function Everyday({ balance }: { balance: Balance }) {
-  const { t, formatMoney, moneyParts } = useWords()
+  const { t, formatMoney } = useWords()
 
   const { items, currency, total } = balance
   const figure = formatMoney(total, currency, { decimals: 'never' })
   const amounts = items.map((i) =>
-    moneyParts(i.balance.minor, i.account.currency),
+    formatMoney(i.balance.minor, i.account.currency, { decimals: 'never' }),
   )
-  const long = amounts.some(({ amount }) => amount.length > SHORT)
+  const long = amounts.some(
+    (amount) => amount.replace(/\s\D+$/u, '').length > SHORT,
+  )
   /** Two rows of two rather than three and one. */
   const columns = items.length === 4 ? 2 : Math.min(items.length, 3)
   const phoneColumns = long ? Math.min(columns, 2) : columns
@@ -44,7 +46,7 @@ export function Everyday({ balance }: { balance: Balance }) {
             data-debt={total < 0 || undefined}
             title={balance.estimated ? t.money.estimated : undefined}
           >
-            {figure}
+            <Figure text={figure} />
           </span>
           <span className={styles.formula} aria-hidden="true">
             {items.map(({ account }, i) => (
@@ -75,17 +77,12 @@ export function Everyday({ balance }: { balance: Balance }) {
                 className={styles.amount}
                 data-debt={own.minor < 0 || undefined}
               >
-                {amounts[i].amount}
-                {amounts[i].unit && (
-                  <span
-                    className={
-                      account.currency === currency ? styles.known : undefined
-                    }
-                  >
-                    {'\u00a0'}
-                    {amounts[i].unit}
-                  </span>
-                )}
+                <Figure
+                  text={amounts[i]}
+                  unitClassName={
+                    account.currency === currency ? styles.known : undefined
+                  }
+                />
               </span>
               <span className={styles.meta}>
                 {converted ? (

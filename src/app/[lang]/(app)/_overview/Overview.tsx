@@ -285,6 +285,7 @@ function Spending({
       <div className={styles.spent}>
         <span className={styles.spentFigure}>
           <Money
+            figure
             minor={data.flows.at(-1)?.spent ?? 0}
             currency={data.currency}
           />

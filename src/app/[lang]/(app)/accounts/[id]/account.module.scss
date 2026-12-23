@@ -1,4 +1,5 @@
 @use '../../../../../ui/styles/breakpoints' as bp;
+@use '../../../../../ui/styles/figure';
 
 // From where Přehled has its columns too, the list stands beside the figure and its chart.
 $columns: 1000px;
@@ -47,9 +48,7 @@ $columns: 1000px;
 .figure {
   margin-top: 6px;
   font-size: var(--fs-2xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
   --line-height: 1.05;
   white-space: nowrap;
 }
@@ -60,6 +59,7 @@ $columns: 1000px;
 
 .debt {
   color: var(--neg);
+  --figure-quiet: currentcolor;
 }
 
 .under {

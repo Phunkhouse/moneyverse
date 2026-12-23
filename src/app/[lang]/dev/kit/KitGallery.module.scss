@@ -1,3 +1,5 @@
+@use '../../../../ui/styles/figure';
+
 .page {
   display: flex;
   flex-direction: column;
@@ -77,9 +79,7 @@
 
 .heroNum {
   font-size: var(--fs-2xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
   --line-height: 1.1;
 }
 

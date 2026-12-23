@@ -41,6 +41,7 @@ import {
   Button,
   ChoiceChips,
   DateField,
+  Figure,
   Keypad,
   Note,
   Segmented,
@@ -404,17 +405,18 @@ export function QuickAddForm({
         className={[
           styles.amount,
           kind === 'income' && styles.income,
-          // Characters as typed, without gaps between thousands: more than 8 at .amount's 56 px do
+          // Characters as typed, without gaps between thousands: more than 6 at .amount's 56 px do
           // not fit a narrow phone beside the currency.
-          amount.length > 8 && styles.long,
+          amount.length > 6 && styles.long,
         ]
           .filter(Boolean)
           .join(' ')}
         aria-live="polite"
       >
         <span className="sr-only">{t.quickAdd.amount}: </span>
-        <span className="num">{(amount || '0').replace(',', decimalMark)}</span>
-        <span className={styles.currency}>{currencySymbol(currency)}</span>
+        <Figure
+          text={`${(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`}
+        />
       </p>
 
       <Keypad

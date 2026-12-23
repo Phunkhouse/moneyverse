@@ -1,4 +1,5 @@
 @use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
 
 // The desktop board's three columns start where they have room; below, one under another.
 $three: 1000px;
@@ -103,9 +104,7 @@ section.plain {
 
 .spentFigure {
   font-size: var(--fs-xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
 }
 
 .muted {
