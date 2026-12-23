@@ -1,6 +1,8 @@
 // Moneyverse's look on Subfloor's Button and ButtonLink, through its tokens (consumer-rules.md):
 // never `background`, `border-color` or `transform` on `.sf-button`, or it loses its states.
 
+@use '../styles/lines';
+
 // On a button or link with words.
 @mixin look {
   // Primary: ink with the page's colour on it, over 13:1 in both themes. Hover and press step
@@ -18,6 +20,9 @@
   --sf-button-weight: var(--w-head);
 
   font-size: var(--fs-base);
+  // Subfloor's height, on whole pixels at this size.
+  --line-height: 1.25;
+  @include lines.whole;
   // On one line, as the kit's buttons always were (Subfloor's wrap).
   white-space: nowrap;
 

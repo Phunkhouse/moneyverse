@@ -52,7 +52,7 @@
   background: var(--bg);
   color: var(--ink);
   font-size: var(--fs-sm);
-  line-height: 1.35;
+  --line-height: 1.35;
   transform: translateX(12px);
   pointer-events: none;
 

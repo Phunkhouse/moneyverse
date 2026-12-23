@@ -1,6 +1,8 @@
 // The look of the kit's form fields (TextField, DateField, Select) on Subfloor's field parts:
 // through its tokens and part classes, never its behaviour (consumer-rules.md).
 
+@use '../styles/lines';
+
 // On the field's wrapper (`fieldClassName`).
 @mixin field {
   --sf-field-gap: 5px;
@@ -29,7 +31,7 @@
 @mixin control {
   padding-block: 9px;
   background-color: var(--surface);
-  line-height: inherit;
+  @include lines.whole;
 
   &::placeholder {
     color: var(--ink-3);

@@ -2,6 +2,7 @@
 // (ADR 0002). Values are the redesign's (docs/design/README.md): warm, flat, no shadows or glass.
 
 @use '../ui/styles/breakpoints' as bp;
+@use '../ui/styles/lines';
 
 // The element defaults below sit in `reset`, named before Subfloor's layer, so they never beat
 // the kit's own parts (ADR 0007, consumer-rules.md). This must stay the first CSS the page loads:
@@ -103,6 +104,8 @@
   // The key figure of a screen; a little smaller on narrow phones, so seven digits fit.
   --fs-2xl: clamp(40px, 12.5vw, 52px);
   --fs-3xl: 56px;
+  // Set this, not `line-height`: every element rounds it to whole pixels (ui/styles/_lines.scss).
+  --line-height: 1.45;
   --w-figure: 300;
   --w-text: 400;
   --w-name: 500;
@@ -205,12 +208,17 @@ body {
   font-family: var(--font-body);
   font-size: var(--fs-md);
   font-weight: var(--w-text);
-  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 @layer reset {
+  *,
+  *::before,
+  *::after {
+    @include lines.whole;
+  }
+
   h1,
   h2,
   h3 {
@@ -227,6 +235,7 @@ body {
   select,
   textarea {
     font: inherit;
+    @include lines.whole;
     color: inherit;
   }
 
