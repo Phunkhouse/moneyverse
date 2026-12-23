@@ -56,7 +56,7 @@ The prototype's last block of styles, marked "2026-12 redesign", holds the final
 | Negative, soft | `#a33a2a`, `#f4ddd6` | `#f0937f`, `#43261f` |
 | Warning, soft | `#80612a`, `#f3ead6` | `#e0c07e`, `#3a3122` |
 
-Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochre `#c09a4f`, plum `#7d6280`, slate `#5b7894`; for accounts also clay `#a07e68` and stone `#8c8279`. Chart series 1 to 4 are slate, terra, sage and plum (dark: `#86a3bf`, `#d38a6c`, `#93ad93`, `#a98bac`). The account groups keep one colour everywhere: Každodenní ochre, Spoření sage, Investice slate, Penze plum.
+Named colours for icons, charts and tints: terra `#b8694c`, sage `#6e8a6f`, ochre `#c09a4f`, plum `#7d6280`, slate `#5b7894`; for accounts also clay `#a07e68` and stone `#8c8279`, and since MON-70 teal `#3f8f8c`, olive `#8d8b3a`, rose `#c9849a`, sky `#74a6c2` and indigo `#6464ad`. The small text on a row tinted by any of them has at least 4.5:1 in both themes. Chart series 1 to 4 are slate, terra, sage and plum (dark: `#86a3bf`, `#d38a6c`, `#93ad93`, `#a98bac`). The account groups keep one colour everywhere: Každodenní ochre, Spoření sage, Investice slate, Penze plum.
 
 ### Contrast
 
@@ -89,7 +89,8 @@ Large figures have tight letter spacing (-0.045em).
 - **Corners:** cards 22 px, banners 18, rows 16, buttons, chips and pills fully round. Sheets are square, with a handle.
 - **Spacing:** 28 px at a phone's sides; sections 32 to 52 px apart.
 - **Buttons:** ink with background-coloured text; secondary ones are a surface with a line; destructive ones are negative on its soft colour.
-- **Icons:** thin line icons. In rows, a "spot icon": the line icon over an offset, half-transparent circle in one of the named colours (R-26, R-27). `src/ui/kit/SpotIcon.tsx` holds the set and each icon's colour. A category's icon is chosen from 13, with a tag as the default; an account's follows its type until R-27 (MON-27).
+- **Icons:** thin line icons. In rows, a "spot icon": the line icon over an offset, half-transparent circle in one of the named colours (R-26, R-27). `src/ui/kit/SpotIcon.tsx` holds the drawings and each icon's colour, `src/server/money/types.ts` the names. Accounts and categories choose from the same 64 (owner, 2026-12-23, MON-70), all in view under seven group names, with a search above them that also knows related words (`iconWords` in the texts). A new category's default is a tag, or a banknote for income. **Adding an icon:** a name in `ICON_GROUPS`, a drawing, and its name and words in both languages; TypeScript asks for each. Names are stored and exported, so none is renamed or removed.
+- **Save stays in view** in the forms with icons (owner, 2026-12-23, MON-70): pinned to the sheet's end as quick add's, with what went wrong beside it. A failed save goes to the first wrong field.
 - **Rows:** on Přehled, accounts are rows tinted by their colour (13 % over the surface, the most that keeps the small text at 4.5:1); on Účty, light rows inside a tinted group card.
 - **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).

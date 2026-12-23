@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { CategoryIcon } from '@/server/money/types.ts'
+import type { IconName } from '@/server/money/types.ts'
 import { defaultAccountLook } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
 import {
@@ -94,7 +94,7 @@ export function KitGallery() {
   const [busy, setBusy] = useState(false)
   const [chip, setChip] = useState('karta')
   const [card, setCard] = useState<'a' | 'b'>('a')
-  const [icon, setIcon] = useState<CategoryIcon>('cart')
+  const [icon, setIcon] = useState<IconName>('cart')
   const [look, setLook] = useState(defaultAccountLook('brokerage', 'USD'))
   const [sheet, setSheet] = useState(false)
   return (

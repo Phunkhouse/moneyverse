@@ -1,3 +1,5 @@
+@use '../../../../ui/styles/sheet';
+
 .form {
   display: flex;
   flex-direction: column;
@@ -90,17 +92,20 @@
   margin-top: var(--sp-2);
 }
 
+// In view while the icons scroll: right above the pinned foot, which is 71 px high and reaches 20 px
+// into the sheet's padding.
+.addCategory {
+  position: sticky;
+  z-index: 2;
+  bottom: 51px;
+  padding: var(--sp-2) 0;
+  background: var(--bg);
+}
+
 .foot {
   display: flex;
   gap: var(--sp-2);
-  position: sticky;
-  // Above the date field's icon, which Subfloor raises by one.
-  z-index: 2;
-  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
-  margin: 0 -20px calc(-20px - env(safe-area-inset-bottom, 0px));
-  padding: var(--sp-3) 20px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
-  background: var(--bg);
+  @include sheet.foot;
 }
 
 // The notice about entries waiting on this device. Empty, it takes no gap in the screen's column.

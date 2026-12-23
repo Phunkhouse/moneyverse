@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache'
 import { createCategory, updateCategory } from '@/server/money/ledger.ts'
-import { CATEGORY_ICONS, type CategoryIcon } from '@/server/money/types.ts'
+import { ICONS, type IconName } from '@/server/money/types.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
 import { getDb } from '@/app/_lib/db.ts'
@@ -28,9 +28,9 @@ async function readName(formData: FormData): Promise<string | FormState> {
 }
 
 /** The chosen icon; anything else in the form means the default, or no change. */
-function readIcon(formData: FormData): CategoryIcon | undefined {
+function readIcon(formData: FormData): IconName | undefined {
   const icon = text(formData, 'icon')
-  return CATEGORY_ICONS.find((known) => known === icon)
+  return ICONS.find((known) => known === icon)
 }
 
 /** The main category chosen; '' makes a main one, and a form without the choice changes nothing. */

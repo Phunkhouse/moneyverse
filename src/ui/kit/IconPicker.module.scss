@@ -1,6 +1,5 @@
 // The chosen tile has Subfloor's ring, in ink as everything chosen.
 .picker {
-  --sf-radio-tile-size: 48px;
   --sf-radio-tile-ring-color: var(--ink);
 
   > legend {
@@ -11,14 +10,41 @@
   }
 }
 
-// Six icons in a row, as on the account icon board (five at 320 px).
-.compact {
-  max-width: 320px;
-  --sf-radio-tile-size: 44px;
+.icons {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+
+  // Few icons left would shrink the sheet and move the search away from under the typing.
+  &[data-searching] {
+    min-height: 94dvh;
+  }
 }
 
-// Colours are plain circles: seven touch targets side by side, with no box around them.
+// No gap for the line that says nothing was found, while it says nothing.
+.icons > :empty {
+  position: absolute;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+// Six icons in a row, as on the account icon board (five at 320 px).
+.group {
+  --sf-radio-tile-size: 44px;
+
+  > legend {
+    margin-bottom: 0;
+    font-size: var(--fs-xs);
+  }
+}
+
+// Colours are plain circles: six touch targets side by side, with no box around them.
 .colors {
+  max-width: 264px;
   --sf-radius-radio-tile: 50%;
   --sf-radio-tile-size: 44px;
   --sf-radio-tile-gap: 0px;

@@ -47,17 +47,15 @@ import {
 } from './recurring.ts'
 import {
   ACCOUNT_COLORS,
-  ACCOUNT_ICONS,
+  ICONS,
   ACCOUNT_TYPES,
-  CATEGORY_ICONS,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
   defaultAccountLook,
   type AccountColor,
-  type AccountIcon,
+  type IconName,
   type AccountType,
-  type CategoryIcon,
   type Currency,
   type MonthStart,
   VALUE_REMINDERS,
@@ -80,7 +78,7 @@ export type ExportFile = {
     currency: Currency
     openingBalanceMinor: number
     openedOn: string
-    icon: AccountIcon
+    icon: IconName
     color: AccountColor
     valueReminder: ValueReminder
     /** Its own picture as base64, and the website it came from (ADR 0013); left out without one. */
@@ -96,7 +94,7 @@ export type ExportFile = {
     id: string
     kind: 'expense' | 'income'
     name: string
-    icon: CategoryIcon
+    icon: IconName
     /** The main category of a subcategory (ADR 0014); left out for a main one. */
     parentId?: string
     /** Its own state, whatever its main category's is. */
@@ -367,7 +365,7 @@ export function parseExportFile(text: string): ExportFile {
       icon:
         a.icon === undefined
           ? look.icon
-          : oneOf(a.icon, ACCOUNT_ICONS, `accounts[${i}].icon`),
+          : oneOf(a.icon, ICONS, `accounts[${i}].icon`),
       color:
         a.color === undefined
           ? look.color
@@ -413,7 +411,7 @@ export function parseExportFile(text: string): ExportFile {
       icon:
         c.icon === undefined
           ? DEFAULT_CATEGORY_ICON[kind]
-          : oneOf(c.icon, CATEGORY_ICONS, `categories[${i}].icon`),
+          : oneOf(c.icon, ICONS, `categories[${i}].icon`),
       ...(c.parentId !== undefined && {
         parentId: str(c.parentId, `categories[${i}].parentId`),
       }),

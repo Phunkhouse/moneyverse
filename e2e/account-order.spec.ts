@@ -226,7 +226,20 @@ async function drag(page: Page, list: Locator, from: number, to: number) {
   await expect
     .poll(async () => (await middle(list, to)).y > body.y + 60)
     .toBe(true)
-  const end = await middle(list, to)
-  await page.mouse.move(start.x, end.y - 40, { steps: 4 })
+  // Once the scrolling is over, up to the list's own edge: a row that has already made room stands
+  // lower than its place, so its position would be one too low.
+  const edge = async () => (await list.boundingBox())!.y
+  let top = await edge()
+  await expect
+    .poll(
+      async () => {
+        const previous = top
+        top = await edge()
+        return top === previous
+      },
+      { intervals: [100] },
+    )
+    .toBe(true)
+  await page.mouse.move(start.x, top, { steps: 4 })
   await page.mouse.up()
 }

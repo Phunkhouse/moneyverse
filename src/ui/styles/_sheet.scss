@@ -1,0 +1,11 @@
+// A form's buttons, pinned to the end of a sheet while the form scrolls behind them.
+@mixin foot {
+  position: sticky;
+  // Above the date field's icon, which Subfloor raises by one.
+  z-index: 2;
+  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+  margin: 0 -20px calc(-20px - env(safe-area-inset-bottom, 0px));
+  padding: var(--sp-3) 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}

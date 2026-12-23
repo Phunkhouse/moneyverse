@@ -1,6 +1,13 @@
 'use client'
 
-import { useActionState, useEffect, useState, useTransition } from 'react'
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
+import { useFocusInvalid } from '@/app/_lib/focus-invalid.ts'
 import type { FormState } from '@/app/_lib/forms.ts'
 import {
   Banner,
@@ -18,10 +25,7 @@ import {
   TextField,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
-import {
-  DEFAULT_CATEGORY_ICON,
-  type CategoryIcon,
-} from '@/server/money/types.ts'
+import { DEFAULT_CATEGORY_ICON, type IconName } from '@/server/money/types.ts'
 import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
 import {
   createCategoryAction,
@@ -38,7 +42,7 @@ type Category = {
   name: string
   /** With its main category's name. */
   fullName: string
-  icon: CategoryIcon
+  icon: IconName
   parentId: string | null
   /** Also when only its main category is. */
   archived: boolean
@@ -161,10 +165,14 @@ export function Categories({ categories }: { categories: Category[] }) {
   )
 }
 
-function useDone(state: FormState, onDone: () => void) {
+/** Closes after a save, or goes to the wrong field; returns the form's ref. */
+function useOutcome(state: FormState, onDone: () => void) {
+  const form = useRef<HTMLFormElement>(null)
   useEffect(() => {
     if (state.status === 'ok') onDone()
   }, [state, onDone])
+  useFocusInvalid(form, state)
+  return form
 }
 
 /**
@@ -208,14 +216,14 @@ function AddForm({ mains, onDone }: { mains: Main[]; onDone: () => void }) {
   const [parentId, setParentId] = useState('')
   const choices = mains.filter((c) => c.kind === kind)
   // Follows the main category, or the kind, until one is chosen.
-  const [chosen, setChosen] = useState<CategoryIcon | null>(null)
+  const [chosen, setChosen] = useState<IconName | null>(null)
   const icon =
     chosen ??
     choices.find((c) => c.id === parentId)?.icon ??
     DEFAULT_CATEGORY_ICON[kind]
-  useDone(state, onDone)
+  const form = useOutcome(state, onDone)
   return (
-    <form action={action} className={styles.form} noValidate>
+    <form ref={form} action={action} className={styles.form} noValidate>
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="icon" value={icon} />
       <Segmented
@@ -250,12 +258,14 @@ function AddForm({ mains, onDone }: { mains: Main[]; onDone: () => void }) {
         />
       )}
       <IconPicker value={icon} onValueChange={setChosen} />
-      {state.status === 'error' && !state.fields && (
-        <Banner tone="problem">{state.message}</Banner>
-      )}
-      <Button type="submit" block busy={pending}>
-        {t.common.save}
-      </Button>
+      <div className={styles.foot}>
+        {state.status === 'error' && !state.fields && (
+          <Banner tone="problem">{state.message}</Banner>
+        )}
+        <Button type="submit" block busy={pending}>
+          {t.common.save}
+        </Button>
+      </div>
     </form>
   )
 }
@@ -287,7 +297,7 @@ function EditForm({
   const [confirming, setConfirming] = useState(false)
   const [archiving, startArchiving] = useTransition()
   const [archiveError, setArchiveError] = useState<string | null>(null)
-  useDone(state, onDone)
+  const form = useOutcome(state, onDone)
   const archive = () =>
     startArchiving(async () => {
       const result = await setCategoryArchivedAction(
@@ -298,7 +308,7 @@ function EditForm({
       else onDone()
     })
   return (
-    <form action={action} className={styles.form} noValidate>
+    <form ref={form} action={action} className={styles.form} noValidate>
       <input type="hidden" name="id" value={category.id} />
       <input type="hidden" name="icon" value={icon} />
       <TextField
@@ -327,13 +337,7 @@ function EditForm({
         . {t.categories.kindFixed}
         {subs.length > 0 && ` ${t.categories.hasSubcategories}`}
       </Note>
-      {state.status === 'error' && !state.fields && (
-        <Banner tone="problem">{state.message}</Banner>
-      )}
       {archiveError && <Banner tone="problem">{archiveError}</Banner>}
-      <Button type="submit" block busy={pending}>
-        {t.common.save}
-      </Button>
       {main?.archived ? (
         <Note>{t.categories.archivedWith(main.name)}</Note>
       ) : confirming ? (
@@ -357,6 +361,14 @@ function EditForm({
           {category.archived ? t.common.unarchive : t.common.archive}
         </Button>
       )}
+      <div className={styles.foot}>
+        {state.status === 'error' && !state.fields && (
+          <Banner tone="problem">{state.message}</Banner>
+        )}
+        <Button type="submit" block busy={pending}>
+          {t.common.save}
+        </Button>
+      </div>
     </form>
   )
 }

@@ -74,13 +74,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Signing out with unsent entries** (MON-88, PR #79): "Sign out" waits until the page can react, and asks first when the device's storage cannot be read.
 - **Deleting an archived account** (MON-67, PR #80, owner checked on a phone): with its history ([ADR 0018](decisions/0018-deleting-an-account.md)). Production has its migration `0015_delete_account` (owner, 2026-12-23).
 - **Accounts in the user's own order** (MON-72, PR #81, owner checked on a phone): one on Účty and one on Přehled, by dragging or arrows. Production has its migration `0016_account_order` (owner, 2026-12-23).
-- In review (branch `feat/subfloor-0.34`, MON-90): Subfloor `0.34.0`, without our own keyboard code ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
+- **Subfloor `0.34.0`** (MON-90, PR #82, owner checked on a phone), without our own keyboard code. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 16:34 on.
+- In review (branch `feat/more-icons`, MON-70): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-90, type in a sheet on a phone, and merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review MON-70, choose icons on a phone, and merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -97,7 +98,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 540 tests and the build passed. `pnpm e2e` in four parts: 248 passed, 3 skipped. Every screen and most sheets compared with the version before, at 375 px (light and dark) and 1200 px: fields stand about 3 px further apart, nothing else visible. The transaction sheet tried with the keyboard of an iPhone simulator (iOS 27).
-- **Revision:** branch `feat/subfloor-0.34`, from `main` at `1f0a3cd`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 542 tests and the build passed. `pnpm e2e` in four parts: 250 passed, 3 skipped. The account and category forms and quick add looked at in 320 px (light), 375 px (dark) and 1200 px (light).
+- **Revision:** branch `feat/more-icons`, from `main` at `ec20dbf`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox.

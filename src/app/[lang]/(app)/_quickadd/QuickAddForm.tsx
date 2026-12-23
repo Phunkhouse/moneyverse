@@ -26,10 +26,7 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import {
-  DEFAULT_CATEGORY_ICON,
-  type CategoryIcon,
-} from '@/server/money/types.ts'
+import { DEFAULT_CATEGORY_ICON, type IconName } from '@/server/money/types.ts'
 import type { Currency } from '@/ui/format.ts'
 import {
   ActionChip,
@@ -152,7 +149,7 @@ export function QuickAddForm({
   const [newCategory, setNewCategory] = useState<string | null>(null)
   const [newParentId, setNewParentId] = useState('')
   // null: its main category's icon, or the default of the entry's kind.
-  const [newIcon, setNewIcon] = useState<CategoryIcon | null>(null)
+  const [newIcon, setNewIcon] = useState<IconName | null>(null)
   const [extraCategories, setExtraCategories] = useState<
     QuickAddData['categories']
   >([])
@@ -330,6 +327,8 @@ export function QuickAddForm({
         // Enter on a chip just tapped (a radio) still saves (prototype); buttons keep their own Enter.
         if (target.matches('button')) return
         event.preventDefault()
+        // In the search for an icon, it neither adds the category nor saves.
+        if (target.matches('[type="search"]')) return
         enterRef.current(target)
         return
       }
@@ -506,9 +505,16 @@ export function QuickAddForm({
                   />
                 )}
                 <IconPicker value={iconOfNew} onValueChange={setNewIcon} />
-                <Button variant="ghost" onClick={addCategory} busy={pending}>
-                  {t.quickAdd.addCategory}
-                </Button>
+                <div className={styles.addCategory}>
+                  <Button
+                    variant="ghost"
+                    block
+                    onClick={addCategory}
+                    busy={pending}
+                  >
+                    {t.quickAdd.addCategory}
+                  </Button>
+                </div>
               </div>
             )}
           </div>

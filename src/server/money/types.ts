@@ -62,51 +62,85 @@ export const VALUE_TRACKED: ReadonlySet<AccountType> = new Set([
 export type TransactionKind = 'expense' | 'income' | 'transfer'
 export type CategoryKind = 'expense' | 'income'
 
-/** The icons a category can have (R-26); src/ui/kit/SpotIcon.tsx draws them. */
-export const CATEGORY_ICONS = [
-  'tag',
-  'cart',
-  'cup',
-  'bag',
-  'home',
-  'bolt',
-  'train',
-  'globe',
-  'ticket',
-  'heart',
-  'repeat',
-  'shield',
-  'cash',
-] as const
-export type CategoryIcon = (typeof CATEGORY_ICONS)[number]
+/**
+ * The icons an account or a category can have (R-26, R-27), in the order and groups the forms show;
+ * src/ui/kit/SpotIcon.tsx draws them and src/ui/messages/ names them. Names are stored and exported:
+ * add new ones freely, never rename or remove one.
+ */
+export const ICON_GROUPS = {
+  money: [
+    'wallet',
+    'card',
+    'cash',
+    'coin',
+    'euro',
+    'piggy',
+    'trend',
+    'pie',
+    'bank',
+    'safe',
+    'gold',
+    'percent',
+    'receipt',
+    'contract',
+    'lend',
+    'repeat',
+  ],
+  food: ['cart', 'cutlery', 'cup', 'glass', 'bag', 'shirt', 'box', 'gift'],
+  home: [
+    'home',
+    'key',
+    'building',
+    'sofa',
+    'wrench',
+    'bolt',
+    'drop',
+    'flame',
+    'plant',
+    'paw',
+  ],
+  travel: ['car', 'fuel', 'train', 'bike', 'plane', 'suitcase', 'globe'],
+  health: [
+    'heart',
+    'medical',
+    'pill',
+    'scissors',
+    'dumbbell',
+    'people',
+    'pram',
+    'umbrella',
+    'shield',
+  ],
+  work: [
+    'briefcase',
+    'school',
+    'book',
+    'laptop',
+    'phone',
+    'cloud',
+    'gamepad',
+    'ticket',
+    'music',
+    'camera',
+  ],
+  other: ['tag', 'star', 'flag', 'dots'],
+} as const
+export type IconGroup = keyof typeof ICON_GROUPS
+export type IconName = (typeof ICON_GROUPS)[IconGroup][number]
+export const ICONS = Object.values(ICON_GROUPS).flat() as [
+  IconName,
+  ...IconName[],
+]
 
 /** A category's name where it stands alone: a subcategory's comes after its main one (ADR 0014). */
 export const fullCategoryName = (name: string, mainName?: string | null) =>
   mainName ? `${mainName} · ${name}` : name
 
 /** A category's icon until its owner chooses one. */
-export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, CategoryIcon> = {
+export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, IconName> = {
   expense: 'tag',
   income: 'cash',
 }
-
-/** The icons an account can have (R-27); src/ui/kit/SpotIcon.tsx draws them. */
-export const ACCOUNT_ICONS = [
-  'wallet',
-  'piggy',
-  'card',
-  'trend',
-  'pie',
-  'coin',
-  'umbrella',
-  'contract',
-  'home',
-  'euro',
-  'shield',
-  'heart',
-  'bolt',
-] as const
-export type AccountIcon = (typeof ACCOUNT_ICONS)[number]
 
 /** The colours an account can have (R-27): names of the tokens in src/app/globals.scss. */
 export const ACCOUNT_COLORS = [
@@ -117,6 +151,11 @@ export const ACCOUNT_COLORS = [
   'slate',
   'clay',
   'stone',
+  'teal',
+  'olive',
+  'rose',
+  'sky',
+  'indigo',
 ] as const
 export type AccountColor = (typeof ACCOUNT_COLORS)[number]
 
@@ -130,7 +169,7 @@ export const VALUE_REMINDERS = [
 ] as const
 export type ValueReminder = (typeof VALUE_REMINDERS)[number]
 
-export type AccountLook = { icon: AccountIcon; color: AccountColor }
+export type AccountLook = { icon: IconName; color: AccountColor }
 
 const DEFAULT_LOOK: Record<AccountType, AccountLook> = {
   checking: { icon: 'wallet', color: 'ochre' },

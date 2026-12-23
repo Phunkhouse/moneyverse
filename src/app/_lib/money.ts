@@ -68,8 +68,7 @@ import {
   VALUE_TRACKED,
   type AccountColor,
   type AccountGroup,
-  type AccountIcon,
-  type CategoryIcon,
+  type IconName,
   type Currency,
   type Day,
   type MonthStart,
@@ -233,7 +232,7 @@ export type QuickAddData = {
     id: string
     kind: 'expense' | 'income'
     name: string
-    icon: CategoryIcon
+    icon: IconName
     /** The main category of a subcategory (ADR 0014). */
     parentId: string | null
   }[]
@@ -290,7 +289,7 @@ export type TransactionItem = {
   accountName: string | null
   categoryId: string | null
   categoryName: string | null
-  categoryIcon: CategoryIcon | null
+  categoryIcon: IconName | null
   toAccountId: string | null
   /** Null like `accountName`, and when the entry is no transfer. */
   toAccountName: string | null
@@ -426,7 +425,7 @@ export type MonthValuesData = {
     id: string
     name: string
     currency: 'CZK' | 'EUR' | 'USD'
-    icon: AccountIcon
+    icon: IconName
     color: AccountColor
     /** The hash of its own picture, if it has one (R-29). */
     picture: string | null
@@ -565,7 +564,7 @@ export const accountDetail = cache(async (userId: string, id: string) => {
 
 // ---- Budgets (R-14, AC-10, ADR 0009) ----
 
-type BudgetCategory = { id: string; name: string; icon: CategoryIcon }
+type BudgetCategory = { id: string; name: string; icon: IconName }
 
 /** A budget as decided in CZK, with its amounts in the currency shown (ADR 0011). */
 export type ShownBudget = BudgetUse & {
@@ -774,7 +773,7 @@ type RecurringLook = {
   accountName: string
   toAccountName: string | null
   categoryName: string | null
-  categoryIcon: CategoryIcon | null
+  categoryIcon: IconName | null
   everyMonths: number
   /** An archived account or category takes no entries, so nothing can be confirmed. */
   archived: boolean
@@ -1019,7 +1018,7 @@ export type InsightsData = {
 type CategoryTrend = {
   id: string
   name: string
-  icon: CategoryIcon
+  icon: IconName
   /** One value per month. */
   spent: number[]
 }
@@ -1027,7 +1026,7 @@ type CategoryTrend = {
 export type CategoryCompared = {
   id: string
   name: string
-  icon: CategoryIcon
+  icon: IconName
   total: number
   average: number | null
   changePercent: number | null

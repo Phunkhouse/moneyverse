@@ -21,9 +21,8 @@ import {
   CURRENCIES,
   ACCOUNT_COLORS,
   VALUE_REMINDERS,
-  ACCOUNT_ICONS,
+  ICONS,
   ACCOUNT_TYPES,
-  CATEGORY_ICONS,
 } from '../money/types.ts'
 
 const createdAt = () =>
@@ -158,7 +157,7 @@ export const moneyAccount = sqliteTable(
     openingBalanceMinor: integer('opening_balance_minor').notNull().default(0),
     openedOn: text('opened_on').notNull(),
     // Both from the sets in types.ts, checked by the ledger and not here, as a category's icon.
-    icon: text('icon', { enum: ACCOUNT_ICONS }).notNull().default('wallet'),
+    icon: text('icon', { enum: ICONS }).notNull().default('wallet'),
     color: text('color', { enum: ACCOUNT_COLORS }).notNull().default('ochre'),
     // How often a value-tracked account asks for its value (R-9); the others ignore it.
     valueReminder: text('value_reminder', { enum: VALUE_REMINDERS })
@@ -221,7 +220,7 @@ export const category = sqliteTable(
     nameKey: text('name_key').notNull().default(''),
     // One of the set in types.ts, checked by the ledger. No check in the database: adding one
     // would rebuild the table, and again for every new icon.
-    icon: text('icon', { enum: CATEGORY_ICONS }).notNull().default('tag'),
+    icon: text('icon', { enum: ICONS }).notNull().default('tag'),
     // Its own state only: a subcategory is also archived while its main category is, which
     // listCategories() in ledger.ts works out.
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
