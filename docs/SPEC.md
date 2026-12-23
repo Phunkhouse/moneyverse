@@ -21,7 +21,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-2 | Record transfers between own accounts, including paying off a credit card, without counting them as spending |
 | R-3 | Edit, delete and immediately undo a transaction |
 | R-4 | Manage own categories |
-| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)). An archived account can be deleted with its history; transfers with other accounts stay there (owner, 2026-12-23, MON-67, [ADR 0018](decisions/0018-deleting-an-account.md)) |
+| R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)). An archived account can be deleted with its history; transfers with other accounts stay there (owner, 2026-12-23, MON-67, [ADR 0018](decisions/0018-deleting-an-account.md)). The user can put accounts in their own order: one within each group on Účty, which the lists for choosing an account follow, and one for Přehled (owner, 2026-12-23, MON-72) |
 | R-8 | A monthly value per investment account, with its history |
 | R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68) |
 | R-11 | Balance over time per account |

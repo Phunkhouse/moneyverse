@@ -21,6 +21,7 @@
   // Rendered inside whatever opened it; do not inherit its alignment or type.
   text-align: start;
   font-size: var(--fs-md);
+  font-weight: var(--w-text);
 
   :global(.sf-dialog__header) {
     // The top padding is Subfloor's: it makes room for the swipe bar on touch screens.

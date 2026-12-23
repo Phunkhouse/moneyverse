@@ -538,6 +538,21 @@ export const cs = {
     archivingLeaves: (amount: string) =>
       `Zůstatek účtu je ${amount}. Po archivaci se přestane počítat do čistého jmění a jeho grafů. Útraty a příjmy z něj v součtech zůstanou.`,
   },
+  // The user's own order of accounts (MON-72).
+  order: {
+    change: 'Změnit pořadí',
+    title: 'Pořadí účtů',
+    accountsHint:
+      'Přetáhněte účet, nebo použijte šipky. Stejné pořadí mají i seznamy, kde účet vybíráte.',
+    overviewHint: (n: number) =>
+      `Přetáhněte účet, nebo použijte šipky. Přehled ukazuje prvních ${n}.`,
+    notShown: 'Na Přehledu se neukazují',
+    automatic: 'Automaticky',
+    up: (name: string) => `Posunout ${name} výš`,
+    down: (name: string) => `Posunout ${name} níž`,
+    place: (name: string, place: number, all: number) =>
+      `${name}: ${place}. z ${all}`,
+  },
   categories: {
     title: 'Kategorie',
     subtitle: 'Výdaje a příjmy',

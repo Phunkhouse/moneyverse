@@ -225,7 +225,10 @@ export async function updateAccount(
   return account
 }
 
-/** The user's accounts, each with the hash of its own picture, if it has one (R-29). */
+/**
+ * The user's accounts, each with the hash of its own picture, if it has one (R-29). In the user's
+ * order, then the oldest first; it holds within a group (byGroup() in account-order.ts).
+ */
 export async function listAccounts(db: Db, userId: string) {
   return accountsWhere(db, userId, false)
 }
@@ -250,6 +253,12 @@ async function accountsWhere(db: Db, userId: string, deleted: boolean) {
     .leftJoin(accountPicture, eq(accountPicture.accountId, moneyAccount.id))
     .where(
       and(eq(moneyAccount.userId, userId), eq(moneyAccount.deleted, deleted)),
+    )
+    .orderBy(
+      sql`${moneyAccount.position} is null`,
+      moneyAccount.position,
+      moneyAccount.createdAt,
+      sql`${moneyAccount}.rowid`,
     )
 }
 

@@ -26,8 +26,14 @@ export type MonthStart = number
 export const CALENDAR_MONTH: MonthStart = 1
 export const LAST_DAY: MonthStart = 31
 
-/** The groups Účty shows and net worth is split into (owner, MON-18). */
-export type AccountGroup = 'everyday' | 'savings' | 'investments' | 'retirement'
+/** The groups Účty shows and net worth is split into (owner, MON-18), in the order listed. */
+export const ACCOUNT_GROUPS = [
+  'everyday',
+  'savings',
+  'investments',
+  'retirement',
+] as const
+export type AccountGroup = (typeof ACCOUNT_GROUPS)[number]
 
 export const ACCOUNT_GROUP: Record<AccountType, AccountGroup> = {
   checking: 'everyday',

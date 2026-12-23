@@ -12,7 +12,8 @@
   gap: var(--sp-2);
   margin-bottom: var(--sp-4);
 
-  h2 {
+  // Not a sheet's title: one opened from the card's action is inside it.
+  > h2 {
     font-size: var(--fs-sm);
     font-weight: var(--w-head);
     color: var(--ink);

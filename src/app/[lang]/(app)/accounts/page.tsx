@@ -33,6 +33,8 @@ import { getWords } from '@/ui/use-words.server.ts'
 import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
 import { monthlyArrivals } from '../_recurring/next-up.ts'
 import { Screen } from '../_shell/Screen.tsx'
+import { orderedAccount } from '../_order/account.ts'
+import { ChangeOrder } from '../_order/ChangeOrder.tsx'
 import { MonthValuesButton } from '../_values/MonthValues.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import valueStyles from '../_values/values.module.scss'
@@ -141,6 +143,8 @@ async function Accounts() {
   const totals = accountTotals(counted, monthEnd, show)
   const groups = accountGroups(counted, show)
   const due = values.dueCount > 0 && !values.reminderClosed
+  /** Where there is an order to change: a group with at least two accounts. */
+  const ordered = groups.filter((group) => group.items.length > 1)
   const arriving = monthlyArrivals(recurring.payments)
   return (
     <>
@@ -167,6 +171,17 @@ async function Accounts() {
             />
           ))}
       </div>
+      {ordered.length > 0 && (
+        <div className={styles.reorder}>
+          <ChangeOrder
+            list="accounts"
+            sections={ordered.map((group) => ({
+              title: t.accounts.groups[group.key],
+              accounts: group.items.map((i) => orderedAccount(i)),
+            }))}
+          />
+        </div>
+      )}
       {!due && values.accounts.length > 0 && (
         <Card>
           <div className={valueStyles.cta}>

@@ -172,6 +172,9 @@ export function edgeLedger(today: Day): SeedLedger {
     remindersClosedFor: addMonths(monthOf(today, CALENDAR_MONTH), -1),
     // Counts archived accounts in net worth, a debt among them (MON-68).
     includeArchived: true,
+    // An order of their own (MON-72): on Accounts, and another on Overview across the groups.
+    accountOrder: ['edge-acc-usd', 'edge-acc-long-name'],
+    overviewOrder: ['edge-acc-large', 'edge-acc-usd', 'edge-acc-long-name'],
     accounts: [
       {
         key: 'edge-acc-long-name',

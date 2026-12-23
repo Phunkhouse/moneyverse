@@ -1,0 +1,38 @@
+.order {
+  display: grid;
+  gap: var(--sp-4);
+
+  h3 {
+    margin: 0 0 var(--sp-1);
+    font-size: var(--fs-md);
+  }
+}
+
+// Pinned to the sheet's end, as quick add's: a long list scrolls behind it.
+.foot {
+  display: flex;
+  gap: var(--sp-2);
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+  margin: 0 -20px calc(-20px - env(safe-area-inset-bottom, 0px));
+  padding: var(--sp-3) 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+
+  // The full touch target, without making the card's header taller.
+  > button {
+    margin-block: -12px;
+  }
+
+  // On the card title's line.
+  > a {
+    align-self: baseline;
+  }
+}

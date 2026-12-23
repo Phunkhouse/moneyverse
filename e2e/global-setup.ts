@@ -48,6 +48,7 @@ import {
   E2E_STATE_TYPES,
   E2E_STATE_ARCHIVED,
   E2E_STATE_DELETING,
+  E2E_STATE_ORDER,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
   E2E_STATE_PARTS,
@@ -259,6 +260,36 @@ export default async function globalSetup() {
     categoryId: spentOn.id,
   })
   await writeState(E2E_STATE_ARCHIVED, await signedSession(archivedUser.id))
+
+  // Eight accounts to put in order (MON-72), so that Přehled leaves two out.
+  const orderUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-order@example.test',
+      name: 'Uživatel s pořadím',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  for (const [i, [name, type]] of (
+    [
+      ['Alfa', 'checking'],
+      ['Beta', 'checking'],
+      ['Gama', 'checking'],
+      ['Delta', 'savings'],
+      ['Epsilon', 'savings'],
+      ['Zeta', 'brokerage'],
+      ['Eta', 'managed_fund'],
+      ['Théta', 'retirement'],
+    ] as const
+  ).entries())
+    await createAccount(db, orderUser.id, {
+      name,
+      type,
+      currency: 'CZK',
+      openingBalanceMinor: (i + 1) * 100_000,
+      openedOn: '2026-01-01',
+    })
+  await writeState(E2E_STATE_ORDER, await signedSession(orderUser.id))
 
   // Accounts to delete (MON-67), one for each attempt, since deleting has no way back: each has
   // spending of its own and a transfer to an account that stays.

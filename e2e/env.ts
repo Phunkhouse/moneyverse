@@ -29,6 +29,8 @@ export const E2E_STATE_DISPLAY = `${PREFIX}-state-display.json`
 /** A user of their own with investments that ask for values at different times. */
 export const E2E_STATE_REMINDERS = `${PREFIX}-state-reminders.json`
 export const E2E_STATE_ARCHIVED = `${PREFIX}-state-archived.json`
+/** A user of their own with accounts to put in order. */
+export const E2E_STATE_ORDER = `${PREFIX}-state-order.json`
 /** A user of their own with accounts to delete. */
 export const E2E_STATE_DELETING = `${PREFIX}-state-deleting.json`
 export const E2E_STATE_TYPES = `${PREFIX}-state-types.json`

@@ -1,0 +1,71 @@
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  background: var(--bg);
+  transform: translateY(var(--by, 0));
+}
+
+.dragging {
+  user-select: none;
+
+  .row:not(.held) {
+    transition: transform 0.15s ease;
+  }
+}
+
+.held {
+  z-index: 1;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  // Under the text's edge, as the other rows start.
+  margin-left: -10px;
+  color: var(--ink-2);
+  cursor: grab;
+  touch-action: none;
+
+  .held & {
+    cursor: grabbing;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.lead {
+  display: flex;
+  flex: none;
+  margin-right: var(--sp-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cut p {
+  margin: var(--sp-3) 0 var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}

@@ -151,6 +151,8 @@ export const emptied = (currency: typeof moneyAccount.$inferSelect.currency) =>
     openedOn: '1970-01-01',
     ...defaultAccountLook('checking', currency),
     valueReminder: 'monthly',
+    position: null,
+    overviewPosition: null,
     archived: true,
     deleted: true,
   }) as const
