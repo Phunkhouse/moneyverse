@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 
-import { categoryTint, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
+import { SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './budgets.module.scss'
 
@@ -95,7 +95,7 @@ export function BudgetLine({
   currency,
   monthPercent,
 }: {
-  budget: Pick<BudgetPart, 'id' | 'name' | 'icon'> & ShownBudget
+  budget: Pick<BudgetPart, 'id' | 'name' | 'icon' | 'color'> & ShownBudget
   currency: BudgetsData['currency']
   monthPercent: number
 }) {
@@ -105,7 +105,7 @@ export function BudgetLine({
     formatMoney(minor, currency, { decimals: 'never' })
   return (
     <>
-      <SpotIcon name={budget.icon} />
+      <SpotIcon name={budget.icon} tint={budget.color} />
       <span className={styles.line}>
         <span className={styles.top}>
           <span className={styles.name}>
@@ -124,7 +124,7 @@ export function BudgetLine({
           percent={budget.percent}
           state={budget.state}
           monthPercent={monthPercent}
-          tint={categoryTint(budget.icon)}
+          tint={budget.color}
         />
       </span>
     </>

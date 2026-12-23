@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { ACCOUNT_COLORS, ICONS } from './types.ts'
+import { COLORS, ICONS } from './types.ts'
 
 describe('the icons and colours to choose from (R-26, R-27)', () => {
   it('has each only once', () => {
     expect(new Set(ICONS).size).toBe(ICONS.length)
-    expect(new Set(ACCOUNT_COLORS).size).toBe(ACCOUNT_COLORS.length)
+    expect(new Set(COLORS).size).toBe(COLORS.length)
   })
 
   // Accounts, categories and exported files hold these names.
@@ -16,7 +16,7 @@ describe('the icons and colours to choose from (R-26, R-27)', () => {
         ),
       ),
     )
-    expect(ACCOUNT_COLORS).toEqual(
+    expect(COLORS).toEqual(
       expect.arrayContaining(
         'terra sage ochre plum slate clay stone'.split(' '),
       ),

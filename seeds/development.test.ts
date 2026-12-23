@@ -70,6 +70,8 @@ describe('development seed', { timeout: 30_000 }, () => {
             for (const icon of present) icons.add(icon)
             continue
           }
+          // Accounts and categories share one set of colours, and the accounts have them all.
+          if (name === 'category' && column.name === 'color') continue
           for (const value of column.enumValues)
             if (!present.has(value))
               missing.push(`${name}.${column.name}=${value}`)

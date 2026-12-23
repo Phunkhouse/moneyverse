@@ -66,7 +66,7 @@ import {
 import {
   CALENDAR_MONTH,
   VALUE_TRACKED,
-  type AccountColor,
+  type ColorName,
   type AccountGroup,
   type IconName,
   type Currency,
@@ -233,6 +233,7 @@ export type QuickAddData = {
     kind: 'expense' | 'income'
     name: string
     icon: IconName
+    color: ColorName
     /** The main category of a subcategory (ADR 0014). */
     parentId: string | null
   }[]
@@ -267,11 +268,12 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
           (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
           compareNames(a.name, b.name),
       )
-      .map(({ id, kind, name, icon, parentId }) => ({
+      .map(({ id, kind, name, icon, color, parentId }) => ({
         id,
         kind,
         name,
         icon,
+        color,
         parentId,
       })),
     lastAccountId: lastUsedAccountId(transactions),
@@ -290,6 +292,7 @@ export type TransactionItem = {
   categoryId: string | null
   categoryName: string | null
   categoryIcon: IconName | null
+  categoryColor: ColorName | null
   toAccountId: string | null
   /** Null like `accountName`, and when the entry is no transfer. */
   toAccountName: string | null
@@ -353,6 +356,7 @@ export async function transactionItems(
         categoryId: tx.categoryId,
         categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
+        categoryColor: category?.color ?? null,
         toAccountId: to?.id ?? null,
         toAccountName: to && nameOf(to),
         toAmountMinor: tx.toAmountMinor,
@@ -426,7 +430,7 @@ export type MonthValuesData = {
     name: string
     currency: 'CZK' | 'EUR' | 'USD'
     icon: IconName
-    color: AccountColor
+    color: ColorName
     /** The hash of its own picture, if it has one (R-29). */
     picture: string | null
     /**
@@ -564,7 +568,12 @@ export const accountDetail = cache(async (userId: string, id: string) => {
 
 // ---- Budgets (R-14, AC-10, ADR 0009) ----
 
-type BudgetCategory = { id: string; name: string; icon: IconName }
+type BudgetCategory = {
+  id: string
+  name: string
+  icon: IconName
+  color: ColorName
+}
 
 /** A budget as decided in CZK, with its amounts in the currency shown (ADR 0011). */
 export type ShownBudget = BudgetUse & {
@@ -674,6 +683,7 @@ export const budgetsOverview = cache(
             name: c.name,
             fullName: c.fullName,
             icon: c.icon,
+            color: c.color,
             archived: c.archived,
             spent: show(ownSpent(c.id)),
             budget: use ? shownOf(use) : null,
@@ -688,6 +698,7 @@ export const budgetsOverview = cache(
         id: c.id,
         name: c.fullName,
         icon: c.icon,
+        color: c.color,
         budgetCzk: budgets.get(c.id) ?? 0,
         spentCzk: c.parentId === null ? (byMain[c.id] ?? 0) : ownSpent(c.id),
         isPart: c.parentId !== null,
@@ -730,12 +741,12 @@ export const budgetsOverview = cache(
       budgeted: used
         .filter((c) => c.within === null)
         .map(({ categoryId, ...use }) => {
-          const { id, fullName: name, icon } = byId.get(categoryId)!
-          return { id, name, icon, ...shownOf(use), parts: partsOf(id) }
+          const { id, fullName: name, icon, color } = byId.get(categoryId)!
+          return { id, name, icon, color, ...shownOf(use), parts: partsOf(id) }
         }),
       others: spending
         .filter((c) => c.parentId === null && !budgets.has(c.id))
-        .map(({ id, name, icon, archived }) => {
+        .map(({ id, name, icon, color, archived }) => {
           const withOwn = subsOf(id).filter((c) => budgets.has(c.id))
           const spentCzk = withOwn.reduce(
             (left, c) => left - ownSpent(c.id),
@@ -745,6 +756,7 @@ export const budgetsOverview = cache(
             id,
             name,
             icon,
+            color,
             archived,
             spentCzk,
             spent: show(spentCzk),
@@ -774,6 +786,7 @@ type RecurringLook = {
   toAccountName: string | null
   categoryName: string | null
   categoryIcon: IconName | null
+  categoryColor: ColorName | null
   everyMonths: number
   /** An archived account or category takes no entries, so nothing can be confirmed. */
   archived: boolean
@@ -877,6 +890,7 @@ export const recurringOverview = cache(
         toAccountName: target && nameOf(target),
         categoryName: category?.fullName ?? null,
         categoryIcon: category?.icon ?? null,
+        categoryColor: category?.color ?? null,
         everyMonths: payment.everyMonths,
         archived:
           account.archived || !!target?.archived || !!category?.archived,
@@ -1019,6 +1033,7 @@ type CategoryTrend = {
   id: string
   name: string
   icon: IconName
+  color: ColorName
   /** One value per month. */
   spent: number[]
 }
@@ -1027,6 +1042,7 @@ export type CategoryCompared = {
   id: string
   name: string
   icon: IconName
+  color: ColorName
   total: number
   average: number | null
   changePercent: number | null
@@ -1116,6 +1132,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     id,
     name: categoryById.get(id)?.name ?? '',
     icon: categoryById.get(id)?.icon ?? 'tag',
+    color: categoryById.get(id)?.color ?? 'sage',
   })
   const compared = (c: CategorySpending): CategoryCompared => ({
     ...look(c.categoryId),

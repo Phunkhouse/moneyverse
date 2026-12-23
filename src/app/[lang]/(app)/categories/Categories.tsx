@@ -14,7 +14,6 @@ import {
   Button,
   Card,
   Disclosure,
-  IconPicker,
   Note,
   Row,
   RowList,
@@ -25,7 +24,12 @@ import {
   TextField,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
-import { DEFAULT_CATEGORY_ICON, type IconName } from '@/server/money/types.ts'
+import {
+  type ColorName,
+  DEFAULT_CATEGORY_ICON,
+  type IconName,
+} from '@/server/money/types.ts'
+import { CategoryLook } from '../_category/CategoryLook.tsx'
 import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
 import {
   createCategoryAction,
@@ -43,13 +47,16 @@ type Category = {
   /** With its main category's name. */
   fullName: string
   icon: IconName
+  /** What it shows in, and the one chosen for it, if any (ADR 0019). */
+  color: ColorName
+  ownColor: ColorName | null
   parentId: string | null
   /** Also when only its main category is. */
   archived: boolean
 }
 
 /** A category another one can go under. */
-type Main = Pick<Category, 'id' | 'kind' | 'name' | 'icon'>
+type Main = Pick<Category, 'id' | 'kind' | 'name' | 'icon' | 'color'>
 
 const idle: FormState = { status: 'idle' }
 
@@ -80,7 +87,7 @@ export function Categories({ categories }: { categories: Category[] }) {
   const row = (category: Category) => (
     <Row
       raised
-      lead={<SpotIcon name={category.icon} />}
+      lead={<SpotIcon name={category.icon} tint={category.color} />}
       title={category.name}
       onClick={() => setEditing(category)}
     />
@@ -137,7 +144,9 @@ export function Categories({ categories }: { categories: Category[] }) {
               {archived.map((category) => (
                 <li key={category.id}>
                   <Row
-                    lead={<SpotIcon name={category.icon} />}
+                    lead={
+                      <SpotIcon name={category.icon} tint={category.color} />
+                    }
                     title={category.fullName}
                     meta={t.categories[category.kind]}
                     onClick={() => setEditing(category)}
@@ -217,15 +226,15 @@ function AddForm({ mains, onDone }: { mains: Main[]; onDone: () => void }) {
   const choices = mains.filter((c) => c.kind === kind)
   // Follows the main category, or the kind, until one is chosen.
   const [chosen, setChosen] = useState<IconName | null>(null)
-  const icon =
-    chosen ??
-    choices.find((c) => c.id === parentId)?.icon ??
-    DEFAULT_CATEGORY_ICON[kind]
+  const main = choices.find((c) => c.id === parentId)
+  const icon = chosen ?? main?.icon ?? DEFAULT_CATEGORY_ICON[kind]
+  const [color, setColor] = useState<ColorName | null>(null)
   const form = useOutcome(state, onDone)
   return (
     <form ref={form} action={action} className={styles.form} noValidate>
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="icon" value={icon} />
+      <input type="hidden" name="color" value={color ?? ''} />
       <Segmented
         label={t.categories.kind}
         value={kind}
@@ -257,7 +266,13 @@ function AddForm({ mains, onDone }: { mains: Main[]; onDone: () => void }) {
           onValueChange={setParentId}
         />
       )}
-      <IconPicker value={icon} onValueChange={setChosen} />
+      <CategoryLook
+        icon={icon}
+        color={color}
+        main={main}
+        onIconChange={setChosen}
+        onColorChange={setColor}
+      />
       <div className={styles.foot}>
         {state.status === 'error' && !state.fields && (
           <Banner tone="problem">{state.message}</Banner>
@@ -283,6 +298,8 @@ function EditForm({
 
   const [state, action, pending] = useActionState(editCategoryAction, idle)
   const [icon, setIcon] = useState(category.icon)
+  const [color, setColor] = useState(category.ownColor)
+  const [parentId, setParentId] = useState(category.parentId ?? '')
   const subs = categories.filter((c) => c.parentId === category.id)
   const main = categories.find((c) => c.id === category.parentId)
   // An archived main category takes no others, but one already there may stay.
@@ -311,6 +328,7 @@ function EditForm({
     <form ref={form} action={action} className={styles.form} noValidate>
       <input type="hidden" name="id" value={category.id} />
       <input type="hidden" name="icon" value={icon} />
+      <input type="hidden" name="color" value={color ?? ''} />
       <TextField
         label={t.categories.name}
         name="name"
@@ -327,9 +345,16 @@ function EditForm({
           mains={mains}
           initial={category.parentId ?? ''}
           state={state}
+          onValueChange={setParentId}
         />
       )}
-      <IconPicker value={icon} onValueChange={setIcon} />
+      <CategoryLook
+        icon={icon}
+        color={color}
+        main={categories.find((c) => c.id === parentId)}
+        onIconChange={setIcon}
+        onColorChange={setColor}
+      />
       <Note>
         {category.kind === 'expense'
           ? t.categories.expense

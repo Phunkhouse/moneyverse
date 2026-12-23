@@ -204,8 +204,8 @@ function BudgetSpending({
   const notable = data.budgeted
     .flatMap((c) => [
       c,
-      ...c.parts.flatMap(({ id, fullName: name, icon, budget }) =>
-        budget ? [{ id, name, icon, ...budget }] : [],
+      ...c.parts.flatMap(({ id, fullName: name, icon, color, budget }) =>
+        budget ? [{ id, name, icon, color, ...budget }] : [],
       ),
     ])
     .filter((c) =>
@@ -287,13 +287,13 @@ function Spending({
           rows={spending.categories.slice(0, 4).map((c) => ({
             id: c.id,
             label: c.name,
-            icon: <SpotIcon name={c.icon} />,
+            icon: <SpotIcon name={c.icon} tint={c.color} />,
             a: c.total,
             b: c.average,
             parts: c.parts.map((part) => ({
               id: part.id,
               label: part.id === c.id ? t.charts.direct : part.name,
-              icon: <SpotIcon name={part.icon} />,
+              icon: <SpotIcon name={part.icon} tint={part.color} />,
               a: part.total,
               b: part.average,
             })),

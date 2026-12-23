@@ -40,7 +40,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-6 | Find transactions by text (name, category or note) and account, with how many were found and their total (owner, 2026-12-22, MON-13) |
 | R-9 | Remind in the app when investment values are due, with a frequency per account: monthly, every 3 months, twice a year, yearly or never; counted from the last value entered, no push notifications (owner, 2026-12-22, MON-15). It can be closed until the next month's values are due, on every screen and device at once (owner, 2026-12-23, MON-73) |
 | R-13 | Show spending trends per category over 6 and 12 months; charts can also show the whole history ("Vše") |
-| R-26 | Each category has an icon from a set: 64 in seven groups, shared with accounts and found by name or a related word (owner, 2026-12-23, MON-70) |
+| R-26 | Each category has an icon from a set: 64 in seven groups, shared with accounts and found by name or a related word (owner, 2026-12-23, MON-70), and a colour, chosen or its icon's; a subcategory can take its main category's (owner, 2026-12-23, MON-74, [ADR 0019](decisions/0019-category-colours.md)) |
 | R-27 | Each account has an icon and a colour from a set: the same icons, and 12 colours (owner, 2026-12-23, MON-70) |
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account can show a picture instead of its icon: uploaded, or a website's icon fetched once by the server (owner, 2026-12-22, MON-57, [ADR 0013](decisions/0013-account-pictures.md)). Built: both |

@@ -601,9 +601,11 @@ export function fullLedger(today: Day): SeedLedger {
     categories: [
       // Subcategories (ADR 0014): a main one also used by itself, and one name under two of them.
       cat('cat-food', 'Jídlo', 'cart'),
+      // In its main category's colour; its sisters have their own.
       { ...cat('cat-groceries', 'Potraviny', 'cart'), parent: 'cat-food' },
       {
         ...cat('cat-restaurants', 'Restaurace a kavárny', 'cutlery'),
+        color: 'ochre',
         parent: 'cat-food',
       },
       { ...cat('cat-food-other', 'Ostatní', 'cart'), parent: 'cat-food' },
@@ -612,7 +614,7 @@ export function fullLedger(today: Day): SeedLedger {
         ...cat('cat-transport-other', 'Ostatní', 'train'),
         parent: 'cat-transport',
       },
-      cat('cat-kids', 'Děti', 'pram'),
+      { ...cat('cat-kids', 'Děti', 'pram'), color: 'teal' },
       { ...cat('cat-kids-clubs', 'Kroužky', 'ticket'), parent: 'cat-kids' },
       // Archived with its main one: "Mytí" was archived before, so restoring brings back "Benzín".
       { ...cat('cat-car', 'Auto', 'car'), archived: true },

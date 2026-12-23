@@ -142,8 +142,8 @@ export const DEFAULT_CATEGORY_ICON: Record<CategoryKind, IconName> = {
   income: 'cash',
 }
 
-/** The colours an account can have (R-27): names of the tokens in src/app/globals.scss. */
-export const ACCOUNT_COLORS = [
+/** The colours an account or a category can have (R-26, R-27): names of the tokens in globals.scss. */
+export const COLORS = [
   'terra',
   'sage',
   'ochre',
@@ -157,7 +157,87 @@ export const ACCOUNT_COLORS = [
   'sky',
   'indigo',
 ] as const
-export type AccountColor = (typeof ACCOUNT_COLORS)[number]
+export type ColorName = (typeof COLORS)[number]
+
+/** Each icon's own colour: a main category's until its owner chooses one. */
+export const ICON_COLORS: Record<IconName, ColorName> = {
+  wallet: 'ochre',
+  card: 'terra',
+  cash: 'slate',
+  coin: 'ochre',
+  euro: 'plum',
+  piggy: 'sage',
+  trend: 'slate',
+  pie: 'sage',
+  bank: 'slate',
+  safe: 'indigo',
+  gold: 'ochre',
+  percent: 'teal',
+  receipt: 'clay',
+  contract: 'clay',
+  lend: 'clay',
+  repeat: 'plum',
+  cart: 'sage',
+  cutlery: 'ochre',
+  cup: 'ochre',
+  glass: 'rose',
+  bag: 'plum',
+  shirt: 'indigo',
+  box: 'clay',
+  gift: 'rose',
+  home: 'terra',
+  key: 'ochre',
+  building: 'slate',
+  sofa: 'teal',
+  wrench: 'stone',
+  bolt: 'ochre',
+  drop: 'sky',
+  flame: 'terra',
+  plant: 'olive',
+  paw: 'clay',
+  car: 'slate',
+  fuel: 'olive',
+  train: 'slate',
+  bike: 'sage',
+  plane: 'sky',
+  suitcase: 'terra',
+  globe: 'sage',
+  heart: 'terra',
+  medical: 'teal',
+  pill: 'rose',
+  scissors: 'plum',
+  dumbbell: 'indigo',
+  people: 'sky',
+  pram: 'rose',
+  umbrella: 'plum',
+  shield: 'slate',
+  briefcase: 'clay',
+  school: 'indigo',
+  book: 'teal',
+  laptop: 'slate',
+  phone: 'sky',
+  cloud: 'sky',
+  gamepad: 'indigo',
+  ticket: 'plum',
+  music: 'rose',
+  camera: 'stone',
+  tag: 'sage',
+  star: 'ochre',
+  flag: 'terra',
+  dots: 'stone',
+}
+
+/**
+ * The colour a category shows in (ADR 0019): its own, or without one its main category's, or for a
+ * main category its icon's.
+ */
+export const categoryColor = (
+  of: { icon: IconName; color: ColorName | null },
+  main?: { icon: IconName; color: ColorName | null } | null,
+): ColorName => {
+  const from = of.color === null && main ? main : of
+  return from.color ?? ICON_COLORS[from.icon] ?? ICON_COLORS.tag
+}
 
 /** How often an investment asks for its value (R-9), counted from the last one entered. */
 export const VALUE_REMINDERS = [
@@ -169,7 +249,7 @@ export const VALUE_REMINDERS = [
 ] as const
 export type ValueReminder = (typeof VALUE_REMINDERS)[number]
 
-export type AccountLook = { icon: IconName; color: AccountColor }
+export type AccountLook = { icon: IconName; color: ColorName }
 
 const DEFAULT_LOOK: Record<AccountType, AccountLook> = {
   checking: { icon: 'wallet', color: 'ochre' },

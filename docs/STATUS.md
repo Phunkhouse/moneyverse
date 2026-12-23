@@ -75,13 +75,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Deleting an archived account** (MON-67, PR #80, owner checked on a phone): with its history ([ADR 0018](decisions/0018-deleting-an-account.md)). Production has its migration `0015_delete_account` (owner, 2026-12-23).
 - **Accounts in the user's own order** (MON-72, PR #81, owner checked on a phone): one on Účty and one on Přehled, by dragging or arrows. Production has its migration `0016_account_order` (owner, 2026-12-23).
 - **Subfloor `0.34.0`** (MON-90, PR #82, owner checked on a phone), without our own keyboard code. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 16:34 on.
-- In review (branch `feat/more-icons`, MON-70): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms. No migration.
+- **More icons and colours** (MON-70, PR #83, owner checked on a phone): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms.
+- In review (branch `feat/category-colours`, MON-74): a colour for each category, or its main category's ([ADR 0019](decisions/0019-category-colours.md)). Migration `0017_category_color`.
 
 ## Next step
 
 **Owner:**
 
-1. Review MON-70, choose icons on a phone, and merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review MON-74; back up on `main`, migrate from its branch, merge, and choose colours on a phone; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -98,7 +99,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 542 tests and the build passed. `pnpm e2e` in four parts: 250 passed, 3 skipped. The account and category forms and quick add looked at in 320 px (light), 375 px (dark) and 1200 px (light).
-- **Revision:** branch `feat/more-icons`, from `main` at `ec20dbf`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 547 tests and the build passed. `pnpm e2e` in four parts: 251 passed, 3 skipped. The category forms looked at in 320 px (light) and 375 px (dark), and Plán, Přehled and Grafy with a chosen colour.
+- **Revision:** branch `feat/category-colours`, from `main` at `46e83e4`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox.
+- **Not run:** a real phone, Firefox, the migration on production data.

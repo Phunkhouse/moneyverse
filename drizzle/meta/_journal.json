@@ -120,6 +120,13 @@
       "when": 1798038755683,
       "tag": "0016_account_order",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798045087407,
+      "tag": "0017_category_color",
+      "breakpoints": true
     }
   ]
 }

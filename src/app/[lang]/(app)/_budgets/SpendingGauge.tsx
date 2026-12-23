@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 
-import { categoryTint, FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
+import { FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './budgets.module.scss'
 
@@ -31,7 +31,7 @@ export function SpendingGauge({
     ...top.map((c) => ({
       id: c.id,
       minor: c.spentCzk,
-      color: `var(--${categoryTint(c.icon)})`,
+      color: `var(--${c.color})`,
     })),
     { id: 'rest', minor: rest, color: 'var(--ink-3)' },
   ]
@@ -55,13 +55,13 @@ export function SpendingGauge({
   const left = data.days - data.day
   const folds = top.some((c) => c.parts.length > 0)
   const line = (
-    { icon }: Pick<BudgetPart, 'icon'>,
+    { icon, color }: Pick<BudgetPart, 'icon' | 'color'>,
     name: string,
     spent: number,
     inArc: boolean,
   ) => (
     <span className={styles.topRow}>
-      <SpotIcon name={icon} />
+      <SpotIcon name={icon} tint={color} />
       <span>{name}</span>
       <strong>
         <Money minor={spent} currency={data.currency} />
@@ -69,7 +69,7 @@ export function SpendingGauge({
       {/* The colour of its part of the arc. */}
       {inArc && (
         <i
-          style={{ '--tint': `var(--${categoryTint(icon)})` } as CSSProperties}
+          style={{ '--tint': `var(--${color})` } as CSSProperties}
           aria-hidden="true"
         />
       )}

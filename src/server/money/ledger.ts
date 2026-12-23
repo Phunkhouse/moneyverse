@@ -25,7 +25,7 @@ import {
 import { assertMinor } from './arithmetic.ts'
 import { assertDay, assertMonth, assertMonthStart } from './calendar.ts'
 import {
-  ACCOUNT_COLORS,
+  COLORS,
   ICONS,
   ACCOUNT_TYPES,
   BASE_CURRENCY,
@@ -35,8 +35,9 @@ import {
   MoneyError,
   VALUE_TRACKED,
   defaultAccountLook,
+  categoryColor,
   fullCategoryName,
-  type AccountColor,
+  type ColorName,
   type IconName,
   type AccountType,
   type CategoryKind,
@@ -57,7 +58,11 @@ export type ListedAccount = Account & {
 }
 export type Category = typeof category.$inferSelect
 /** As `listCategories` gives it. */
-export type ListedCategory = Category & {
+export type ListedCategory = Omit<Category, 'color'> & {
+  /** The colour it shows in. */
+  color: ColorName
+  /** The one chosen for it, or null. */
+  ownColor: ColorName | null
   /** Archived itself, whatever its main category is. */
   ownArchived: boolean
   /** With its main category's name, for where it stands alone: "Jídlo · Ostatní". */
@@ -130,7 +135,7 @@ export type NewAccount = {
   openedOn: Day
   /** Left out: the look of the type and currency. */
   icon?: IconName
-  color?: AccountColor
+  color?: ColorName
   /** Left out: monthly. */
   valueReminder?: ValueReminder
 }
@@ -153,7 +158,7 @@ export async function createAccount(db: Db, userId: string, input: NewAccount) {
       ),
       openedOn: assertDay(input.openedOn, 'openedOn'),
       icon: assertOneOf(input.icon ?? look.icon, ICONS, 'icon'),
-      color: assertOneOf(input.color ?? look.color, ACCOUNT_COLORS, 'color'),
+      color: assertOneOf(input.color ?? look.color, COLORS, 'color'),
       valueReminder: assertOneOf(
         input.valueReminder ?? 'monthly',
         VALUE_REMINDERS,
@@ -196,7 +201,7 @@ export async function updateAccount(
   if (changes.icon !== undefined)
     set.icon = assertOneOf(changes.icon, ICONS, 'icon')
   if (changes.color !== undefined)
-    set.color = assertOneOf(changes.color, ACCOUNT_COLORS, 'color')
+    set.color = assertOneOf(changes.color, COLORS, 'color')
   if (changes.valueReminder !== undefined)
     set.valueReminder = assertOneOf(
       changes.valueReminder,
@@ -352,6 +357,8 @@ export async function createCategory(
     kind: CategoryKind
     name: string
     icon?: IconName
+    /** Without one: its main category's, or for a main category its icon's (ADR 0019). */
+    color?: ColorName | null
     /** The main category it belongs to; without one it is a main category (ADR 0014). */
     parentId?: string | null
   },
@@ -363,6 +370,8 @@ export async function createCategory(
     ICONS,
     'icon',
   )
+  const color =
+    input.color == null ? null : assertOneOf(input.color, COLORS, 'color')
   const insert = async (db: Db, parentId: string | null) => {
     const [created] = await db
       .insert(category)
@@ -373,6 +382,7 @@ export async function createCategory(
         name,
         nameKey: nameKey(name),
         icon,
+        color,
         parentId,
       })
       .returning()
@@ -392,7 +402,7 @@ export async function createCategory(
 }
 
 /**
- * Renames a category, changes its icon, archives it, or moves it under a main category (null makes
+ * Renames a category, changes its icon or colour (null follows again), archives it, or moves it under a main category (null makes
  * it a main one). Its kind cannot change, as transactions depend on it.
  */
 export async function updateCategory(
@@ -402,6 +412,7 @@ export async function updateCategory(
   changes: {
     name?: string
     icon?: IconName
+    color?: ColorName | null
     archived?: boolean
     parentId?: string | null
   },
@@ -413,6 +424,12 @@ export async function updateCategory(
   }
   if (changes.icon !== undefined) {
     set.icon = assertOneOf(changes.icon, ICONS, 'icon')
+  }
+  if (changes.color !== undefined) {
+    set.color =
+      changes.color === null
+        ? null
+        : assertOneOf(changes.color, COLORS, 'color')
   }
   if (changes.archived !== undefined) set.archived = changes.archived === true
   if (Object.keys(set).length === 0 && changes.parentId === undefined) {
@@ -464,7 +481,10 @@ function uniqueToConflict(error: unknown) {
   return error
 }
 
-/** The user's categories. A subcategory is also archived while its main category is (ADR 0014). */
+/**
+ * The user's categories. A subcategory is also archived while its main category is (ADR 0014), and
+ * without a colour of its own shows in its main category's (ADR 0019).
+ */
 export async function listCategories(
   db: Db,
   userId: string,
@@ -480,6 +500,8 @@ export async function listCategories(
       ...c,
       archived: c.archived || !!main?.archived,
       ownArchived: c.archived,
+      color: categoryColor(c, main),
+      ownColor: c.color,
       fullName: fullCategoryName(c.name, main?.name),
     }
   })

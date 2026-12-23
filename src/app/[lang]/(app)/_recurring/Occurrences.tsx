@@ -28,7 +28,7 @@ import styles from './recurring.module.scss'
 
 type Look = Pick<
   RecurringOccurrence,
-  'kind' | 'amountMinor' | 'currency' | 'categoryIcon'
+  'kind' | 'amountMinor' | 'currency' | 'categoryIcon' | 'categoryColor'
 >
 
 /** Income in green with a plus, payments with a minus, transfers without a sign, as in lists. */
@@ -48,6 +48,7 @@ export function RecurringIcon({ of }: { of: Look }) {
   return (
     <SpotIcon
       name={of.kind === 'transfer' ? 'transfer' : (of.categoryIcon ?? 'tag')}
+      tint={of.categoryColor ?? undefined}
     />
   )
 }

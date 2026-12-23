@@ -114,7 +114,7 @@ export function Budgets({
             {data.others.map((c) => (
               <li key={c.id}>
                 <Row
-                  lead={<SpotIcon name={c.icon} />}
+                  lead={<SpotIcon name={c.icon} tint={c.color} />}
                   title={c.name}
                   meta={
                     c.archived
@@ -184,6 +184,7 @@ function Parts({
               id: part.id,
               name: part.name,
               icon: part.icon,
+              color: part.color,
               ...part.budget,
             }}
             currency={data.currency}
@@ -191,7 +192,7 @@ function Parts({
           />
         ) : (
           <>
-            <SpotIcon name={part.icon} />
+            <SpotIcon name={part.icon} tint={part.color} />
             <span className={styles.plain}>
               <span className={styles.name}>
                 <span>{part.id === main ? t.charts.direct : part.name}</span>
@@ -282,7 +283,7 @@ function BudgetsForm({
       <ul className={styles.fields}>
         {fields.map((c) => (
           <li key={c.id} className={c.isPart ? styles.part : undefined}>
-            <SpotIcon name={c.icon} />
+            <SpotIcon name={c.icon} tint={c.color} />
             <AmountField
               inline
               className={styles.field}

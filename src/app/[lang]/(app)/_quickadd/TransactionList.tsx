@@ -168,6 +168,7 @@ function TransactionRow({
       <div role="cell" className={styles.name}>
         <SpotIcon
           name={isTransfer ? 'transfer' : (item.categoryIcon ?? 'tag')}
+          tint={item.categoryColor ?? undefined}
         />
         <div className={styles.text}>
           {data ? (

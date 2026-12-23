@@ -46,14 +46,15 @@ import {
   setRecurringEnded,
 } from './recurring.ts'
 import {
-  ACCOUNT_COLORS,
+  COLORS,
+  ICON_COLORS,
   ICONS,
   ACCOUNT_TYPES,
   CURRENCIES,
   DEFAULT_CATEGORY_ICON,
   MoneyError,
   defaultAccountLook,
-  type AccountColor,
+  type ColorName,
   type IconName,
   type AccountType,
   type Currency,
@@ -63,7 +64,7 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours and pictures, value reminders, the month's start, budgets, recurring payments,
+// Icons, colours, account pictures, value reminders, the month's start, budgets, recurring payments,
 // deleted accounts and the order of accounts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
@@ -79,7 +80,7 @@ export type ExportFile = {
     openingBalanceMinor: number
     openedOn: string
     icon: IconName
-    color: AccountColor
+    color: ColorName
     valueReminder: ValueReminder
     /** Its own picture as base64, and the website it came from (ADR 0013); left out without one. */
     picture?: { image: string; website: string | null }
@@ -95,6 +96,8 @@ export type ExportFile = {
     kind: 'expense' | 'income'
     name: string
     icon: IconName
+    /** Its own colour; null for its main category's, or its icon's (ADR 0019). */
+    color: ColorName | null
     /** The main category of a subcategory (ADR 0014); left out for a main one. */
     parentId?: string
     /** Its own state, whatever its main category's is. */
@@ -208,6 +211,7 @@ export async function exportLedger(
       kind: c.kind,
       name: c.name,
       icon: c.icon,
+      color: c.ownColor,
       ...(c.parentId !== null && { parentId: c.parentId }),
       archived: c.ownArchived,
     })),
@@ -369,7 +373,7 @@ export function parseExportFile(text: string): ExportFile {
       color:
         a.color === undefined
           ? look.color
-          : oneOf(a.color, ACCOUNT_COLORS, `accounts[${i}].color`),
+          : oneOf(a.color, COLORS, `accounts[${i}].color`),
       valueReminder:
         a.valueReminder === undefined
           ? 'monthly'
@@ -404,14 +408,22 @@ export function parseExportFile(text: string): ExportFile {
       ['expense', 'income'] as const,
       `categories[${i}].kind`,
     )
+    const icon =
+      c.icon === undefined
+        ? DEFAULT_CATEGORY_ICON[kind]
+        : oneOf(c.icon, ICONS, `categories[${i}].icon`)
     return {
       id: str(c.id, `categories[${i}].id`),
       kind,
       name: str(c.name, `categories[${i}].name`),
-      icon:
-        c.icon === undefined
-          ? DEFAULT_CATEGORY_ICON[kind]
-          : oneOf(c.icon, ICONS, `categories[${i}].icon`),
+      icon,
+      // From before colours, a subcategory had its icon's, so it keeps that one.
+      color:
+        c.color === undefined && c.parentId !== undefined
+          ? ICON_COLORS[icon]
+          : c.color == null
+            ? null
+            : oneOf(c.color, COLORS, `categories[${i}].color`),
       ...(c.parentId !== undefined && {
         parentId: str(c.parentId, `categories[${i}].parentId`),
       }),
@@ -728,6 +740,7 @@ export async function importLedger(
           kind: c.kind,
           name: c.name,
           icon: c.icon,
+          color: c.color,
           parentId: c.parentId && categoryMap.get(c.parentId)!.id,
         })
         categoryMap.set(c.id, { id: created.id, kind: created.kind })

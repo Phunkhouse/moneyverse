@@ -26,8 +26,13 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import { DEFAULT_CATEGORY_ICON, type IconName } from '@/server/money/types.ts'
+import {
+  type ColorName,
+  DEFAULT_CATEGORY_ICON,
+  type IconName,
+} from '@/server/money/types.ts'
 import type { Currency } from '@/ui/format.ts'
+import { CategoryLook } from '../_category/CategoryLook.tsx'
 import {
   ActionChip,
   AmountField,
@@ -36,7 +41,6 @@ import {
   Button,
   ChoiceChips,
   DateField,
-  IconPicker,
   Keypad,
   Note,
   Segmented,
@@ -150,6 +154,8 @@ export function QuickAddForm({
   const [newParentId, setNewParentId] = useState('')
   // null: its main category's icon, or the default of the entry's kind.
   const [newIcon, setNewIcon] = useState<IconName | null>(null)
+  // null: its main category's colour, or its icon's.
+  const [newColor, setNewColor] = useState<ColorName | null>(null)
   const [extraCategories, setExtraCategories] = useState<
     QuickAddData['categories']
   >([])
@@ -296,6 +302,7 @@ export function QuickAddForm({
         kind,
         name,
         iconOfNew,
+        newColor,
         newMain?.id ?? null,
       )
       if (result.status === 'error') return setError(result.message)
@@ -303,6 +310,7 @@ export function QuickAddForm({
       setCategoryId(result.category.id)
       setNewCategory(null)
       setNewIcon(null)
+      setNewColor(null)
       setNewParentId('')
     })
   }
@@ -363,7 +371,7 @@ export function QuickAddForm({
         options={options.map((c) => ({
           value: c.id,
           label: names.get(c.id)!,
-          icon: <SpotIcon name={c.icon} />,
+          icon: <SpotIcon name={c.icon} tint={c.color} />,
         }))}
         value={options.some((c) => c.id === categoryId) ? categoryId! : ''}
         onValueChange={setCategoryId}
@@ -504,7 +512,13 @@ export function QuickAddForm({
                     ]}
                   />
                 )}
-                <IconPicker value={iconOfNew} onValueChange={setNewIcon} />
+                <CategoryLook
+                  icon={iconOfNew}
+                  color={newColor}
+                  main={newMain}
+                  onIconChange={setNewIcon}
+                  onColorChange={setNewColor}
+                />
                 <div className={styles.addCategory}>
                   <Button
                     variant="ghost"

@@ -312,7 +312,7 @@ function Comparison({ data, sums }: Shown) {
   const folds = categories.some((c) => c.parts.length > 0)
   const row = (c: CategoryCompared, title: string) => (
     <Row
-      lead={<SpotIcon name={c.icon} />}
+      lead={<SpotIcon name={c.icon} tint={c.color} />}
       title={title}
       meta={c.average !== null && t.charts.averageShort(whole(c.average))}
       trail={

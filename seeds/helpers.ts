@@ -32,6 +32,7 @@ import { createRecurring, dueDayIn } from '../src/server/money/recurring.ts'
 import {
   DEFAULT_CATEGORY_ICON,
   defaultAccountLook,
+  type ColorName,
   type IconName,
   type CategoryKind,
   type Day,
@@ -83,6 +84,8 @@ export type SeedCategory = {
   name: string
   /** Left out: the default of the kind, as when none is chosen. */
   icon?: IconName
+  /** Left out: its main category's, or its icon's (ADR 0019). */
+  color?: ColorName
   /** The key of its main category (ADR 0014). */
   parent?: string
   archived?: boolean
@@ -165,6 +168,7 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
         name: c.name,
         nameKey: nameKey(c.name),
         icon: c.icon ?? DEFAULT_CATEGORY_ICON[c.kind],
+        color: c.color,
         parentId: c.parent ? uid(c.parent) : null,
       })),
     )
