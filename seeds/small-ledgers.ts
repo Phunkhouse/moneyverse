@@ -168,6 +168,8 @@ export function edgeLedger(today: Day): SeedLedger {
     displayCurrency: 'USD',
     // Chose English, which others get without choosing (R-25, ADR 0016).
     language: 'en',
+    // Closed last month's reminder, so it is due without a card (R-9, MON-73).
+    remindersClosedFor: addMonths(monthOf(today, CALENDAR_MONTH), -1),
     accounts: [
       {
         key: 'edge-acc-long-name',

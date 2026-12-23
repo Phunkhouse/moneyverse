@@ -2,6 +2,7 @@ import 'server-only'
 import {
   lastValueMonth,
   nextValueMonth,
+  reminderClosed,
   valueDue,
 } from '@/server/money/reminders.ts'
 import type { ValueReminder } from '@/server/money/types.ts'
@@ -447,6 +448,8 @@ export type MonthValuesData = {
   monthStart: MonthStart
   /** Accounts whose value for last month is due (W-5, R-9). */
   dueCount: number
+  /** The user closed the reminder for last month's values (MON-73). */
+  reminderClosed: boolean
 }
 
 export async function monthValuesData(
@@ -454,7 +457,7 @@ export async function monthValuesData(
 ): Promise<MonthValuesData> {
   const { compareNames } = await getWords()
   const today = todayInPrague()
-  const monthStart = await monthStartOf(userId)
+  const { monthStart, remindersClosedFor } = await settingsOf(userId)
   const current = monthOf(today, monthStart)
   const previous = addMonths(current, -1)
   const db = getDb()
@@ -511,7 +514,13 @@ export async function monthValuesData(
       }
     })
   const dueCount = accounts.filter((a) => a.due).length
-  return { months: [previous, current], monthStart, accounts, dueCount }
+  return {
+    months: [previous, current],
+    monthStart,
+    accounts,
+    dueCount,
+    reminderClosed: reminderClosed(remindersClosedFor, previous),
+  }
 }
 
 /** The pictures of the user's accounts, each once, to use again for another account (R-29). */

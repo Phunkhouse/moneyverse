@@ -280,6 +280,8 @@ export const en: Messages = {
     carriedMark: 'carried over',
     notYet: 'Not entered yet',
     missing: (month) => `${month} value is missing.`,
+    close: 'Close reminder',
+    closed: (month) => `Closed until ${month} ends`,
     opening: 'opening value',
   },
   data: {

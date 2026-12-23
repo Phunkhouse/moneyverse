@@ -43,3 +43,7 @@ export const lastValueMonth = (
   entered: readonly Month[],
   openedIn: Month,
 ): Month => entered.reduce((last, m) => (m > last ? m : last), openedIn)
+
+/** Whether the reminder for `month` was closed. Closing lasts until a later month's is due. */
+export const reminderClosed = (closedFor: Month | null, month: Month) =>
+  closedFor !== null && month <= closedFor

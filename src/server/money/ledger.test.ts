@@ -22,6 +22,7 @@ import {
   setLanguage,
   setMonthStart,
   setMonthValue,
+  setRemindersClosedFor,
   updateCategory,
   updateAccount,
   updateTransaction,
@@ -790,6 +791,26 @@ describe('the day a month starts on (R-31)', () => {
   })
 })
 
+describe('closing the values reminder (R-9)', () => {
+  it("is kept for the user's own account, leaves the rest alone, and can be undone", async () => {
+    await setMonthStart(db, me, 8)
+    await setRemindersClosedFor(db, me, '2026-11')
+    expect(await getSettings(db, me)).toMatchObject({
+      monthStart: 8,
+      remindersClosedFor: '2026-11',
+    })
+    expect((await getSettings(db, other)).remindersClosedFor).toBeNull()
+    await setRemindersClosedFor(db, me, null)
+    expect((await getSettings(db, me)).remindersClosedFor).toBeNull()
+  })
+
+  it('refuses what is not a month', async () => {
+    await expect(
+      setRemindersClosedFor(db, me, '2026-13'),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+  })
+})
+
 describe('the language (R-25)', () => {
   it("is empty until chosen, each user's own, and leaves the rest alone", async () => {
     expect((await getSettings(db, me)).language).toBeNull()
@@ -800,6 +821,7 @@ describe('the language (R-25)', () => {
       monthStart: 8,
       displayCurrency: 'CZK',
       language: 'en',
+      remindersClosedFor: null,
     })
     expect((await getSettings(db, other)).language).toBeNull()
   })
@@ -818,6 +840,7 @@ describe('the currency totals are shown in (R-23)', () => {
       monthStart: 1,
       displayCurrency: 'CZK',
       language: null,
+      remindersClosedFor: null,
     })
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'EUR')
@@ -826,6 +849,7 @@ describe('the currency totals are shown in (R-23)', () => {
       monthStart: 8,
       displayCurrency: 'USD',
       language: null,
+      remindersClosedFor: null,
     })
     expect((await getSettings(db, other)).displayCurrency).toBe('CZK')
   })

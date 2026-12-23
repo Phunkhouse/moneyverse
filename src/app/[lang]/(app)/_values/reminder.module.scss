@@ -23,6 +23,7 @@
 // From where Přehled has its three columns (overview.module.scss).
 .beside {
   @media (min-width: 1000px) {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
@@ -55,5 +56,23 @@
   svg {
     width: 22px;
     height: 22px;
+  }
+}
+
+// Quiet beside "Enter": no circle, and pulled towards the card's edge to leave room for the text.
+.reminder > .close {
+  --sf-button-bg: transparent;
+  --sf-button-border-color: transparent;
+
+  margin: calc(-1 * var(--sp-2));
+}
+
+// In the card's corner, level with the clock.
+.beside > .close {
+  @media (min-width: 1000px) {
+    position: absolute;
+    top: var(--sp-2);
+    right: var(--sp-2);
+    margin: 0;
   }
 }

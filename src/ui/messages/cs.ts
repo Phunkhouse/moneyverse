@@ -289,6 +289,9 @@ export const cs = {
     notYet: 'Zatím nezadáno',
     missing: (month: string) =>
       `Chybí hodnota za ${month.toLocaleLowerCase('cs-CZ')}.`,
+    close: 'Zavřít připomínku',
+    closed: (month: string) =>
+      `Zavřeno, než skončí ${month.toLocaleLowerCase('cs-CZ')}`,
     opening: 'počáteční hodnota',
   },
   data: {

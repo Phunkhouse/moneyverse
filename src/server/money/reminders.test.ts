@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextValueMonth, valueDue } from './reminders.ts'
+import { nextValueMonth, reminderClosed, valueDue } from './reminders.ts'
 
 const openedIn = '2026-01'
 
@@ -60,5 +60,15 @@ describe('valueDue', () => {
     expect(valueDue('never', { month: '2030-01', entered: [], openedIn })).toBe(
       false,
     )
+  })
+})
+
+describe('reminderClosed', () => {
+  it('lasts for the month closed and comes back with the next one, over a new year too', () => {
+    expect(reminderClosed(null, '2026-12')).toBe(false)
+    expect(reminderClosed('2026-12', '2026-12')).toBe(true)
+    expect(reminderClosed('2026-12', '2027-01')).toBe(false)
+    // A changed first day of the month can make an earlier month the last one again.
+    expect(reminderClosed('2026-12', '2026-11')).toBe(true)
   })
 })

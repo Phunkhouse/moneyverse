@@ -44,6 +44,7 @@ import {
   E2E_STATE_OFFLINE,
   E2E_STATE_PICTURES,
   E2E_STATE_RECURRING,
+  E2E_STATE_CLOSED,
   E2E_STATE_REMINDERS,
   E2E_STATE_SUBCATEGORIES,
   E2E_STATE_PARTS,
@@ -176,6 +177,24 @@ export default async function globalSetup() {
     })
   }
   await writeState(E2E_STATE_REMINDERS, await signedSession(remindersUser.id))
+
+  // One due investment, whose reminder a test closes (MON-73).
+  const closingUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-closing@example.test',
+      name: 'Uživatel, který zavírá připomínku',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await createAccount(db, closingUser.id, {
+    name: 'Fond',
+    type: 'managed_fund',
+    currency: 'CZK',
+    openingBalanceMinor: 1_000_000,
+    openedOn: '2026-01-01',
+  })
+  await writeState(E2E_STATE_CLOSED, await signedSession(closingUser.id))
 
   // A ledger no test changes, for the sums on Transakce: income, spending and a transfer today,
   // an older day in euros, and one in both currencies.

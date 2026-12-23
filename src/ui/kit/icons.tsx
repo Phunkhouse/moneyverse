@@ -101,6 +101,12 @@ export const CheckIcon = () => (
   </svg>
 )
 
+export const CloseIcon = () => (
+  <svg {...base}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+)
+
 export const GearIcon = () => (
   <svg {...base}>
     <circle cx="12" cy="12" r="6.4" />
