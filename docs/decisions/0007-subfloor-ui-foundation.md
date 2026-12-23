@@ -92,3 +92,5 @@ Muted paragraphs that introduce a card or a sheet are body text, not hints, and 
 ## Added since: room for the keyboard (2026-12-23, MON-75)
 
 Subfloor's dialog (up to `0.33.2`) keeps the page behind it still, so on a phone the keyboard covers a low field with no way to scroll to it. `src/ui/kit/KeyboardRoom.tsx` and the `--keyboard` rules in `Sheet.module.scss` work around it for every sheet. The behaviour belongs in Subfloor's dialog, on by default (owner, 2026-12-23; Vikunja SUB-130); once it is there, both go away and `e2e/keyboard.spec.ts` stays.
+
+**Done with the upgrade to `0.34.0`** (2026-12-23, MON-90): our code is gone, and Subfloor's dialog makes the room. The other new rules since `0.30.1` were checked against the screens. One is not met yet: text lines are not whole pixels high (the page's line height is 1.45), which is a task of its own.

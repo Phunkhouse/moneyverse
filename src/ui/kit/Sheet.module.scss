@@ -4,8 +4,7 @@
 .sheet {
   --sf-radius-overlay: 0;
   --sf-shadow-overlay: none;
-  // `--keyboard`: what the on-screen keyboard covers (KeyboardRoom.tsx).
-  --sf-sheet-max-height: calc(94dvh - var(--keyboard, 0px));
+  --sf-sheet-max-height: 94dvh;
   --sf-sheet-bar-width: 40px;
   --sf-sheet-bar-height: 5px;
   --sf-sheet-bar-offset: 8px;
@@ -15,7 +14,6 @@
   --sf-title-line-height: 1.45;
   --sf-dialog-width: 440px;
 
-  bottom: var(--keyboard, 0);
   border: 0;
   background: var(--bg);
   // Rendered inside whatever opened it; do not inherit its alignment or type.
@@ -48,16 +46,5 @@
     padding: var(--sp-4) 20px 20px;
     // A field scrolled into view keeps its label, and stays clear of a form's sticky buttons.
     scroll-padding-block: var(--sp-6) 96px;
-  }
-
-  // Safari's bar floats above the keyboard: the sheet's colour goes on behind it.
-  &[data-placement='bottom'] {
-    box-shadow: 0 var(--keyboard, 0) 0 var(--bg);
-  }
-
-  &[data-placement='center'] {
-    max-height: calc(
-      100dvh - 2 * var(--sf-overlay-gutter) - var(--keyboard, 0px)
-    );
   }
 }
