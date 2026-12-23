@@ -1,3 +1,5 @@
+@use '../styles/lines';
+
 // Moneyverse's look on Subfloor's dialog (ADR 0007): through its tokens and part classes, never
 // its behaviour (consumer-rules.md). A bottom sheet on phones, a centred dialog from 760 px;
 // square corners on both.
@@ -11,7 +13,7 @@
   --sf-sheet-bar-color: color-mix(in srgb, var(--ink) 20%, var(--bg));
   --sf-title-size: var(--fs-lg);
   --sf-title-weight: var(--w-head);
-  --sf-title-line-height: 1.45;
+  --sf-title-line-height: #{lines.$whole};
   --sf-dialog-width: 440px;
 
   border: 0;

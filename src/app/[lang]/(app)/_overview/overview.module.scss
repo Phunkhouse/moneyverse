@@ -87,7 +87,7 @@ section.plain {
   font-weight: var(--w-figure);
   letter-spacing: var(--ls-figure);
   word-spacing: var(--ws-figure);
-  line-height: 1.05;
+  --line-height: 1.05;
   white-space: nowrap;
 
   @media (min-width: $three) {
@@ -154,7 +154,7 @@ section.plain {
 .lead {
   margin-bottom: var(--sp-3);
   font-size: 21px;
-  line-height: 1.35;
+  --line-height: 1.35;
   letter-spacing: -0.01em;
 }
 
