@@ -5,23 +5,23 @@ import { createElement } from 'react'
 import { ImageResponse } from 'next/og.js'
 import { markSvg } from '../src/ui/brand/mark.ts'
 
-// The mark's share of the tile, as on the logo board (56 of 72 px). The letters and the spot stay
-// inside the maskable safe zone, a centred circle of 80 %.
-const SCALE = 0.78
 const BG = '#f6f1ea'
+const BG_DARK = '#1c1815'
 const LINE = '#e3d9cc'
 
-function placed(size: number, scale: number): string {
+function placed(size: number, scale: number, theme: 'light' | 'dark') {
   const inner = size * scale
   const offset = (size - inner) / 2
-  return `<svg x="${offset}" y="${offset}" width="${inner}" height="${inner}" viewBox="0 0 100 100">${markSvg('light')}</svg>`
+  return `<svg x="${offset}" y="${offset}" width="${inner}" height="${inner}" viewBox="0 0 100 100">${markSvg(theme)}</svg>`
 }
 
-// Full-bleed light tile for phones, without rounded corners: the phone applies its own mask.
-const fullBleed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect width="120" height="120" fill="${BG}"/>${placed(120, SCALE)}</svg>`
+// Full-bleed dark tile for phones, in light mode too: a web app has no documented way to give a
+// second icon for dark (MON-94). Without rounded corners: the phone applies its own mask. At this
+// size the letters and the spot stay inside the maskable safe zone, a centred circle of 80 %.
+const fullBleed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect width="120" height="120" fill="${BG_DARK}"/>${placed(120, 0.92, 'dark')}</svg>`
 
 // Rounded tile with a line for browser tabs. The mark is larger, to be read at 16 px.
-const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>moneyverse</title><rect x="1" y="1" width="118" height="118" rx="29" fill="${BG}" stroke="${LINE}" stroke-width="2"/>${placed(120, 1.1)}</svg>\n`
+const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512"><title>moneyverse</title><rect x="1" y="1" width="118" height="118" rx="29" fill="${BG}" stroke="${LINE}" stroke-width="2"/>${placed(120, 1.1, 'light')}</svg>\n`
 
 const mark = (theme: 'light' | 'dark') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><title>moneyverse</title>${markSvg(theme)}</svg>\n`

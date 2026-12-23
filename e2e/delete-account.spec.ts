@@ -7,6 +7,17 @@ import { E2E_STATE_DELETING } from './env.ts'
 test.use({ storageState: E2E_STATE_DELETING })
 
 const accessible = async (page: Page) => {
+  // Contrast is measured on the settled sheet; endless animations never end (`a11y.spec.ts`).
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.timeline !== document.timeline ||
+          a.effect?.getTiming().iterations === Infinity ||
+          a.playState !== 'running',
+      ),
+  )
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
