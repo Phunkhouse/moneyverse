@@ -87,20 +87,34 @@ test('an old Czech address opens with and without a connection', async ({
   await openOffline(page, context, '/transakce')
 })
 
-test('a newer build replaces the stored files, and the page still opens', async ({
+test('a newer build waits until the app is closed, and then replaces the stored files', async ({
   page,
   context,
 }) => {
   await visit(page)
-  const names = await page.evaluate(async () => {
-    const before = await caches.keys()
+  const inUse = () =>
+    page.evaluate(() => navigator.serviceWorker.controller!.scriptURL)
+  const before = await inUse()
+  await page.evaluate(async () => {
+    const { ready } = navigator.serviceWorker
     await navigator.serviceWorker.register('/sw.js?v=next-build')
-    while ((await caches.keys()).join() !== 'moneyverse-offline-next-build')
+    while (!(await ready).waiting)
       await new Promise((resolve) => setTimeout(resolve, 50))
-    return before
   })
-  expect(names).toHaveLength(1)
-  await openOffline(page, context)
+  // Pages go on loading through the one in use (MON-77).
+  await page.goto('/accounts')
+  await page.goto('/transactions')
+  expect(await inUse()).toBe(before)
+
+  // Closing the app lets the new one take over. A blank window keeps the browser open.
+  const watcher = await context.newPage()
+  await page.close()
+  await watcher.waitForTimeout(500)
+  await watcher.goto('/offline')
+  await expect
+    .poll(() => watcher.evaluate(() => caches.keys()))
+    .toEqual(['moneyverse-offline-next-build'])
+  await openOffline(watcher, context)
 })
 
 test('shows the offline page when the connection hangs', async ({

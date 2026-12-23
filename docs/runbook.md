@@ -66,7 +66,7 @@ The service worker below survives a rollback: a phone keeps the offline page it 
 
 ## Offline page
 
-`public/sw.js` shows `/offline` when a page cannot be loaded ([ADR 0012](decisions/0012-offline-entry.md)). Each deployment replaces it once the app has been opened with a connection, and so does a change of language. If it misbehaves, switch it off by deploying this as the whole of `public/sw.js`; phones pick it up when they next open the app. **Unverified.** Entries waiting on a phone are not touched.
+`public/sw.js` shows `/offline` when a page cannot be loaded ([ADR 0012](decisions/0012-offline-entry.md)). Each deployment brings a new one, and so does a change of language: it is stored when the app is opened with a connection and takes over once every window of the app is closed. If it misbehaves, switch it off by deploying this as the whole of `public/sw.js`; phones pick it up when they next open the app. **Unverified.** Entries waiting on a phone are not touched.
 
 ```js
 self.addEventListener('install', () => self.skipWaiting())

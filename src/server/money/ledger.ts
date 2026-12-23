@@ -402,8 +402,9 @@ export async function createCategory(
 }
 
 /**
- * Renames a category, changes its icon or colour (null follows again), archives it, or moves it under a main category (null makes
- * it a main one). Its kind cannot change, as transactions depend on it.
+ * Renames a category, changes its icon or colour (null follows again), archives it, or moves it
+ * under a main category (null makes it a main one). Its kind cannot change, as transactions depend
+ * on it.
  */
 export async function updateCategory(
   db: Db,
