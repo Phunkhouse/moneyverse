@@ -109,6 +109,8 @@ function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
   const { t, formatPercent } = useWords()
 
   const whole = useWhole(data.currency)
+  // Not cut at `netWorthFrom`, as on Přehled: the charts here share their months, so ones before the
+  // first counted account stay empty (MON-68). The change is measured only from that account on.
   const months = data.netWorth.slice(from)
   const now = months.at(-1)!
   const groups = DISPLAY_GROUPS.map(({ key, tint }) => ({

@@ -242,6 +242,10 @@ export function netWorthChange(
   return tenths < MAX_CHANGE ? { months, tenths: toSafeNumber(tenths) } : null
 }
 
+/**
+ * Net worth of every account, archived ones too, for tests. A screen passes its accounts through
+ * `countedAccounts` first (MON-68).
+ */
 export async function netWorthByMonth(db: Db, userId: string, range: Range) {
   const series = await monthEndBalances(db, userId, range)
   const current = monthOf(range.today, range.monthStart)
