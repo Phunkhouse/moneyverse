@@ -101,6 +101,11 @@ test('a newer build waits until the app is closed, and then replaces the stored 
     while (!(await ready).waiting)
       await new Promise((resolve) => setTimeout(resolve, 50))
   })
+  // The pages here still belong to this build and would register it again, in place of the new one.
+  await context.addInitScript(() => {
+    ServiceWorkerContainer.prototype.register = () =>
+      navigator.serviceWorker.ready
+  })
   // Pages go on loading through the one in use (MON-77).
   await page.goto('/accounts')
   await page.goto('/transactions')
