@@ -8,20 +8,20 @@ test('Přehled shows net worth, and its chart gives the same exact value for thi
 }) => {
   await page.goto('/')
   const hero = page
-    .locator('section', { has: page.getByText('Čisté jmění', { exact: true }) })
+    .locator('section', { has: page.getByText('Net worth', { exact: true }) })
     .first()
   // The big number: a div whose whole text is an amount, such as "59 700 Kč".
   const figure = (
     await hero
       .locator('div')
-      .filter({ hasText: /^-?[\d\s\u00a0]+Kč$/ })
+      .filter({ hasText: /^-?[\d,\u00a0]+Kč$/ })
       .first()
       .innerText()
   ).trim()
   expect(figure).toMatch(/\d/)
 
   // Keyboard: focus the chart, and the left arrow selects the latest month.
-  const chart = hero.getByRole('group', { name: 'Čisté jmění' })
+  const chart = hero.getByRole('group', { name: 'Net worth' })
   await chart.focus()
   await page.keyboard.press('ArrowLeft')
   await expect(chart.getByRole('status')).toContainText(figure)
@@ -32,11 +32,11 @@ test('the net worth chart covers 6 or 12 months on a wide screen, and 12 on a ph
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
-  const chart = page.getByRole('group', { name: 'Čisté jmění' })
-  const range = page.getByRole('radiogroup', { name: 'Období' })
+  const chart = page.getByRole('group', { name: 'Net worth' })
+  const range = page.getByRole('radiogroup', { name: 'Period' })
   const months = chart.locator('tbody tr')
   const all = await months.count()
-  await range.getByRole('radio', { name: '6 měsíců' }).check()
+  await range.getByRole('radio', { name: '6 months' }).check()
   await expect(months).toHaveCount(6)
   await page.setViewportSize({ width: 375, height: 812 })
   await expect(range).toBeHidden()
@@ -48,28 +48,30 @@ test('Grafy splits net worth into the account groups, with exact values on hover
   page,
 }) => {
   await page.goto('/grafy')
-  const composition = page.getByRole('group', { name: 'Složení čistého jmění' })
+  const composition = page.getByRole('group', {
+    name: 'What your net worth is made of',
+  })
   await expect(composition).toBeVisible()
 
   // Hover: a tooltip with the month, net worth and what it is made of.
   const box = (await composition.locator('svg').boundingBox())!
   await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2)
   const tip = composition.getByRole('status')
-  for (const name of ['Čisté jmění', 'Každodenní', 'Investice', 'Dluhy'])
+  for (const name of ['Net worth', 'Everyday', 'Investments', 'Debts'])
     await expect(tip).toContainText(name)
 
   // Every value is also in a table for screen readers.
   await expect(composition.locator('table caption')).toHaveText(
-    'Složení čistého jmění',
+    'What your net worth is made of',
   )
 
   // The range changes how many months every chart shows.
-  const spending = page.getByRole('group', { name: 'Výdaje po měsících' })
-  await page.getByRole('radio', { name: '6 měsíců' }).check()
+  const spending = page.getByRole('group', { name: 'Spending per month' })
+  await page.getByRole('radio', { name: '6 months' }).check()
   for (const chart of [composition, spending])
     await expect(chart.locator('tbody tr')).toHaveCount(6)
   await expect(
-    page.getByText('Celkem za 6 měsíců').filter({ visible: true }),
+    page.getByText('Total for 6 months').filter({ visible: true }),
   ).toBeVisible()
 })
 
@@ -83,10 +85,10 @@ test.describe('Grafy’s spending', () => {
     await page.goto('/grafy')
     const food = page.getByRole('listitem').filter({ hasText: 'Jídlo' })
     await expect(food).toContainText(/500\sKč/)
-    await expect(food).toContainText(/průměr \d+\sKč/)
-    await expect(food).toContainText(/\+[\d\s]+\s%/)
+    await expect(food).toContainText(/average \d+\sKč/)
+    await expect(food).toContainText(/\+[\d,]+%/)
     await expect(
-      page.getByText(/^Ušetřeno/).filter({ visible: true }),
-    ).toHaveText(/příjmů\.$/)
+      page.getByText(/^You saved/).filter({ visible: true }),
+    ).toHaveText(/of income\.$/)
   })
 })

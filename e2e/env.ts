@@ -33,8 +33,10 @@ export const E2E_STATE_PICTURES = '.data/e2e-state-pictures.json'
 export const E2E_STATE_SUBCATEGORIES = '.data/e2e-state-subcategories.json'
 /** A user of their own with spending in subcategories, for totals and budgets. */
 export const E2E_STATE_PARTS = '.data/e2e-state-parts.json'
-/** A user who chose English, with something on every screen, named in English. */
+/** A user who chose no language, with something on every screen, named in English. */
 export const E2E_STATE_ENGLISH = '.data/e2e-state-english.json'
+/** The same with Czech chosen and Czech names. */
+export const E2E_STATE_CZECH = '.data/e2e-state-czech.json'
 /** A user of their own for changing the language. */
 export const E2E_STATE_LANGUAGE = '.data/e2e-state-language.json'
 export const E2E_ENV = {

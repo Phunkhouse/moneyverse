@@ -1,26 +1,129 @@
 import { expect, test, type Page } from '@playwright/test'
-import { E2E_STATE_ENGLISH, E2E_STATE_LANGUAGE, E2E_URL } from './env.ts'
+import { createAuth } from '../src/server/auth/auth.ts'
+import { createInvite } from '../src/server/auth/invites.ts'
+import { createDb } from '../src/server/db/client.ts'
+import { messages } from '../src/ui/messages/index.ts'
+import {
+  E2E_ENV,
+  E2E_STATE_CZECH,
+  E2E_STATE_ENGLISH,
+  E2E_STATE_LANGUAGE,
+  E2E_URL,
+} from './env.ts'
 
-// R-25, ADR 0016: one address in two languages, chosen in Nastavení for every device.
+// R-25, ADR 0016: one address in two languages. English for everyone who has not chosen Czech, so
+// the other tests run in English; Czech is covered here and in a11y.spec.ts.
 const html = (page: Page) => page.locator('html')
 const signedOut = { cookies: [], origins: [] }
+
+/** Every screen, with an account and an address that do not exist. */
+const SCREENS = [
+  ...['/', '/ucty', '/transakce', '/plan', '/plan?zobrazeni=kalendar'],
+  ...['/grafy', '/kategorie', '/nastaveni', '/data', '/ucty/none', '/none'],
+]
+
+/** What a screen shows, what only screen readers get, and the tab's title, line by line. */
+async function wordsOn(page: Page, path: string) {
+  await page.goto(path)
+  await page.waitForLoadState('networkidle')
+  const words = await page.evaluate(() =>
+    [
+      document.title,
+      document.body.innerText,
+      ...[...document.querySelectorAll('[aria-label],[placeholder]')].flatMap(
+        (e) => [e.getAttribute('aria-label'), e.getAttribute('placeholder')],
+      ),
+    ].join('\n'),
+  )
+  return words.split('\n').map((line) => line.trim())
+}
 
 test.describe('signed out', () => {
   test.use({ storageState: signedOut })
 
-  test('the device decides, and the address stays the same', async ({
+  test('sign-in, invites and the offline page are in English', async ({
+    page,
+  }) => {
+    for (const path of ['/prihlaseni', '/pozvanka', '/offline']) {
+      await page.goto(path)
+      await expect(html(page)).toHaveAttribute('lang', 'en-GB')
+    }
+    const manifest = await page.request.get('/manifest.webmanifest')
+    expect(await manifest.json()).toMatchObject({
+      lang: 'en-GB',
+      description: messages.en.app.description,
+    })
+  })
+
+  test('what the device remembers wins, and the address stays the same', async ({
     page,
     context,
   }) => {
+    await context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }])
     await page.goto('/prihlaseni')
     await expect(html(page)).toHaveAttribute('lang', 'cs')
-    await context.addCookies([{ name: 'mv-lang', value: 'en', url: E2E_URL }])
-    await page.goto('/prihlaseni')
-    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     await expect(
-      page.getByRole('button', { name: 'Sign in with a passkey' }),
+      page.getByRole('button', { name: 'Přihlásit se přístupovým klíčem' }),
     ).toBeVisible()
     await expect(page).toHaveURL(`${E2E_URL}/prihlaseni`)
+  })
+
+  test.describe('on a device set to Czech', () => {
+    test.use({ locale: 'cs-CZ' })
+
+    test('an accepted invite keeps the language it was shown in, on every device', async ({
+      page,
+      context,
+      browser,
+    }) => {
+      const auth = createAuth({
+        db: createDb(E2E_ENV.DATABASE_URL),
+        baseURL: E2E_URL,
+        secret: E2E_ENV.BETTER_AUTH_SECRET,
+      })
+      const { internalAdapter } = await auth.$context
+      const { token } = await createInvite(internalAdapter, {
+        email: `e2e-${crypto.randomUUID()}@example.test`,
+        name: 'Pozvaná uživatelka',
+      })
+      // The browser's own stand-in for a phone's passkeys.
+      const browserTools = await context.newCDPSession(page)
+      await browserTools.send('WebAuthn.enable')
+      await browserTools.send('WebAuthn.addVirtualAuthenticator', {
+        options: {
+          protocol: 'ctap2',
+          transport: 'internal',
+          hasResidentKey: true,
+          hasUserVerification: true,
+          isUserVerified: true,
+          automaticPresenceSimulation: true,
+        },
+      })
+
+      await page.goto(`/pozvanka#${token}`)
+      await expect(html(page)).toHaveAttribute('lang', 'cs')
+      await page
+        .getByRole('button', { name: 'Vytvořit přístupový klíč' })
+        .click()
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Přehled' }),
+      ).toBeVisible()
+
+      // An English device of the same person switches to Czech by itself.
+      const other = await browser.newContext({
+        storageState: await context.storageState(),
+        locale: 'en-GB',
+      })
+      await other.clearCookies({ name: 'mv-lang' })
+      const there = await other.newPage()
+      await there.goto(`${E2E_URL}/nastaveni`)
+      await expect(
+        there
+          .getByRole('radiogroup', { name: 'Jazyk' })
+          .getByRole('radio', { name: 'Čeština' }),
+      ).toBeChecked()
+      await other.close()
+    })
   })
 })
 
@@ -30,38 +133,203 @@ test('an address the app does not have is not found, a language in it included',
   for (const path of ['/neznama', '/neznama/stranka', '/cs/ucty', '/en']) {
     await page.goto(path)
     await expect(
-      page.getByRole('heading', { name: 'Stránka neexistuje' }),
+      page.getByRole('heading', { name: 'Page not found' }),
     ).toBeVisible()
-    await expect(page).toHaveTitle('Stránka neexistuje · moneyverse')
+    await expect(page).toHaveTitle('Page not found · moneyverse')
   }
 })
 
-test.describe('with English chosen on another device', () => {
-  test.use({ storageState: E2E_STATE_ENGLISH, serviceWorkers: 'allow' })
+test.describe('with Czech chosen on another device', () => {
+  test.use({ storageState: E2E_STATE_CZECH, serviceWorkers: 'allow' })
 
-  test('a new device switches by itself, remembers it and takes English amounts', async ({
+  test('a new device switches by itself, remembers it and takes Czech amounts', async ({
     page,
     context,
   }) => {
     await page.goto('/ucty')
-    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
+    await expect(html(page)).toHaveAttribute('lang', 'cs')
     await expect(page).toHaveURL(`${E2E_URL}/ucty`)
-    await expect(page.getByRole('main')).toContainText('20,100\u00a0Kč')
-    const remembered = (await context.cookies()).find(
-      ({ name }) => name === 'mv-lang',
-    )
-    expect(remembered?.value).toBe('en')
+    await expect(page.getByRole('main')).toContainText('20\u00a0100\u00a0Kč')
+    const cookies = await context.cookies()
+    expect(cookies.find((c) => c.name === 'mv-lang')?.value).toBe('cs')
 
-    // A move inside the app stays in English.
+    // Moving inside the app stays in Czech.
     await page
       .getByRole('navigation')
-      .getByRole('link', { name: 'Charts' })
+      .getByRole('link', { name: 'Grafy' })
       .click()
     await expect(page).toHaveURL(`${E2E_URL}/grafy`)
-    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
+    await expect(html(page)).toHaveAttribute('lang', 'cs')
 
-    // Commas between thousands go as soon as they can be told from a decimal comma.
     await page.goto('/ucty')
+    await page.getByRole('button', { name: 'Přidat účet' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Nový účet' })
+    await sheet.getByLabel('Název').fill('Spoření')
+    await expect(sheet.getByRole('textbox', { name: 'Ke dni' })).toHaveValue(
+      /^\d{1,2}\.\s?\d{1,2}\.\s?\d{4}$/,
+    )
+    const opening = sheet.getByLabel('Počáteční zůstatek')
+    await opening.fill('1,234')
+    await opening.blur()
+    await opening.fill('2 345,50')
+    await sheet.getByRole('button', { name: 'Uložit' }).click()
+    await expect(page.getByRole('heading', { name: 'Spoření' })).toBeVisible()
+    await expect(page.getByRole('main')).toContainText('2\u00a0345,50\u00a0Kč')
+  })
+
+  test('the keypad and the page kept for no connection are Czech too', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(html(page)).toHaveAttribute('lang', 'cs')
+    await page
+      .getByRole('navigation')
+      .getByRole('button', { name: 'Přidat transakci' })
+      .click()
+    const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+    await sheet.getByRole('button', { name: '1', exact: true }).click()
+    const mark = sheet.getByRole('button', { name: 'Desetinná čárka' })
+    await expect(mark).toHaveText(',')
+    await mark.click()
+    await sheet.getByRole('button', { name: '5', exact: true }).click()
+    await expect(sheet.getByText('1,5', { exact: true })).toBeVisible()
+    await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+    await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+    await expect(page.getByRole('status')).toContainText(
+      'Uloženo 1,50\u00a0Kč · Jídlo',
+    )
+
+    // The first page came in English and may have stored its own: the Czech one replaces it.
+    const keptIn = () =>
+      page.evaluate(async () => {
+        const kept = await caches.match('/offline', { ignoreVary: true })
+        return /<html lang="([\w-]+)"/.exec((await kept?.text()) ?? '')?.[1]
+      })
+    await expect.poll(keptIn).toBe('cs')
+  })
+})
+
+test.describe('in Czech', () => {
+  test.use({ storageState: E2E_STATE_CZECH })
+
+  test('no screen has English left on it', async ({ page, context }) => {
+    await context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }])
+    const english = onlyEnglish()
+    for (const path of SCREENS)
+      expect(
+        (await wordsOn(page, path)).filter((line) => english.has(line)),
+        path,
+      ).toEqual([])
+  })
+
+  test('a browser that does not keep the language loads a page again only once', async ({
+    page,
+    context,
+  }) => {
+    let asked = 0
+    await page.route('**/*', async (route) => {
+      if (!route.request().headers()['next-action']) return route.fallback()
+      asked++
+      const response = await route.fetch()
+      const headers = response.headers()
+      delete headers['set-cookie']
+      await context.clearCookies({ name: 'mv-lang' })
+      await route.fulfill({ response, headers })
+    })
+    await page.goto('/')
+    await expect.poll(() => asked).toBe(1)
+    await page.waitForLoadState('networkidle')
+    // It stays usable in the device's language, on the next page too.
+    await page.goto('/ucty')
+    await page.waitForLoadState('networkidle')
+    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
+    expect(asked).toBe(1)
+  })
+})
+
+/** The texts of the English list that the Czech one says differently. */
+function onlyEnglish() {
+  const found = new Set<string>()
+  const walk = (en: object, cs: object) => {
+    for (const [key, text] of Object.entries(en)) {
+      const other = (cs as Record<string, unknown>)[key]
+      if (typeof text === 'string' && text !== other) found.add(text)
+      else if (text && typeof text === 'object') walk(text, other as object)
+    }
+  }
+  walk(messages.en, messages.cs)
+  // Texts Czech has too, elsewhere in its list.
+  const czech = JSON.stringify(messages.cs)
+  return new Set([...found].filter((text) => !czech.includes(`"${text}"`)))
+}
+
+test.describe('choosing a language', () => {
+  test.use({ storageState: E2E_STATE_LANGUAGE })
+
+  test('changes every screen at once and on other devices, and back', async ({
+    page,
+    browser,
+  }) => {
+    await page.goto('/nastaveni')
+    const choice = page.getByRole('radiogroup', { name: 'Language' })
+    await expect(choice.getByRole('radio', { name: 'English' })).toBeChecked()
+    await choice.getByRole('radio', { name: 'Čeština' }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Nastavení' }),
+    ).toBeVisible()
+    await expect(html(page)).toHaveAttribute('lang', 'cs')
+    await expect(page).toHaveURL(`${E2E_URL}/nastaveni`)
+
+    // A move inside the app, then another device that remembers nothing.
+    await page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'Účty' })
+      .click()
+    await expect(page.getByText('Zatím žádné účty')).toBeVisible()
+    const other = await browser.newContext({
+      storageState: E2E_STATE_LANGUAGE,
+      locale: 'en-GB',
+    })
+    const there = await other.newPage()
+    await there.goto(`${E2E_URL}/plan`)
+    await expect(
+      there.getByRole('heading', { level: 1, name: 'Plán', exact: true }),
+    ).toBeVisible()
+    await other.close()
+
+    await page.goto('/nastaveni')
+    await page
+      .getByRole('radiogroup', { name: 'Jazyk' })
+      .getByRole('radio', { name: 'English' })
+      .click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Settings' }),
+    ).toBeVisible()
+  })
+})
+
+test.describe('without a choice', () => {
+  test.use({ storageState: E2E_STATE_ENGLISH, locale: 'cs-CZ' })
+
+  test('the app is English on a Czech device too, and no screen has Czech on it', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
+    for (const path of SCREENS)
+      expect(
+        (await wordsOn(page, path)).filter((line) =>
+          /[ěščřžýáíéóúůďťň]/i.test(line.replace(/Kč|ČNB|Čeština/g, '')),
+        ),
+        path,
+      ).toEqual([])
+  })
+
+  test('commas between thousands go once they can be told from a decimal comma', async ({
+    page,
+  }) => {
+    await page.goto('/ucty')
+    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     await page.getByRole('button', { name: 'Add account' }).click()
     const sheet = page.getByRole('dialog', { name: 'New account' })
     await sheet.getByLabel('Name').fill('Rainy day')
@@ -85,132 +353,5 @@ test.describe('with English chosen on another device', () => {
     await sheet.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('heading', { name: 'Rainy day' })).toBeVisible()
     await expect(page.getByRole('main')).toContainText('2,345.50\u00a0Kč')
-  })
-
-  test('the keypad and the page kept for no connection are English too', async ({
-    page,
-  }) => {
-    await page.goto('/')
-    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
-    await page
-      .getByRole('navigation')
-      .getByRole('button', { name: 'Add transaction' })
-      .click()
-    const sheet = page.getByRole('dialog', { name: 'New transaction' })
-    await sheet.getByRole('button', { name: '1', exact: true }).click()
-    const mark = sheet.getByRole('button', { name: 'Decimal point' })
-    await expect(mark).toHaveText('.')
-    await mark.click()
-    await sheet.getByRole('button', { name: '5', exact: true }).click()
-    await expect(sheet.getByText('1.5', { exact: true })).toBeVisible()
-
-    // The first page came in Czech and may have stored its own: the English one replaces it.
-    const keptIn = () =>
-      page.evaluate(async () => {
-        const kept = await caches.match('/offline', { ignoreVary: true })
-        return /<html lang="([\w-]+)"/.exec((await kept?.text()) ?? '')?.[1]
-      })
-    await expect.poll(keptIn).toBe('en-GB')
-  })
-})
-
-test.describe('choosing a language', () => {
-  test.use({ storageState: E2E_STATE_LANGUAGE })
-
-  test('changes every screen at once and on other devices, and back', async ({
-    page,
-    browser,
-  }) => {
-    await page.goto('/nastaveni')
-    const choice = page.getByRole('radiogroup', { name: 'Jazyk' })
-    await expect(choice.getByRole('radio', { name: 'Čeština' })).toBeChecked()
-    await choice.getByRole('radio', { name: 'English' }).click()
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Settings' }),
-    ).toBeVisible()
-    await expect(html(page)).toHaveAttribute('lang', 'en-GB')
-    await expect(page).toHaveURL(`${E2E_URL}/nastaveni`)
-
-    // A move inside the app, then another device that remembers nothing.
-    await page
-      .getByRole('navigation')
-      .getByRole('link', { name: 'Accounts' })
-      .click()
-    await expect(page.getByText('No accounts yet')).toBeVisible()
-    const other = await browser.newContext({
-      storageState: E2E_STATE_LANGUAGE,
-      locale: 'cs-CZ',
-    })
-    const there = await other.newPage()
-    await there.goto(`${E2E_URL}/plan`)
-    await expect(
-      there.getByRole('heading', { level: 1, name: 'Plan', exact: true }),
-    ).toBeVisible()
-    await other.close()
-
-    await page.goto('/nastaveni')
-    await page
-      .getByRole('radiogroup', { name: 'Language' })
-      .getByRole('radio', { name: 'Čeština' })
-      .click()
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Nastavení' }),
-    ).toBeVisible()
-  })
-})
-
-test.describe('in English', () => {
-  test.use({ storageState: E2E_STATE_ENGLISH })
-
-  test('no screen has Czech left on it', async ({ page, context }) => {
-    await context.addCookies([{ name: 'mv-lang', value: 'en', url: E2E_URL }])
-    for (const path of [
-      ...['/', '/ucty', '/transakce', '/plan', '/plan?zobrazeni=kalendar'],
-      ...['/grafy', '/kategorie', '/nastaveni', '/data', '/ucty/none', '/none'],
-    ]) {
-      await page.goto(path)
-      await page.waitForLoadState('networkidle')
-      // What is shown, what only screen readers get, and the tab's title.
-      const words = await page.evaluate(() =>
-        [
-          document.title,
-          document.body.innerText,
-          ...[...document.querySelectorAll('[aria-label],[placeholder]')].map(
-            (e) =>
-              `${e.getAttribute('aria-label')} ${e.getAttribute('placeholder')}`,
-          ),
-        ].join('\n'),
-      )
-      const czech = words
-        .split('\n')
-        .filter((line) =>
-          /[ěščřžýáíéóúůďťň]/i.test(line.replace(/Kč|ČNB|Čeština/g, '')),
-        )
-      expect(czech, path).toEqual([])
-    }
-  })
-
-  test('a browser that does not keep the language loads a page again only once', async ({
-    page,
-    context,
-  }) => {
-    let asked = 0
-    await page.route('**/*', async (route) => {
-      if (!route.request().headers()['next-action']) return route.fallback()
-      asked++
-      const response = await route.fetch()
-      const headers = response.headers()
-      delete headers['set-cookie']
-      await context.clearCookies({ name: 'mv-lang' })
-      await route.fulfill({ response, headers })
-    })
-    await page.goto('/')
-    await expect.poll(() => asked).toBe(1)
-    await page.waitForLoadState('networkidle')
-    // It stays usable in the device's language, on the next page too.
-    await page.goto('/ucty')
-    await page.waitForLoadState('networkidle')
-    await expect(html(page)).toHaveAttribute('lang', 'cs')
-    expect(asked).toBe(1)
   })
 })

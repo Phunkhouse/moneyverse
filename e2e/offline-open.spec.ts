@@ -7,7 +7,7 @@ test.use({ storageState: E2E_STATE_OFFLINE, serviceWorkers: 'allow' })
 
 const unique = (word: string) => `${word} ${crypto.randomUUID().slice(0, 8)}`
 const heading = (page: Page) =>
-  page.getByRole('heading', { name: 'Bez připojení', level: 1 })
+  page.getByRole('heading', { name: 'No connection', level: 1 })
 
 /** Opens the app once with a connection, until it is ready to open without one. */
 async function visit(page: Page) {
@@ -34,15 +34,15 @@ async function openOffline(page: Page, context: BrowserContext, path = '/') {
 }
 
 async function add(page: Page, what: string) {
-  await page.getByRole('button', { name: 'Přidat transakci' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  await page.getByRole('button', { name: 'Add transaction' }).click()
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
   await sheet.getByRole('radio', { name: 'Jídlo' }).click()
   // Needs the server, so it is not offered here.
-  await expect(sheet.getByRole('button', { name: '+ Nová' })).toHaveCount(0)
-  await sheet.getByLabel('Co (nepovinné)').fill(what)
-  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  await expect(sheet.getByRole('button', { name: '+ New' })).toHaveCount(0)
+  await sheet.getByLabel('What (optional)').fill(what)
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
   await expect(sheet).toBeHidden()
 }
 
@@ -64,13 +64,13 @@ test('opens without a connection, takes an entry and sends it when back online',
   await context.setOffline(false)
   await expect(
     again.getByRole('navigation').getByRole('button', {
-      name: 'Přidat transakci',
+      name: 'Add transaction',
     }),
   ).toBeVisible({ timeout: 20_000 })
   await again.goto('/transakce')
   await expect(
     again
-      .getByRole('table', { name: 'Transakce' })
+      .getByRole('table', { name: 'Transactions' })
       .getByRole('button', { name: what }),
   ).toHaveCount(1)
 })
@@ -168,13 +168,13 @@ test('after signing out, offers nothing of the last user', async ({
   )
   await visit(page)
   await page.goto('/nastaveni')
-  await page.getByRole('button', { name: 'Odhlásit se' }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/prihlaseni/)
 
   const offline = await openOffline(page, context)
-  await expect(offline.getByText(/Připojte se k internetu/)).toBeVisible()
+  await expect(offline.getByText(/Connect to the internet/)).toBeVisible()
   await expect(
-    offline.getByRole('button', { name: 'Přidat transakci' }),
+    offline.getByRole('button', { name: 'Add transaction' }),
   ).toHaveCount(0)
 })
 
@@ -185,7 +185,7 @@ test('the offline page has no accessibility problems', async ({
   await visit(page)
   const offline = await openOffline(page, context)
   await add(offline, unique('Mapa'))
-  await offline.getByRole('button', { name: 'Zavřít' }).click()
+  await offline.getByRole('button', { name: 'Close' }).click()
   await expect(offline.getByRole('status')).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page: offline }).analyze()
   expect(violations).toEqual([])

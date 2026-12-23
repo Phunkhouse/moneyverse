@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_PARTS } from './env.ts'
 
-const { formatMoney } = formatsFor('cs')
+const { formatMoney } = formatsFor('en')
 
 // Main categories add their subcategories up (ADR 0015), on a ledger of their own from
 // global-setup.ts: Jídlo 200, Restaurace 500, Potraviny 300 and Doprava 100 Kč this month.
@@ -28,7 +28,7 @@ test('Přehled and Grafy open what a main category is made of', async ({
   await expect(main.getByText('Restaurace')).toBeHidden()
   await food.click()
   await expect(main.getByText('Restaurace')).toBeVisible()
-  await expect(main.getByText('Bez podkategorie')).toBeVisible()
+  await expect(main.getByText('No subcategory')).toBeVisible()
   await expectAccessible(page)
 
   await page.goto('/grafy')
@@ -39,20 +39,20 @@ test('Přehled and Grafy open what a main category is made of', async ({
   await expect(out).toContainText(czk(500))
   await expect(out).toContainText('+25')
 
-  const parts = main.getByRole('radiogroup', { name: 'Podkategorie: Jídlo' })
+  const parts = main.getByRole('radiogroup', { name: 'Subcategories: Jídlo' })
   await expect(parts).toHaveCount(0)
   await main
-    .getByRole('radiogroup', { name: 'Kategorie výdajů' })
+    .getByRole('radiogroup', { name: 'Spending category' })
     .getByRole('radio', { name: 'Jídlo' })
     .click()
   await parts.getByRole('radio', { name: 'Restaurace' }).click()
-  await expect(main.getByText(`Průměr 1 měsíce: ${czk(400)}`)).toBeVisible()
+  await expect(main.getByText(`1-month average: ${czk(400)}`)).toBeVisible()
   await expect(
     main
       .getByRole('group', {
-        name: 'Výdaje po měsících: Jídlo · Restaurace',
+        name: 'Spending per month: Jídlo · Restaurace',
       })
-      .or(main.getByLabel('Výdaje po měsících: Jídlo · Restaurace'))
+      .or(main.getByLabel('Spending per month: Jídlo · Restaurace'))
       .first(),
   ).toBeVisible()
   await expectAccessible(page)
@@ -63,7 +63,7 @@ test('searching for a main category finds its subcategories (R-6)', async ({
 }) => {
   await page.goto('/transakce')
   await page.getByRole('searchbox').fill('jidlo')
-  await expect(page.getByRole('main')).toContainText('4 záznamy')
+  await expect(page.getByRole('main')).toContainText('4 entries')
   await expect(page.getByRole('main').getByText('Doprava')).toHaveCount(0)
 })
 
@@ -71,41 +71,43 @@ test('a subcategory’s budget is a part of its main one’s (R-14)', async ({
   page,
 }) => {
   const main = page.getByRole('main')
-  const sheet = page.getByRole('dialog', { name: 'Měsíční rozpočty' })
+  const sheet = page.getByRole('dialog', { name: 'Monthly budgets' })
   const set = async (name: string, crowns: string) => {
     await sheet.getByLabel(name, { exact: true }).fill(crowns)
-    await sheet.getByRole('button', { name: 'Uložit rozpočty' }).click()
+    await sheet.getByRole('button', { name: 'Save budgets' }).click()
     await expect(sheet).toBeHidden()
   }
 
   // Alone it counts by itself; the rest of Jídlo is outside.
   await page.goto('/plan')
-  await main.getByRole('button', { name: 'Nastavit rozpočty' }).click()
+  await main.getByRole('button', { name: 'Set budgets' }).click()
   await set('Jídlo · Restaurace', '450')
-  await expect(main.getByText(`utraceno z ${czk(450)}`)).toBeVisible()
+  await expect(main.getByText(`spent of ${czk(450)}`)).toBeVisible()
   await expect(
-    main.getByText(`Utraceno ${czk(600)}. Do rozpočtu se nepočítá.`),
+    main.getByText(`Spent ${czk(600)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
 
   // With a budget for Jídlo it is a limit inside that one, and nothing counts twice.
-  await main.getByRole('button', { name: /^Jídlo.*Bez podkategorií/ }).click()
+  await main
+    .getByRole('button', { name: /^Jídlo.*Without subcategories/ })
+    .click()
   await set('Jídlo', '3000')
-  await expect(main.getByText(`utraceno z ${czk(3000)}`)).toBeVisible()
+  await expect(main.getByText(`spent of ${czk(3000)}`)).toBeVisible()
   await expect(
-    main.getByText(`Utraceno ${czk(100)}. Do rozpočtu se nepočítá.`),
+    main.getByText(`Spent ${czk(100)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
   await expect(main.getByRole('button', { name: /^Restaurace/ })).toContainText(
-    `o ${czk(50)} přes`,
+    `${czk(50)} over`,
   )
   await expect(main.getByRole('button', { name: /^Potraviny/ })).toContainText(
-    'bez limitu',
+    'no limit',
   )
   await expectAccessible(page)
 
   await page.goto('/')
-  await expect(main.getByText(`Zbývá ${czk(2000)}`)).toBeVisible()
+  await expect(main.getByText(`${czk(2000)} left`)).toBeVisible()
   await expect(main.getByText('Jídlo · Restaurace')).toBeVisible()
   await main.locator('summary').filter({ hasText: 'Jídlo' }).click()
-  await expect(main.getByText('Bez podkategorie')).toBeVisible()
+  await expect(main.getByText('No subcategory')).toBeVisible()
   await expectAccessible(page)
 })

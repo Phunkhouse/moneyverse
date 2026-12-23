@@ -8,14 +8,14 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   page,
 }) => {
   const steps = page.locator('section', {
-    has: page.getByRole('heading', { name: 'První kroky' }),
+    has: page.getByRole('heading', { name: 'Get set up' }),
   })
   async function addAccount(name: string, type: string) {
-    await page.getByRole('button', { name: 'Přidat účet' }).click()
-    const sheet = page.getByRole('dialog', { name: 'Nový účet' })
-    await sheet.getByLabel('Název').fill(name)
-    await sheet.getByLabel('Typ').selectOption({ label: type })
-    await sheet.getByRole('button', { name: 'Uložit' }).click()
+    await page.getByRole('button', { name: 'Add account' }).click()
+    const sheet = page.getByRole('dialog', { name: 'New account' })
+    await sheet.getByLabel('Name').fill(name)
+    await sheet.getByLabel('Type').selectOption({ label: type })
+    await sheet.getByRole('button', { name: 'Save' }).click()
     // Saving opens the new account's own page.
     await expect(page).toHaveURL(/\/ucty\/.+/)
     await page.goto('/')
@@ -23,60 +23,60 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
 
   await page.goto('/')
   await expect(
-    page.getByText('Zatím tu nic není').filter({ visible: true }),
+    page.getByText('Nothing here yet').filter({ visible: true }),
   ).toBeVisible()
-  await expect(steps).toContainText('Hotovo 0 z 4')
-  await steps.getByRole('link', { name: /Přidejte účty/ }).click()
+  await expect(steps).toContainText('0 of 4 done')
+  await steps.getByRole('link', { name: /Add your accounts/ }).click()
   await expect(page).toHaveURL('/ucty')
-  await addAccount('První účet', 'Běžný účet')
+  await addAccount('První účet', 'Current')
 
-  await expect(steps).toContainText('Hotovo 1 z 4')
+  await expect(steps).toContainText('1 of 4 done')
   await expect(
-    page.getByText('Zatím 1 účet').filter({ visible: true }),
+    page.getByText('From 1 account so far').filter({ visible: true }),
   ).toBeVisible()
   await expect(
-    page.getByText('Graf se začne plnit').filter({ visible: true }),
+    page.getByText('Your chart starts filling in').filter({ visible: true }),
   ).toBeVisible()
   await expect(
-    page.getByText('Zatím žádné transakce').filter({ visible: true }),
+    page.getByText('No transactions yet').filter({ visible: true }),
   ).toBeVisible()
-  await steps.getByRole('link', { name: /Přidejte investice/ }).click()
+  await steps.getByRole('link', { name: /Add investments/ }).click()
   await expect(page).toHaveURL('/ucty')
-  await addAccount('První portfolio', 'Brokerský účet')
+  await addAccount('První portfolio', 'Brokerage')
 
   await expect(
-    page.getByText('Zatím 2 účty').filter({ visible: true }),
+    page.getByText('From 2 accounts so far').filter({ visible: true }),
   ).toBeVisible()
-  await expect(steps).toContainText('Hotovo 2 z 4')
-  await steps.getByRole('link', { name: /Nastavte rozpočty/ }).click()
+  await expect(steps).toContainText('2 of 4 done')
+  await steps.getByRole('link', { name: /Set budgets/ }).click()
   await expect(page).toHaveURL('/plan')
-  await page.getByRole('link', { name: 'Přidat kategorii' }).click()
+  await page.getByRole('link', { name: 'Add category' }).click()
   await expect(page).toHaveURL('/kategorie')
-  await page.getByRole('button', { name: 'Přidat kategorii' }).click()
+  await page.getByRole('button', { name: 'Add category' }).click()
   const category = page.getByRole('dialog')
-  await category.getByLabel('Název').fill('Jídlo')
-  await category.getByRole('button', { name: 'Uložit' }).click()
+  await category.getByLabel('Name').fill('Jídlo')
+  await category.getByRole('button', { name: 'Save' }).click()
   await expect(category).toBeHidden()
   await page.goto('/plan')
-  await page.getByRole('button', { name: 'Nastavit rozpočty' }).click()
+  await page.getByRole('button', { name: 'Set budgets' }).click()
   await page.getByLabel('Jídlo').fill('4000')
-  await page.getByRole('button', { name: 'Uložit rozpočty' }).click()
+  await page.getByRole('button', { name: 'Save budgets' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.goto('/')
-  await expect(steps).toContainText('Hotovo 3 z 4')
-  await steps.getByRole('link', { name: /Přidejte pravidelné platby/ }).click()
-  await page.getByRole('button', { name: 'Přidat platbu' }).click()
+  await expect(steps).toContainText('3 of 4 done')
+  await steps.getByRole('link', { name: /Add recurring payments/ }).click()
+  await page.getByRole('button', { name: 'Add payment' }).click()
   const payment = page.getByRole('dialog')
-  await payment.getByLabel('Název').fill('Oběd ve školce')
-  await payment.getByLabel('Částka').fill('900')
-  await payment.getByLabel('Kategorie').selectOption({ label: 'Jídlo' })
-  await payment.getByRole('button', { name: 'Uložit platbu' }).click()
+  await payment.getByLabel('Name').fill('Oběd ve školce')
+  await payment.getByLabel('Amount').fill('900')
+  await payment.getByLabel('Category').selectOption({ label: 'Jídlo' })
+  await payment.getByRole('button', { name: 'Save payment' }).click()
   await expect(payment).toBeHidden()
   await page.goto('/')
   await expect(
-    page.getByText('Zatím 2 účty').filter({ visible: true }),
+    page.getByText('From 2 accounts so far').filter({ visible: true }),
   ).toBeVisible()
   await expect(steps).toHaveCount(0)
-  await page.getByRole('link', { name: 'Všechny (2)' }).click()
+  await page.getByRole('link', { name: 'All 2' }).click()
   await expect(page).toHaveURL('/ucty')
 })

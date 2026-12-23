@@ -18,7 +18,10 @@ export default function GlobalError(props: {
       : new RegExp(`(?:^|; )${LANGUAGE_COOKIE}=(\\w+)`).exec(
           document.cookie,
         )?.[1]
-  const language = languageFor(remembered, null)
+  const language = languageFor(
+    remembered,
+    typeof navigator === 'undefined' ? null : navigator.language,
+  )
   return (
     <html lang={PAGE_LANG[language]} suppressHydrationWarning>
       <body>

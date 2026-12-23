@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test'
 // The app shell: a bar of icons at the bottom of a phone, a header at the top from 760 px.
 
 const tabs = [
-  { name: 'Přehled', path: '/' },
-  { name: 'Účty', path: '/ucty' },
-  { name: 'Plán', path: '/plan' },
-  { name: 'Grafy', path: '/grafy' },
+  { name: 'Overview', path: '/' },
+  { name: 'Accounts', path: '/ucty' },
+  { name: 'Plan', path: '/plan' },
+  { name: 'Charts', path: '/grafy' },
 ]
 
 for (const width of [375, 760, 900, 1440]) {
@@ -17,7 +17,7 @@ for (const width of [375, 760, 900, 1440]) {
       page,
     }) => {
       await page.goto('/kategorie')
-      const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
+      const nav = page.getByRole('navigation', { name: 'Main navigation' })
       for (const { name, path } of tabs) {
         const link = nav.getByRole('link', { name, exact: true })
         await link.click()
@@ -52,7 +52,7 @@ for (const width of [375, 760, 900, 1440]) {
 test('a page opened by its address marks its tab', async ({ page }) => {
   for (const { name, path } of tabs) {
     await page.goto(path)
-    const nav = page.getByRole('navigation', { name: 'Hlavní navigace' })
+    const nav = page.getByRole('navigation', { name: 'Main navigation' })
     await expect(nav.locator('[aria-current="page"]')).toHaveText(name)
   }
 })
@@ -62,14 +62,14 @@ test('Přehled on a phone: the top bar adds a transaction and opens the list', a
 }) => {
   await page.goto('/')
   const top = page.getByRole('banner')
-  const add = top.getByRole('button', { name: 'Přidat transakci' })
+  const add = top.getByRole('button', { name: 'Add transaction' })
   await expect(add).not.toHaveAttribute('aria-disabled', 'true')
   await add.click()
-  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
   await expect(sheet).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
-  await top.getByRole('link', { name: 'Všechny transakce' }).click()
+  await top.getByRole('link', { name: 'All transactions' }).click()
   await expect(page).toHaveURL('/transakce')
 })
 
@@ -82,19 +82,17 @@ for (const width of [375, 1280]) {
     const main = page.getByRole('main')
     const title = page.getByRole('heading', { level: 1 })
     await page.goto('/ucty')
-    await top.getByRole('link', { name: 'Nastavení', exact: true }).click()
+    await top.getByRole('link', { name: 'Settings', exact: true }).click()
     await expect(page).toHaveURL('/nastaveni')
     await expect(
-      top.getByRole('link', { name: 'Nastavení', exact: true }),
+      top.getByRole('link', { name: 'Settings', exact: true }),
     ).toHaveCount(0)
-    await expect(
-      main.getByRole('button', { name: 'Odhlásit se' }),
-    ).toBeVisible()
-    for (const name of ['Kategorie', 'Data']) {
+    await expect(main.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    for (const name of ['Categories', 'Data']) {
       await main.getByRole('link', { name: new RegExp(`^${name}`) }).click()
       await expect(title).toHaveText(name)
-      await top.getByRole('link', { name: 'Zpět na Nastavení' }).click()
-      await expect(title).toHaveText('Nastavení')
+      await top.getByRole('link', { name: 'Back to Settings' }).click()
+      await expect(title).toHaveText('Settings')
     }
   })
 }

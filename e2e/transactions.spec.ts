@@ -13,19 +13,19 @@ test('each day has its total, and a filter counts one account', async ({
   // 2 000 Kč in, 500 Kč spent; the 300 Kč transfer counts as neither.
   const day = (name: string) =>
     main.getByRole('row').filter({ has: page.getByRole('rowheader', { name }) })
-  const today = day('Dnes')
-  await expect(today).toHaveText(/^Dnes\+1\s500\sKč$/)
+  const today = day('Today')
+  await expect(today).toHaveText(/^Today\+1,500\sKč$/)
   // The tests' database has no ČNB rates, so the day in euros stays in euros.
-  const march = day('út 10. března')
-  await expect(march).toHaveText(/března( 2026)?[−-]12,00\s€$/)
+  const march = day('Tue 10 March')
+  await expect(march).toHaveText(/March( 2026)?[−-]€12\.00$/)
   // Euros and crowns together cannot be added up without a rate, and the day says so.
-  await expect(day('út 10. února')).toHaveText(/února( 2026)?chybí kurz$/)
+  await expect(day('Tue 10 February')).toHaveText(/February( 2026)?no rate$/)
   await expect(main).toContainText(
-    'Převody mezi vlastními účty se nepočítají jako výdaje.',
+    'Transfers between your own accounts don’t count as spending.',
   )
 
   await main.getByRole('radio', { name: 'Karta' }).check()
-  await expect(today).toHaveText(/^Dnes[−-]500\sKč$/)
+  await expect(today).toHaveText(/^Today[−-]500\sKč$/)
   await expect(main.getByRole('button', { name: /Nákup/ })).toBeVisible()
   // Seen from the card, the transfer is money in.
   await expect(
@@ -34,7 +34,7 @@ test('each day has its total, and a filter counts one account', async ({
   await expect(main.getByRole('button', { name: /Výplata/ })).toHaveCount(0)
   await expect(march).toHaveCount(0)
 
-  await main.getByRole('radio', { name: 'Všechny účty' }).check()
+  await main.getByRole('radio', { name: 'All accounts' }).check()
   await expect(main.getByRole('button', { name: /Výplata/ })).toBeVisible()
 })
 
@@ -43,42 +43,42 @@ test('search finds by name, category and note, and adds up what it found (R-6)',
 }) => {
   await page.goto('/transakce')
   const main = page.getByRole('main')
-  const search = main.getByRole('searchbox', { name: 'Hledat v transakcích' })
+  const search = main.getByRole('searchbox', { name: 'Search transactions' })
   const result = main.locator('p[aria-live="polite"]')
   const entry = (name: RegExp) => main.getByRole('button', { name })
 
   // By category, without its accent. Crowns and euros have no common total without a rate.
   await search.fill('jidlo')
-  await expect(result).toHaveText('4 záznamy · chybí kurz')
+  await expect(result).toHaveText('4 entries · no rate')
   await expect(entry(/Nákup/)).toBeVisible()
   await expect(entry(/Výplata/)).toHaveCount(0)
 
   // Together with an account: one entry, and its day counts only that one.
   await main.getByRole('radio', { name: 'Karta' }).check()
-  await expect(result).toHaveText(/^1 záznam · [−-]500\sKč$/)
-  await main.getByRole('radio', { name: 'Všechny účty' }).check()
+  await expect(result).toHaveText(/^1 entry · [−-]500\sKč$/)
+  await main.getByRole('radio', { name: 'All accounts' }).check()
 
   // By a note, and by two words from different places.
   await search.fill('účtenka')
-  await expect(result).toHaveText(/^1 záznam · [−-]100\sKč$/)
+  await expect(result).toHaveText(/^1 entry · [−-]100\sKč$/)
   await search.fill('jídlo svač')
   await expect(entry(/Svačina/)).toBeVisible()
-  await expect(result).toHaveText(/^1 záznam · [−-]100\sKč$/)
+  await expect(result).toHaveText(/^1 entry · [−-]100\sKč$/)
 
   // A transfer is found, and counts as neither spending nor income.
-  await search.fill('převod')
+  await search.fill('transfer')
   await expect(entry(/Splátka/)).toBeVisible()
-  await expect(result).toHaveText('1 záznam')
+  await expect(result).toHaveText('1 entry')
 
   await search.fill('nic takového')
-  await expect(result).toHaveText('Nic jsme nenašli.')
+  await expect(result).toHaveText('Nothing found.')
   await expect(main.getByRole('table')).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(violations).toEqual([])
 
-  await main.getByRole('button', { name: 'Vymazat hledání' }).click()
+  await main.getByRole('button', { name: 'Clear search' }).click()
   await expect(search).toHaveValue('')
   await expect(entry(/Výplata/)).toBeVisible()
   await expect(result).toBeEmpty()
@@ -93,25 +93,25 @@ test.describe('on a computer', () => {
     page,
   }) => {
     await page.goto('/transakce')
-    const month = page.getByRole('region', { name: /v číslech/ })
-    await expect(month).toContainText(/Příjmy za \S+\+2\s000\sKč/)
-    await expect(month).toContainText(/Výdaje za \S+500\sKč/)
-    await expect(month).toContainText(/Ušetřeno za \S+1\s500\sKč/)
-    await expect(month).toContainText(/Záznamy za \S+3/)
+    const month = page.getByRole('region', { name: /in numbers/ })
+    await expect(month).toContainText(/Income in \S+?\+2,000\sKč/)
+    await expect(month).toContainText(/Spent in \S+?500\sKč/)
+    await expect(month).toContainText(/Saved in \S+?1,500\sKč/)
+    await expect(month).toContainText(/Entries in \S+?3/)
 
-    const table = page.getByRole('table', { name: 'Transakce' })
+    const table = page.getByRole('table', { name: 'Transactions' })
     await expect(table.getByRole('columnheader')).toHaveText([
-      'Datum',
-      'Název',
-      'Kategorie',
-      'Účet',
-      'Částka',
+      'Date',
+      'Name',
+      'Category',
+      'Account',
+      'Amount',
     ])
     const row = table.getByRole('row').filter({ hasText: 'Nákup' })
     await expect(row.getByRole('cell', { name: 'Jídlo' })).toBeVisible()
 
     // The keyboard opens it from the name, a click from anywhere in the row.
-    const sheet = page.getByRole('dialog', { name: 'Upravit transakci' })
+    const sheet = page.getByRole('dialog', { name: 'Edit transaction' })
     await row.getByRole('button', { name: /Nákup/ }).press('Enter')
     await expect(sheet).toBeVisible()
     await page.keyboard.press('Escape')

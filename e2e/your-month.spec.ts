@@ -11,7 +11,7 @@ import { formatsFor, type IsoDate } from '../src/ui/format.ts'
 import { E2E_STATE_MONTH } from './env.ts'
 
 const { formatDayMonth, formatMoney, formatMonthName, formatPeriod } =
-  formatsFor('cs')
+  formatsFor('en')
 
 test.use({ storageState: E2E_STATE_MONTH })
 
@@ -39,28 +39,32 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   await expect(main.getByText(spentWith(1)).first()).toBeVisible()
 
   await page.goto('/nastaveni')
-  await expect(main.getByText('Kalendářní měsíc')).toBeVisible()
+  await expect(main.getByText('Calendar month')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Změnit začátek měsíce' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Váš měsíc' })
-  await sheet.getByRole('radio', { name: 'Začíná v určitý den' }).check()
-  await sheet.getByRole('button', { name: 'Uložit' }).click()
-  await expect(sheet.getByText('Vyberte den, kdy měsíc začíná.')).toBeVisible()
-  await sheet.getByRole('radio', { name: `${start}.`, exact: true }).check()
+  await page
+    .getByRole('button', { name: 'Change the start of the month' })
+    .click()
+  const sheet = page.getByRole('dialog', { name: 'Your month' })
+  await sheet.getByRole('radio', { name: 'Starts on a set day' }).check()
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet.getByText('Pick the day your month starts.')).toBeVisible()
+  await sheet.getByRole('radio', { name: String(start), exact: true }).check()
   await expect(sheet.getByText(period)).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(violations).toEqual([])
-  await sheet.getByRole('button', { name: 'Uložit' }).click()
+  await sheet.getByRole('button', { name: 'Save' }).click()
   await expect(sheet).toBeHidden()
 
-  await expect(main.getByText(`Od ${start}. dne`)).toBeVisible()
+  await expect(
+    main.getByText(new RegExp(`^From the ${start}(st|nd|rd|th)$`)),
+  ).toBeVisible()
   await page.goto('/')
   await expect(main.getByText(period)).toBeVisible()
   await expect(main.getByText(spentWith(start)).first()).toBeVisible()
   await expect(
-    main.getByText(`Výdaje za ${formatMonthName(month).toLowerCase()}`),
+    main.getByText(`${formatMonthName(month)} spending`),
   ).toBeVisible()
 
   await page.goto('/grafy')
@@ -68,23 +72,27 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
 
   // The values are for the end of the user's last month, and due from this one's first day.
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Zadat', exact: true }).click()
+  await page.getByRole('button', { name: 'Enter', exact: true }).click()
   const first = firstDayOf(month, start)
   await expect(
     page.getByText(
-      `Hodnoty k ${formatDayMonth(addDays(first, -1) as IsoDate)}`,
+      `Values as of ${formatDayMonth(addDays(first, -1) as IsoDate)}`,
     ),
   ).toBeVisible()
   await expect(
-    page.getByText(`Zadávají se od ${formatDayMonth(first as IsoDate)}.`),
+    page.getByText(`Due from ${formatDayMonth(first as IsoDate)}.`),
   ).toBeVisible()
 
   // Back to the calendar month, and Undo returns the set day.
   await page.goto('/nastaveni')
-  await page.getByRole('button', { name: 'Změnit začátek měsíce' }).click()
-  await sheet.getByRole('radio', { name: 'Kalendářní měsíc' }).check()
-  await sheet.getByRole('button', { name: 'Uložit' }).click()
-  await expect(main.getByText('Kalendářní měsíc')).toBeVisible()
-  await page.getByRole('button', { name: 'Zpět' }).click()
-  await expect(main.getByText(`Od ${start}. dne`)).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Change the start of the month' })
+    .click()
+  await sheet.getByRole('radio', { name: 'Calendar month' }).check()
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(main.getByText('Calendar month')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(
+    main.getByText(new RegExp(`^From the ${start}(st|nd|rd|th)$`)),
+  ).toBeVisible()
 })

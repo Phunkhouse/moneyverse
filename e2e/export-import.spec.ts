@@ -11,7 +11,7 @@ test('downloads all data and imports it into an empty ledger (AC-13)', async ({
   await page.goto('/data')
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('link', { name: 'Stáhnout soubor' }).click(),
+    page.getByRole('link', { name: 'Download file' }).click(),
   ])
   expect(download.suggestedFilename()).toMatch(
     /^moneyverse-\d{4}-\d{2}-\d{2}\.json$/,
@@ -30,18 +30,20 @@ test('downloads all data and imports it into an empty ledger (AC-13)', async ({
   const empty = await browser.newContext({ storageState: E2E_STATE_EMPTY })
   const other = await empty.newPage()
   await other.goto('/data')
-  await other.getByLabel('Soubor JSON').setInputFiles(path)
-  await other.getByRole('button', { name: 'Nahrát data' }).click()
-  await expect(other.getByText(/^Nahráno: 3 účty, 3 kategorie/)).toBeVisible()
+  await other.getByLabel('JSON file').setInputFiles(path)
+  await other.getByRole('button', { name: 'Upload data' }).click()
+  await expect(
+    other.getByText(/^Uploaded: 3 accounts, 3 categories/),
+  ).toBeVisible()
   await other.goto('/ucty')
   await expect(other.getByRole('link', { name: /Běžný účet/ })).toBeVisible()
   await expect(other.getByRole('link', { name: /Fond/ })).toBeVisible()
   await empty.close()
 
   // The original user already has data, so the same file is refused there.
-  await page.getByLabel('Soubor JSON').setInputFiles(path)
-  await page.getByRole('button', { name: 'Nahrát data' }).click()
-  await expect(page.getByText('V aplikaci už jsou data')).toBeVisible()
+  await page.getByLabel('JSON file').setInputFiles(path)
+  await page.getByRole('button', { name: 'Upload data' }).click()
+  await expect(page.getByText('The app already has data')).toBeVisible()
 })
 
 test('refuses a file that is not a moneyverse export', async ({
@@ -52,16 +54,18 @@ test('refuses a file that is not a moneyverse export', async ({
   const empty = await browser.newContext({ storageState: E2E_STATE_EMPTY })
   const page = await empty.newPage()
   await page.goto('/data')
-  await expect(page.getByText('Vybrat soubor', { exact: true })).toBeVisible()
+  await expect(page.getByText('Choose file', { exact: true })).toBeVisible()
   // Without a file, the app says so in Czech.
-  await page.getByRole('button', { name: 'Nahrát data' }).click()
-  await expect(page.getByText('Vyberte soubor.')).toBeVisible()
-  await page.getByLabel('Soubor JSON').setInputFiles(path)
+  await page.getByRole('button', { name: 'Upload data' }).click()
+  await expect(page.getByText('Choose a file.')).toBeVisible()
+  await page.getByLabel('JSON file').setInputFiles(path)
   await expect(page.getByText('wrong.json')).toBeVisible()
-  await page.getByRole('button', { name: 'Nahrát data' }).click()
-  await expect(page.getByText('Tohle není platný soubor')).toBeVisible()
+  await page.getByRole('button', { name: 'Upload data' }).click()
+  await expect(
+    page.getByText('This isn’t a valid moneyverse file'),
+  ).toBeVisible()
   // The form is empty again after an attempt, and says so.
-  await expect(page.getByText('Žádný soubor nevybrán')).toBeVisible()
+  await expect(page.getByText('No file chosen')).toBeVisible()
   await empty.close()
 })
 

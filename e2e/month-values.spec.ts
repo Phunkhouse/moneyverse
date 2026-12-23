@@ -11,7 +11,7 @@ function months() {
   }).format(new Date())
   const [y, m] = today.split('-').map(Number)
   const name = (year: number, month: number) => {
-    const text = new Intl.DateTimeFormat('cs-CZ', {
+    const text = new Intl.DateTimeFormat('en-GB', {
       month: 'long',
       timeZone: 'UTC',
     }).format(new Date(Date.UTC(year, month - 1, 1)))
@@ -27,31 +27,29 @@ test('last month’s values are entered on one screen, and the current month car
   const { previous, current } = months()
   await page.goto('/')
   const reminder = page
-    .getByText(`Je čas zadat hodnoty investic za ${previous.toLowerCase()}`)
+    .getByText(`1 investment needs its ${previous} value.`)
     .filter({ visible: true })
   await expect(reminder).toBeVisible()
-  await page.getByRole('button', { name: 'Zadat', exact: true }).click()
+  await page.getByRole('button', { name: 'Enter', exact: true }).click()
 
-  const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
+  const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await expect(
     sheet.getByRole('radio', { name: previous, exact: true }),
   ).toBeChecked()
   // The first field takes focus as the sheet opens (data-autofocus), so a phone's keyboard opens.
   const fund = sheet.getByLabel('Fond')
   await expect(fund).toBeFocused()
-  await expect(fund).toHaveAccessibleDescription(
-    /^Počáteční hodnota: 10\s000\sKč$/,
-  )
-  await expect(sheet.getByText('Zadáno 0 z 1')).toBeVisible()
+  await expect(fund).toHaveAccessibleDescription(/^Opening value: 10,000\sKč$/)
+  await expect(sheet.getByText('0 of 1 entered')).toBeVisible()
   await fund.fill('12 500')
-  await expect(sheet.getByText('Zadáno 1 z 1')).toBeVisible()
+  await expect(sheet.getByText('1 of 1 entered')).toBeVisible()
   await sheet
     .getByRole('button', {
-      name: `Uložit hodnoty za ${previous.toLowerCase()}`,
+      name: `Save ${previous} values`,
     })
     .click()
   await expect(page.getByRole('status')).toContainText(
-    `Uloženo 1 hodnota za ${previous.toLowerCase()}`,
+    `Saved 1 value for ${previous}`,
   )
   await expect(reminder).toHaveCount(0)
 
@@ -60,51 +58,51 @@ test('last month’s values are entered on one screen, and the current month car
   await page.getByRole('link', { name: /Fond/ }).click()
   const main = page.getByRole('main')
   await expect(
-    main.getByText(new RegExp(`^Hodnota za ${previous.toLowerCase()}`)),
+    main.getByText(new RegExp(`^Value from ${previous}`)),
   ).toBeVisible()
   const rows = main.getByRole('listitem')
   await expect(rows.filter({ hasText: current })).toHaveText(
-    /Zatím nezadáno\s*—/,
+    /Not entered yet\s*—/,
   )
   await expect(rows.filter({ hasText: previous })).toHaveText(
-    /^\S+\s*12\s500\sKč$/,
+    /^\S+\s*12,500\sKč$/,
   )
 
   // The sheet names the month the running one still takes its value from.
-  await main.getByRole('button', { name: /^Zadat/ }).click()
+  await main.getByRole('button', { name: /^Enter/ }).click()
   await sheet.getByRole('radio', { name: current, exact: true }).click()
   await expect(fund).toHaveAccessibleDescription(
-    new RegExp(`^${previous}( \\d{4})?: 12\\s500\\sKč$`),
+    new RegExp(`^${previous}( \\d{4})?: 12,500\\sKč$`),
   )
 })
 
 test('Undo puts the month back as it was', async ({ page }) => {
   const { current } = months()
   await page.goto('/ucty')
-  await page.getByRole('button', { name: /^Zadat/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
+  await page.getByRole('button', { name: /^Enter/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await sheet.getByRole('radio', { name: current, exact: true }).click()
   await sheet.getByLabel('Fond').fill('13 000')
-  await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
-  await expect(page.getByRole('status')).toContainText('Uloženo 1 hodnota')
-  await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
-  await expect(page.getByRole('status')).toContainText('Vráceno zpět')
+  await sheet.getByRole('button', { name: /Save .+ values/ }).click()
+  await expect(page.getByRole('status')).toContainText('Saved 1 value')
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('status')).toContainText('Undone')
 
   await page.getByRole('link', { name: /Fond/ }).click()
   await expect(
     page.getByRole('listitem').filter({ hasText: current }),
-  ).toContainText('Zatím nezadáno')
+  ).toContainText('Not entered yet')
 })
 
 test('a value that is not an amount is refused next to its field', async ({
   page,
 }) => {
   await page.goto('/ucty')
-  await page.getByRole('button', { name: /^Zadat/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
+  await page.getByRole('button', { name: /^Enter/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await sheet.getByLabel('Fond').fill('12x')
-  await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
-  const error = sheet.getByText('Zadejte částku jako')
+  await sheet.getByRole('button', { name: /Save .+ values/ }).click()
+  const error = sheet.getByText('Enter an amount such as')
   await expect(error).toBeVisible()
 
   // It belongs to that month only, and going back finds an empty field.

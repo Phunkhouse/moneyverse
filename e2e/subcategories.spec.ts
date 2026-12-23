@@ -35,29 +35,29 @@ test('a category is added under a main one, moved, and made a main one', async (
   page,
 }) => {
   await page.goto('/kategorie')
-  await page.getByRole('button', { name: 'Přidat kategorii' }).click()
-  const add = page.getByRole('dialog', { name: 'Nová kategorie' })
-  const under = add.getByLabel('Patří pod')
+  await page.getByRole('button', { name: 'Add category' }).click()
+  const add = page.getByRole('dialog', { name: 'New category' })
+  const under = add.getByLabel('Belongs under')
   await under.selectOption('Zdraví')
   // The main category's icon, until another is chosen.
-  await expect(add.getByRole('radio', { name: 'Srdce' })).toBeChecked()
+  await expect(add.getByRole('radio', { name: 'Heart' })).toBeChecked()
 
   // A problem with the name keeps the choice, on screen as well.
-  await add.getByRole('button', { name: 'Uložit' }).click()
-  await expect(add.getByLabel('Název')).toHaveAttribute('aria-invalid', 'true')
+  await add.getByRole('button', { name: 'Save' }).click()
+  await expect(add.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true')
   await expect(under.locator('option:checked')).toHaveText('Zdraví')
-  await add.getByLabel('Název').fill('Lékárna')
-  await add.getByRole('button', { name: 'Uložit' }).click()
+  await add.getByLabel('Name').fill('Lékárna')
+  await add.getByRole('button', { name: 'Save' }).click()
   await expect(add).toBeHidden()
   const pharmacy = page.getByRole('button', { name: 'Lékárna' })
   await expect(
     group(page, 'Zdraví').getByRole('button', { name: 'Lékárna' }),
   ).toBeVisible()
 
-  const edit = page.getByRole('dialog', { name: 'Upravit kategorii' })
+  const edit = page.getByRole('dialog', { name: 'Edit category' })
   await pharmacy.click()
-  await edit.getByLabel('Patří pod').selectOption('Dárky')
-  await edit.getByRole('button', { name: 'Uložit' }).click()
+  await edit.getByLabel('Belongs under').selectOption('Dárky')
+  await edit.getByRole('button', { name: 'Save' }).click()
   await expect(edit).toBeHidden()
   await expect(
     group(page, 'Dárky').getByRole('button', { name: 'Lékárna' }),
@@ -65,15 +65,17 @@ test('a category is added under a main one, moved, and made a main one', async (
 
   // One with subcategories stays a main one.
   await group(page, 'Dárky').getByRole('button', { name: 'Dárky' }).click()
-  await expect(edit.getByText('Má podkategorie')).toBeVisible()
-  await expect(edit.getByLabel('Patří pod')).toHaveCount(0)
+  await expect(edit.getByText('It has subcategories')).toBeVisible()
+  await expect(edit.getByLabel('Belongs under')).toHaveCount(0)
   await noViolations(page)
   await page.keyboard.press('Escape')
   await expect(edit).toBeHidden()
 
   await pharmacy.click()
-  await edit.getByLabel('Patří pod').selectOption('Žádnou, je hlavní')
-  await edit.getByRole('button', { name: 'Uložit' }).click()
+  await edit
+    .getByLabel('Belongs under')
+    .selectOption('None, it’s a main category')
+  await edit.getByRole('button', { name: 'Save' }).click()
   await expect(edit).toBeHidden()
   await expect(
     group(page, 'Dárky').getByRole('button', { name: 'Lékárna' }),
@@ -85,24 +87,26 @@ test('a main category is archived and restored with its subcategories', async ({
   page,
 }) => {
   await page.goto('/kategorie')
-  const edit = page.getByRole('dialog', { name: 'Upravit kategorii' })
-  const archived = page.getByRole('group').filter({ hasText: 'Archivované' })
+  const edit = page.getByRole('dialog', { name: 'Edit category' })
+  const archived = page.getByRole('group').filter({ hasText: 'Archived' })
 
   await page.getByRole('button', { name: 'Auto', exact: true }).click()
-  await edit.getByRole('button', { name: 'Archivovat', exact: true }).click()
-  await expect(edit.getByText('Archivují se i 2 podkategorie')).toBeVisible()
-  await edit.getByRole('button', { name: 'Archivovat vše' }).click()
+  await edit.getByRole('button', { name: 'Archive', exact: true }).click()
+  await expect(
+    edit.getByText('This also archives 2 subcategories'),
+  ).toBeVisible()
+  await edit.getByRole('button', { name: 'Archive all' }).click()
   await expect(edit).toBeHidden()
 
-  await archived.getByText('Archivované').click()
+  await archived.getByText('Archived').click()
   await archived.getByRole('button', { name: 'Auto · Benzín' }).click()
-  await expect(edit.getByText('s hlavní kategorií Auto')).toBeVisible()
-  await expect(edit.getByRole('button', { name: 'Obnovit' })).toHaveCount(0)
+  await expect(edit.getByText('with its main category Auto')).toBeVisible()
+  await expect(edit.getByRole('button', { name: 'Restore' })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(edit).toBeHidden()
 
   await archived.getByRole('button', { name: /^Auto(?! ·)/ }).click()
-  await edit.getByRole('button', { name: 'Obnovit' }).click()
+  await edit.getByRole('button', { name: 'Restore' }).click()
   await expect(edit).toBeHidden()
   await expect(
     group(page, 'Auto').getByRole('button', { name: 'Benzín' }),
@@ -115,12 +119,12 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await page.goto('/transakce')
   const open = page
     .getByRole('navigation')
-    .getByRole('button', { name: 'Přidat transakci' })
+    .getByRole('button', { name: 'Add transaction' })
   await expect(open).not.toHaveAttribute('aria-disabled', 'true')
   await open.click()
-  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
   await sheet.getByRole('button', { name: '7', exact: true }).click()
-  await sheet.getByRole('button', { name: 'Další…' }).click()
+  await sheet.getByRole('button', { name: 'More…' }).click()
   const transport = sheet.getByRole('radiogroup', { name: 'Doprava' })
   const food = sheet.getByRole('radiogroup', { name: 'Jídlo' })
   await food.getByRole('radio', { name: 'Restaurace' }).click()
@@ -132,13 +136,13 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await noViolations(page)
 
   // A new one, made on the spot under a main category.
-  await sheet.getByRole('button', { name: '+ Nová' }).click()
-  await sheet.getByLabel('Název nové kategorie').fill('Vlak')
-  await sheet.getByLabel('Patří pod').selectOption('Doprava')
-  await sheet.getByRole('button', { name: 'Přidat', exact: true }).click()
-  await expect(transport.getByRole('radio', { name: 'Vlak' })).toBeChecked()
+  await sheet.getByRole('button', { name: '+ New' }).click()
+  await sheet.getByLabel('Name of the new category').fill('Train')
+  await sheet.getByLabel('Belongs under').selectOption('Doprava')
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(transport.getByRole('radio', { name: 'Train' })).toBeChecked()
   await transport.getByRole('radio', { name: 'Ostatní' }).click()
-  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
 
   await expect(page.getByRole('status')).toContainText('Doprava · Ostatní')
   await expect(
@@ -149,7 +153,7 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await open.click()
   await expect(
     sheet
-      .getByRole('radiogroup', { name: 'Kategorie' })
+      .getByRole('radiogroup', { name: 'Category' })
       .getByRole('radio')
       .first(),
   ).toHaveAccessibleName(/Ostatní$/)

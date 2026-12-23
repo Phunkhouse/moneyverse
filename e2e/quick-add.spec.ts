@@ -6,11 +6,11 @@ async function openQuickAdd(page: Page, path = '/') {
   await page.goto(path)
   const add = page
     .getByRole('navigation')
-    .getByRole('button', { name: 'Přidat transakci' })
+    .getByRole('button', { name: 'Add transaction' })
   // The button waits until the user's accounts and categories have loaded.
   await expect(add).not.toHaveAttribute('aria-disabled', 'true')
   await add.click()
-  const sheet = page.getByRole('dialog', { name: 'Nová transakce' })
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
   await expect(sheet).toBeVisible()
   return sheet
 }
@@ -31,12 +31,12 @@ test('saves an expense in two taps after the amount, with account and date pre-f
   await typeAmount(sheet, '129')
   // Pre-filled: the account used last and today.
   await expect(sheet.getByRole('radio', { name: 'Karta' })).toBeChecked()
-  await expect(sheet.getByRole('radio', { name: 'Dnes' })).toBeChecked()
+  await expect(sheet.getByRole('radio', { name: 'Today' })).toBeChecked()
   // Tap 1: the category. Tap 2: save.
   await sheet.getByRole('radio', { name: 'Jídlo' }).click()
-  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
 
-  await expect(page.getByRole('status')).toContainText('Uloženo 129 Kč · Jídlo')
+  await expect(page.getByRole('status')).toContainText('Saved 129 Kč · Jídlo')
   await expect(sheet).toBeHidden()
   const list = page.getByRole('main')
   await expect(
@@ -52,7 +52,7 @@ test('the keypad, categories and save button are in view on opening', async ({
   await page.setViewportSize({ width: 375, height: 812 })
   const sheet = await openQuickAdd(page)
   const food = sheet.getByRole('radio', { name: 'Jídlo' })
-  const save = sheet.getByRole('button', { name: /Uložit výdaj/ })
+  const save = sheet.getByRole('button', { name: /Save expense/ })
   await expect(
     sheet.getByRole('button', { name: '0', exact: true }),
   ).toBeInViewport({ ratio: 1 })
@@ -62,7 +62,7 @@ test('the keypad, categories and save button are in view on opening', async ({
   // Places inside the sheet, which its opening slide does not change.
   const places = () =>
     sheet
-      .getByRole('radiogroup', { name: 'Kategorie' })
+      .getByRole('radiogroup', { name: 'Category' })
       .getByRole('radio')
       .evaluateAll((radios) =>
         radios.map(({ parentElement: chip }) => [
@@ -79,15 +79,17 @@ test('the keypad, categories and save button are in view on opening', async ({
 
 // Another day comes from the date field's calendar: neither Dnes nor Včera is chosen then, and a
 // cleared field saves nothing until a day is chosen again.
-test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
+test('a day from the calendar replaces Today and Yesterday', async ({
+  page,
+}) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '42')
   await sheet.getByRole('radio', { name: 'Jídlo' }).click()
 
-  await sheet.getByRole('button', { name: 'Vybrat datum' }).click()
-  const calendar = page.getByRole('dialog', { name: 'Jiný den' })
+  await sheet.getByRole('button', { name: 'Pick a date' }).click()
+  const calendar = page.getByRole('dialog', { name: 'Pick a date' })
   // The 1st of last month: always in the past, and never yesterday.
-  await calendar.getByRole('button', { name: 'Předchozí měsíc' }).click()
+  await calendar.getByRole('button', { name: 'Previous month' }).click()
   await calendar
     .getByRole('gridcell')
     .filter({ hasText: /^1$/ })
@@ -95,17 +97,19 @@ test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
     .click()
   await expect(calendar).toBeHidden()
 
-  await expect(sheet.getByRole('textbox', { name: 'Jiný den' })).toHaveValue(
-    /^1\./,
+  await expect(sheet.getByRole('textbox', { name: 'Pick a date' })).toHaveValue(
+    /^01\//,
   )
-  await expect(sheet.getByRole('radio', { name: 'Dnes' })).not.toBeChecked()
-  await expect(sheet.getByRole('radio', { name: 'Včera' })).not.toBeChecked()
+  await expect(sheet.getByRole('radio', { name: 'Today' })).not.toBeChecked()
+  await expect(
+    sheet.getByRole('radio', { name: 'Yesterday' }),
+  ).not.toBeChecked()
 
-  const save = sheet.getByRole('button', { name: /Uložit výdaj/ })
-  await sheet.getByRole('textbox', { name: 'Jiný den' }).fill('')
-  await sheet.getByRole('textbox', { name: 'Jiný den' }).blur()
+  const save = sheet.getByRole('button', { name: /Save expense/ })
+  await sheet.getByRole('textbox', { name: 'Pick a date' }).fill('')
+  await sheet.getByRole('textbox', { name: 'Pick a date' }).blur()
   await expect(save).toBeDisabled()
-  await sheet.getByRole('radio', { name: 'Dnes' }).click()
+  await sheet.getByRole('radio', { name: 'Today' }).click()
   await expect(save).toBeEnabled()
 })
 
@@ -114,14 +118,16 @@ test('a day from the calendar replaces Dnes and Včera', async ({ page }) => {
 test('a transfer to the same account is refused', async ({ page }) => {
   const sheet = await openQuickAdd(page)
   await typeAmount(sheet, '42')
-  await sheet.getByRole('radio', { name: 'Převod' }).click()
-  const from = sheet.getByRole('radiogroup', { name: 'Z účtu' })
-  const to = sheet.getByRole('radiogroup', { name: 'Na účet' })
+  await sheet.getByRole('radio', { name: 'Transfer' }).click()
+  const from = sheet.getByRole('radiogroup', { name: 'From account' })
+  const to = sheet.getByRole('radiogroup', { name: 'To account' })
   await from.getByRole('radio', { name: 'Karta' }).click()
   await to.getByRole('radio', { name: 'Karta' }).click()
 
-  await expect(sheet.getByRole('alert')).toHaveText('Vyberte dva různé účty.')
-  const save = sheet.getByRole('button', { name: /Uložit převod/ })
+  await expect(sheet.getByRole('alert')).toHaveText(
+    'Choose two different accounts.',
+  )
+  const save = sheet.getByRole('button', { name: /Save transfer/ })
   await expect(save).toBeDisabled()
 
   await to.getByRole('radio', { name: 'Fond' }).click()
@@ -133,15 +139,15 @@ test('Undo removes the entry right after saving (AC-3)', async ({ page }) => {
   const sheet = await openQuickAdd(page, '/transakce')
   await typeAmount(sheet, '777')
   await sheet.getByRole('radio', { name: 'Doprava' }).click()
-  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
   const list = page.getByRole('main')
   await expect(list.getByText(/777\sKč/)).toBeVisible()
 
-  await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
   // The same toast says what Undo did; focus stays in it, on its close button.
-  await expect(page.getByRole('status')).toContainText('Vráceno zpět')
+  await expect(page.getByRole('status')).toContainText('Undone')
   await expect(
-    page.getByRole('status').getByRole('button', { name: 'Zavřít' }),
+    page.getByRole('status').getByRole('button', { name: 'Close' }),
   ).toBeFocused()
   await expect(list.getByText(/777\sKč/)).toHaveCount(0)
 })
@@ -151,11 +157,11 @@ test('editing and deleting update the list and the balance (AC-3)', async ({
 }) => {
   await page.goto('/transakce')
   await page.getByRole('button', { name: /Pečivo/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Upravit transakci' })
+  const sheet = page.getByRole('dialog', { name: 'Edit transaction' })
   // 50 Kč → 500 Kč
   await sheet.getByRole('button', { name: '0', exact: true }).click()
-  await sheet.getByRole('button', { name: /Uložit změny/ }).click()
-  await expect(page.getByRole('status')).toContainText('Změny uloženy')
+  await sheet.getByRole('button', { name: /Save changes/ }).click()
+  await expect(page.getByRole('status')).toContainText('Changes saved')
   await expect(
     page.getByRole('button', { name: /Pečivo.*500\sKč/ }),
   ).toBeVisible()
@@ -163,20 +169,20 @@ test('editing and deleting update the list and the balance (AC-3)', async ({
   // The bank account started at 50 000 Kč and now has the 500 Kč expense.
   await page.goto('/ucty')
   await expect(
-    page.getByRole('link', { name: /Běžný účet.*49\s500\sKč/ }),
+    page.getByRole('link', { name: /Běžný účet.*49,500\sKč/ }),
   ).toBeVisible()
 
   await page.goto('/transakce')
   await page.getByRole('button', { name: /Pečivo/ }).click()
   await page
-    .getByRole('dialog', { name: 'Upravit transakci' })
-    .getByRole('button', { name: 'Smazat transakci' })
+    .getByRole('dialog', { name: 'Edit transaction' })
+    .getByRole('button', { name: 'Delete transaction' })
     .click()
-  await expect(page.getByRole('status')).toContainText('Smazáno 500 Kč')
+  await expect(page.getByRole('status')).toContainText('Deleted 500 Kč')
   await expect(page.getByRole('button', { name: /Pečivo/ })).toHaveCount(0)
 
   // Undo brings the deleted entry back.
-  await page.getByRole('status').getByRole('button', { name: 'Zpět' }).click()
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('button', { name: /Pečivo/ })).toBeVisible()
 })
 
@@ -187,31 +193,29 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
   await typeAmount(sheet, '45')
   // With a category already chosen, so the entry itself could be saved.
   await sheet.getByRole('radio', { name: 'Doprava' }).click()
-  await sheet.getByRole('button', { name: '+ Nová' }).click()
-  await sheet.getByLabel('Název nové kategorie').fill('Káva')
-  const icons = sheet.getByRole('radiogroup', { name: 'Ikona' })
-  await expect(icons.getByRole('radio', { name: 'Štítek' })).toBeChecked()
+  await sheet.getByRole('button', { name: '+ New' }).click()
+  await sheet.getByLabel('Name of the new category').fill('Káva')
+  const icons = sheet.getByRole('radiogroup', { name: 'Icon' })
+  await expect(icons.getByRole('radio', { name: 'Tag' })).toBeChecked()
   // Enter on an icon adds the category; it does not save the entry.
-  await icons.getByRole('radio', { name: 'Hrnek' }).check()
+  await icons.getByRole('radio', { name: 'Cup' }).check()
   await page.keyboard.press('Enter')
   await expect(sheet.getByRole('radio', { name: 'Káva' })).toBeChecked()
-  await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
-  await expect(page.getByRole('status')).toContainText('Uloženo 45 Kč · Káva')
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
+  await expect(page.getByRole('status')).toContainText('Saved 45 Kč · Káva')
 
   await page.goto('/kategorie')
   await page.getByRole('button', { name: 'Káva' }).click()
   await expect(
-    page.getByRole('dialog').getByRole('radio', { name: 'Hrnek' }),
+    page.getByRole('dialog').getByRole('radio', { name: 'Cup' }),
   ).toBeChecked()
 })
 
 test('typing digits and Enter save on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const sheet = await openQuickAdd(page)
-  await page.keyboard.type('12,5')
+  await page.keyboard.type('12.5')
   await sheet.getByRole('radio', { name: 'Jídlo' }).click()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('status')).toContainText(
-    'Uloženo 12,50 Kč · Jídlo',
-  )
+  await expect(page.getByRole('status')).toContainText('Saved 12.50 Kč · Jídlo')
 })
