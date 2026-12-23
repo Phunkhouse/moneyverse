@@ -109,7 +109,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 581 tests and the build passed (`.claude/` left out of format and lint: another worktree's build files are there). `pnpm e2e` not run: only pictures and their script changed.
+- **Commands:** format:check, lint, typecheck, 581 tests and the build passed (`.claude/` left out of format and lint: another worktree's build files are there). `pnpm e2e` not run in full locally: only pictures, their script and one test changed; that test (`delete-account`, which measured a sheet still fading in and failed in CI) passed.
 - **Revision:** branch `feat/dark-home-icon`, from `main` at `570d496`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
