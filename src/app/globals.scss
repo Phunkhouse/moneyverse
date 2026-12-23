@@ -130,8 +130,12 @@
   --r-pill: 999px;
 
   // Layout
-  --bottom-bar: 72px;
-  --header: 77px;
+  // The phone's dock: its height, the space under it, and both, which the content stays clear of.
+  --dock: 62px;
+  --dock-gap: max(18px, env(safe-area-inset-bottom, 0px));
+  --bottom-bar: calc(var(--dock) + var(--dock-gap));
+  --float: 0 10px 28px -10px rgba(0, 0, 0, 0.4);
+  --header: 87px;
   --content: 1120px;
   // From 760 px: the space at a screen's sides.
   --gutter: 40px;
@@ -166,14 +170,14 @@
   // A folded section's row (Disclosure) in the muted colour the old archived rows had.
   --sf-disclosure-title-color: var(--ink-2);
 
-  // Subfloor keeps Tab and in-page links clear of the phone's bottom bar (consumer-rules.md).
-  --sf-fixed-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));
+  // Subfloor keeps Tab and in-page links clear of the phone's dock (consumer-rules.md).
+  --sf-fixed-bottom: var(--bottom-bar);
 
   @include bp.wide {
     --card-pad: var(--sp-5);
     --fs-title: 32px;
     --fs-2xl: 56px;
-    // From 760 px the bottom bar is a header that stays at the top.
+    // From 760 px the dock is a header that stays at the top.
     --sf-fixed-top: var(--header);
     --sf-fixed-bottom: 0px;
   }
@@ -264,9 +268,9 @@ body {
   --sf-color-success: var(--on-ink-pos);
   --sf-color-danger: var(--on-ink-neg);
   --sf-color-focus: var(--on-ink-accent);
-  // Above the bottom bar, whose height already holds the home indicator's space that Subfloor
+  // Above the dock, whose height already holds the home indicator's space that Subfloor
   // adds again.
-  --sf-fixed-bottom: var(--bottom-bar);
+  --sf-fixed-bottom: calc(var(--bottom-bar) - env(safe-area-inset-bottom, 0px));
   --sf-snackbar-offset: 20px;
   --sf-snackbar-max-width: calc(100vw - 32px);
 

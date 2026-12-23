@@ -14,7 +14,7 @@ import { CurrentNav, NavBar } from './Nav.tsx'
 
 export const MAIN_ID = 'obsah'
 
-/** Phone: screen above a bottom bar. From 760 px: a header above the screen. */
+/** Phone: a dock floats over the screen. From 760 px: a header above the screen. */
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useWords()
 

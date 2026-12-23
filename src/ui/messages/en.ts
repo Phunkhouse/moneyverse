@@ -26,10 +26,12 @@ export const en: Messages = {
   nav: {
     label: 'Main navigation',
     overview: 'Overview',
+    transactions: 'Transactions',
     accounts: 'Accounts',
     add: 'Add transaction',
     plan: 'Plan',
     charts: 'Charts',
+    settings: 'Settings',
   },
   theme: {
     label: 'Appearance',
@@ -39,7 +41,6 @@ export const en: Messages = {
   },
   settings: {
     title: 'Settings',
-    back: 'Back to Overview',
     backTo: 'Back to Settings',
     display: 'Display',
     language: 'Language',
@@ -179,13 +180,11 @@ export const en: Messages = {
   },
   transactions: {
     title: 'Transactions',
-    all: 'All transactions',
     count: entries,
     empty: 'No transactions yet. Tap + to add your first one.',
     today: 'Today',
     yesterday: 'Yesterday',
     transfer: 'Transfer',
-    back: 'Back to Overview',
     filter: 'Account',
     allAccounts: 'All accounts',
     search: 'Search transactions',

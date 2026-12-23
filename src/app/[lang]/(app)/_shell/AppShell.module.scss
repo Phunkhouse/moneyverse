@@ -2,7 +2,7 @@
 
 .shell {
   min-height: 100dvh;
-  padding-bottom: calc(var(--bottom-bar) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: var(--bottom-bar);
 
   @include bp.wide {
     padding-bottom: 0;

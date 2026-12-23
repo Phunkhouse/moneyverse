@@ -4,7 +4,6 @@ import { BackIcon, GearIcon } from '@/ui/kit/icons.tsx'
 import { ButtonLink } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { WaitingEntries } from '../_quickadd/WaitingEntries.tsx'
-import { AddPill } from './Nav.tsx'
 import styles from './Screen.module.scss'
 
 type Props = {
@@ -13,27 +12,25 @@ type Props = {
   back?: {
     href: string
     label: string
-    /** Only on phones, where the header has no tabs to go back by. */
-    phoneOnly?: boolean
   }
   subtitle?: ReactNode
   /** Extra top bar buttons, shown before the gear. */
   actions?: ReactNode
-  /** Přehled: on phones the logo stands for the title, and "Přidat transakci" ends the bar. */
-  home?: boolean
-  /** The gear that opens Nastavení; left out on Nastavení itself. */
-  gear?: boolean
+  /** Settings itself: the gear is marked as the current screen. */
+  settings?: boolean
   children: ReactNode
 }
 
-/** A screen inside the app shell: the top bar with its title, then the content. */
+/**
+ * A screen inside the app shell: the top bar with its title, then the content. On phones the bar
+ * starts with the logo, or with the way back, and ends with the gear; the header has both.
+ */
 export function Screen({
   title,
   back,
   subtitle,
   actions,
-  home,
-  gear = true,
+  settings,
   children,
 }: Props) {
   const { t } = useWords()
@@ -41,32 +38,33 @@ export function Screen({
   return (
     <>
       <header className={styles.top}>
-        {home && (
-          <span className={styles.mark}>
-            <Mark size={56} />
-          </span>
-        )}
-        {back && (
+        {back ? (
           <ButtonLink
             href={back.href}
             label={back.label}
-            className={`${styles.back} ${back.phoneOnly ? styles.phoneOnly : ''}`}
+            className={styles.back}
           >
             <BackIcon />
           </ButtonLink>
+        ) : (
+          <span className={styles.mark}>
+            <Mark size={44} />
+          </span>
         )}
-        <div className={home ? styles.homeTitles : styles.titles}>
+        <div className={styles.titles}>
           <h1>{title}</h1>
           {subtitle && <div className={styles.sub}>{subtitle}</div>}
         </div>
         <div className={styles.actions}>
           {actions}
-          {gear && (
-            <ButtonLink href="/settings" label={t.settings.title}>
-              <GearIcon />
-            </ButtonLink>
-          )}
-          {home && <AddPill />}
+          <ButtonLink
+            href="/settings"
+            label={t.nav.settings}
+            className={styles.gear}
+            aria-current={settings ? 'page' : undefined}
+          >
+            <GearIcon />
+          </ButtonLink>
         </div>
       </header>
       <main className={styles.body}>

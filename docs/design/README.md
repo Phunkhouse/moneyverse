@@ -27,7 +27,7 @@ The boards also show things that are not in the redesign. The decisions below wi
 
 ## Product and interaction principles
 
-- Mobile first, desktop as well (C-4). Phone: a bottom bar with four icons and a round **+** in the middle; the active screen has a dot under its icon. From 760 px: a full-width header with the logo, labelled pills and a round **+** at the right end, content up to 1120 px wide, and sheets as centred dialogs.
+- Mobile first, desktop as well (C-4). Navigation shows icons only (owner, 2026-12-23, MON-87): Overview, Transactions, Accounts, Plan and Charts, the current one on a filled round. Phone: they float at the bottom in a pill, with a larger round **+** beside it; each screen's top row has the logo, or the way back on a screen below another one, then the title and the gear. From 760 px: a full-width header with the logo, the pill in the middle, and the gear and **+** at the right end; an icon's name shows on hover and keyboard focus. Content is up to 1120 px wide, and sheets are centred dialogs.
 - Entry speed first (W-4, RK-3): the add sheet opens with the amount keypad ready; on desktop, typing digits goes to the amount and Enter saves. Recent categories first; the last account and today are pre-filled. Saving shows a toast with Undo, not a dialog.
 - Exact values on hover or tap in every chart (AC-7), with a crosshair and a tooltip.
 - Light, dark and "Podle systému" themes.
@@ -36,7 +36,7 @@ The boards also show things that are not in the redesign. The decisions below wi
 
 ## Visual system
 
-Warm, flat and quiet: cream background, tinted panels, dark ink for everything that acts. No shadows, transparency or blended colours on surfaces.
+Warm, flat and quiet: cream background, tinted panels, dark ink for everything that acts. No shadows, transparency or blended colours on surfaces; only the phone's dock and its **+** have a shadow, because they float over the content.
 
 ### Colours
 
@@ -99,7 +99,7 @@ Large figures have tight letter spacing (-0.045em).
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
 - **Everyday balance** (owner, 2026-12-23, MON-78, [ADR 0020](../decisions/0020-everyday-balance.md)): Přehled's key figure, on ink, which is light in the dark theme. Below or, from 1100 px, beside it stands a tile for each account in it, in the account's colour and its own currency, credit cards last; the trends cover 12 months. On a phone the unit is left out where it is the total's, and long amounts stand two in a row instead of three. A foreign account shows its converted value instead of its type. The switch is in the account's form, which the boards don't have.
 - **Net worth on Přehled** (MON-78): one line under the tiles, with this month's change in percent; it opens Účty. Its chart is on Grafy only.
-- **The two Přehled boards are from 2026-12-23** and also show what is not built yet: the icon-only menu and the floating dock (MON-87) and the digits in Geist (MON-89).
+- **The two Přehled boards are from 2026-12-23** and also show what is not built yet: the digits in Geist (MON-89).
 - **Accounts on Přehled:** at most 6, the ones with the most transactions in the last 90 days first, whatever their type, then the largest (owner, 2026-12-23, MON-76; the board doesn't say). They stand in Účty's order of groups. Once the user sets their own order (MON-72), the first 6 in it, whatever their group; new accounts go last, and "Automatic" goes back.
 - **Order of accounts** (owner, 2026-12-23, MON-72; not on the boards): "Change order" opens a sheet, from the end of Účty and from an icon button beside Přehled's "All". Each account has a handle to drag and two arrows, and nothing changes until Save. Účty orders within each group; quick add and the values sheet follow it.
 - **Closing the values reminder** (MON-73): an X beside "Enter", in the corner of the wide card; the board has none. The message offers Undo. Values can still be entered from Účty and the account's page, which keeps marking the missing month.
@@ -147,7 +147,7 @@ None open.
 7. **Quick add** keeps the optional note and creating a category on the spot (R-1, AC-4), although the mockup leaves them out.
 8. **Grafy** drops the "Zůstatky účtů" card once each account's page has its own balance chart, which then covers AC-8.
 9. **Net worth is split** into the four account groups Účty uses: Každodenní, Spoření, Investice, Penze.
-10. **Desktop navigation** shows labelled pills at every width from 760 px.
+10. **Navigation** shows icons without names at every width (owner, 2026-12-23, MON-87), chosen from [three variants](https://claude.ai/artifact/5X9fRzECJYziJQmy34co3M): B's header and A's dock. It replaced labelled pills from 760 px and a bottom bar with the **+** in the middle.
 11. **Payment calendar:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
 
 Applied without a decision, because the project's rules already say so: all copy in the user's language with its formats ([ADR 0016](../decisions/0016-languages.md)), its decimal mark on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).

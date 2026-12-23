@@ -32,7 +32,6 @@ export default function TransactionsPage() {
 
   return (
     <Screen
-      back={{ href: '/', label: t.transactions.back, phoneOnly: true }}
       title={t.transactions.title}
       subtitle={
         <Suspense

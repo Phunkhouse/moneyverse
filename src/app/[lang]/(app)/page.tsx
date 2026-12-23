@@ -1,7 +1,5 @@
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { ButtonLink } from '@/ui/kit/index.ts'
-import { ListIcon } from '@/ui/kit/icons.tsx'
 import { todayInPrague } from '@/ui/format.ts'
 import { useWords } from '#words'
 import { getWords } from '@/ui/use-words.server.ts'
@@ -14,13 +12,7 @@ export default function OverviewPage() {
 
   return (
     <Screen
-      home
       title={t.overview.title}
-      actions={
-        <ButtonLink href="/transactions" label={t.transactions.all}>
-          <ListIcon />
-        </ButtonLink>
-      }
       subtitle={
         <Suspense fallback={<span>&nbsp;</span>}>
           <Today />

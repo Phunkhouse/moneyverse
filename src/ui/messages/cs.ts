@@ -19,10 +19,12 @@ export const cs = {
   nav: {
     label: 'Hlavní navigace',
     overview: 'Přehled',
+    transactions: 'Transakce',
     accounts: 'Účty',
     add: 'Přidat transakci',
     plan: 'Plán',
     charts: 'Grafy',
+    settings: 'Nastavení',
   },
   theme: {
     label: 'Vzhled',
@@ -32,7 +34,6 @@ export const cs = {
   },
   settings: {
     title: 'Nastavení',
-    back: 'Zpět na Přehled',
     backTo: 'Zpět na Nastavení',
     display: 'Zobrazení',
     language: 'Jazyk',
@@ -176,7 +177,6 @@ export const cs = {
   },
   transactions: {
     title: 'Transakce',
-    all: 'Všechny transakce',
     count: (n: number) =>
       n === 1
         ? '1 záznam'
@@ -185,7 +185,6 @@ export const cs = {
     today: 'Dnes',
     yesterday: 'Včera',
     transfer: 'Převod',
-    back: 'Zpět na Přehled',
     filter: 'Účet',
     allAccounts: 'Všechny účty',
     search: 'Hledat v transakcích',
