@@ -7,7 +7,7 @@ import {
   type AccountIcon,
   type AccountLook,
 } from '@/server/money/types.ts'
-import { cs } from '../messages.ts'
+import { useWords } from '#words'
 import styles from './IconPicker.module.scss'
 import { SpotIcon } from './SpotIcon.tsx'
 
@@ -26,17 +26,19 @@ export function AccountLookPicker({
   onColorChange,
   picture,
 }: Props) {
+  const { t } = useWords()
+
   return (
     <>
       {picture ?? (
         <RadioGroup<AccountIcon>
           look="tiles"
-          label={cs.accounts.fields.icon}
+          label={t.accounts.fields.icon}
           value={value.icon}
           onValueChange={onIconChange}
           options={ACCOUNT_ICONS.map((icon) => ({
             value: icon,
-            label: cs.accounts.icons[icon],
+            label: t.accounts.icons[icon],
             media: <SpotIcon name={icon} tint={value.color} />,
           }))}
           className={`${styles.picker} ${styles.compact}`}
@@ -44,12 +46,12 @@ export function AccountLookPicker({
       )}
       <RadioGroup<AccountColor>
         look="tiles"
-        label={cs.accounts.fields.color}
+        label={t.accounts.fields.color}
         value={value.color}
         onValueChange={onColorChange}
         options={ACCOUNT_COLORS.map((color) => ({
           value: color,
-          label: cs.accounts.colors[color],
+          label: t.accounts.colors[color],
           media: (
             <span
               className={styles.swatch}

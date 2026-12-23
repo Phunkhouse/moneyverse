@@ -32,6 +32,7 @@ export function firstDaysLedger(today: Day): SeedLedger {
   return {
     // Thinks in euros (R-23).
     displayCurrency: 'EUR',
+    language: 'cs',
     accounts: [
       {
         key: 'first-acc-checking',
@@ -164,6 +165,8 @@ export function edgeLedger(today: Day): SeedLedger {
   const start = `${addMonths(monthOf(today, CALENDAR_MONTH), -2)}-01`
   return {
     displayCurrency: 'USD',
+    // The one person who chose English (R-25, ADR 0016).
+    language: 'en',
     accounts: [
       {
         key: 'edge-acc-long-name',

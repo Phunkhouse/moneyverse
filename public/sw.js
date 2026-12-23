@@ -3,9 +3,11 @@
 // stores a page or an answer with a user's data; /offline and its files are the same for everyone.
 // To switch it off, see docs/runbook.md ("Offline page").
 
-// Every build registers its own version (src/app/_outbox/prepare.ts).
+// Every build registers its own version, and so does every language (src/app/_outbox/prepare.ts).
 const PREFIX = 'moneyverse-offline-'
-const CACHE = PREFIX + (new URL(self.location.href).searchParams.get('v') ?? '')
+const SETUP = new URL(self.location.href).searchParams
+const LANGUAGE = SETUP.get('lang') ?? ''
+const CACHE = PREFIX + (SETUP.get('v') ?? '') + (LANGUAGE && `-${LANGUAGE}`)
 const PAGE = '/offline'
 /** A signal without data can leave a request hanging: then /offline comes after this long. */
 const PATIENCE = 10_000
@@ -74,6 +76,8 @@ async function get(url) {
   const response = await fetch(url, {
     cache: 'no-cache',
     credentials: 'omit',
+    // Without cookies the server cannot know it (LANGUAGE_HEADER in src/server/language.ts).
+    headers: LANGUAGE ? { 'x-mv-lang': LANGUAGE } : {},
     redirect: 'error',
   })
   if (!response.ok) throw new Error(`${url}: ${response.status}`)

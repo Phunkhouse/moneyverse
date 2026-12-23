@@ -33,6 +33,8 @@ export const E2E_STATE_PICTURES = '.data/e2e-state-pictures.json'
 export const E2E_STATE_SUBCATEGORIES = '.data/e2e-state-subcategories.json'
 /** A user of their own with spending in subcategories, for totals and budgets. */
 export const E2E_STATE_PARTS = '.data/e2e-state-parts.json'
+/** A user of their own who chose English. */
+export const E2E_STATE_ENGLISH = '.data/e2e-state-english.json'
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',

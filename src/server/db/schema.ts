@@ -16,6 +16,7 @@ import {
   uniqueIndex,
   type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
+import { LANGUAGES } from '../language.ts'
 import {
   CURRENCIES,
   ACCOUNT_COLORS,
@@ -434,7 +435,8 @@ export const recurringMonth = sqliteTable(
 
 // Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
 // the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
-// `displayCurrency` is what totals are shown in (R-23, ADR 0011).
+// `displayCurrency` is what totals are shown in (R-23, ADR 0011). `language` is empty until the user
+// chooses one (R-25, ADR 0016).
 export const userSetting = sqliteTable(
   'user_setting',
   {
@@ -445,6 +447,7 @@ export const userSetting = sqliteTable(
     displayCurrency: text('display_currency', { enum: CURRENCIES })
       .notNull()
       .default('CZK'),
+    language: text('language', { enum: LANGUAGES }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

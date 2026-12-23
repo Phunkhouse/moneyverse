@@ -30,7 +30,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-18 | Export all data as a file at any time |
 | R-23 | Each account holds CZK, EUR or USD; totals, budgets and charts convert to CZK by default and can be shown in EUR or USD, each month at its own rate (owner, 2026-12-22, MON-60, [ADR 0011](decisions/0011-display-currency.md)) |
 | R-24 | Installable on a phone home screen; layout for phone and desktop |
-| R-25 | Czech interface, with Czech number, date and currency formats |
+| R-25 | English interface, with Czech as a choice in Settings and formats to match (owner, 2026-12-22 and 2026-12-23, MON-61 to MON-63, [ADR 0016](decisions/0016-languages.md)). Czech stays the default until MON-63 |
 
 **Next release: the redesign (decided by the owner, 2026-12-21, MON-18).** It restyles every screen ([decisions](design/README.md#redesign-owner-2026-12-21-mon-18)) and adds the requirements below. IDs from R-26 on are new here, not the discovery's.
 
@@ -87,7 +87,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 - [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are in the file since R-14 (MON-33), recurring payments since R-15 (MON-34).
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; test (R-23)
-- [ ] **AC-16** Every screen is in Czech, with amounts like 1 234,50 Kč and dates like 26. 11. 2026; walkthrough (R-25)
+- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; walkthrough (R-25)
 
 - [x] **AC-10** A category over budget is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
 - [x] **AC-11** A monthly payment appears on every due day in the calendar, and a due one is posted only after one tap (R-15, R-16) — Covered by `recurring.test.ts` and `e2e/recurring.spec.ts` (MON-34).
@@ -109,7 +109,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 | Hosting | Vercel Hobby at money.david-krapka.eu (`fra1`), Turso free plan; production deploys only from `main` | in use since 2026-11-27; H-3 partly checked ([assumptions O-04](assumptions.md)) |
 | Sign-in | Better Auth with passkeys, invite-only; invites from `pnpm invite:create` | decided, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md) |
 | UI | Own component kit with SCSS Modules; own SVG charts | decided, [ADR 0002](decisions/0002-custom-ui-kit.md) |
-| Language | Czech only: a typed message catalogue plus `Intl` formatters for `cs-CZ`; no i18n library yet | decided by the owner, 2026-11-26 |
+| Language | English and Czech: one typed list of texts per language plus `Intl` formatters; no i18n library ([ADR 0016](decisions/0016-languages.md)) | decided by the owner, 2026-12-23; was Czech only |
 | PWA | Web manifest and icons, and a small service worker (`public/sw.js`) that only shows `/offline` when a page cannot be loaded (R-5) | decided by the owner, 2026-11-26 and 2026-12-22, [ADR 0012](decisions/0012-offline-entry.md) |
 | Exchange rates | ČNB JSON API, fetched daily by Vercel Cron, stored per day | decided, [ADR 0005](decisions/0005-ledger-data-model.md) |
 | Tests | Vitest, with database tests on a migrated libSQL file each; Playwright with axe from the quick-add flow on | Both in use; Playwright and axe since PR #7 (`pnpm e2e`, CI job `e2e`) |

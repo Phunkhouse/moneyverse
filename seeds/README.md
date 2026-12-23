@@ -25,9 +25,9 @@ With `pnpm dev` running, sign in at <http://localhost:3000/prihlaseni/ukazka>, a
 | Klára Ukázková | `usr-full` | A household with 25 months of history, all account types and currencies. |
 | Nový Uživatel | `usr-new` | Empty states and first steps; an empty ledger to import an export into. |
 | Jana Čerstvá | `usr-no-entries` | One account opened today, no transactions or categories. |
-| Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history, totals in euros. |
+| Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history, totals in euros, Czech chosen. |
 | Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder, a month that starts on payday, the 9th. |
-| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars. |
+| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars, English chosen (its texts come with MON-62). |
 
 ## Inventory
 
@@ -75,6 +75,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | An account's own picture (R-29), which others can use again | `acc-brokerage` | Klára → Účty, Přehled, Hodnoty investic; the form of any other account | present |
 | A picture from a website (R-29); the form opens on "Z webu" | `acc-crypto` | Klára → Účty → Bitcoin → pencil | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Přehled, the month's days under Výdaje, and Nastavení → Váš měsíc | present |
+| English chosen, so the page switches after signing in, and Czech chosen (R-25) | `edge-acc-large`, `first-acc-checking` | Okrajové and Petr → any screen; amounts and dates | present |
 | Totals shown in euros and in dollars (R-23) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → Přehled, Grafy, and Nastavení → Měna součtů | present |
 | Value reminders (R-9): monthly and due, every 3 months and overdue, twice a year and once a year not due yet, never | `acc-fund`, `edge-acc-never-valued`, `acc-pension`, `acc-crypto`, `debt-acc-crypto` | Klára, Okrajové and Dana → Účty, the account and Hodnoty investic | present |
 | Budgets (R-14): over, too fast (until the last days of a month), with room, raised this month, ended | `cat-fun`, `cat-restaurants`, `cat-energy`, `cat-groceries`, `cat-household` | Klára → Plán, Přehled | present |

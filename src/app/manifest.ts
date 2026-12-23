@@ -1,16 +1,19 @@
 import type { MetadataRoute } from 'next'
-import { cs } from '@/ui/messages.ts'
+import { DEFAULT_LANGUAGE } from '@/server/language.ts'
+import { messages } from '@/ui/messages/index.ts'
 
 // The service worker is public/sw.js (ADR 0012). Icons: public/icons/,
 // rendered by `pnpm icons:render`;
 // the favicon and Apple icon are file icons in src/app.
+// One for everyone: an installed app keeps its manifest, whatever language is chosen later.
 export default function manifest(): MetadataRoute.Manifest {
+  const t = messages[DEFAULT_LANGUAGE]
   return {
     id: '/',
-    name: cs.app.name,
-    short_name: cs.app.name,
-    description: cs.app.description,
-    lang: 'cs',
+    name: t.app.name,
+    short_name: t.app.name,
+    description: t.app.description,
+    lang: DEFAULT_LANGUAGE,
     dir: 'ltr',
     start_url: '/',
     scope: '/',

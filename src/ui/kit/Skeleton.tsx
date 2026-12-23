@@ -4,7 +4,7 @@ import {
   SkeletonLine,
 } from '@subfloor/react'
 import type { ComponentProps } from 'react'
-import { cs } from '@/ui/messages.ts'
+import { useWords } from '#words'
 import { Row, RowList } from './Row.tsx'
 import styles from './Skeleton.module.scss'
 
@@ -16,7 +16,9 @@ export { SkeletonBox, SkeletonLine }
  * every skeleton on a screen but the first `announce={false}`.
  */
 export function Skeleton(props: ComponentProps<typeof SubfloorSkeleton>) {
-  return <SubfloorSkeleton label={cs.common.loading} {...props} />
+  const { t } = useWords()
+
+  return <SubfloorSkeleton label={t.common.loading} {...props} />
 }
 
 /** A button still loading, `width` pixels wide. */

@@ -4,6 +4,7 @@
 import { and, eq, getTableColumns, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
+import { isLanguage, type Language } from '../language.ts'
 import {
   accountPicture,
   category,
@@ -744,7 +745,12 @@ export async function listMonthValues(db: Db, userId: string) {
 
 // ---- Settings ----
 
-export type Settings = { monthStart: MonthStart; displayCurrency: Currency }
+export type Settings = {
+  monthStart: MonthStart
+  displayCurrency: Currency
+  /** Null until the user chooses one: the app's default then (ADR 0016). */
+  language: Language | null
+}
 
 /** What the user set; the calendar month (R-31) and crowns (R-23) until they choose. */
 export async function getSettings(db: Db, userId: string): Promise<Settings> {
@@ -752,10 +758,17 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
     .select({
       monthStart: userSetting.monthStart,
       displayCurrency: userSetting.displayCurrency,
+      language: userSetting.language,
     })
     .from(userSetting)
     .where(eq(userSetting.userId, userId))
-  return found ?? { monthStart: CALENDAR_MONTH, displayCurrency: BASE_CURRENCY }
+  return (
+    found ?? {
+      monthStart: CALENDAR_MONTH,
+      displayCurrency: BASE_CURRENCY,
+      language: null,
+    }
+  )
 }
 
 export async function setMonthStart(db: Db, userId: string, input: MonthStart) {
@@ -782,5 +795,16 @@ export async function setDisplayCurrency(
     .onConflictDoUpdate({
       target: userSetting.userId,
       set: { displayCurrency: input, updatedAt: new Date() },
+    })
+}
+
+export async function setLanguage(db: Db, userId: string, input: Language) {
+  if (!isLanguage(input)) throw new MoneyError('INVALID', 'language is unknown')
+  await db
+    .insert(userSetting)
+    .values({ userId, language: input })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { language: input, updatedAt: new Date() },
     })
 }

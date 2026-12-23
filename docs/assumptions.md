@@ -8,7 +8,7 @@ When an entry changes, update the rules and tests that depend on it in the same 
 
 | Id   | Fact or decision | Source and date | Depends on it |
 | ---- | ---------------- | --------------- | ------------- |
-| C-01 | The interface is Czech; base currency CZK (C-6, R-25) | Owner, 2026-11-26 (discovery brief S-9) | Message catalogue, formatters, AC-16 |
+| C-01 | The interface is English, with Czech as a choice; base currency CZK (C-6, R-25) | Owner, 2026-12-22 (discovery brief S-10); Czech only until then (S-9) | Lists of texts, formatters, AC-16, ADR 0016 |
 | C-02 | Accounts hold CZK, EUR or USD; totals convert to CZK and can be shown in EUR or USD (R-23) | Owner, 2026-11-26 (discovery brief S-9) | Money model, ADR 0003, AC-15 |
 | C-03 | Database: Turso (libSQL) with Drizzle; a plain SQLite file when self-hosted (D-4) | Owner, 2026-11-26 (discovery brief SRC-3) | ADR 0001, schema |
 | C-04 | Free to run (C-1); on a subdomain now (C-2); installable web app, no native app (C-3); mobile first, desktop too (C-4); not public, no open sign-up (C-5) | Owner, 2026-11-26 (discovery brief SRC-1) | Hosting, sign-in, layout |

@@ -21,3 +21,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0013 Account pictures from an upload or a website](0013-account-pictures.md) | accepted |
 | [0014 Categories with one level of subcategories](0014-subcategories.md) | accepted |
 | [0015 Subcategories in totals and budgets](0015-subcategory-totals.md) | accepted |
+| [0016 English and Czech](0016-languages.md) | accepted |

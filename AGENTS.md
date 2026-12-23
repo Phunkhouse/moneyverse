@@ -64,7 +64,7 @@ Node 26 (`.nvmrc`, `engines`) and pnpm (pinned in `packageManager`); run `nvm us
 - `pnpm rates:backfill --year <YYYY>`: loads whole years of ČNB rates into `DATABASE_URL` (repeatable).
 - **Production is owner-run only.** Never run `db:migrate:prod`, `db:backup`, `db:restore-drill`, `invite:create` or `rates:backfill` against production, and never ask for, read or print production values; give the owner the command from `docs/runbook.md` instead.
 
-Code layout: `src/ui/` holds the design tokens' Sass helpers, the kit (`src/ui/kit/`, shown at `/dev/kit` in development), the Czech catalogue (`messages.ts`) and formatters (`format.ts`); global tokens are in `src/app/globals.scss`. `src/server/` is framework-free (database, auth, the money rules in `src/server/money/`) with relative `.ts` imports, so Node runs the scripts in `scripts/` directly; the app reaches it through `src/app/_lib/`. Every page and server action that touches a user's data calls `requireUser()` first and scopes queries by that user's id.
+Code layout: `src/ui/` holds the design tokens' Sass helpers, the kit (`src/ui/kit/`, shown at `/dev/kit` in development), the texts per language (`messages/`) and formatters (`format.ts`); global tokens are in `src/app/globals.scss`. `src/server/` is framework-free (database, auth, the money rules in `src/server/money/`) with relative `.ts` imports, so Node runs the scripts in `scripts/` directly; the app reaches it through `src/app/_lib/`. Every page and server action that touches a user's data calls `requireUser()` first and scopes queries by that user's id.
 
 ## Changes
 
@@ -93,7 +93,7 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 
 ## Product and UI rules
 
-- The interface is Czech only (R-25). Money and dates go through the shared formatters (`cs-CZ`), never hand-built strings.
+- The interface is in English and Czech ([ADR 0016](docs/decisions/0016-languages.md)); Czech is the default until MON-63. Every text is in both lists in `src/ui/messages/`, never in a component. Components get texts and formatters from `useWords()` (`#words`), async Server Components from `getWords()`, server actions and routes from `actionWords()`. Money, dates, counts and the order of names go through them, never hand-built strings. Pages live under `src/app/[lang]/`; links never include the language.
 - Money is stored as integer minor units with the account's currency; never floats. Totals and conversions are computed on the server.
 - `docs/design/README.md` is the design source of truth: the mockups decide layout and content, the prototype dark mode and the rest. Its decisions win over both. Custom components with SCSS Modules in a small kit like Systerna's; no Tailwind, shadcn or headless component library without a decision record ([ADR 0002](docs/decisions/0002-custom-ui-kit.md)). Subfloor is the accepted exception: the kit's interactive components wrap it ([ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md)).
 - Do not use `use cache`, `cacheLife` or `cacheTag` on anything that depends on a session or a user's financial data.

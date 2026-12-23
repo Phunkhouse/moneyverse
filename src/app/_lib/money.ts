@@ -6,6 +6,7 @@ import {
 } from '@/server/money/reminders.ts'
 import type { ValueReminder } from '@/server/money/types.ts'
 import { cache } from 'react'
+import { getWords } from '@/ui/use-words.server.ts'
 import {
   addMonths,
   lastDayOf,
@@ -229,6 +230,7 @@ const VALUE_TRACKED_TYPES = new Set([
 ])
 
 export async function quickAddData(userId: string): Promise<QuickAddData> {
+  const { compareNames } = await getWords()
   const db = getDb()
   const [accounts, categories, transactions] = await Promise.all([
     listAccounts(db, userId),
@@ -241,7 +243,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
     today: todayInPrague(),
     accounts: accounts
       .filter((a) => !a.archived)
-      .sort((a, b) => a.name.localeCompare(b.name, 'cs'))
+      .sort((a, b) => compareNames(a.name, b.name))
       .map((a) => ({
         id: a.id,
         name: a.name,
@@ -253,7 +255,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
       .sort(
         (a, b) =>
           (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
-          a.name.localeCompare(b.name, 'cs'),
+          compareNames(a.name, b.name),
       )
       .map(({ id, kind, name, icon, parentId }) => ({
         id,
@@ -353,6 +355,7 @@ export async function transactionItems(
  * in numbers. All sums are made here, so a filter only chooses among them.
  */
 export const transactionsOverview = cache(async (userId: string) => {
+  const { compareNames } = await getWords()
   const [items, monthStart, display] = await Promise.all([
     transactionItems(userId),
     monthStartOf(userId),
@@ -377,9 +380,7 @@ export const transactionsOverview = cache(async (userId: string) => {
     totals: dayTotals(items, undefined, display),
     /** Accounts with entries, the most used first. */
     accounts: [...used.values()]
-      .sort(
-        (a, b) => b.entries - a.entries || a.name.localeCompare(b.name, 'cs'),
-      )
+      .sort((a, b) => b.entries - a.entries || compareNames(a.name, b.name))
       .map(({ id, name }) => ({
         id,
         name,
@@ -440,6 +441,7 @@ export type MonthValuesData = {
 export async function monthValuesData(
   userId: string,
 ): Promise<MonthValuesData> {
+  const { compareNames } = await getWords()
   const today = todayInPrague()
   const monthStart = await monthStartOf(userId)
   const current = monthOf(today, monthStart)
@@ -462,7 +464,7 @@ export async function monthValuesData(
       ({ account }) =>
         VALUE_TRACKED_TYPES.has(account.type) && !account.archived,
     )
-    .sort((a, b) => a.account.name.localeCompare(b.account.name, 'cs'))
+    .sort((a, b) => compareNames(a.account.name, b.account.name))
     .map(({ account, months }) => {
       const reminder = account.valueReminder
       const entered = stored
@@ -590,6 +592,7 @@ export type BudgetPart = BudgetCategory & {
 /** This month's budgets against its spending, for Plán and Přehled. */
 export const budgetsOverview = cache(
   async (userId: string): Promise<BudgetsData> => {
+    const { compareNames } = await getWords()
     const db = getDb()
     const today = todayInPrague()
     const [
@@ -653,7 +656,7 @@ export const budgetsOverview = cache(
           }
         })
         .filter((c) => c.budget || c.spent > 0)
-        .sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name, 'cs'))
+        .sort((a, b) => b.spent - a.spent || compareNames(a.name, b.name))
       return parts.some((c) => c.id !== main) ? parts : []
     }
     const fields = () => {
@@ -680,7 +683,7 @@ export const budgetsOverview = cache(
             (a, b) =>
               b.limit - a.limit ||
               b.own.spentCzk - a.own.spentCzk ||
-              a.own.name.localeCompare(b.own.name, 'cs'),
+              compareNames(a.own.name, b.own.name),
           )
           .flatMap(({ own, parts }) => [
             own,
@@ -688,7 +691,7 @@ export const budgetsOverview = cache(
               (a, b) =>
                 b.budgetCzk - a.budgetCzk ||
                 b.spentCzk - a.spentCzk ||
-                a.name.localeCompare(b.name, 'cs'),
+                compareNames(a.name, b.name),
             ),
           ])
       )
@@ -726,8 +729,7 @@ export const budgetsOverview = cache(
         })
         .filter((c) => !c.archived || c.spentCzk > 0)
         .sort(
-          (a, b) =>
-            b.spentCzk - a.spentCzk || a.name.localeCompare(b.name, 'cs'),
+          (a, b) => b.spentCzk - a.spentCzk || compareNames(a.name, b.name),
         ),
       fields: fields(),
     }
@@ -788,6 +790,7 @@ export type RecurringData = {
 /** The calendar, what waits for a confirmation, and the payments themselves. */
 export const recurringOverview = cache(
   async (userId: string): Promise<RecurringData> => {
+    const { compareNames } = await getWords()
     const db = getDb()
     const today = todayInPrague()
     const current = today.slice(0, 7)
@@ -914,8 +917,7 @@ export const recurringOverview = cache(
         }))
         .sort(
           (a, b) =>
-            a.nextOn.localeCompare(b.nextOn) ||
-            a.name.localeCompare(b.name, 'cs'),
+            a.nextOn.localeCompare(b.nextOn) || compareNames(a.name, b.name),
         ),
       any: payments.length > 0,
     }
@@ -998,6 +1000,7 @@ export type CategoryCompared = {
 }
 
 export async function insightsData(userId: string): Promise<InsightsData> {
+  const { compareNames } = await getWords()
   const db = getDb()
   const today = todayInPrague()
   const [
@@ -1109,7 +1112,7 @@ export async function insightsData(userId: string): Promise<InsightsData> {
   const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0)
   const largestOfYear = (a: CategoryTrend, b: CategoryTrend) =>
     sum(b.spent.slice(-12)) - sum(a.spent.slice(-12)) ||
-    a.name.localeCompare(b.name, 'cs')
+    compareNames(a.name, b.name)
   const spentIds = new Set(flows.flatMap((f) => Object.keys(f.byCategory)))
   return {
     today,

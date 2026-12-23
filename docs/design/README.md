@@ -5,7 +5,7 @@ The approved design is the owner's redesign of 2026-12-16, in two parts:
 - **[Mockups](mockups/)**, 18 boards: they decide layout and content.
 - **[Clickable prototype](prototype/moneyverse-prototype.html)**: it decides dark mode, behaviour and whatever the mockups don't show.
 
-Open the files in a browser. They load DM Sans from Google Fonts, so they look right only when online. All numbers are invented sample data, and all copy is English; the app's copy is Czech.
+Open the files in a browser. They load DM Sans from Google Fonts, so they look right only when online. All numbers are invented sample data, and all copy is English; the app has it in English and Czech ([ADR 0016](../decisions/0016-languages.md)).
 
 The app rebuilds the design as React components with SCSS Modules ([ADR 0002](../decisions/0002-custom-ui-kit.md)) on Subfloor ([ADR 0007](../decisions/0007-subfloor-ui-foundation.md)). Where code and design differ, the design is what is intended; report the difference.
 
@@ -31,8 +31,8 @@ The boards also show things that are not in the redesign. The decisions below wi
 - Entry speed first (W-4, RK-3): the add sheet opens with the amount keypad ready; on desktop, typing digits goes to the amount and Enter saves. Recent categories first; the last account and today are pre-filled. Saving shows a toast with Undo, not a dialog.
 - Exact values on hover or tap in every chart (AC-7), with a crosshair and a tooltip.
 - Light, dark and "Podle systému" themes.
-- Keyboard access, visible `:focus-visible` rings, reduced motion respected, and a Czech label for every control, icon-only ones included. Touch targets are 44 px, also where a board draws a control 38 px tall.
-- Amounts use tabular figures and Czech formats (`1 234,50 Kč`, `26. 11. 2026`). Amounts in another currency show their own currency, with "≈" and the converted value below.
+- Keyboard access, visible `:focus-visible` rings, reduced motion respected, and a label in the user's language for every control, icon-only ones included. Touch targets are 44 px, also where a board draws a control 38 px tall.
+- Amounts use tabular figures and the language's formats (Czech `1 234,50 Kč`, `26. 11. 2026`; English `1,234.50 Kč`, `26 November 2026`). Amounts in another currency show their own currency, with "≈" and the converted value below.
 
 ## Visual system
 
@@ -136,4 +136,4 @@ None open.
 10. **Desktop navigation** shows labelled pills at every width from 760 px.
 11. **Payment calendar:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
 
-Applied without a decision, because the project's rules already say so: all copy in Czech with `cs-CZ` formats, a decimal comma on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).
+Applied without a decision, because the project's rules already say so: all copy in the user's language with its formats ([ADR 0016](../decisions/0016-languages.md)), its decimal mark on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).

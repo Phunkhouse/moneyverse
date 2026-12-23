@@ -53,7 +53,7 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 1. Přehled → Nastavení → **Data** → **Stáhnout soubor**. A file `moneyverse-YYYY-MM-DD.json` downloads; keep it somewhere private (never in the public repository).
 2. Importing needs an empty app, so it is checked by the automated test; you can try that the button refuses a second import ("V aplikaci už jsou data").
 
-## AC-16 Czech everywhere (R-25)
+## AC-16 One language everywhere (R-25)
 
 1. Visit every screen (Přehled, Účty, an account, Transakce, Plán, Grafy, Kategorie, Data, a 404 such as /neexistuje) in light and dark.
-2. Every text is Czech; amounts look like 1 234,50 Kč and dates like 26. 11. 2026.
+2. Every text is in the chosen language, Czech until MON-63; in Czech, amounts look like 1 234,50 Kč and dates like 26. 11. 2026.

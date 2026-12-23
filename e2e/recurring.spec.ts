@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { formatMoney } from '../src/ui/format.ts'
+import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_RECURRING } from './env.ts'
+
+const { formatMoney } = formatsFor('cs')
 
 test.use({ storageState: E2E_STATE_RECURRING })
 

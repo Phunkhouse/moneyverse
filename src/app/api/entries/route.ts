@@ -4,7 +4,7 @@ import {
   withdrawTransaction,
 } from '@/server/money/ledger.ts'
 import { MoneyError } from '@/server/money/types.ts'
-import { cs } from '@/ui/messages.ts'
+import { actionWords } from '../../_lib/action-words.ts'
 import { getAuth } from '../../_lib/auth.ts'
 import { getDb } from '../../_lib/db.ts'
 import { toLedgerInput } from '../../_lib/entry-input.ts'
@@ -17,7 +17,7 @@ const MAX_LENGTH = 10_000
 /**
  * Records one new entry from a device's queue (R-5, ADR 0012). A route and not a server action,
  * because a queue may be sent by an older version of the app, whose action ids are gone.
- * 401: sign in first. 403: another user's entry. 422: refused, with the reason in Czech.
+ * 401: sign in first. 403: another user's entry. 422: refused, with the reason in the device's language.
  * Anything else means "try again later".
  */
 export async function POST(request: Request) {
@@ -49,8 +49,10 @@ export async function POST(request: Request) {
     return answer({ status: 'ok' }, 200)
   } catch (error) {
     // Logged without the entry. Only a refusal by the rules is final.
-    if (error instanceof MoneyError)
-      return answer({ status: 'refused', message: cs.outbox.refused }, 422)
+    if (error instanceof MoneyError) {
+      const { t } = await actionWords()
+      return answer({ status: 'refused', message: t.outbox.refused }, 422)
+    }
     console.error(
       'Entry failed:',
       error instanceof Error ? error.message : error,

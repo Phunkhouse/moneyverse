@@ -1,5 +1,5 @@
-import { formatMoney, type Currency } from '../format.ts'
-import { cs } from '../messages.ts'
+import type { Currency } from '../format.ts'
+import { useWords } from '#words'
 import styles from './Money.module.scss'
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
   className?: string
 }
 
-/** An amount in its currency, formatted for cs-CZ with tabular figures. */
+/** An amount in its currency, formatted for the page's language with tabular figures. */
 export function Money({
   minor,
   currency,
@@ -25,6 +25,8 @@ export function Money({
   decimals,
   className,
 }: Props) {
+  const { t, formatMoney } = useWords()
+
   const classes = [
     styles.money,
     tone !== 'plain' && minor < 0 && styles.negative,
@@ -35,10 +37,7 @@ export function Money({
     .filter(Boolean)
     .join(' ')
   return (
-    <span
-      className={classes}
-      title={estimated ? cs.money.estimated : undefined}
-    >
+    <span className={classes} title={estimated ? t.money.estimated : undefined}>
       {formatMoney(minor, currency, { signed, decimals })}
     </span>
   )

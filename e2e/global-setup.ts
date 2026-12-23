@@ -10,6 +10,7 @@ import {
   createAccount,
   createCategory,
   createTransaction,
+  setLanguage,
   setMonthValue,
   updateAccount,
   updateCategory,
@@ -29,6 +30,7 @@ import {
   E2E_STATE_CURRENCY,
   E2E_STATE_DISPLAY,
   E2E_STATE_EMPTY,
+  E2E_STATE_ENGLISH,
   E2E_STATE_FIRST,
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
@@ -180,6 +182,25 @@ export default async function globalSetup() {
   )
   await seedList(listUser.id)
   await writeState(E2E_STATE_LIST, await signedSession(listUser.id))
+
+  // Chose English on another device: here nothing is remembered yet.
+  const englishUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-english@example.test',
+      name: 'Angličtina',
+      emailVerified: true,
+    },
+    { method: 'e2e-setup' },
+  )
+  await setLanguage(db, englishUser.id, 'en')
+  await createAccount(db, englishUser.id, {
+    name: 'Everyday',
+    type: 'checking',
+    currency: 'CZK',
+    openingBalanceMinor: 123_450,
+    openedOn: '2026-01-01',
+  })
+  await writeState(E2E_STATE_ENGLISH, await signedSession(englishUser.id))
 
   // One expense yesterday and one today: a month that starts today leaves out the first.
   const monthUser = await internalAdapter.createUser(

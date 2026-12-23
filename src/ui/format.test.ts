@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { CURRENCIES as SERVER_CURRENCIES } from '../server/money/types.ts'
 import {
   CURRENCIES,
+  formatsFor,
+  todayInPrague,
+  type IsoDate,
+} from './format.ts'
+import { messages } from './messages/index.ts'
+
+const {
   currencySymbol,
   formatAmount,
   formatCompact,
@@ -15,9 +22,7 @@ import {
   formatMonthShort,
   formatMoney,
   formatMonth,
-  todayInPrague,
-  type IsoDate,
-} from './format.ts'
+} = formatsFor('cs')
 
 // cs-CZ separates thousands and the currency with non-breaking spaces; compare with plain ones.
 const plain = (text: string) => text.replace(/[  ]/g, ' ')
@@ -140,5 +145,79 @@ describe('currencies', () => {
 
   it('matches the money rules in src/server', () => {
     expect([...CURRENCIES]).toEqual([...SERVER_CURRENCIES])
+  })
+})
+
+// As in the mockups (ADR 0016): the koruna after the number, the euro and dollar sign in front.
+describe('in English', () => {
+  const en = formatsFor('en')
+
+  it.each([
+    [5_842_000, 'CZK', '58,420 Kč'],
+    [123_450, 'CZK', '1,234.50 Kč'],
+    [123_600, 'EUR', '€1,236.00'],
+    [2_845_000, 'USD', '$28,450.00'],
+    [-199, 'USD', '-$1.99'],
+    [-250_000, 'CZK', '-2,500 Kč'],
+  ] as const)('%i minor units of %s is %s', (minor, currency, expected) => {
+    expect(plain(en.formatMoney(minor, currency))).toBe(expected)
+  })
+
+  it('signs, rounds and shortens amounts, shares and counts', () => {
+    expect(plain(en.formatMoney(5_000, 'EUR', { signed: true }))).toBe(
+      '+€50.00',
+    )
+    expect(plain(en.formatMoney(123_450, 'USD', { decimals: 'never' }))).toBe(
+      '$1,235',
+    )
+    expect(plain(en.formatAmount(140_050))).toBe('1,400.50')
+    expect(plain(en.formatPercent(0.031, { signed: true }))).toBe('+3.1%')
+    expect(plain(en.formatCompact(123_456_700, 'CZK'))).toMatch(
+      /^1\.2\s?[mM]n? Kč$/,
+    )
+    expect(en.formatCount(1_234)).toBe('1,234')
+  })
+
+  it('writes British dates', () => {
+    expect(en.formatDate('2026-11-26')).toBe('26 November 2026')
+    expect(en.formatDayLong('2026-11-26')).toBe('Thursday 26 November')
+    expect(en.formatDayMonth('2026-11-30')).toBe('30 November')
+    expect(en.formatDayShort('2025-12-31', '2026-12-21')).toBe(
+      'Wed 31 December 2025',
+    )
+    expect(en.formatMonthName('2026-10')).toBe('October')
+    expect(en.formatMonthLong('2026-11')).toBe('November 2026')
+  })
+})
+
+describe('the order of names', () => {
+  it('follows the language: Czech has č after c and ch after h', () => {
+    const names = ['Dům', 'Čaj', 'Cukr', 'Chata', 'Hory']
+    expect(names.toSorted(formatsFor('cs').compareNames)).toEqual([
+      'Cukr',
+      'Čaj',
+      'Dům',
+      'Hory',
+      'Chata',
+    ])
+    expect(names.toSorted(formatsFor('en').compareNames)).toEqual([
+      'Čaj',
+      'Chata',
+      'Cukr',
+      'Dům',
+      'Hory',
+    ])
+  })
+})
+
+describe('counts in words', () => {
+  it('uses the three Czech forms and the two English ones', () => {
+    const { cs, en } = messages
+    expect([1, 3, 12].map(cs.charts.months)).toEqual([
+      '1 měsíc',
+      '3 měsíce',
+      '12 měsíců',
+    ])
+    expect([1, 12].map(en.charts.months)).toEqual(['1 month', '12 months'])
   })
 })

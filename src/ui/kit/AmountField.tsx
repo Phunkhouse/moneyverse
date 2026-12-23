@@ -6,7 +6,8 @@ import {
   type NumberFieldProps,
 } from '@subfloor/react'
 import type { FormEvent, ReactNode } from 'react'
-import { cs } from '../messages.ts'
+import { thousandsIn } from '@/server/money/parse.ts'
+import { useWords } from '#words'
 import styles from './TextField.module.scss'
 
 /**
@@ -36,8 +37,8 @@ type Props = Omit<
 }
 
 /**
- * An amount of money on Subfloor's NumberField (ADR 0007): Czech form (1 234,50), at most two
- * decimals, the kit's field look. `onValueChange` gets a number, null when empty, or NaN while the
+ * An amount of money on Subfloor's NumberField (ADR 0007): the language's form (1 234,50 or
+ * 1234.50), at most two decimals, the kit's field look. `onValueChange` gets a number, null when empty, or NaN while the
  * text cannot be read: Subfloor reports only numbers, so without NaN a sheet would keep the last
  * one and could save an amount other than the one shown. A form sends the text as shown. Either
  * way the server parses and checks it into minor units (`parseAmount`), never this.
@@ -50,8 +51,11 @@ export function AmountField({
   value,
   onValueChange,
   onChange,
+  onInputCapture,
   ...rest
 }: Props) {
+  const { t, language } = useWords()
+
   return (
     <SubfloorNumberField
       {...rest}
@@ -59,17 +63,27 @@ export function AmountField({
       // the text being typed as it is.
       value={value !== undefined && Number.isNaN(value) ? undefined : value}
       onValueChange={onValueChange}
+      // Subfloor reads every comma as the decimal mark, so commas between thousands go first.
+      // Not by setting `value`: React would then miss the change.
+      onInputCapture={(event) => {
+        onInputCapture?.(event)
+        const input = event.currentTarget
+        for (const { index } of [
+          ...input.value.matchAll(thousandsIn(language)),
+        ].reverse())
+          input.setRangeText('', index, index + 1, 'preserve')
+      }}
       // Subfloor reports only numbers it can read; this also reports NaN, on every edit.
       onChange={(event) => {
         onChange?.(event)
         onValueChange?.(parseNumber(event.currentTarget.value))
       }}
-      locale="cs"
+      locale={language}
       decimals={2}
       min={min}
       max={max}
-      invalidMessage={cs.forms.amountInvalid}
-      rangeMessage={cs.forms.amountRange}
+      invalidMessage={t.forms.amountInvalid}
+      rangeMessage={t.forms.amountRange}
       fieldClassName={[styles.field, inline && styles.inline, className]
         .filter(Boolean)
         .join(' ')}
@@ -99,7 +113,7 @@ export function settleAmounts(event: FormEvent<HTMLFormElement>) {
   }
 }
 
-/** Text from the server or a form (Czech or plain) as the field's number; null when unreadable. */
+/** Text from the server or a form (as shown or plain) as the field's number; null when unreadable. */
 export function amountFromText(text: string | null | undefined) {
   const value = parseNumber(text ?? '')
   return value === null || Number.isNaN(value) ? null : value

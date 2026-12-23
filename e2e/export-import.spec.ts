@@ -52,6 +52,7 @@ test('refuses a file that is not a moneyverse export', async ({
   const empty = await browser.newContext({ storageState: E2E_STATE_EMPTY })
   const page = await empty.newPage()
   await page.goto('/data')
+  await expect(page.getByText('Vybrat soubor', { exact: true })).toBeVisible()
   // Without a file, the app says so in Czech.
   await page.getByRole('button', { name: 'Nahrát data' }).click()
   await expect(page.getByText('Vyberte soubor.')).toBeVisible()

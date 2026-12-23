@@ -4,11 +4,11 @@
 - **Format:** 2
 - **Profile:** Standard; budget 4 hours across sessions, used 1.5; checkpoint C
 - **Decision owner:** Owner and primary user (P-1)
-- **Updated:** 2026-11-26 by Claude (session 3)
+- **Updated:** 2026-12-23 by Claude (session 4)
 
 ## Resume here
 
-- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6).
+- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7).
 - **Waiting on:** P-1 to answer Q-1 and Q-3 to Q-10 during the build; none blocks the start.
 - **Next step:** Engineering fills `docs/SPEC.md` and `docs/assumptions.md` from `handover.md`. Changes to problem, scope or criteria come back here first.
 
@@ -36,6 +36,7 @@
 - **SRC-2** Owner's follow-up in the project thread: Czech language, three currencies, 2026-11-26
 - **SRC-3** Owner's choice of Turso over Neon in the project chat, with Turso's site as read that day (relayed), 2026-11-26
 - **SRC-4** Owner's approval in the Claude Code session: "Approve defaults" to a plan that asked to approve D-1 to D-3 and to waive H-2, 2026-11-26
+- **SRC-5** Owner's requests and answers in the Claude Code session: "Plan switching app to english with secondary czech option (from settings)", 2026-12-22, and approval of the decision record on languages, 2026-12-23
 
 | ID | Entry | Source | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -48,12 +49,13 @@
 | S-7 | Later: friends use it with their own accounts, maybe self-hosted | SRC-1, P-1 | reported | |
 | S-8 | Leans towards a JS stack (Next, Astro), open to suggestions | SRC-1, P-1 | reported | |
 | S-9 | The app is in Czech; three currencies from the start, CZK as default, plus EUR and USD | SRC-2, P-1 | reported | Answers Q-2 |
+| S-10 | English becomes the app's main language, with Czech as a choice in settings; replaces the language part of S-9 | SRC-5, P-1 | reported | |
 | C-1 | Free to run | SRC-1 | reported | |
 | C-2 | Runs on a subdomain now, maybe its own domain later | SRC-1 | reported | |
 | C-3 | Web app installable as a PWA; no native app for now | SRC-1 | reported | |
 | C-4 | Mobile first, desktop as well | SRC-1 | reported | |
 | C-5 | Not public for now | SRC-1 | reported | |
-| C-6 | Interface language Czech; base currency CZK | SRC-2 | reported | |
+| C-6 | Interface language English, with Czech as a choice (Czech only until 2026-12-22); base currency CZK | SRC-2, SRC-5 | reported | |
 | A-1 | Manual entry is wanted; no bank connection is needed | S-1, S-6 | open | If wrong: scope grows to bank aggregators, usually paid and regulated. Check: Q-9. Plan: proceed. |
 | A-2 | One currency is enough for the MVP | none stated | disproved by S-9 | If wrong: amounts, balances and charts need conversion rates. Check: Q-2. Plan: proceed, store a currency per account. |
 | A-3 | The current tracker can export history as a file | none stated | open | If wrong: history starts empty or is re-typed; trend charts stay thin for months. Check: Q-1. Plan: validate first. |
@@ -133,12 +135,12 @@
 | R-21 | Run self-hosted from one container | all | could | S-7 | proposed | explicit as later need |
 | R-22 | Connect to banks automatically | W-4 | won't | A-1 | proposed | inferred |
 | R-23 | Each account holds CZK, EUR or USD; totals, budgets and charts convert to CZK by default, and can be shown in EUR or USD | all | must | S-9 | approved | explicit; P-1, 2026-11-26 |
-| R-25 | The interface is in Czech, with Czech number, date and currency formats | all | must | S-9 | approved | explicit; P-1, 2026-11-26 |
+| R-25 | The interface is in English, with Czech as a choice in settings, and number, date and currency formats to match | all | must | S-10 | approved | explicit; P-1, 2026-12-23 (D-7); was Czech only (S-9) |
 | R-24 | Installable on a phone home screen; layout for phone and desktop | all | must | C-3, C-4 | approved (D-3) | explicit |
 
 ## Scope
 
-- **Must have:** Fast entry with transfers, edit and undo, own categories (R-1 to R-4); all account types and monthly snapshots (R-7, R-8); net worth, balance and category charts (R-10 to R-12); private login, export, installable responsive app (R-17, R-18, R-24); CZK, EUR and USD accounts with conversion (R-23); Czech interface (R-25).
+- **Must have:** Fast entry with transfers, edit and undo, own categories (R-1 to R-4); all account types and monthly snapshots (R-7, R-8); net worth, balance and category charts (R-10 to R-12); private login, export, installable responsive app (R-17, R-18, R-24); CZK, EUR and USD accounts with conversion (R-23); English interface with Czech as a choice (R-25).
 - **Optional:** Budgets (R-14), recurring calendar and confirm (R-15, R-16), history import (R-19), trends (R-13), search (R-6), offline entry (R-5), reminder (R-9), then several users (R-20), self-hosting (R-21).
 - **Non-goals:** Bank connections (R-22); trading, prices or holdings per security (A-4); public sign-up (C-5); native apps (C-3).
 - **Deferred:** None yet.
@@ -169,7 +171,7 @@
 - [ ] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; checked by test (R-18)
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; checked by walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; checked by test (R-23)
-- [ ] **AC-16** Every screen is in Czech, with amounts like 1 234,50 Kč and dates like 26. 11. 2026; checked by walkthrough (R-25)
+- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; checked by walkthrough (R-25)
 
 ## Validation plan
 
@@ -202,3 +204,4 @@
 | D-4 | Hosted database: Turso (libSQL) with Drizzle; self-hosted installs use a plain SQLite file | Same schema hosted and self-hosted (R-21); free limits reported at 5 GB storage, 500M row reads and 10M row writes a month (SRC-3, not yet checked in H-3) | approved | P-1, 2026-11-26 |
 | D-5 | Skip H-2; build without first trying existing trackers. A-10 accepted, unverified | Owner chose to build (SRC-4) | approved | P-1, 2026-11-26 |
 | D-6 | Hand over the approved scope to engineering (`handover.md`) | Gate met after D-1 to D-3 and D-5 | approved | P-1, 2026-11-26 |
+| D-7 | R-25 and AC-16: English interface with Czech as a choice, instead of Czech only; handover regenerated | Owner chose it after using the app (S-10) | approved | P-1, 2026-12-23 (SRC-5) |
