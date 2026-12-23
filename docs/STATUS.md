@@ -90,7 +90,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 504 tests and the build passed. `pnpm e2e`: 233 passed, 2 skipped. The reminder looked over at 320, 375 and 1280 px as the seed's Klára.
+- **Commands:** format:check, lint, typecheck, 504 tests and the build passed. `pnpm e2e`: 233 passed, 2 skipped, 1 failed (the new test's own check was too strict); fixed, and it then passed twice on its own. The whole suite has not run again locally. The reminder looked over at 320, 375 and 1280 px as the seed's Klára.
 - **Revision:** branch `feat/close-value-reminder`, from `main` at `3e35fd6`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox, the migration on production.

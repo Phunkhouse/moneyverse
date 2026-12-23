@@ -39,7 +39,8 @@ test('closing the values reminder hides it everywhere and on other devices, with
     other.getByRole('button', { name: 'Close reminder' }),
   ).toHaveCount(0)
   await other.getByRole('link', { name: /^Fond/ }).click()
-  await expect(other.getByText('Not entered yet')).toBeVisible()
+  // Last month and the running one.
+  await expect(other.getByText('Not entered yet').first()).toBeVisible()
   await expect(other.getByText(/value is missing/)).toHaveCount(0)
   await other.getByRole('button', { name: 'Enter', exact: true }).click()
   await expect(other.getByText('0 of 1 entered')).toBeVisible()
