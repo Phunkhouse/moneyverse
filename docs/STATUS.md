@@ -92,7 +92,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 509 tests and the build passed. `pnpm e2e`: 235 passed, 2 skipped. The form and its question looked over at 320 px (light) and 375 px (dark) as the seed's Klára.
+- **Commands:** format:check, lint, typecheck, 511 tests and the build passed. `pnpm e2e`: 235 passed, 2 skipped. The form and its question looked over at 320 px (light) and 375 px (dark) as the seed's Klára.
 - **Revision:** branch `feat/change-account-type`, from `main` at `dba555f`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Safari's engine for the new form, Firefox.
+- **Not run:** a real phone, Firefox.

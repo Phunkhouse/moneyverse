@@ -10,6 +10,7 @@ import {
   listMonthValues,
   listTransactions,
   setMonthValue,
+  updateTransaction,
 } from './ledger.ts'
 import { createRecurring, setRecurringEnded } from './recurring.ts'
 import { monthEndBalances } from './reports.ts'
@@ -120,6 +121,46 @@ describe('from transactions to values', () => {
     await spend(bank, '2026-11-21', 5_000)
     expect(await change(bank, 'crypto')).toEqual({ status: 'saved' })
     expect((await months(bank)).at(-1)).toBe(60_000)
+  })
+
+  it('lets an entry from before the change be edited, on the same account', async () => {
+    const bank = await account('savings', 100_000)
+    const entry = {
+      kind: 'expense',
+      date: '2026-09-10',
+      accountId: bank,
+      amountMinor: 30_000,
+      categoryId: food,
+    } as const
+    const entryId = id()
+    await createTransaction(db, me, entryId, entry)
+    await change(bank, 'crypto')
+    const before = await months(bank)
+
+    await updateTransaction(db, me, entryId, { ...entry, amountMinor: 20_000 })
+    expect(await listTransactions(db, me)).toMatchObject([
+      { id: entryId, accountId: bank, amountMinor: 20_000 },
+    ])
+    expect(await months(bank)).toEqual(before)
+  })
+
+  it('keeps every value once one was corrected, for changing back', async () => {
+    const bank = await account('savings', 100_000)
+    await change(bank, 'crypto')
+    await setMonthValue(db, me, {
+      accountId: bank,
+      month: '2026-10',
+      valueMinor: 130_000,
+    })
+    const corrected = await months(bank)
+    expect(corrected).toEqual([100_000, 100_000, 130_000, 100_000])
+
+    // Today's balance is the same either way, so there is nothing to ask.
+    expect(await change(bank, 'savings')).toEqual({ status: 'saved' })
+    expect(await months(bank)).toEqual([100_000, 100_000, 100_000, 100_000])
+    expect(await listMonthValues(db, me)).toHaveLength(4)
+    expect(await change(bank, 'crypto')).toEqual({ status: 'saved' })
+    expect(await months(bank)).toEqual(corrected)
   })
 
   it('is refused while the account has active recurring payments', async () => {
