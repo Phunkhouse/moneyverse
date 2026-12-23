@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 
-import { SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
+import { Figure, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './budgets.module.scss'
 
@@ -51,16 +51,24 @@ export function BudgetSummary({
   return (
     <div>
       <p className={styles.lead}>
-        <strong>{money(spent)}</strong> {t.budgets.spentOf(money(budget))}{' '}
+        <strong>
+          <Figure text={money(spent)} />
+        </strong>{' '}
+        {t.budgets.spentOf(money(budget))}{' '}
         {total.state === 'over' ? (
           <>
             {t.budgets.overBy}{' '}
-            <strong className={styles.neg}>{money(Math.abs(left))}</strong>.
+            <strong className={styles.neg}>
+              <Figure text={money(Math.abs(left))} />
+            </strong>
+            .
           </>
         ) : (
           <>
             {t.budgets.left}{' '}
-            <strong className={styles.pos}>{money(left)}</strong>{' '}
+            <strong className={styles.pos}>
+              <Figure text={money(left)} />
+            </strong>{' '}
             {t.budgets.leftFor(days - day)}
           </>
         )}

@@ -200,7 +200,9 @@ test.describe('with Czech chosen on another device', () => {
     await expect(mark).toHaveText(',')
     await mark.click()
     await sheet.getByRole('button', { name: '5', exact: true }).click()
-    await expect(sheet.getByText('1,5', { exact: true })).toBeVisible()
+    await expect(
+      sheet.getByText('1,5\u00a0Kč', { exact: true }).first(),
+    ).toBeVisible()
     await sheet.getByRole('radio', { name: 'Jídlo' }).click()
     await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
     await expect(page.getByRole('status')).toContainText(

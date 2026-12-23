@@ -1,5 +1,6 @@
 @use '../../../../ui/styles/sheet';
 @use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
 
 .form {
   display: flex;
@@ -40,9 +41,7 @@
 
 .worth {
   font-size: clamp(32px, 10.5vw, 40px);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
   --line-height: 1.1;
 }
 
@@ -126,9 +125,7 @@ section.group {
 .groupTotal {
   margin-top: var(--sp-1);
   font-size: var(--fs-xl);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
 }
 
 .include {
@@ -149,6 +146,7 @@ section.group {
 
 .down {
   color: var(--neg);
+  --figure-quiet: currentcolor;
 }
 
 .eyebrow {

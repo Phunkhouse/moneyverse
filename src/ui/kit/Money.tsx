@@ -1,5 +1,6 @@
 import type { Currency } from '../format.ts'
 import { useWords } from '#words'
+import { Figure } from './Figure.tsx'
 import styles from './Money.module.scss'
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   estimated?: boolean
   /** 'never' rounds to whole units, for a large figure. */
   decimals?: 'auto' | 'never'
+  /** As a large figure, with quiet decimals and currency (Figure). */
+  figure?: boolean
   className?: string
 }
 
@@ -23,10 +26,12 @@ export function Money({
   signed = false,
   estimated = false,
   decimals,
+  figure = false,
   className,
 }: Props) {
   const { t, formatMoney } = useWords()
 
+  const text = formatMoney(minor, currency, { signed, decimals })
   const classes = [
     styles.money,
     tone !== 'plain' && minor < 0 && styles.negative,
@@ -38,7 +43,7 @@ export function Money({
     .join(' ')
   return (
     <span className={classes} title={estimated ? t.money.estimated : undefined}>
-      {formatMoney(minor, currency, { signed, decimals })}
+      {figure ? <Figure text={text} /> : text}
     </span>
   )
 }

@@ -1,0 +1,35 @@
+.figure {
+  position: relative;
+  white-space: nowrap;
+}
+
+// The amount in one piece, over the drawn one: for screen readers, also by touch, and for copying.
+.whole {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.parts {
+  user-select: none;
+}
+
+// --figure-quiet is set where the secondary colour is too faint, or the whole amount has a colour.
+.quiet,
+.unit {
+  color: var(--figure-quiet, var(--ink-2));
+  fill: currentcolor;
+  // Never smaller than the smallest text, in a figure that is itself small.
+  font-size: max(0.56em, var(--fs-xs));
+  letter-spacing: 0;
+}
+
+.unit {
+  margin-right: 0.08em;
+  font-weight: var(--w-text);
+}
+
+.after {
+  margin-right: 0;
+}

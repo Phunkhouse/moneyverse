@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
 
-import { FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
+import { FigureParts, FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './budgets.module.scss'
 
@@ -101,7 +101,7 @@ export function SpendingGauge({
           y="118"
           className={spent.length > 11 ? styles.long : styles.figure}
         >
-          {spent}
+          <FigureParts text={spent} as="tspan" />
         </text>
         <text x="150" y="138">
           {t.budgets.of(

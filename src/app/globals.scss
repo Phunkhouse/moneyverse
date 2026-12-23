@@ -93,9 +93,11 @@
   --on-ink-accent: #e3a68a;
   --on-ink-trend: #c9b8a3;
 
-  // Type: DM Sans (set by the root layout)
+  // Type: DM Sans, and Geist for a large figure's digits (both set by the root layout)
   --font-body:
     var(--font-dm-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // The file has only digits, separators and signs: letters fall through to DM Sans.
+  --font-figure: var(--font-geist-digits), var(--font-body);
   --fs-xs: 12px;
   --fs-sm: 13px;
   --fs-base: 14px;
@@ -108,13 +110,11 @@
   --fs-3xl: 56px;
   // Set this, not `line-height`: every element rounds it to whole pixels (ui/styles/_lines.scss).
   --line-height: 1.45;
-  --w-figure: 300;
+  --w-figure: 500;
   --w-text: 400;
   --w-name: 500;
   --w-head: 600;
-  --ls-figure: -0.045em;
-  // Gives back what the tight spacing takes from the gaps between thousands.
-  --ws-figure: 0.12em;
+  --ls-figure: -0.01em;
 
   // Spacing and radii
   --sp-1: 4px;

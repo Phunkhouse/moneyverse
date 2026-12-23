@@ -28,12 +28,12 @@ test('a savings account counts in the everyday balance once chosen', async ({
 }) => {
   await countSavings(page, false)
   await page.goto('/')
-  await expect(balance(page).getByText('-48,230\u00a0Kč')).toBeVisible()
+  await expect(balance(page).getByText('-48,230\u00a0Kč').first()).toBeVisible()
   await expect(tiles(page)).toHaveCount(2)
 
   await countSavings(page, true)
   await page.goto('/')
-  await expect(balance(page).getByText('72,830\u00a0Kč')).toBeVisible()
+  await expect(balance(page).getByText('72,830\u00a0Kč').first()).toBeVisible()
   // The card's debt comes last.
   await expect(tiles(page)).toContainText([
     /Banka\s*3,570/,

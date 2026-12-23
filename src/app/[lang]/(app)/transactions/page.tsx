@@ -126,6 +126,7 @@ function Month({
   const label = (what: string) => t.transactions.inMonth(what, name)
   const money = (minor: number, income = false) => (
     <Money
+      figure
       minor={minor}
       currency={month.currency}
       decimals="never"

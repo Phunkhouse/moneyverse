@@ -1,4 +1,5 @@
 @use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
 
 // The total stands beside the tiles from here, above them below (MON-81).
 $beside: 1100px;
@@ -54,17 +55,18 @@ $beside: 1100px;
   font-weight: var(--w-head);
 }
 
+// On ink, as the label.
 .figure {
+  --figure-quiet: color-mix(in srgb, var(--bg) 82%, var(--ink));
+
   margin-top: var(--sp-1);
   font-size: clamp(36px, 11vw, 48px);
-  font-weight: var(--w-figure);
-  letter-spacing: var(--ls-figure);
-  word-spacing: var(--ws-figure);
+  @include figure.type;
   --line-height: 1.05;
   white-space: nowrap;
 
   @media (min-width: $beside) {
-    font-size: 44px;
+    font-size: 42px;
   }
 
   // From ten million on.
@@ -74,6 +76,7 @@ $beside: 1100px;
 
   &[data-debt] {
     color: var(--on-ink-neg);
+    --figure-quiet: currentcolor;
   }
 }
 
@@ -185,31 +188,24 @@ $beside: 1100px;
 .amount {
   margin-top: 2px;
   font-size: 17px;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
+  @include figure.type;
   white-space: nowrap;
 
   &[data-debt] {
     color: var(--neg);
+    --figure-quiet: currentcolor;
   }
 
   @include bp.wide {
     margin-top: var(--sp-2);
     font-size: 26px;
-    font-weight: var(--w-figure);
-    letter-spacing: var(--ls-figure);
-    word-spacing: var(--ws-figure);
   }
 }
 
-// On a phone the unit of the total above is left out, except for a screen reader.
+// On a phone the unit of the total above is not drawn; a screen reader still gets it.
 .known {
   @include bp.narrow {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
 }
 

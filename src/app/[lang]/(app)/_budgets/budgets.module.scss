@@ -1,5 +1,6 @@
 @use '../../../../ui/styles/sheet';
 @use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
 
 .page {
   display: grid;
@@ -25,8 +26,13 @@
   letter-spacing: -0.01em;
 
   strong {
-    font-weight: var(--w-head);
+    @include figure.type;
     white-space: nowrap;
+  }
+
+  .neg,
+  .pos {
+    --figure-quiet: currentcolor;
   }
 }
 
@@ -225,8 +231,7 @@ button.row {
   .long {
     fill: var(--ink);
     font-size: 30px;
-    font-weight: var(--w-figure);
-    letter-spacing: -1px;
+    @include figure.type;
   }
 
   .long {

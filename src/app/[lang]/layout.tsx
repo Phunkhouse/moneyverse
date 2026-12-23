@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 
 import { themeScript } from '@subfloor/core'
 import { LANGUAGES, PAGE_LANG } from '@/server/language.ts'
@@ -18,6 +19,16 @@ const dmSans = DM_Sans({
   axes: ['opsz'],
   variable: '--font-dm-sans',
   display: 'swap',
+})
+
+// Geist 500 trimmed by Google Fonts to "0123456789,.+-−", for large figures (MON-89); its licence is
+// beside it. No stand-in font of its own, which would also draw the letters meant for DM Sans.
+const geistDigits = localFont({
+  src: '../../ui/fonts/geist-digits.woff2',
+  weight: '500',
+  variable: '--font-geist-digits',
+  display: 'swap',
+  adjustFontFallback: false,
 })
 
 export const generateStaticParams = () => LANGUAGES.map((lang) => ({ lang }))
@@ -54,7 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   return (
     <html
       lang={PAGE_LANG[language]}
-      className={dmSans.variable}
+      className={`${dmSans.variable} ${geistDigits.variable}`}
       suppressHydrationWarning
     >
       <head>

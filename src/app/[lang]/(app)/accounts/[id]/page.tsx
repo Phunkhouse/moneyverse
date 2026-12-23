@@ -16,6 +16,7 @@ import { ChartPlaceholder } from '@/ui/charts/ChartPlaceholder.tsx'
 
 import {
   Card,
+  Figure,
   Money,
   Note,
   Skeleton,
@@ -220,7 +221,7 @@ function KeyFigure({
           .filter(Boolean)
           .join(' ')}
       >
-        {figure}
+        <Figure text={figure} />
       </div>
       <div className={styles.under}>
         {!!changeThisYear?.tenths && (

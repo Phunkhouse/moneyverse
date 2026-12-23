@@ -43,6 +43,23 @@ function parseIsoDate(day: IsoDate): Date {
 
 const firstOf = (month: string) => parseIsoDate(`${month}-01` as IsoDate)
 
+/** A formatted amount's parts, for a large figure; together they are the same text. */
+export function splitAmount(text: string) {
+  // Up to two digits after the last mark are decimals: thousands have three.
+  const [, sign, before, whole, decimals = '', after = ''] =
+    /^([-−+]?)(\D*)(\d.*?)([.,]\d{0,2})?(\s\D+)?$/u.exec(text) ??
+    ([text, '', '', text] as const)
+  return {
+    sign,
+    /** The currency where it comes first: "€". */
+    before,
+    whole,
+    decimals,
+    /** The currency where it comes last, with its space: " Kč". */
+    after,
+  }
+}
+
 function createFormats(language: Language) {
   const locale = LOCALES[language]
   const english = language === 'en'
@@ -133,20 +150,6 @@ function createFormats(language: Language) {
         roundingMode: 'halfExpand',
         signDisplay: signed ? 'exceptZero' : 'auto',
       })
-    },
-
-    /** An amount without decimals, and its unit where that comes after: "3,570" and "Kč". */
-    moneyParts(
-      minor: number,
-      currency: Currency,
-    ): { amount: string; unit: string | null } {
-      const text = currencyText(minorToDecimal(BigInt(minor)), currency, {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-        roundingMode: 'halfExpand',
-      })
-      const [, amount, unit] = /^(.*\d)\s(\D+)$/u.exec(text) ?? []
-      return amount ? { amount, unit } : { amount: text, unit: null }
     },
 
     /** The currency's sign: Kč, €, and US$ or, in English, $. */

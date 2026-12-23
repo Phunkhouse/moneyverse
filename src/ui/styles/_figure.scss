@@ -1,0 +1,8 @@
+// The type of a large figure (docs/design/README.md, "Type"): Geist's digits, all of one width. The
+// size stays with whoever includes it; what is quiet in an amount is Figure's.
+@mixin type {
+  font-family: var(--font-figure);
+  font-weight: var(--w-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-figure);
+}

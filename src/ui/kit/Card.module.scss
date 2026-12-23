@@ -43,4 +43,6 @@
 .tinted {
   border: 0;
   background: color-mix(in srgb, var(--tint) 18%, var(--bg));
+  // The secondary colour is about 4.1:1 on these.
+  --figure-quiet: color-mix(in srgb, var(--ink-2) 70%, var(--ink));
 }

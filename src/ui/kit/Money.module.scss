@@ -3,11 +3,16 @@
   white-space: nowrap;
 }
 
+// A figure's small parts have the amount's colour, a little stronger: they stand on tinted cards.
 .negative {
+  --figure-quiet: color-mix(in srgb, currentcolor 80%, var(--ink));
+
   color: var(--neg);
 }
 
 .positive {
+  --figure-quiet: color-mix(in srgb, currentcolor 80%, var(--ink));
+
   color: var(--pos);
 }
 

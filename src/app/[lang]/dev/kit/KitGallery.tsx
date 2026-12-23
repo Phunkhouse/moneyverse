@@ -13,6 +13,8 @@ import {
 } from '@/ui/charts/Chart.tsx'
 import { useWords } from '#words'
 import {
+  AccountLookPicker,
+  AccountMark,
   ActionChip,
   AmountField,
   Banner,
@@ -21,27 +23,26 @@ import {
   ChoiceCards,
   ChoiceChips,
   Disclosure,
-  FoldRow,
   EmptyState,
+  Figure,
   FileField,
-  SearchField,
+  FoldRow,
   IconButton,
+  IconPicker,
   Money,
   Note,
   OrderList,
+  PictureBadge,
   Row,
   RowList,
-  SpotIcon,
-  IconPicker,
-  AccountLookPicker,
-  AccountMark,
-  PictureBadge,
+  SearchField,
   Segmented,
-  Switch,
   Select,
   Sheet,
   Skeleton,
   SkeletonRows,
+  SpotIcon,
+  Switch,
   Tag,
   TextField,
   ThemeMenu,
@@ -144,7 +145,7 @@ export function KitGallery() {
         <Card>
           <div className={styles.type}>
             <span className={styles.heroNum}>
-              {formatMoney(124_356_050, 'CZK')}
+              <Figure text={formatMoney(124_356_050, 'CZK')} />
             </span>
             <span style={{ fontSize: 'var(--fs-title)' }}>
               Titulek obrazovky
@@ -489,7 +490,9 @@ export function KitGallery() {
             <div className={styles.stack}>
               <span className={styles.heroLabel}>Čisté jmění</span>
               <span className={styles.heroNum}>
-                {formatMoney(124_356_050, 'CZK', { decimals: 'never' })}
+                <Figure
+                  text={formatMoney(124_356_050, 'CZK', { decimals: 'never' })}
+                />
               </span>
             </div>
           </Card>
