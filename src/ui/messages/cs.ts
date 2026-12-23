@@ -401,6 +401,7 @@ export const cs = {
       brokerage: 'Brokerský účet',
       crypto: 'Kryptoměna',
       managed_fund: 'Podílový fond',
+      private_debt: 'Private debt',
       retirement: 'Penzijní spoření',
     },
     fields: {
@@ -416,6 +417,8 @@ export const cs = {
       openingDebtHint: 'Kolik na kartě dlužíte ke dni níže, jako kladné číslo.',
       openingValueHint:
         'Hodnota ke dni níže. Další hodnoty zadáte jednou měsíčně.',
+      privateDebtHint:
+        'Peníze, které jste půjčili přímo nebo přes fond. Zadejte, jakou mají hodnotu teď, bez toho, co už se vrátilo.',
       openedOn: 'Ke dni',
       fixedAfterCreate: 'Typ a měnu po založení změnit nejde.',
       icon: 'Ikona',
@@ -447,6 +450,7 @@ export const cs = {
       pie: 'Koláč',
       coin: 'Mince',
       umbrella: 'Deštník',
+      contract: 'Smlouva',
       home: 'Dům',
       euro: 'Euro',
       shield: 'Štít',

@@ -32,7 +32,7 @@ When an entry changes, update the rules and tests that depend on it in the same 
 | O-10 | Paying off the credit card is recorded as a transfer between accounts (Q-6) | R-2, AC-2 | Owner answers Q-6 |
 | O-11 | Keypad-first entry with pre-filled account and date is fast enough to keep logging (H-1, RK-3) | Whether to continue to the backlog | H-1: two weeks of daily use after the quick-add PR; median 6 s or less, logging on 12 of 14 days (proposed targets) |
 | O-13 | Vercel sets `x-forwarded-for` to the real client address, so per-address rate limits work (ADR 0004) | Rate limits on the auth API | Check after the first deploy: repeated sign-in attempts from one phone are limited, others are not |
-| O-14 | An investment account's balance is its monthly value, carried forward when a month has none; transfers into it (contributions) do not change it until the next value | Balances and net worth for brokerage, crypto, managed fund and retirement accounts (ADR 0005) | Owner confirms, or H-4 (entering 6 to 12 months of values) shows net worth dips between values are confusing |
+| O-14 | An investment account's balance is its monthly value, carried forward when a month has none; transfers into it (contributions) do not change it until the next value | Balances and net worth for brokerage, crypto, managed fund, private debt and retirement accounts (ADR 0005) | Owner confirms, or H-4 (entering 6 to 12 months of values) shows net worth dips between values are confusing |
 
 ## Disproved
 

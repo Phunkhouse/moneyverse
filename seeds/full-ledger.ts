@@ -535,6 +535,15 @@ export function fullLedger(today: Day): SeedLedger {
         85_000 * CZK,
         start,
       ),
+      // Its default look, and a value that falls when part of the money comes back (MON-71).
+      account(
+        'acc-lending',
+        'Půjčky firmám',
+        'private_debt',
+        'CZK',
+        60_000 * CZK,
+        start,
+      ),
       {
         ...account(
           'acc-pension',
@@ -825,6 +834,11 @@ function investmentValues(months: Month[], current: Month): SeedValue[] {
       account: 'acc-crypto',
       month,
       valueMinor: grow(1_900_00, 45_00, 610_00, i),
+    })
+    values.push({
+      account: 'acc-lending',
+      month,
+      valueMinor: 60_000_00 + 350_00 * i - (i >= 8 ? 15_000_00 : 0),
     })
     if (month === previous) return
     values.push({

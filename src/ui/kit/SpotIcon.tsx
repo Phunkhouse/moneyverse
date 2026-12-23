@@ -152,6 +152,11 @@ const ICONS: Record<SpotIconName, { tint?: Tint; drawing: ReactNode }> = {
       </>
     ),
   },
+  contract: {
+    drawing: (
+      <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 11h6M9 16.5c1-2 2-2 2.5-.5s1.5.5 3.5 0" />
+    ),
+  },
   umbrella: {
     drawing: <path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0" />,
   },

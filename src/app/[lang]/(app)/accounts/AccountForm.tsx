@@ -2,7 +2,13 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '@/app/_lib/forms.ts'
-import { defaultAccountLook, type AccountLook } from '@/server/money/types.ts'
+import {
+  ACCOUNT_TYPES,
+  VALUE_TRACKED,
+  defaultAccountLook,
+  type AccountLook,
+  type AccountType,
+} from '@/server/money/types.ts'
 import {
   AccountLookPicker,
   AmountField,
@@ -25,23 +31,6 @@ import {
   type PictureChoice,
 } from './PicturePicker.tsx'
 import { WebsitePicture } from './WebsitePicture.tsx'
-
-const TYPES = [
-  'checking',
-  'credit_card',
-  'savings',
-  'brokerage',
-  'crypto',
-  'managed_fund',
-  'retirement',
-] as const
-type AccountType = (typeof TYPES)[number]
-const VALUE_TRACKED = new Set<AccountType>([
-  'brokerage',
-  'crypto',
-  'managed_fund',
-  'retirement',
-])
 
 const idle: FormState = { status: 'idle' }
 
@@ -151,7 +140,7 @@ export function AccountForm({
             name="type"
             defaultValue={values?.type ?? 'checking'}
             onValueChange={(value) => setType(value as AccountType)}
-            options={TYPES.map((value) => ({
+            options={ACCOUNT_TYPES.map((value) => ({
               value,
               label: t.accounts.types[value],
             }))}
@@ -169,6 +158,9 @@ export function AccountForm({
             ]}
           />
         </div>
+      )}
+      {type === 'private_debt' && (
+        <Note>{t.accounts.fields.privateDebtHint}</Note>
       )}
       <div className={styles.pair}>
         <AmountField

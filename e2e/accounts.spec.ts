@@ -16,6 +16,12 @@ test('choosing a type changes the opening field', async ({ page }) => {
     ),
   ).toBeVisible()
 
+  // Money lent out is a value, not a debt, and the form says so (MON-71).
+  await sheet.getByLabel('Type').selectOption({ label: 'Private debt' })
+  await expect(sheet.getByLabel('Opening value')).toBeVisible()
+  await expect(sheet.getByText(/^Money you’ve lent out/)).toBeVisible()
+  await expect(sheet.getByRole('radio', { name: 'Contract' })).toBeChecked()
+
   await sheet.getByLabel('Type').selectOption({ label: 'Current' })
   await expect(sheet.getByLabel('Opening balance')).toBeVisible()
 })
