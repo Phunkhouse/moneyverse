@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { E2E_STATE_ENGLISH } from './env.ts'
 
-// MON-75: a phone lays its keyboard over the page, so a sheet has to make room for it. Test browsers
+// MON-75: a phone lays its keyboard over the page, so a sheet has to make room for it. Subfloor's
+// dialog does; these keep our sheets' own parts, such as sticky buttons, clear of it. Test browsers
 // have no keyboard: the visible part of the page is made smaller by hand, as iOS and Android do.
 test.use({ storageState: E2E_STATE_ENGLISH })
 
@@ -47,7 +48,11 @@ for (const { path, open, title } of SHEETS)
     const before = await sheet.boundingBox()
     const visible = page.viewportSize()!.height - KEYBOARD
 
-    const fields = sheet.getByRole('textbox').filter({ visible: true })
+    // A date field opens its calendar instead (`inputmode="none"`), so nothing covers it.
+    const fields = sheet
+      .getByRole('textbox')
+      .and(sheet.locator(':not([inputmode="none"])'))
+      .filter({ visible: true })
     const count = await fields.count()
     expect(count).toBeGreaterThan(0)
     for (let i = 0; i < count; i++) {
@@ -74,10 +79,13 @@ for (const { path, open, title } of SHEETS)
     // With the keyboard open, the rest can be scrolled to, down to the last button.
     await setKeyboard(page, KEYBOARD)
     const last = sheet.getByRole('button').last()
-    await last.scrollIntoViewIfNeeded()
-    const box = (await last.boundingBox())!
-    expect(box.y + box.height).toBeLessThanOrEqual(visible)
-    expect((await sheet.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+    // The sheet moves with the keyboard, so it takes a moment.
+    await expect(async () => {
+      await last.scrollIntoViewIfNeeded()
+      const box = (await last.boundingBox())!
+      expect(box.y + box.height).toBeLessThanOrEqual(visible)
+      expect((await sheet.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+    }).toPass({ timeout: 3000 })
 
     // Closed, the sheet is its own size again.
     await setKeyboard(page, 0)
@@ -119,7 +127,7 @@ test('a change of the page height alone is noticed', async ({ page }) => {
   await sheet.getByRole('textbox').first().focus()
   await setKeyboard(page, KEYBOARD)
   const room = () =>
-    sheet.evaluate((e) => e.style.getPropertyValue('--keyboard'))
+    sheet.evaluate((e) => e.style.getPropertyValue('--sf-keyboard-bottom'))
   await expect.poll(room).toBe(`${KEYBOARD}px`)
   // Safari's toolbar shrinks: the page grows by 40, the visible part stays.
   await page.evaluate((covered) => {

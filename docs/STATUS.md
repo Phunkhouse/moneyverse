@@ -64,22 +64,23 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Ready for two languages** (MON-61, PR #69; R-25, [ADR 0016](decisions/0016-languages.md)). Production has its migration `0012_language` (owner, 2026-12-23).
 - **English texts and the choice of language** (MON-62, PR #70, owner approved the wording and checked on a phone): Settings → Language.
 - **English is the default** (MON-63, PR #71, owner checked on a phone): for everyone who has not chosen Czech; signed out, a device set to Czech or Slovak still gets Czech.
-- **Room for the keyboard** (MON-75, PR #72, owner checked on a phone): a phone's keyboard no longer covers the field being typed in; every sheet makes room for it (`src/ui/kit/KeyboardRoom.tsx`), until Subfloor's dialog does it itself (SUB-130).
+- **Room for the keyboard** (MON-75, PR #72, owner checked on a phone): a phone's keyboard no longer covers the field being typed in; Subfloor's dialog does it since `0.34.0`.
 - **English addresses** (MON-66, PR #73, owner checked the installed app on a phone): the same in both languages; the old Czech ones redirect (`next.config.ts`).
 - **Přehled's accounts** (MON-76, PR #74, owner checked on a phone): the most used in the last 90 days first, then the largest.
 - **Closing the values reminder** (MON-73, PR #75, migrated, owner checked on a phone): until the next month's values are due.
 - **Private debt** (MON-71, PR #76): an account type for money lent out, among investments.
 - **Changing an account's type** (MON-69, PR #77, owner checked on a phone): in its form ([ADR 0017](decisions/0017-changing-account-type.md)).
 - **Archived accounts out of net worth** (MON-68, PR #78, owner checked on a phone): and its charts, with a switch to include them. The same PR runs the browser tests in four parts at the same time (MON-86, done).
-- **Signing out with unsent entries** (MON-88, PR #79): "Sign out" waits until the page can react, and asks first when the device's storage cannot be read. Open until its test passes five CI runs in a row without a retry (three so far).
+- **Signing out with unsent entries** (MON-88, PR #79): "Sign out" waits until the page can react, and asks first when the device's storage cannot be read.
 - **Deleting an archived account** (MON-67, PR #80, owner checked on a phone): with its history ([ADR 0018](decisions/0018-deleting-an-account.md)). Production has its migration `0015_delete_account` (owner, 2026-12-23).
-- In review (branch `feat/account-order`, MON-72): accounts in the user's own order, one on Účty and one on Přehled, by dragging or arrows. Needs migration `0016_account_order` before merging.
+- **Accounts in the user's own order** (MON-72, PR #81, owner checked on a phone): one on Účty and one on Přehled, by dragging or arrows. Production has its migration `0016_account_order` (owner, 2026-12-23).
+- In review (branch `feat/subfloor-0.34`, MON-90): Subfloor `0.34.0`, without our own keyboard code ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Back up, migrate, then review and merge MON-72; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Review MON-90, type in a sheet on a phone, and merge; add a private debt account (MON-71); try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -96,7 +97,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 540 tests and the build passed. `pnpm e2e` in four parts: 248 passed, 3 skipped. The new sheet looked over at 320 px (Czech), 375 px (light and dark) and 1200 px (dark).
-- **Revision:** branch `feat/account-order`, from `main` at `a03cf06`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 540 tests and the build passed. `pnpm e2e` in four parts: 248 passed, 3 skipped. Every screen and most sheets compared with the version before, at 375 px (light and dark) and 1200 px: fields stand about 3 px further apart, nothing else visible. The transaction sheet tried with the keyboard of an iPhone simulator (iOS 27).
+- **Revision:** branch `feat/subfloor-0.34`, from `main` at `1f0a3cd`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, the migration on production.
+- **Not run:** a real phone, Firefox.
