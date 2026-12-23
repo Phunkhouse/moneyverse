@@ -33,6 +33,7 @@ import {
   E2E_STATE,
   E2E_STATE_BUDGETS,
   E2E_STATE_CURRENCY,
+  E2E_STATE_CZECH,
   E2E_STATE_DISPLAY,
   E2E_STATE_EMPTY,
   E2E_STATE_ENGLISH,
@@ -189,7 +190,8 @@ export default async function globalSetup() {
   await seedList(listUser.id)
   await writeState(E2E_STATE_LIST, await signedSession(listUser.id))
 
-  // Chose English on another device: here nothing is remembered yet.
+  // One without a choice, so in English, and one who chose Czech on another device: here nothing
+  // is remembered yet. The same ledger, named in their language.
   const englishUser = await internalAdapter.createUser(
     {
       email: 'e2e-english@example.test',
@@ -198,9 +200,33 @@ export default async function globalSetup() {
     },
     { method: 'e2e-setup' },
   )
-  await setLanguage(db, englishUser.id, 'en')
-  await seedEnglish(englishUser.id)
+  await seedNamed(englishUser.id, {
+    accounts: [
+      ...['Everyday', 'Blue card', 'Rainy day fund', 'Travel', 'Index fund'],
+      'Old account',
+    ],
+    categories: ['Food', 'Dining out', 'Housing', 'Salary'],
+    payment: 'Rent',
+  })
   await writeState(E2E_STATE_ENGLISH, await signedSession(englishUser.id))
+  const czechUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-czech@example.test',
+      name: 'Česká uživatelka',
+      emailVerified: true,
+    },
+    { method: 'e2e-setup' },
+  )
+  await setLanguage(db, czechUser.id, 'cs')
+  await seedNamed(czechUser.id, {
+    accounts: [
+      ...['Běžný účet', 'Modrá karta', 'Rezerva', 'Cesty', 'Indexový fond'],
+      'Starý účet',
+    ],
+    categories: ['Jídlo', 'Restaurace', 'Bydlení', 'Výplata'],
+    payment: 'Nájem',
+  })
+  await writeState(E2E_STATE_CZECH, await signedSession(czechUser.id))
 
   const languageUser = await internalAdapter.createUser(
     {
@@ -475,7 +501,13 @@ export default async function globalSetup() {
   await writeState(E2E_STATE_DISPLAY, await signedSession(displayUser.id))
 
   // Names in English, so any Czech on this user's screens is the app's own.
-  async function seedEnglish(userId: string) {
+  async function seedNamed(
+    userId: string,
+    names: { accounts: string[]; categories: string[]; payment: string },
+  ) {
+    const [bankName, cardName, savingsName, travelName, fundName, oldName] =
+      names.accounts
+    const [foodName, outName, homeName, payName] = names.categories
     const today = todayInPrague()
     const account = (
       name: string,
@@ -490,21 +522,21 @@ export default async function globalSetup() {
         openingBalanceMinor,
         openedOn: '2026-01-01',
       })
-    const everyday = await account('Everyday', 'checking', 123_450)
-    const card = await account('Blue card', 'credit_card', -50_000)
-    const savings = await account('Rainy day fund', 'savings', 2_000_000)
-    await account('Travel', 'checking', 12_000, 'EUR')
-    await account('Index fund', 'managed_fund', 5_000_000)
-    const old = await account('Old account', 'checking', 0)
+    const everyday = await account(bankName, 'checking', 123_450)
+    const card = await account(cardName, 'credit_card', -50_000)
+    const savings = await account(savingsName, 'savings', 2_000_000)
+    await account(travelName, 'checking', 12_000, 'EUR')
+    await account(fundName, 'managed_fund', 5_000_000)
+    const old = await account(oldName, 'checking', 0)
     await updateAccount(db, userId, old.id, { archived: true })
     const category = (name: string, parentId?: string) =>
       createCategory(db, userId, { kind: 'expense', name, parentId })
-    const food = await category('Food')
-    const out = await category('Dining out', food.id)
-    const home = await category('Housing')
+    const food = await category(foodName)
+    const out = await category(outName, food.id)
+    const home = await category(homeName)
     const pay = await createCategory(db, userId, {
       kind: 'income',
-      name: 'Salary',
+      name: payName,
     })
     for (const [kind, categoryId, accountId, amountMinor, daysAgo] of [
       ['income', pay.id, everyday.id, 4_000_000, 40],
@@ -535,7 +567,7 @@ export default async function globalSetup() {
       everyMonths: 1,
       entry: {
         kind: 'expense',
-        what: 'Rent',
+        what: names.payment,
         accountId: everyday.id,
         categoryId: home.id,
         amountMinor: 90_000,

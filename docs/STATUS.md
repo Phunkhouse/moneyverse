@@ -62,17 +62,18 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Subcategories** (MON-64, PR #67): one level deep (R-32, [ADR 0014](decisions/0014-subcategories.md)), on Kategorie, in quick add and recurring payments, kept in the export. Production has its migration `0011_subcategories` (owner, 2026-12-22).
 - **Subcategories in totals** (MON-65, PR #68, owner checked on a phone): main categories add their subcategories up in totals, averages, trends and budgets ([ADR 0015](decisions/0015-subcategory-totals.md)).
 - **Ready for two languages** (MON-61, PR #69; R-25, [ADR 0016](decisions/0016-languages.md)). Production has its migration `0012_language` (owner, 2026-12-23).
-- In review (branch `feat/english-texts`, MON-62): the English texts and the choice of language in Nastavení. Czech stays the default until MON-63. No migration.
+- **English texts and the choice of language** (MON-62, PR #70, owner approved the wording and checked on a phone): Settings → Language.
+- In review (branch `feat/english-default`, MON-63): English for everyone who has not chosen Czech; signed out, a device set to Czech or Slovak still gets Czech, and an accepted invite keeps the language it was shown in. The browser tests run in English, with a smaller set in Czech. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Read the English wording and merge MON-62; try a real bank's address for an account's picture in the deployed app (MON-57).
+1. Merge MON-63 and check it on a phone; try a real bank's address for an account's picture in the deployed app (MON-57).
 2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
-**Then:** MON-63 (English as the default), then MON-66 (English addresses), when the owner starts them.
+**Then:** MON-66 (English addresses), when the owner starts it.
 
 ## Blockers and open questions
 
@@ -85,7 +86,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** `pnpm verify`'s steps passed: format:check, lint, typecheck, 498 tests and the build; `pnpm e2e` passed (189 tests). Every screen in English looked over at 320, 375 and 1280 px, light and dark.
-- **Revision:** branch `feat/english-texts`, from `main` at `003ad02`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 498 tests and the build passed. `pnpm e2e`: 191 of 193 passed; the other two had an untranslated line in the test itself and passed after it was corrected (rerun alone, not the whole suite). Sign-in, invite, offline and main screens looked over in both languages at 375 px, light.
+- **Revision:** branch `feat/english-default`, from `main` at `1f5b0ba`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox.

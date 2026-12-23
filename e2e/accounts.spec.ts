@@ -4,31 +4,33 @@ import { expect, test } from '@playwright/test'
 // Nothing is saved, so the other tests' ledger stays as it is.
 test('choosing a type changes the opening field', async ({ page }) => {
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Přidat účet' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Nový účet' })
-  await expect(sheet.getByLabel('Počáteční zůstatek')).toBeVisible()
+  await page.getByRole('button', { name: 'Add account' }).click()
+  const sheet = page.getByRole('dialog', { name: 'New account' })
+  await expect(sheet.getByLabel('Opening balance')).toBeVisible()
 
-  await sheet.getByLabel('Typ').selectOption({ label: 'Kreditní karta' })
-  await expect(sheet.getByLabel('Počáteční dluh')).toBeVisible()
+  await sheet.getByLabel('Type').selectOption({ label: 'Credit card' })
+  await expect(sheet.getByLabel('Opening debt')).toBeVisible()
   await expect(
-    sheet.getByText('Kolik na kartě dlužíte ke dni níže, jako kladné číslo.'),
+    sheet.getByText(
+      'What you owe on the card on that day, as a positive number.',
+    ),
   ).toBeVisible()
 
-  await sheet.getByLabel('Typ').selectOption({ label: 'Běžný účet' })
-  await expect(sheet.getByLabel('Počáteční zůstatek')).toBeVisible()
+  await sheet.getByLabel('Type').selectOption({ label: 'Current' })
+  await expect(sheet.getByLabel('Opening balance')).toBeVisible()
 })
 
 // The day the account starts is Subfloor's DateField: its calendar is in Czech and a chosen day
 // lands in the field. Nothing is saved.
 test('a day chosen in the calendar fills the date field', async ({ page }) => {
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Přidat účet' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Nový účet' })
-  await sheet.getByRole('button', { name: 'Vybrat datum' }).click()
+  await page.getByRole('button', { name: 'Add account' }).click()
+  const sheet = page.getByRole('dialog', { name: 'New account' })
+  await sheet.getByRole('button', { name: 'Pick a date' }).click()
 
-  const calendar = page.getByRole('dialog', { name: 'Ke dni' })
+  const calendar = page.getByRole('dialog', { name: 'As of' })
   await expect(
-    calendar.getByRole('button', { name: 'Předchozí měsíc' }),
+    calendar.getByRole('button', { name: 'Previous month' }),
   ).toBeVisible()
   // The first day of the month shown, never today (the default): the 1st, or the 2nd on the 1st.
   const day = calendar
@@ -39,7 +41,7 @@ test('a day chosen in the calendar fills the date field', async ({ page }) => {
   await day.click()
 
   await expect(calendar).toBeHidden()
-  await expect(sheet.getByRole('textbox', { name: 'Ke dni' })).toHaveValue(
-    new RegExp(`^${number}\\.`),
+  await expect(sheet.getByRole('textbox', { name: 'As of' })).toHaveValue(
+    new RegExp(`^0?${number}/`),
   )
 })

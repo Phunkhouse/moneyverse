@@ -4,13 +4,13 @@ import { expect, test } from '@playwright/test'
 // Without JavaScript the streamed content never replaces the fallback, so it can be checked at
 // rest; with it, nothing busy is left once the content is there.
 const screens = [
-  { path: '/ucty', title: 'Účty', headings: [] },
+  { path: '/ucty', title: 'Accounts', headings: [] },
   // The skeleton shows before the account is looked up, so any id will do.
-  { path: '/ucty/nacitani', title: 'Účet', headings: [] },
+  { path: '/ucty/nacitani', title: 'Account', headings: [] },
   // Both cards are always there, so their headings are real from the start.
-  { path: '/kategorie', title: 'Kategorie', headings: ['Výdaje', 'Příjmy'] },
-  { path: '/transakce', title: 'Transakce', headings: [] },
-  { path: '/grafy', title: 'Grafy', headings: [] },
+  { path: '/kategorie', title: 'Categories', headings: ['Spending', 'Income'] },
+  { path: '/transakce', title: 'Transactions', headings: [] },
+  { path: '/grafy', title: 'Charts', headings: [] },
 ]
 
 test.describe('before the data arrives', () => {
@@ -24,7 +24,7 @@ test.describe('before the data arrives', () => {
       ).toBeVisible()
       const main = page.getByRole('main')
       await expect(main.locator('[aria-busy="true"]').first()).toBeVisible()
-      await expect(main.getByText('Načítání…')).toHaveCount(1)
+      await expect(main.getByText('Loading…')).toHaveCount(1)
       for (const name of headings)
         await expect(main.getByRole('heading', { name })).toBeVisible()
     })

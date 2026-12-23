@@ -7,7 +7,7 @@ import { E2E_STATE, E2E_STATE_PICTURES } from './env.ts'
 test.use({ storageState: E2E_STATE_PICTURES })
 
 const unique = (word: string) => `${word} ${crypto.randomUUID().slice(0, 8)}`
-const INVALID = 'Obrázek se nepodařilo načíst. Zkuste PNG nebo JPEG.'
+const INVALID = 'The picture couldn’t be loaded. Try a PNG or JPEG.'
 
 /** A photo as a phone takes it: larger than the server accepts, with details hidden in it. */
 const photo = async () => ({
@@ -29,19 +29,20 @@ const photo = async () => ({
 
 async function openNew(page: Page) {
   await page.goto('/ucty')
-  await page.getByRole('button', { name: 'Přidat účet' }).click()
-  return page.getByRole('dialog', { name: 'Nový účet' })
+  await page.getByRole('button', { name: 'Add account' }).click()
+  return page.getByRole('dialog', { name: 'New account' })
 }
 const own = (sheet: Locator) =>
-  sheet.getByRole('radio', { name: 'Nahrát' }).click()
-const file = (sheet: Locator) => sheet.getByLabel('Obrázek, třeba logo banky')
+  sheet.getByRole('radio', { name: 'Upload' }).click()
+const file = (sheet: Locator) =>
+  sheet.getByLabel('A picture, such as your bank’s logo')
 const save = (sheet: Locator) =>
-  sheet.getByRole('button', { name: 'Uložit' }).click()
+  sheet.getByRole('button', { name: 'Save' }).click()
 
 /** Creates an account with a picture; ends on its page. */
 async function create(page: Page, name: string) {
   const sheet = await openNew(page)
-  await sheet.getByLabel('Název').fill(name)
+  await sheet.getByLabel('Name').fill(name)
   await own(sheet)
   await file(sheet).setInputFiles(await photo())
   await expect(sheet.locator('img[src^="data:"]')).toBeVisible()
@@ -116,12 +117,12 @@ test('another account can use the same picture, and give it up for an icon', asy
   const first = unique('Banka')
   await create(page, first)
 
-  const second = unique('Spoření')
+  const second = unique('Savings')
   const sheet = await openNew(page)
-  await sheet.getByLabel('Název').fill(second)
+  await sheet.getByLabel('Name').fill(second)
   await own(sheet)
   await sheet
-    .getByRole('button', { name: new RegExp('^Obrázek účtu') })
+    .getByRole('button', { name: new RegExp('^Picture of') })
     .first()
     .click()
   await save(sheet)
@@ -132,17 +133,17 @@ test('another account can use the same picture, and give it up for an icon', asy
 
   // Changing something else keeps it.
   await page.goto(address)
-  await page.getByRole('button', { name: 'Upravit účet' }).click()
-  const edit = page.getByRole('dialog', { name: 'Upravit účet' })
-  await edit.getByRole('radio', { name: 'Terakotová' }).click()
+  await page.getByRole('button', { name: 'Edit account' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit account' })
+  await edit.getByRole('radio', { name: 'Terracotta' }).click()
   await save(edit)
   await expect(edit).toBeHidden()
   await page.goto('/ucty')
   await expect(pictureIn(page, second)).toBeVisible()
 
   await page.goto(address)
-  await page.getByRole('button', { name: 'Upravit účet' }).click()
-  await edit.getByRole('radio', { name: 'Ze sady' }).click()
+  await page.getByRole('button', { name: 'Edit account' }).click()
+  await edit.getByRole('radio', { name: 'Icon set' }).click()
   await save(edit)
   await expect(edit).toBeHidden()
   await page.goto('/ucty')
@@ -169,20 +170,20 @@ test('a website gives its icon, kept with where it came from', async ({
   })
   const name = unique('Portfolio')
   const sheet = await openNew(page)
-  await sheet.getByLabel('Název').fill(name)
-  await sheet.getByRole('radio', { name: 'Z webu' }).click()
-  await sheet.getByLabel('Adresa webu').fill('broker.example.test')
+  await sheet.getByLabel('Name').fill(name)
+  await sheet.getByRole('radio', { name: 'Website' }).click()
+  await sheet.getByLabel('Website address').fill('broker.example.test')
   // Enter loads the icon and does not send the form.
-  await sheet.getByLabel('Adresa webu').press('Enter')
-  await expect(sheet.getByText('Ikona z broker.example.test')).toBeVisible()
+  await sheet.getByLabel('Website address').press('Enter')
+  await expect(sheet.getByText('Icon from broker.example.test')).toBeVisible()
   await save(sheet)
   await expect(page).toHaveURL(/\/ucty\/[0-9a-f-]{36}$/)
 
   // The form opens where the picture came from, and keeps it.
-  await page.getByRole('button', { name: 'Upravit účet' }).click()
-  const edit = page.getByRole('dialog', { name: 'Upravit účet' })
-  await expect(edit.getByRole('radio', { name: 'Z webu' })).toBeChecked()
-  await expect(edit.getByText('Ikona z broker.example.test')).toBeVisible()
+  await page.getByRole('button', { name: 'Edit account' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit account' })
+  await expect(edit.getByRole('radio', { name: 'Website' })).toBeChecked()
+  await expect(edit.getByText('Icon from broker.example.test')).toBeVisible()
   await save(edit)
   await expect(edit).toBeHidden()
   await page.goto('/ucty')
@@ -194,18 +195,18 @@ test('an address that must not be opened gets the same words as any other failur
   page,
 }) => {
   const sheet = await openNew(page)
-  await sheet.getByRole('radio', { name: 'Z webu' }).click()
-  const load = sheet.getByRole('button', { name: 'Načíst ikonu' })
+  await sheet.getByRole('radio', { name: 'Website' }).click()
+  const load = sheet.getByRole('button', { name: 'Load icon' })
   await load.click()
-  await expect(sheet.getByText('Zadejte adresu webu.')).toBeVisible()
+  await expect(sheet.getByText('Enter a website address.')).toBeVisible()
   // The real server answers here, without asking anyone.
   for (const address of ['localhost', '127.0.0.1', 'https://10.0.0.1/']) {
-    await sheet.getByLabel('Adresa webu').fill(address)
+    await sheet.getByLabel('Website address').fill(address)
     const answered = page.waitForResponse('**/api/website-icon')
     await load.click()
     expect((await answered).status()).toBe(422)
     await expect(
-      sheet.getByText('Ikonu se nepodařilo načíst. Nahrajte obrázek.'),
+      sheet.getByText('The icon couldn’t be loaded. Upload a picture instead.'),
     ).toBeVisible()
   }
   const signedOut = await page.request.post('/api/website-icon', {

@@ -2,8 +2,11 @@ import { passkey } from '@better-auth/passkey'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError } from 'better-auth/api'
+import { parseCookies } from 'better-auth/cookies'
 import type { Db } from '../db/client.ts'
 import * as schema from '../db/schema.ts'
+import { LANGUAGE_COOKIE, languageFor } from '../language.ts'
+import { setLanguage } from '../money/ledger.ts'
 import { acceptInvite, findInvite } from './invites.ts'
 
 export type AuthConfig = {
@@ -40,6 +43,35 @@ export function createAuth({
       transaction: true,
     }),
     emailAndPassword: { enabled: false },
+    databaseHooks: {
+      user: {
+        create: {
+          // A new account keeps the language its invite was shown in (ADR 0016): the same rule as
+          // the proxy's, on the same device. Runs after the registration's transaction.
+          after: async (created, ctx) => {
+            const headers = ctx?.headers
+            if (!headers) return
+            const cookies = parseCookies(headers.get('cookie') ?? '')
+            await setLanguage(
+              db,
+              created.id,
+              languageFor(
+                cookies.get(LANGUAGE_COOKIE),
+                headers.get('accept-language'),
+              ),
+              // The account exists by now: without a language it simply starts in English.
+            ).catch((error: unknown) => {
+              // Only the database's reason: the query's own message names the user's id.
+              const reason = error instanceof Error ? error.cause : undefined
+              console.error(
+                'Language of a new account not saved:',
+                reason instanceof Error ? reason.message : 'unknown reason',
+              )
+            })
+          },
+        },
+      },
+    },
     verification: { storeIdentifier: 'hashed' },
     session: {
       expiresIn: 60 * 60 * 24 * 30,

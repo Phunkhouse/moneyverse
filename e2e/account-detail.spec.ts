@@ -12,7 +12,7 @@ test('the chart gives the exact balance of a month by keyboard, pointer and tabl
     page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
   ).toBeVisible()
 
-  const chart = page.getByRole('group', { name: 'Vývoj zůstatku' })
+  const chart = page.getByRole('group', { name: 'Balance over time' })
   const now = (
     await chart.locator('tbody tr').last().getByRole('cell').innerText()
   ).trim()
@@ -46,26 +46,26 @@ test('the account is edited and archived from its top bar, and the arrow leads b
 }) => {
   await page.goto('/ucty')
   await page.getByRole('link', { name: /^Karta/ }).click()
-  const edit = page.getByRole('button', { name: 'Upravit účet' })
-  const sheet = page.getByRole('dialog', { name: 'Upravit účet' })
+  const edit = page.getByRole('button', { name: 'Edit account' })
+  const sheet = page.getByRole('dialog', { name: 'Edit account' })
   await edit.click()
-  await expect(sheet.getByLabel('Název')).toHaveValue('Karta')
-  await sheet.getByRole('button', { name: 'Archivovat' }).click()
+  await expect(sheet.getByLabel('Name')).toHaveValue('Karta')
+  await sheet.getByRole('button', { name: 'Archive' }).click()
   await expect(sheet).toBeHidden()
   await expect(
-    page.getByText('Archivované', { exact: true }).filter({ visible: true }),
+    page.getByText('Archived', { exact: true }).filter({ visible: true }),
   ).toBeVisible()
 
   await edit.click()
-  await sheet.getByRole('button', { name: 'Obnovit' }).click()
+  await sheet.getByRole('button', { name: 'Restore' }).click()
   await expect(sheet).toBeHidden()
   await expect(
-    page.getByText('Archivované', { exact: true }).filter({ visible: true }),
+    page.getByText('Archived', { exact: true }).filter({ visible: true }),
   ).toHaveCount(0)
 
-  await page.getByRole('link', { name: 'Zpět na Účty' }).click()
+  await page.getByRole('link', { name: 'Back to Accounts' }).click()
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Účty' }),
+    page.getByRole('heading', { level: 1, name: 'Accounts' }),
   ).toBeVisible()
 })
 
@@ -75,48 +75,45 @@ test.describe('an account’s icon and colour (R-27)', () => {
 
   test('follow the type until chosen, and can be changed', async ({ page }) => {
     await page.goto('/ucty')
-    await page.getByRole('button', { name: 'Přidat účet' }).click()
-    const add = page.getByRole('dialog', { name: 'Nový účet' })
+    await page.getByRole('button', { name: 'Add account' }).click()
+    const add = page.getByRole('dialog', { name: 'New account' })
     const icon = (name: string) => add.getByRole('radio', { name, exact: true })
-    await expect(icon('Peněženka')).toBeChecked()
-    await add.getByLabel('Měna').selectOption('EUR')
+    await expect(icon('Wallet')).toBeChecked()
+    await add.getByLabel('Currency').selectOption('EUR')
     await expect(icon('Euro')).toBeChecked()
-    await expect(icon('Švestková')).toBeChecked()
-    await icon('Dům').check()
-    await add.getByLabel('Typ').selectOption('savings')
-    await expect(icon('Dům')).toBeChecked()
-    await expect(icon('Šalvějová')).toBeChecked()
+    await expect(icon('Plum')).toBeChecked()
+    await icon('House').check()
+    await add.getByLabel('Type').selectOption('savings')
+    await expect(icon('House')).toBeChecked()
+    await expect(icon('Sage')).toBeChecked()
 
     // A problem with the name keeps every choice.
-    await add.getByRole('button', { name: 'Uložit' }).click()
-    await expect(add.getByLabel('Název')).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    )
-    await expect(icon('Dům')).toBeChecked()
-    await expect(add.getByLabel('Typ')).toHaveValue('savings')
-    await expect(add.getByLabel('Měna')).toHaveValue('EUR')
-    await add.getByLabel('Název').fill('Chata')
-    await add.getByRole('button', { name: 'Uložit' }).click()
+    await add.getByRole('button', { name: 'Save' }).click()
+    await expect(add.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(icon('House')).toBeChecked()
+    await expect(add.getByLabel('Type')).toHaveValue('savings')
+    await expect(add.getByLabel('Currency')).toHaveValue('EUR')
+    await add.getByLabel('Name').fill('Chata')
+    await add.getByRole('button', { name: 'Save' }).click()
     await expect(
       page.getByRole('heading', { level: 1, name: 'Chata' }),
     ).toBeVisible()
     await expect(
-      page.getByText('Spořicí účet · EUR').filter({ visible: true }),
+      page.getByText('Savings · EUR').filter({ visible: true }),
     ).toBeVisible()
 
-    const open = page.getByRole('button', { name: 'Upravit účet' })
-    const edit = page.getByRole('dialog', { name: 'Upravit účet' })
+    const open = page.getByRole('button', { name: 'Edit account' })
+    const edit = page.getByRole('dialog', { name: 'Edit account' })
     await open.click()
-    await expect(edit.getByRole('radio', { name: 'Dům' })).toBeChecked()
-    await edit.getByRole('radio', { name: 'Hnědá' }).check()
-    await edit.getByRole('button', { name: 'Uložit' }).click()
+    await expect(edit.getByRole('radio', { name: 'House' })).toBeChecked()
+    await edit.getByRole('radio', { name: 'Brown' }).check()
+    await edit.getByRole('button', { name: 'Save' }).click()
     await expect(edit).toBeHidden()
 
     await page.reload()
     await open.click()
-    await expect(edit.getByRole('radio', { name: 'Dům' })).toBeChecked()
-    await expect(edit.getByRole('radio', { name: 'Hnědá' })).toBeChecked()
+    await expect(edit.getByRole('radio', { name: 'House' })).toBeChecked()
+    await expect(edit.getByRole('radio', { name: 'Brown' })).toBeChecked()
   })
 })
 
@@ -128,15 +125,15 @@ test.describe('an archived investment', () => {
   }) => {
     await page.goto('/ucty')
     const main = page.getByRole('main')
-    await main.getByText('Archivované').click()
+    await main.getByText('Archived').click()
     await main.getByRole('link', { name: /^Starý fond/ }).click()
 
     // The newest month is carried, so it would read "Zatím nezadáno" if it could be entered.
     await expect(main.getByRole('listitem').first()).toHaveText(
-      /převzato\s*12\s000\sKč$/,
+      /carried over\s*12,000\sKč$/,
     )
-    await expect(main.getByText('Zatím nezadáno')).toHaveCount(0)
-    await expect(main.getByText(/^Chybí hodnota/)).toHaveCount(0)
-    await expect(main.getByRole('button', { name: /^Zadat/ })).toHaveCount(0)
+    await expect(main.getByText('Not entered yet')).toHaveCount(0)
+    await expect(main.getByText(/value is missing/)).toHaveCount(0)
+    await expect(main.getByRole('button', { name: /^Enter/ })).toHaveCount(0)
   })
 })

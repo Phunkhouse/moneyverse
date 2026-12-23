@@ -3,8 +3,8 @@
 export const LANGUAGES = ['en', 'cs'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-/** For everyone who has not chosen one. Czech until MON-63, English from then on. */
-export const DEFAULT_LANGUAGE: Language = 'cs'
+/** For everyone who has not chosen one. */
+export const DEFAULT_LANGUAGE: Language = 'en'
 
 /** Keeps the language on a device, for signed-out and offline pages. It holds nothing else. */
 export const LANGUAGE_COOKIE = 'mv-lang'
@@ -29,14 +29,13 @@ export function withoutLanguage(pathname: string): string {
 }
 
 /**
- * The language to show: what the device remembers, or else what it is set to. With English as the
- * default, a device set to Czech or Slovak gets Czech; until then everyone does.
+ * The language to show: what the device remembers, or else what it is set to. A device set to Czech
+ * or Slovak gets Czech, any other English.
  */
 export function languageFor(
   remembered: string | undefined,
   acceptLanguage: string | null,
-  fallback: Language = DEFAULT_LANGUAGE,
 ): Language {
   if (isLanguage(remembered)) return remembered
-  return /^\s*(cs|sk)\b/i.test(acceptLanguage ?? '') ? 'cs' : fallback
+  return /^\s*(cs|sk)\b/i.test(acceptLanguage ?? '') ? 'cs' : DEFAULT_LANGUAGE
 }

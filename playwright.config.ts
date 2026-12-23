@@ -20,7 +20,7 @@ export default defineConfig({
   use: {
     baseURL: E2E_URL,
     storageState: E2E_STATE,
-    locale: 'cs-CZ',
+    locale: 'en-GB',
     timezoneId: 'Europe/Prague',
     trace: 'retain-on-failure',
     // Requests a service worker answers bypass page.route(); offline-open.spec.ts allows it.

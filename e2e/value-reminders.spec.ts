@@ -9,7 +9,7 @@ test.use({ storageState: E2E_STATE_REMINDERS })
 
 const lastValue = addMonths(todayInPrague().slice(0, 7), -2)
 const monthName = (month: string) =>
-  new Intl.DateTimeFormat('cs-CZ', {
+  new Intl.DateTimeFormat('en-GB', {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -20,20 +20,20 @@ test('only accounts that are due are in the reminder and among the fields', asyn
 }) => {
   await page.goto('/')
   await expect(
-    page.getByText('U 1 účtu zatím chybí.').filter({ visible: true }),
+    page.getByText(/^1 investment needs its/).filter({ visible: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Zadat', exact: true }).click()
+  await page.getByRole('button', { name: 'Enter', exact: true }).click()
 
-  const sheet = page.getByRole('dialog', { name: 'Hodnoty investic' })
+  const sheet = page.getByRole('dialog', { name: 'Investment values' })
   await expect(sheet.getByRole('textbox')).toHaveCount(1)
   await expect(sheet.getByLabel('Fond měsíční')).toBeFocused()
-  await expect(sheet.getByText('Zadáno 0 z 1')).toBeVisible()
+  await expect(sheet.getByText('0 of 1 entered')).toBeVisible()
   await expect(
     sheet.getByText(
-      `Pololetně · další za ${monthName(addMonths(lastValue, 6))}`,
+      `Twice a year · next for ${monthName(addMonths(lastValue, 6))}`,
     ),
   ).toBeVisible()
-  await expect(sheet.getByText('Bez připomínky')).toBeVisible()
+  await expect(sheet.getByText('No reminder')).toBeVisible()
   // Contrast is measured on the settled sheet; endless animations never end (`a11y.spec.ts`).
   await page.waitForFunction(() =>
     document
@@ -52,19 +52,19 @@ test('only accounts that are due are in the reminder and among the fields', asyn
 
   // One can be entered anyway: it moves among the fields, with the focus in its own.
   await sheet
-    .getByRole('button', { name: 'Zadat teď: Penzijní spoření' })
+    .getByRole('button', { name: 'Enter now: Penzijní spoření' })
     .click()
   const pension = sheet.getByLabel('Penzijní spoření')
   await expect(pension).toBeFocused()
-  await expect(sheet.getByText('Zadáno 0 ze 2')).toBeVisible()
+  await expect(sheet.getByText('0 of 2 entered')).toBeVisible()
   await pension.fill('12 000')
-  await sheet.getByRole('button', { name: /Uložit hodnoty/ }).click()
+  await sheet.getByRole('button', { name: /Save .+ values/ }).click()
   const status = page.getByRole('status')
   await status
-    .filter({ hasText: 'Uloženo 1 hodnota' })
-    .getByRole('button', { name: 'Zpět' })
+    .filter({ hasText: 'Saved 1 value' })
+    .getByRole('button', { name: 'Undo' })
     .click()
-  await expect(status.filter({ hasText: 'Vráceno zpět' })).toBeVisible()
+  await expect(status.filter({ hasText: 'Undone' })).toBeVisible()
 })
 
 test('how often an account asks is set on its page, with Undo', async ({
@@ -74,32 +74,34 @@ test('how often an account asks is set on its page, with Undo', async ({
   await page.getByRole('link', { name: /^Fond měsíční/ }).click()
   const main = page.getByRole('main')
   const often = (name: string) => main.getByRole('radio', { name, exact: true })
-  const missing = main.getByText(/^Chybí hodnota za/)
-  await expect(often('Měsíčně')).toBeChecked()
+  const missing = main.getByText(/value is missing/)
+  await expect(often('Monthly')).toBeChecked()
   await expect(missing).toBeVisible()
 
   // Counted from the last value, so nothing is due any more.
-  await often('Čtvrtletně').check()
+  await often('Every 3 months').check()
   await expect(
     main.getByText(
-      `Další hodnota je na řadě za ${monthName(addMonths(lastValue, 3))}.`,
+      `The next value is due for ${monthName(addMonths(lastValue, 3))}.`,
     ),
   ).toBeVisible()
   await expect(missing).toHaveCount(0)
 
   const message = (name: string) =>
-    page.getByRole('status').filter({ hasText: `Připomínka hodnoty: ${name}` })
-  await expect(message('čtvrtletně')).toBeVisible()
+    page.getByRole('status').filter({ hasText: `Value reminder: ${name}` })
+  await expect(message('Every 3 months')).toBeVisible()
   await page.reload()
-  await expect(often('Čtvrtletně')).toBeChecked()
+  await expect(often('Every 3 months')).toBeChecked()
 
-  await often('Měsíčně').check()
+  await often('Monthly').check()
   await expect(missing).toBeVisible()
-  await often('Nikdy').check()
+  await often('Never').check()
   await expect(missing).toHaveCount(0)
-  await expect(main.getByText(/^Účet si o hodnotu neřekne/)).toBeVisible()
+  await expect(
+    main.getByText(/^This account never asks for a value/),
+  ).toBeVisible()
   // By its words: the message before it may still be fading out.
-  await message('nikdy').getByRole('button', { name: 'Zpět' }).click()
-  await expect(often('Měsíčně')).toBeChecked()
+  await message('Never').getByRole('button', { name: 'Undo' }).click()
+  await expect(often('Monthly')).toBeChecked()
   await expect(missing).toBeVisible()
 })

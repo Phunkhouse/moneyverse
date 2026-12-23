@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { E2E_STATE_ENGLISH, E2E_URL } from './env.ts'
+import { E2E_STATE_CZECH, E2E_URL } from './env.ts'
 
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
 
@@ -47,9 +47,9 @@ const screens = [
 
 // Without a session: sign-in, and an invite with and without its token.
 const signedOut = [
-  { path: '/prihlaseni', shows: 'Přihlásit se přístupovým klíčem' },
-  { path: '/pozvanka#ukazkovy-token', shows: 'Vytvořit přístupový klíč' },
-  { path: '/pozvanka', shows: 'Odkaz pozvánky je neúplný.' },
+  { path: '/prihlaseni', shows: 'Sign in with a passkey' },
+  { path: '/pozvanka#ukazkovy-token', shows: 'Create passkey' },
+  { path: '/pozvanka', shows: 'The invitation link is incomplete.' },
 ]
 
 function signedOutTests() {
@@ -80,7 +80,7 @@ function sheetTests() {
 
   test('the monthly values sheet has no axe violations', async ({ page }) => {
     await page.goto('/ucty')
-    await page.getByRole('button', { name: /^Zadat/ }).click()
+    await page.getByRole('button', { name: /^Enter/ }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.waitForFunction(settled)
     await expectNoViolations(page)
@@ -90,7 +90,7 @@ function sheetTests() {
     await page.goto('/')
     const add = page
       .getByRole('navigation')
-      .getByRole('button', { name: 'Přidat transakci' })
+      .getByRole('button', { name: 'Add transaction' })
     await expect(add).not.toHaveAttribute('aria-disabled', 'true')
     await add.click()
     await expect(page.getByRole('dialog')).toBeVisible()
@@ -132,21 +132,21 @@ test.describe('dark theme', () => {
   signedOutTests()
 })
 
-// Names and labels are other words in English; colours and layout are the same, so once is enough.
-test.describe('in English', () => {
+// Names and labels are other words in Czech; colours and layout are the same, so once is enough.
+test.describe('in Czech', () => {
   test.use({
-    storageState: E2E_STATE_ENGLISH,
+    storageState: E2E_STATE_CZECH,
     viewport: { width: 375, height: 900 },
   })
   test.beforeEach(({ context }) =>
-    context.addCookies([{ name: 'mv-lang', value: 'en', url: E2E_URL }]),
+    context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }]),
   )
 
   for (const path of [...screens, '/plan?zobrazeni=kalendar'])
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+      await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
       await expectNoViolations(page)
     })
 
@@ -154,7 +154,7 @@ test.describe('in English', () => {
     await page.goto('/')
     const add = page
       .getByRole('navigation')
-      .getByRole('button', { name: 'Add transaction' })
+      .getByRole('button', { name: 'Přidat transakci' })
     await expect(add).not.toHaveAttribute('aria-disabled', 'true')
     await add.click()
     await expect(page.getByRole('dialog')).toBeVisible()
@@ -169,7 +169,7 @@ test.describe('on a phone', () => {
   test('Grafy does not scroll sideways', async ({ page }) => {
     await page.goto('/grafy')
     await expect(
-      page.getByRole('group', { name: 'Příjmy a výdaje' }),
+      page.getByRole('group', { name: 'Income and spending' }),
     ).toBeVisible()
     // The charts' hidden tables once made the page wider than the screen.
     const extra = await page.evaluate(

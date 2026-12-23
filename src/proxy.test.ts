@@ -52,6 +52,13 @@ describe('proxy', () => {
     expect(servedFrom('mv-lang=en', '/prihlaseni')).toBe('/en/prihlaseni')
   })
 
+  it('serves a device that remembers nothing in its own language, or English', () => {
+    const on = (language: string) =>
+      servedFrom(undefined, '/pozvanka', { 'accept-language': language })
+    expect(on('cs-CZ,cs;q=0.9')).toBe('/cs/pozvanka')
+    expect(on('de-DE,cs;q=0.5')).toBe('/en/pozvanka')
+  })
+
   it('ignores a language the app does not have', () => {
     expect(servedFrom(`${SESSION}; mv-lang=../api`, '/ucty')).toBe(
       `/${DEFAULT_LANGUAGE}/ucty`,

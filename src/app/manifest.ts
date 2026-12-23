@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { DEFAULT_LANGUAGE } from '@/server/language.ts'
+import { DEFAULT_LANGUAGE, PAGE_LANG } from '@/server/language.ts'
 import { messages } from '@/ui/messages/index.ts'
 
 // The service worker is public/sw.js (ADR 0012). Icons: public/icons/,
@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: t.app.name,
     short_name: t.app.name,
     description: t.app.description,
-    lang: DEFAULT_LANGUAGE,
+    lang: PAGE_LANG[DEFAULT_LANGUAGE],
     dir: 'ltr',
     start_url: '/',
     scope: '/',

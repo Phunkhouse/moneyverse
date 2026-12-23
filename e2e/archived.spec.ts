@@ -16,11 +16,11 @@ for (const [path, archived, count] of [
     await page.goto(path)
     const section = page
       .getByRole('group')
-      .filter({ hasText: new RegExp(`^Archivované\\s*${count}`) })
+      .filter({ hasText: new RegExp(`^Archived\\s*${count}`) })
     await expect(section).toBeVisible()
     await expect(section.getByText(archived)).toBeHidden()
 
-    await section.getByText('Archivované').click()
+    await section.getByText('Archived').click()
     await expect(section.getByText(archived)).toBeVisible()
   })
 }
