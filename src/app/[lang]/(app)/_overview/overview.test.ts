@@ -34,32 +34,60 @@ describe('setupSteps', () => {
 
 describe('previewAccounts', () => {
   const item = (name: string, type: AccountType, czk: number | null) => ({
-    account: { name, type },
+    account: { id: name, name, type },
     balance: { czk },
   })
-  const names = (items: ReturnType<typeof item>[], count?: number) =>
-    previewAccounts(formatsFor('cs').compareNames, items, count).map(
-      (i) => i.account.name,
-    )
+  const names = (
+    items: ReturnType<typeof item>[],
+    uses: Record<string, number> = {},
+    count?: number,
+  ) =>
+    previewAccounts(
+      formatsFor('cs').compareNames,
+      items,
+      new Map(Object.entries(uses)),
+      count,
+    ).map((i) => i.account.name)
 
-  it('keeps one account of every group, then the largest, in the order of Účty', () => {
-    const items = [
-      item('Penze', 'retirement', 1),
-      item('Bitcoin', 'crypto', 900),
-      item('Akcie', 'brokerage', 800),
-      item('Rezerva', 'savings', 2),
-      item('Karta', 'credit_card', -700),
-      item('Hotovost', 'checking', 3),
-      item('Běžný', 'checking', 600),
-    ]
-    expect(names(items, 5)).toEqual([
+  const many = [
+    item('Penze', 'retirement', 190_000),
+    item('Fond', 'managed_fund', 480_000),
+    item('Akcie', 'brokerage', 350_000),
+    item('Bitcoin', 'crypto', 260_000),
+    item('Spoření', 'savings', 210_000),
+    item('Rezerva', 'savings', 90_000),
+    item('Karta', 'credit_card', -18_000),
+    item('Běžný', 'checking', 4_200),
+  ]
+
+  it('keeps a small account that is used, beside a larger debt and larger accounts (MON-76)', () => {
+    // The largest fill the places left, in the order of Účty.
+    expect(names(many, { Běžný: 40, Karta: 25 })).toEqual([
       'Karta',
-      'Rezerva',
-      'Bitcoin',
+      'Běžný',
+      'Spoření',
+      'Fond',
       'Akcie',
+      'Bitcoin',
+    ])
+  })
+
+  it('prefers more use, and between equal use the larger one', () => {
+    expect(names(many, { Běžný: 9, Rezerva: 1, Penze: 1 }, 2)).toEqual([
+      'Běžný',
       'Penze',
     ])
-    expect(names(items)).toHaveLength(6)
+  })
+
+  it('goes by size, a debt included, when none was used', () => {
+    expect(names(many, {}, 3)).toEqual(['Fond', 'Akcie', 'Bitcoin'])
+    expect(
+      names(
+        [item('Karta', 'credit_card', -700), item('Běžný', 'checking', 600)],
+        {},
+        1,
+      ),
+    ).toEqual(['Karta'])
   })
 
   it('shows every account when there are few, with or without a rate', () => {
