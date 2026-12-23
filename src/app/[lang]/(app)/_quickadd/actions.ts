@@ -7,6 +7,7 @@ import {
   deleteTransaction,
   findAccount,
   getTransaction,
+  listDeletedAccounts,
   updateTransaction,
   type TransactionInput,
 } from '@/server/money/ledger.ts'
@@ -32,7 +33,8 @@ export type SaveResult =
       status: 'ok'
       /** The saved amount, formatted; the sheet adds the category or note it shows. */
       amount: string
-      undo: UndoOp
+      /** Left out when there is no way back: a transfer with a deleted account (ADR 0018). */
+      undo?: UndoOp
     }
   | { status: 'error'; message: string }
 
@@ -82,13 +84,23 @@ export async function deleteTransactionAction(id: string): Promise<SaveResult> {
   const { formatMoney, t } = await actionWords()
 
   try {
-    const deleted = await deleteTransaction(getDb(), user.id, id)
+    const db = getDb()
+    // Read first: what is left of a deleted account can go with its last transfer.
+    const gone = await listDeletedAccounts(db, user.id)
+    const deleted = await deleteTransaction(db, user.id, id)
     refresh()
-    const account = await findAccount(getDb(), user.id, deleted.accountId)
+    const { currency } =
+      gone.find((a) => a.id === deleted.accountId) ??
+      (await findAccount(db, user.id, deleted.accountId))
+    const locked = gone.some(
+      (a) => a.id === deleted.accountId || a.id === deleted.toAccountId,
+    )
     return {
       status: 'ok',
-      amount: formatMoney(deleted.amountMinor, account.currency),
-      undo: { type: 'recreate', id: deleted.id, input: toInput(deleted) },
+      amount: formatMoney(deleted.amountMinor, currency),
+      undo: locked
+        ? undefined
+        : { type: 'recreate', id: deleted.id, input: toInput(deleted) },
     }
   } catch (error) {
     const state = await formError(error)

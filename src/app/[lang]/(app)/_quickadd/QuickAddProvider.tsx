@@ -20,6 +20,7 @@ import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
 import { refreshAction, undoAction } from './actions.ts'
+import { LockedTransfer } from './LockedTransfer.tsx'
 import { afterUndo, type Notice, type Shown } from './notice.ts'
 import { QuickAddForm, type SheetUndo } from './QuickAddForm.tsx'
 
@@ -129,12 +130,23 @@ export function QuickAddProvider({
         open={session !== null}
         onClose={close}
         title={
-          session?.edit || session?.waiting
-            ? t.quickAdd.editTitle
-            : t.quickAdd.newTitle
+          session?.edit?.locked
+            ? t.quickAdd.transfer
+            : session?.edit || session?.waiting
+              ? t.quickAdd.editTitle
+              : t.quickAdd.newTitle
         }
       >
-        {session && data && (
+        {session?.edit?.locked && (
+          <LockedTransfer
+            item={session.edit}
+            onDeleted={(message) => {
+              close()
+              notify({ message })
+            }}
+          />
+        )}
+        {session && !session.edit?.locked && data && (
           <QuickAddForm
             key={session.key}
             data={data}

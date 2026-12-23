@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
+import { getDb } from '@/app/_lib/db.ts'
 import {
   accountDetail,
   monthValuesData,
   transactionItems,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
+import { deletionOf } from '@/server/money/delete-account.ts'
 import { dayTotals } from '@/server/money/entries.ts'
 import { VALUE_TRACKED } from '@/server/money/types.ts'
 import { LineChart } from '@/ui/charts/Chart.tsx'
@@ -127,9 +129,12 @@ async function Kind(props: Params) {
 }
 
 async function Edit(props: Params) {
-  const { detail } = await load(props)
+  const { user, detail } = await load(props)
   if (!detail) return null
   const { account, today } = detail
+  const deletion = account.archived
+    ? await deletionOf(getDb(), user.id, account.id)
+    : null
   return (
     <AccountActions
       today={today}
@@ -147,6 +152,7 @@ async function Edit(props: Params) {
         pictureWebsite: account.pictureWebsite,
       }}
       otherPictures={detail.otherPictures}
+      deletion={deletion}
       leaving={
         account.archived || detail.includeArchived ? 0 : detail.balance.minor
       }

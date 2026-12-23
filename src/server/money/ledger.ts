@@ -1,7 +1,16 @@
 // Writing the ledger: accounts, categories, transactions and monthly values. Every function takes
 // the signed-in user's id and touches only that user's rows (A-9, AC-12). Input is validated
 // here, on the server, whatever the form already checked.
-import { and, between, count, eq, getTableColumns, sql } from 'drizzle-orm'
+import {
+  and,
+  between,
+  count,
+  eq,
+  getTableColumns,
+  notExists,
+  or,
+  sql,
+} from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
 import { isLanguage, type Language } from '../language.ts'
@@ -204,7 +213,13 @@ export async function updateAccount(
   const [account] = await db
     .update(moneyAccount)
     .set(set)
-    .where(and(eq(moneyAccount.id, id), eq(moneyAccount.userId, userId)))
+    .where(
+      and(
+        eq(moneyAccount.id, id),
+        eq(moneyAccount.userId, userId),
+        eq(moneyAccount.deleted, false),
+      ),
+    )
     .returning()
   if (!account) throw new MoneyError('NOT_FOUND', 'Account not found')
   return account
@@ -212,6 +227,19 @@ export async function updateAccount(
 
 /** The user's accounts, each with the hash of its own picture, if it has one (R-29). */
 export async function listAccounts(db: Db, userId: string) {
+  return accountsWhere(db, userId, false)
+}
+
+/**
+ * Deleted accounts that transfers with other accounts still point at (ADR 0018): emptied, with only
+ * their id and currency left. For naming those transfers and for the export, never for a total or a
+ * choice.
+ */
+export async function listDeletedAccounts(db: Db, userId: string) {
+  return accountsWhere(db, userId, true)
+}
+
+async function accountsWhere(db: Db, userId: string, deleted: boolean) {
   return db
     .select({
       ...getTableColumns(moneyAccount),
@@ -220,7 +248,30 @@ export async function listAccounts(db: Db, userId: string) {
     })
     .from(moneyAccount)
     .leftJoin(accountPicture, eq(accountPicture.accountId, moneyAccount.id))
-    .where(eq(moneyAccount.userId, userId))
+    .where(
+      and(eq(moneyAccount.userId, userId), eq(moneyAccount.deleted, deleted)),
+    )
+}
+
+/** Removes the emptied rows of deleted accounts that no transfer points at any more (ADR 0018). */
+export async function dropDeletedAccounts(db: Db, userId: string) {
+  await db.delete(moneyAccount).where(
+    and(
+      eq(moneyAccount.userId, userId),
+      eq(moneyAccount.deleted, true),
+      notExists(
+        db
+          .select({ id: moneyTransaction.id })
+          .from(moneyTransaction)
+          .where(
+            or(
+              eq(moneyTransaction.accountId, moneyAccount.id),
+              eq(moneyTransaction.toAccountId, moneyAccount.id),
+            ),
+          ),
+      ),
+    ),
+  )
 }
 
 /** One of the user's accounts; another user's account is NOT_FOUND, like a missing one. */
@@ -238,8 +289,14 @@ async function getAccount(
   const [account] = await db
     .select()
     .from(moneyAccount)
-    .where(and(eq(moneyAccount.id, id), eq(moneyAccount.userId, userId)))
-  // Another user's account is reported exactly like a missing one.
+    .where(
+      and(
+        eq(moneyAccount.id, id),
+        eq(moneyAccount.userId, userId),
+        eq(moneyAccount.deleted, false),
+      ),
+    )
+  // Another user's account and a deleted one are reported exactly like a missing one.
   if (!account) throw new MoneyError('NOT_FOUND', `${field}: account not found`)
   return account
 }
@@ -600,6 +657,10 @@ export async function updateTransaction(
       and(eq(moneyTransaction.id, txId), eq(moneyTransaction.userId, userId)),
     )
   if (!existing) throw new MoneyError('NOT_FOUND', 'Transaction not found')
+  // A transfer left by a deleted account can only be deleted (ADR 0018), even when the edit names
+  // other accounts: findAccount() finds no deleted one.
+  await findAccount(db, userId, existing.accountId)
+  if (existing.toAccountId) await findAccount(db, userId, existing.toAccountId)
   const keep = new Set(
     [existing.accountId, existing.toAccountId, existing.categoryId].filter(
       (value): value is string => value !== null,
@@ -651,6 +712,7 @@ export async function withdrawTransaction(db: Db, userId: string, id: string) {
         eq(moneyTransaction.userId, userId),
       ),
     )
+  await dropDeletedAccounts(db, userId)
 }
 
 /** Deletes a transaction; returns it so the caller can offer Undo by saving it again. */
@@ -665,6 +727,7 @@ export async function deleteTransaction(db: Db, userId: string, id: string) {
     )
     .returning()
   if (!deleted) throw new MoneyError('NOT_FOUND', 'Transaction not found')
+  if (deleted.kind === 'transfer') await dropDeletedAccounts(db, userId)
   return deleted
 }
 

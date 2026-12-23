@@ -23,3 +23,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0015 Subcategories in totals and budgets](0015-subcategory-totals.md) | accepted |
 | [0016 English and Czech](0016-languages.md) | accepted |
 | [0017 Changing an account's type](0017-changing-account-type.md) | accepted |
+| [0018 Deleting an archived account](0018-deleting-an-account.md) | accepted |

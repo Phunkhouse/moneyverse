@@ -4,9 +4,11 @@ import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isDay, todayInPrague } from '@/server/money/calendar.ts'
 import { changeAccount } from '@/server/money/change-type.ts'
+import { deleteAccount } from '@/server/money/delete-account.ts'
 import {
   createAccount,
   findAccount,
+  nameKey,
   openingFromForm,
   updateAccount,
 } from '@/server/money/ledger.ts'
@@ -227,4 +229,30 @@ export async function setAccountArchivedAction(
   }
   refresh()
   return { status: 'ok' }
+}
+
+/** Deletes an archived account with its history, once its name is typed (ADR 0018). */
+export async function deleteAccountAction(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser()
+  const db = getDb()
+  const id = text(formData, 'id')
+  const typed = text(formData, 'name')
+  try {
+    const { name } = await findAccount(db, user.id, id)
+    if (nameKey(typed.trim()) !== nameKey(name)) {
+      const { t } = await actionWords()
+      const message = t.accounts.delete.wrongName
+      return withValues(
+        { status: 'error', message, fields: { name: message } },
+        formData,
+      )
+    }
+    await deleteAccount(db, user.id, id, typed)
+  } catch (error) {
+    return withValues(await formError(error), formData)
+  }
+  redirect('/accounts')
 }

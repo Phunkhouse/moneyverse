@@ -134,9 +134,10 @@ function TransactionRow({
   const category = isTransfer
     ? t.transactions.transfer
     : (item.categoryName ?? '')
+  const from = item.accountName ?? t.accounts.deletedAccount
   const account = isTransfer
-    ? `${item.accountName} → ${item.toAccountName}`
-    : item.accountName
+    ? `${from} → ${item.toAccountName ?? t.accounts.deletedAccount}`
+    : from
   // On the target account's page, an incoming transfer shows what arrived there.
   const incoming =
     isTransfer && accountId !== undefined && item.toAccountId === accountId

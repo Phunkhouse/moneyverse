@@ -15,12 +15,15 @@ import {
 } from '../db/schema.ts'
 import { listBudgets } from './budgets.ts'
 import { isDay, isMonth, isMonthStart } from './calendar.ts'
+import { emptied } from './delete-account.ts'
 import {
   createAccount,
   createCategory,
+  dropDeletedAccounts,
   getSettings,
   listAccounts,
   listCategories,
+  listDeletedAccounts,
   listMonthValues,
   listTransactions,
   optionalText,
@@ -62,8 +65,8 @@ import {
 } from './types.ts'
 
 export const FILE_FORMAT = 'moneyverse-export'
-// Icons, account colours and pictures, value reminders, the month's start, budgets and recurring payments came later without a new
-// version: a file without them still imports, and an app that does not know them ignores them.
+// Icons, account colours and pictures, value reminders, the month's start, budgets, recurring payments and
+// deleted accounts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -83,6 +86,8 @@ export type ExportFile = {
     /** Its own picture as base64, and the website it came from (ADR 0013); left out without one. */
     picture?: { image: string; website: string | null }
     archived: boolean
+    /** Emptied, kept only for transfers with other accounts (ADR 0018); left out otherwise. */
+    deleted?: true
   }[]
   categories: {
     id: string
@@ -150,6 +155,7 @@ export async function exportLedger(
     recurring,
     decisions,
     pictures,
+    deletedAccounts,
   ] = await Promise.all([
     listAccounts(db, userId),
     listCategories(db, userId),
@@ -160,6 +166,7 @@ export async function exportLedger(
     listRecurring(db, userId),
     listRecurringMonths(db, userId),
     listPictures(db, userId),
+    listDeletedAccounts(db, userId),
   ])
   const pictureOf = new Map(pictures.map((p) => [p.accountId, p]))
   const saved = new Set(transactions.map((t) => t.id))
@@ -169,7 +176,7 @@ export async function exportLedger(
     format: FILE_FORMAT,
     version: FILE_VERSION,
     exportedAt: now.toISOString(),
-    accounts: accounts.sort(byDate).map((a) => {
+    accounts: [...accounts.sort(byDate), ...deletedAccounts].map((a) => {
       const picture = pictureOf.get(a.id)
       return {
         id: a.id,
@@ -188,6 +195,7 @@ export async function exportLedger(
           },
         }),
         archived: a.archived,
+        ...(a.deleted && { deleted: true }),
       }
     }),
     categories: categories.sort(byDate).map((c) => ({
@@ -363,6 +371,10 @@ export function parseExportFile(text: string): ExportFile {
         picture: readPicture(a.picture, `accounts[${i}].picture`),
       }),
       archived: bool(a.archived, `accounts[${i}].archived`),
+      ...(a.deleted !== undefined &&
+        bool(a.deleted, `accounts[${i}].deleted`) && {
+          deleted: true as const,
+        }),
     }
   })
   const categories = list(root.categories, 'categories').map((raw, i) => {
@@ -387,6 +399,8 @@ export function parseExportFile(text: string): ExportFile {
     }
   })
   const accountIds = new Set(accounts.map((a) => a.id))
+  /** Only a transfer with another account may use a deleted one (ADR 0018). */
+  const deletedIds = new Set(accounts.filter((a) => a.deleted).map((a) => a.id))
   const categoryIds = new Set(categories.map((c) => c.id))
   if (accountIds.size !== accounts.length) throw invalid('repeated account id')
   if (categoryIds.size !== categories.length)
@@ -412,13 +426,19 @@ export function parseExportFile(text: string): ExportFile {
       throw invalid(`${where}.categoryId`)
     if (toAccountId !== null && !accountIds.has(toAccountId))
       throw invalid(`${where}.toAccountId`)
+    const kind = oneOf(
+      t.kind,
+      ['expense', 'income', 'transfer'] as const,
+      `${where}.kind`,
+    )
+    if (
+      deletedIds.has(accountId) &&
+      (kind !== 'transfer' || deletedIds.has(toAccountId ?? ''))
+    )
+      throw invalid(`${where}.accountId`)
     return {
       id: str(t.id, `${where}.id`),
-      kind: oneOf(
-        t.kind,
-        ['expense', 'income', 'transfer'] as const,
-        `${where}.kind`,
-      ),
+      kind,
       date,
       accountId,
       amountMinor: int(t.amountMinor, `${where}.amountMinor`),
@@ -436,7 +456,8 @@ export function parseExportFile(text: string): ExportFile {
     const v = object(raw, `monthValues[${i}]`)
     const accountId = str(v.accountId, `monthValues[${i}].accountId`)
     const month = str(v.month, `monthValues[${i}].month`)
-    if (!accountIds.has(accountId)) throw invalid(`monthValues[${i}].accountId`)
+    if (!accountIds.has(accountId) || deletedIds.has(accountId))
+      throw invalid(`monthValues[${i}].accountId`)
     if (!isMonth(month)) throw invalid(`monthValues[${i}].month`)
     return {
       accountId,
@@ -490,10 +511,14 @@ export function parseExportFile(text: string): ExportFile {
           const toAccountId = nullableStr(r.toAccountId, `${where}.toAccountId`)
           const everyMonths = int(r.everyMonths, `${where}.everyMonths`)
           const startsOn = str(r.startsOn, `${where}.startsOn`)
-          if (!accountIds.has(accountId)) throw invalid(`${where}.accountId`)
+          if (!accountIds.has(accountId) || deletedIds.has(accountId))
+            throw invalid(`${where}.accountId`)
           if (categoryId !== null && !categoryIds.has(categoryId))
             throw invalid(`${where}.categoryId`)
-          if (toAccountId !== null && !accountIds.has(toAccountId))
+          if (
+            toAccountId !== null &&
+            (!accountIds.has(toAccountId) || deletedIds.has(toAccountId))
+          )
             throw invalid(`${where}.toAccountId`)
           if (!isEveryMonths(everyMonths)) throw invalid(`${where}.everyMonths`)
           if (!isDay(startsOn)) throw invalid(`${where}.startsOn`)
@@ -635,6 +660,12 @@ export async function importLedger(
       { id: string; currency: Currency; type: AccountType }
     >()
     for (const a of file.accounts) {
+      if (a.deleted) {
+        const row = { id: crypto.randomUUID(), ...emptied(a.currency) }
+        await t.insert(moneyAccount).values({ userId, ...row })
+        accountMap.set(a.id, { ...row, currency: a.currency })
+        continue
+      }
       const created = await createAccount(t, userId, {
         name: a.name,
         type: a.type,
@@ -816,6 +847,9 @@ export async function importLedger(
       t.insert(recurringMonth).values(batch),
     )
 
+    // A deleted account that nothing in the file uses.
+    await dropDeletedAccounts(t, userId)
+
     // A file from before a setting leaves the user's own as it is.
     if (file.monthStart !== undefined)
       await setMonthStart(t, userId, file.monthStart)
@@ -826,7 +860,7 @@ export async function importLedger(
       await setIncludeArchived(t, userId, file.includeArchived)
 
     const archivedAccounts = file.accounts
-      .filter((a) => a.archived)
+      .filter((a) => a.archived && !a.deleted)
       .map((a) => accountMap.get(a.id)!.id)
     if (archivedAccounts.length) {
       await t
@@ -854,7 +888,7 @@ export async function importLedger(
         )
     }
     return {
-      accounts: file.accounts.length,
+      accounts: file.accounts.filter((a) => !a.deleted).length,
       categories: file.categories.length,
       transactions: file.transactions.length,
       monthValues: file.monthValues.length,

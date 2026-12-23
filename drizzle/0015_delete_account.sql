@@ -1,0 +1,1 @@
+ALTER TABLE `money_account` ADD `deleted` integer DEFAULT false NOT NULL;
