@@ -26,8 +26,7 @@ export type MonthStart = number
 export const CALENDAR_MONTH: MonthStart = 1
 export const LAST_DAY: MonthStart = 31
 
-/** The groups Účty shows and net worth is split into (owner, MON-18). */
-/** In the order the app lists them. */
+/** The groups Účty shows and net worth is split into (owner, MON-18), in the order listed. */
 export const ACCOUNT_GROUPS = [
   'everyday',
   'savings',
