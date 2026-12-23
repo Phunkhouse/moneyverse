@@ -273,6 +273,12 @@ describe('transfers with accounts that stay', () => {
     await expect(
       updateTransaction(db, me, out.id, again),
     ).rejects.toMatchObject(missing)
+    // Nor by naming only accounts that still exist, from either side of it.
+    const third = await account('Třetí účet')
+    for (const { id: kept } of await listTransactions(db, me))
+      await expect(
+        updateTransaction(db, me, kept, { ...again, accountId: third }),
+      ).rejects.toMatchObject(missing)
     // One that waited on a device (ADR 0012).
     await expect(
       receiveTransaction(db, me, id(), again, { revised: false }),

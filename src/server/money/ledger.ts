@@ -657,6 +657,10 @@ export async function updateTransaction(
       and(eq(moneyTransaction.id, txId), eq(moneyTransaction.userId, userId)),
     )
   if (!existing) throw new MoneyError('NOT_FOUND', 'Transaction not found')
+  // A transfer left by a deleted account can only be deleted (ADR 0018), even when the edit names
+  // other accounts: findAccount() finds no deleted one.
+  await findAccount(db, userId, existing.accountId)
+  if (existing.toAccountId) await findAccount(db, userId, existing.toAccountId)
   const keep = new Set(
     [existing.accountId, existing.toAccountId, existing.categoryId].filter(
       (value): value is string => value !== null,
