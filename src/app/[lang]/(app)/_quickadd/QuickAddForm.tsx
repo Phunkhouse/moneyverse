@@ -34,6 +34,7 @@ import {
 import type { Currency } from '@/ui/format.ts'
 import { CategoryLook } from '../_category/CategoryLook.tsx'
 import {
+  AccountMark,
   ActionChip,
   AmountField,
   applyKey,
@@ -610,11 +611,13 @@ export function QuickAddForm({
   )
 }
 
-/** An account as a chip, with its currency before the name when it is not CZK. */
+/** An account as a chip, with its mark, and its currency before the name when it is not CZK. */
 function accountOption(account: QuickAddData['accounts'][number]) {
   return {
     value: account.id,
     label: account.name,
+    // Missing on a device whose accounts an older version of the app stored (MON-100).
+    icon: account.icon ? <AccountMark account={account} /> : undefined,
     tag: account.currency !== 'CZK' ? account.currency : undefined,
   }
 }

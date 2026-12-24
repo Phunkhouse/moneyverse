@@ -239,6 +239,10 @@ export type QuickAddData = {
     name: string
     currency: 'CZK' | 'EUR' | 'USD'
     valueTracked: boolean
+    icon: IconName
+    color: ColorName
+    /** The hash of its own picture, if it has one (R-29). */
+    picture: string | null
   }[]
   /** Active categories, most used and recent first. */
   categories: {
@@ -273,6 +277,9 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
       name: a.name,
       currency: a.currency,
       valueTracked: VALUE_TRACKED.has(a.type),
+      icon: a.icon,
+      color: a.color,
+      picture: a.picture,
     })),
     categories: categories
       .filter((c) => !c.archived)
@@ -389,12 +396,14 @@ export async function transactionItems(
  */
 export const transactionsOverview = cache(async (userId: string) => {
   const { compareNames } = await getWords()
-  const [items, monthStart, display] = await Promise.all([
+  const [items, accounts, monthStart, display] = await Promise.all([
     transactionItems(userId),
+    listAccounts(getDb(), userId),
     monthStartOf(userId),
     displayOf(userId),
   ])
   const today = todayInPrague()
+  const looks = new Map(accounts.map((a) => [a.id, a]))
   const used = new Map<string, { id: string; name: string; entries: number }>()
   const use = (id: string | null, name: string | null) => {
     if (id === null || name === null) return
@@ -414,11 +423,13 @@ export const transactionsOverview = cache(async (userId: string) => {
     /** Accounts with entries, the most used first. */
     accounts: [...used.values()]
       .sort((a, b) => b.entries - a.entries || compareNames(a.name, b.name))
-      .map(({ id, name }) => ({
-        id,
-        name,
-        totals: dayTotals(items, id, display),
-      })),
+      .flatMap(({ id, name }) => {
+        const look = looks.get(id)
+        if (!look) return []
+        const { icon, color, picture } = look
+        const totals = dayTotals(items, id, display)
+        return [{ id, name, icon, color, picture, totals }]
+      }),
     month: {
       month: month.month,
       currency: display.currency,

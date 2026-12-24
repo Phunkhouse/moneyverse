@@ -4,14 +4,18 @@
 .badge {
   @include spot.spot;
 
+  --picture: calc(var(--mark, 38px) - 11px);
+
   display: block;
 
   // A gap of 1.5 px around the picture: whatever is behind shows through, so it fits every ground.
+  // The circle's place follows from the picture's, 2 px from the mark's left and bottom.
   &::before {
     mask: radial-gradient(
-      circle at 4.5px 21.5px,
-      transparent 14.75px,
-      #000 15.25px
+      circle at calc(23.5px - var(--mark, 38px) / 2)
+        calc(var(--mark, 38px) / 2 + 2.5px),
+      transparent calc(var(--picture) / 2 + 1.25px),
+      #000 calc(var(--picture) / 2 + 1.75px)
     );
   }
 
@@ -22,6 +26,8 @@
     bottom: 2px;
     left: 2px;
     display: block;
+    width: var(--picture);
+    height: var(--picture);
     border-radius: 50%;
   }
 }
