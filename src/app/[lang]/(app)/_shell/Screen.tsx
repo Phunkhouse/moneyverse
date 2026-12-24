@@ -13,6 +13,7 @@ type Props = {
     href: string
     label: string
   }
+  /** From 760 px only: on phones the bar has the title alone. */
   subtitle?: ReactNode
   /** Extra top bar buttons, shown before the gear. */
   actions?: ReactNode

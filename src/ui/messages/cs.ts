@@ -18,6 +18,7 @@ export const cs = {
   },
   nav: {
     label: 'Hlavní navigace',
+    home: 'moneyverse, Přehled',
     overview: 'Přehled',
     transactions: 'Transakce',
     accounts: 'Účty',

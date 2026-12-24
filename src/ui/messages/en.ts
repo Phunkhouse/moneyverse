@@ -25,6 +25,8 @@ export const en: Messages = {
   },
   nav: {
     label: 'Main navigation',
+    /** The logo, which leads to Overview. */
+    home: 'moneyverse, Overview',
     overview: 'Overview',
     transactions: 'Transactions',
     accounts: 'Accounts',

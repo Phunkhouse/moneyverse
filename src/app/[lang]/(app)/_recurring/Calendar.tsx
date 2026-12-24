@@ -15,7 +15,13 @@ import {
   RowList,
   Sheet,
 } from '@/ui/kit/index.ts'
-import { BackIcon, ForwardIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
+import {
+  BackIcon,
+  ForwardIcon,
+  ListIcon,
+  PlanIcon,
+  PlusIcon,
+} from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
 import { endRecurringAction } from './actions.ts'
@@ -97,6 +103,7 @@ export function Calendar({ data }: { data: RecurringData }) {
           action={
             noAccounts ? undefined : (
               <Button onClick={() => open()} disabled={!quickAdd}>
+                <PlusIcon />
                 {t.recurring.add}
               </Button>
             )
@@ -238,6 +245,7 @@ export function Calendar({ data }: { data: RecurringData }) {
               onClick={() => open()}
               disabled={!quickAdd || noAccounts}
             >
+              <PlusIcon />
               {t.recurring.add}
             </Button>
           }

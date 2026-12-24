@@ -78,9 +78,9 @@ export function NavBar({ pathname }: { pathname: string | null }) {
   )
   return (
     <nav className={styles.nav} aria-label={t.nav.label}>
-      <div className={styles.brand}>
+      <Link href="/" className={styles.brand} aria-label={t.nav.home}>
         <Brand />
-      </div>
+      </Link>
       <div className={styles.dock}>{items.map((item) => link(item))}</div>
       <div className={styles.end}>
         {link(settings, styles.settings)}

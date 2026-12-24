@@ -86,7 +86,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Custom repeats** (MON-96, PR #95, merged, owner checked on a phone): a payment can repeat every X months or years ([ADR 0010](decisions/0010-recurring-payments.md)). Production has its migration `0019_custom_repeat` (owner, 2026-12-24).
 - **Custom budgets** (MON-97, PR #96, merged, owner checked on a phone): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). Production has its migration `0020_custom_budgets` (owner, 2026-12-24). The old table stays unused until MON-104.
 - **Account icons in pickers** (MON-100, PR #97, merged): accounts show their icon or picture where one is chosen, in the transaction form and in Transactions' filter, which now stands in line with the search. No migration.
-- In review (branch `feat/budget-downhill-chart`, MON-101): the monthly budget's card shows the money left as a line running down to the month's end, on Plan and, once over, on Overview. No migration.
+- **Monthly budget as a chart** (MON-101, PR #98, merged, owner checked on a phone): the money left runs down to the month's end, on Plan and, once over, on Overview. No migration.
+- In review (branch `fix/eight-small-fixes`, MON-99): small fixes. Links to Plan always open the view they name, the header's logo leads to Overview, phones show no subtitles, and buttons, card heads and the net worth arrow are aligned. No migration.
 - **Dark home screen icon** (MON-94, PR #94, merged): with a larger mark; the owner's check on the iPhone is open. An app already added has to be removed and added again to show it. No migration.
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
@@ -96,7 +97,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-101.
+1. Review and merge MON-99.
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -114,7 +115,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 606 tests, the production build and all of `pnpm e2e` (276) passed; after the last fix, for a budget that rounds to zero, the budget browser tests again (5) (`.claude/` left out of format, lint and tests: another worktree's files are there). The card looked right at phone and computer width, in light and dark, with the seed's people and in every situation at `/dev/kit`.
-- **Revision:** branch `feat/budget-downhill-chart`, from `main` at `75c8962`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 606 tests, the production build and all of `pnpm e2e` (280) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at on phone and computer widths, light and dark, in English and Czech, with the seed's people.
+- **Revision:** branch `fix/eight-small-fixes`, from `main` at `9626271`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

@@ -47,11 +47,11 @@ export function NetWorthStrip({
           )}
         </span>
       </span>
-      <span className={styles.forward}>
-        <ForwardIcon />
-      </span>
       <span className={styles.stripTrend}>
         <Sparkline values={trend} tint="sage" />
+      </span>
+      <span className={styles.forward}>
+        <ForwardIcon />
       </span>
     </Link>
   )

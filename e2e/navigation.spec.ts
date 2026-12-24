@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_STATE_ENGLISH } from './env.ts'
 
 // The app shell: a dock of icons that floats at the bottom of a phone, a header from 760 px.
 
@@ -79,6 +80,70 @@ test('an account’s page marks Accounts', async ({ page }) => {
   await expect(page).toHaveURL(/\/accounts\/[0-9a-z-]+$/)
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Accounts')
+})
+
+test.describe('links into Plan', () => {
+  test.use({ storageState: E2E_STATE_ENGLISH })
+
+  // Next keeps a visited page's state, so Plan came back with the view it had before (MON-99).
+  test('open the view they name, whichever Plan showed last', async ({
+    page,
+  }) => {
+    const main = page.getByRole('main')
+    const view = (name: string) => main.getByRole('radio', { name })
+    const tab = (name: string) =>
+      page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name, exact: true })
+    const follow = async (name: 'Calendar' | 'Budgets') => {
+      await tab('Overview').click()
+      await main.getByRole('link', { name, exact: true }).click()
+      await expect(page).toHaveURL(
+        name === 'Calendar' ? '/plan?view=calendar' : '/plan',
+      )
+      await expect(view(name)).toBeChecked()
+    }
+
+    await page.goto('/plan')
+    await expect(view('Budgets')).toBeChecked()
+    await follow('Calendar')
+    await follow('Budgets')
+
+    // The same after switching on Plan itself, and with its own tab.
+    await view('Calendar').check()
+    await expect(page).toHaveURL('/plan?view=calendar')
+    await follow('Budgets')
+    await view('Calendar').check()
+    await tab('Overview').click()
+    await tab('Plan').click()
+    await expect(view('Budgets')).toBeChecked()
+    await page.reload()
+    await expect(view('Budgets')).toBeChecked()
+  })
+})
+
+for (const width of [375, 1280])
+  test(`the header’s logo opens Overview, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('/accounts')
+    const logo = page.getByRole('link', { name: 'moneyverse, Overview' })
+    if (width < 760) {
+      await expect(logo).toBeHidden()
+      return
+    }
+    await logo.click()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview')
+  })
+
+test('a screen’s subtitle shows on a computer only', async ({ page }) => {
+  const line = page.getByText('Budgets and recurring payments')
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/plan')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan')
+  await expect(line).toBeHidden()
+  await page.setViewportSize({ width: 1280, height: 812 })
+  await expect(line).toBeVisible()
 })
 
 test.describe('with a mouse', () => {
