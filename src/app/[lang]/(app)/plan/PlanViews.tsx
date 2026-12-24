@@ -1,25 +1,34 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { Segmented } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import styles from './plan.module.scss'
 
-export type PlanView = 'budgets' | 'calendar'
+type PlanView = 'budgets' | 'calendar'
 
-/** Budgets or the calendar. The choice is in the address, so a link and a reload keep it. */
+/**
+ * Budgets or the calendar. The address decides, also when a link leads to a Plan visited before:
+ * Next keeps that page's state, so the view follows each change of the address.
+ */
 export function PlanViews({
-  initial,
   budgets,
   calendar,
 }: {
-  initial: PlanView
   budgets: ReactNode
   calendar: ReactNode
 }) {
   const { t } = useWords()
 
-  const [view, setView] = useState(initial)
+  const named: PlanView =
+    useSearchParams().get('view') === 'calendar' ? 'calendar' : 'budgets'
+  const [view, setView] = useState(named)
+  const [followed, setFollowed] = useState(named)
+  if (named !== followed) {
+    setFollowed(named)
+    setView(named)
+  }
   return (
     <div className={styles.views}>
       <div className={styles.switch}>

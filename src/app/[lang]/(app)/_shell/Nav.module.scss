@@ -33,9 +33,14 @@
 
 .brand {
   display: none;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
 
   @include bp.wide {
     display: flex;
+    // Only the logo itself is the link, not the whole of its column.
+    justify-self: start;
   }
 }
 

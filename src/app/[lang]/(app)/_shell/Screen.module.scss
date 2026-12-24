@@ -54,6 +54,10 @@
 .sub {
   font-size: var(--fs-sm);
   color: var(--ink-3);
+
+  @include bp.narrow {
+    display: none;
+  }
 }
 
 .back + .titles {

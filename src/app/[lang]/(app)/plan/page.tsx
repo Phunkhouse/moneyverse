@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Plán: budgets (R-14) and the calendar of recurring payments (R-15, R-16). */
-export default function PlanPage({ searchParams }: PageProps<'/[lang]/plan'>) {
+export default function PlanPage() {
   const { t } = useWords()
 
   return (
@@ -37,24 +37,20 @@ export default function PlanPage({ searchParams }: PageProps<'/[lang]/plan'>) {
           </ScreenSkeleton>
         }
       >
-        <PlanData searchParams={searchParams} />
+        <PlanData />
       </Suspense>
     </Screen>
   )
 }
 
-async function PlanData({
-  searchParams,
-}: Pick<PageProps<'/[lang]/plan'>, 'searchParams'>) {
+async function PlanData() {
   const user = await requireUser()
-  const [{ view }, budgets, recurring] = await Promise.all([
-    searchParams,
+  const [budgets, recurring] = await Promise.all([
     budgetsOverview(user.id),
     recurringOverview(user.id),
   ])
   return (
     <PlanViews
-      initial={view === 'calendar' ? 'calendar' : 'budgets'}
       budgets={<BudgetsView data={budgets} />}
       calendar={<Calendar data={recurring} />}
     />

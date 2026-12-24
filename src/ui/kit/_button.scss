@@ -38,6 +38,8 @@
     flex: none;
     width: 16px;
     height: 16px;
+    // Between the icon and the words, as between the spinner and them.
+    margin-inline-end: var(--sf-button-gap);
   }
 
   // Danger: red words on a pale red ground, no edge, as before.

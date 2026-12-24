@@ -52,16 +52,14 @@ test('the account is edited and archived from its top bar, and the arrow leads b
   await expect(sheet.getByLabel('Name')).toHaveValue('Karta')
   await sheet.getByRole('button', { name: 'Archive' }).click()
   await expect(sheet).toBeHidden()
-  await expect(
-    page.getByText('Archived', { exact: true }).filter({ visible: true }),
-  ).toBeVisible()
+  // A phone's top bar has the name alone, so the page itself says it.
+  const note = page.getByRole('main').getByText(/^An archived account takes/)
+  await expect(note).toBeVisible()
 
   await edit.click()
   await sheet.getByRole('button', { name: 'Restore' }).click()
   await expect(sheet).toBeHidden()
-  await expect(
-    page.getByText('Archived', { exact: true }).filter({ visible: true }),
-  ).toHaveCount(0)
+  await expect(note).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Back to Accounts' }).click()
   await expect(
@@ -98,13 +96,12 @@ test.describe('an account’s icon and colour (R-27)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Chata' }),
     ).toBeVisible()
-    await expect(
-      page.getByText('Savings · EUR').filter({ visible: true }),
-    ).toBeVisible()
+    await expect(page.getByRole('main').getByText(/€/).first()).toBeVisible()
 
     const open = page.getByRole('button', { name: 'Edit account' })
     const edit = page.getByRole('dialog', { name: 'Edit account' })
     await open.click()
+    await expect(edit.getByLabel('Type')).toHaveValue('savings')
     await expect(edit.getByRole('radio', { name: 'House' })).toBeChecked()
     await edit.getByRole('radio', { name: 'Teal' }).check()
     await edit.getByRole('button', { name: 'Save' }).click()

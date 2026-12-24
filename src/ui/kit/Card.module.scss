@@ -12,6 +12,11 @@
   gap: var(--sp-2);
   margin-bottom: var(--sp-4);
 
+  // A button is taller than the title: they share their middle. Words and links share a baseline.
+  &:has(> .action :global(.sf-button)) {
+    align-items: center;
+  }
+
   // Not a sheet's title: one opened from the card's action is inside it.
   > h2 {
     font-size: var(--fs-sm);
@@ -23,6 +28,12 @@
       height: 18px;
       margin: -4px var(--sp-2) -4px 0;
       color: var(--accent);
+    }
+
+    // A second line starts under the words, not under the icon.
+    &:has(> svg) {
+      padding-left: calc(18px + var(--sp-2));
+      text-indent: calc(-18px - var(--sp-2));
     }
   }
 }

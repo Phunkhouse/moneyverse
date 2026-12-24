@@ -41,10 +41,10 @@ export function Budgets({ data }: { data: BudgetsData }) {
   }
   const month = formatMonthName(data.month)
   const add = (
-    <span className={styles.add}>
+    <>
       <PlusIcon />
       {t.budgets.add}
-    </span>
+    </>
   )
   return (
     <div className={styles.page}>
