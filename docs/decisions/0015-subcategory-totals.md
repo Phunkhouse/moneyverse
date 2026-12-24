@@ -1,7 +1,7 @@
 # 0015. Subcategories in totals and budgets
 
 Date: 2026-12-22  
-Status: accepted
+Status: accepted; the section "Budgets" is replaced by [ADR 0021](0021-custom-budgets.md)
 
 ## Context
 

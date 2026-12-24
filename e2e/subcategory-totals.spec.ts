@@ -67,47 +67,69 @@ test('searching for a main category finds its subcategories (R-6)', async ({
   await expect(page.getByRole('main').getByText('Doprava')).toHaveCount(0)
 })
 
-test('a subcategory’s budget is a part of its main one’s (R-14)', async ({
+test('a subcategory can be in another budget than its main category (ADR 0021)', async ({
   page,
 }) => {
   const main = page.getByRole('main')
-  const sheet = page.getByRole('dialog', { name: 'Monthly budgets' })
-  const set = async (name: string, crowns: string) => {
-    await sheet.getByLabel(name, { exact: true }).fill(crowns)
-    await sheet.getByRole('button', { name: 'Save budgets' }).click()
+  const sheet = page.getByRole('dialog', { name: /budget$/ })
+  const box = (name: string) =>
+    sheet.getByRole('checkbox', { name, exact: true })
+  const save = async () => {
+    await sheet.getByRole('button', { name: 'Save budget' }).click()
     await expect(sheet).toBeHidden()
   }
+  const budget = (name: string) =>
+    main.getByRole('button', { name: new RegExp(`^${name}`) })
 
   // Alone it counts by itself; the rest of Jídlo is outside.
   await page.goto('/plan')
-  await main.getByRole('button', { name: 'Set budgets' }).click()
-  await set('Jídlo · Restaurace', '450')
+  await main.getByRole('button', { name: 'New budget' }).click()
+  await sheet.getByLabel('Name').fill('Venku')
+  await sheet.getByLabel('Amount a month').fill('450')
+  await box('Restaurace').check()
+  await save()
   await expect(main.getByText(`spent of ${czk(450)}`)).toBeVisible()
   await expect(
     main.getByText(`Spent ${czk(600)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
 
-  // With a budget for Jídlo it is a limit inside that one, and nothing counts twice.
+  // Jídlo's own covers the other subcategories, and nothing counts twice.
   await main
     .getByRole('button', { name: /^Jídlo.*Without subcategories/ })
     .click()
-  await set('Jídlo', '3000')
-  await expect(main.getByText(`spent of ${czk(3000)}`)).toBeVisible()
+  await sheet.getByLabel('Amount a month').fill('3000')
+  await expect(box('Potraviny')).toBeChecked()
+  await expect(box('Potraviny')).toBeDisabled()
+  await expect(box('Restaurace')).not.toBeChecked()
+  await expect(sheet.getByText('In Venku')).toBeVisible()
+  await expectAccessible(page)
+  await save()
+  await expect(main.getByText(`spent of ${czk(3450)}`)).toBeVisible()
+  await expect(budget('Venku')).toContainText(`${czk(50)} over`)
+  await expect(budget('Jídlo')).toContainText('Jídlo without Restaurace')
   await expect(
     main.getByText(`Spent ${czk(100)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
-  await expect(main.getByRole('button', { name: /^Restaurace/ })).toContainText(
-    `${czk(50)} over`,
-  )
-  await expect(main.getByRole('button', { name: /^Potraviny/ })).toContainText(
-    'no limit',
-  )
+
+  // Doprava moves to Venku; ticking Restaurace in Jídlo's takes it from there.
+  await budget('Venku').click()
+  await box('Doprava').check()
+  await save()
+  await expect(budget('Venku')).toContainText(`${czk(150)} over`)
+  await budget('Jídlo').click()
+  await box('Restaurace').check()
+  await expect(sheet.getByText('Moves here from Venku')).toBeVisible()
+  await save()
+  await expect(budget('Jídlo')).toContainText('1,000')
+  await expect(budget('Venku')).not.toContainText('over')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(budget('Venku')).toContainText(`${czk(150)} over`)
+  await expect(budget('Jídlo')).toContainText('Jídlo without Restaurace')
   await expectAccessible(page)
 
   await page.goto('/')
-  await expect(main.getByText(`${czk(2000)} left`)).toBeVisible()
-  await expect(main.getByText('Jídlo · Restaurace')).toBeVisible()
-  await main.locator('summary').filter({ hasText: 'Jídlo' }).click()
-  await expect(main.getByText('No subcategory')).toBeVisible()
+  await expect(main.getByText(`${czk(2350)} left`)).toBeVisible()
+  await main.locator('summary').filter({ hasText: 'Venku' }).click()
+  await expect(main.getByText('Restaurace')).toBeVisible()
   await expectAccessible(page)
 })

@@ -49,7 +49,7 @@ const SHEETS = [
   { path: '/accounts', open: 'Enter' },
   { path: '/accounts', open: 'Change order' },
   { path: '/categories', open: 'Add category' },
-  { path: '/plan', open: 'Edit budgets' },
+  { path: '/plan', open: 'New budget' },
   { path: '/plan?view=calendar', open: 'Add payment' },
 ]
 

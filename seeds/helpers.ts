@@ -6,7 +6,6 @@ import sharp from 'sharp'
 import type { Db } from '../src/server/db/client.ts'
 import type { Language } from '../src/server/language.ts'
 import {
-  budget,
   category,
   moneyAccount,
   moneyTransaction,
@@ -15,6 +14,7 @@ import {
   recurringMonth,
 } from '../src/server/db/schema.ts'
 import { saveAccountOrder } from '../src/server/money/account-order.ts'
+import { writeBudget } from '../src/server/money/budgets.ts'
 import { deleteAccount } from '../src/server/money/delete-account.ts'
 import {
   createTransaction,
@@ -94,9 +94,14 @@ export type SeedTransaction = { key: string; input: TransactionInput }
 export type SeedValue = { account: string; month: Month; valueMinor: number }
 
 export type SeedBudget = {
-  category: string
-  validFrom: Month
-  amountMinor: number
+  key: string
+  name: string
+  icon: IconName
+  color: ColorName
+  /** The keys of what it covers. */
+  categories: string[]
+  /** From each month on; 0 ends it. */
+  amounts: { validFrom: Month; amountMinor: number }[]
 }
 
 /** `entry.date` is the first day it is due, `entry.what` the name. */
@@ -198,16 +203,12 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
       })),
     )
   }
-  if (ledger.budgets?.length) {
-    await db.insert(budget).values(
-      ledger.budgets.map((b) => ({
-        userId,
-        categoryId: uid(b.category),
-        validFrom: b.validFrom,
-        amountMinor: b.amountMinor,
-      })),
-    )
-  }
+  for (const { key, categories, ...budget } of ledger.budgets ?? [])
+    await writeBudget(db, userId, {
+      ...budget,
+      id: uid(key),
+      categoryIds: categories.map(uid),
+    })
   for (const r of ledger.recurring ?? []) {
     const id = uid(r.key)
     const everyMonths = r.everyMonths ?? 1

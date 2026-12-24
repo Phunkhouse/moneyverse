@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
+import type { BudgetsData, MonthBudget, ShownBudget } from '@/app/_lib/money.ts'
 
 import { FigureParts, FoldRow, Money, SpotIcon } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
@@ -10,7 +10,7 @@ const ARC = 'M46 140 A104 104 0 0 1 254 140'
 const GAP = 0.9
 
 /**
- * Spending as an arc of the whole budget: the four largest categories, the rest, and a mark where
+ * Spending as an arc of the whole budget: the four budgets with the most, the rest, and a mark where
  * the month is (board 01). For a total within its budget; the list below it says the same.
  */
 export function SpendingGauge({
@@ -55,7 +55,7 @@ export function SpendingGauge({
   const left = data.days - data.day
   const folds = top.some((c) => c.parts.length > 0)
   const line = (
-    { icon, color }: Pick<BudgetPart, 'icon' | 'color'>,
+    { icon, color }: Pick<MonthBudget, 'icon' | 'color'>,
     name: string,
     spent: number,
     inArc: boolean,
@@ -123,12 +123,7 @@ export function SpendingGauge({
                 <ul>
                   {c.parts.map((part) => (
                     <li key={part.id}>
-                      {line(
-                        part,
-                        part.id === c.id ? t.charts.direct : part.name,
-                        part.spent,
-                        false,
-                      )}
+                      {line(part, part.name, part.spent, false)}
                     </li>
                   ))}
                 </ul>

@@ -3,12 +3,15 @@ import type { Db } from '../db/client.ts'
 import { exchangeRate, exchangeRateDay } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
-  activeBudgetsFor,
-  budgetsFor,
+  activeBudgets,
+  amountIn,
   computeBudgets,
+  coverOf,
+  deleteBudget,
   listBudgets,
   restoreBudgets,
-  saveBudgets,
+  saveBudget,
+  type BudgetInput,
 } from './budgets.ts'
 import {
   createAccount,
@@ -20,7 +23,7 @@ import {
   updateCategory,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import { computeMonthlyFlows, mainCategoryOf } from './reports.ts'
+import { computeMonthlyFlows } from './reports.ts'
 
 // Invented data only (public repository).
 const flow = (spentByCategory: Record<string, number>, month = '2026-11') => ({
@@ -30,34 +33,72 @@ const flow = (spentByCategory: Record<string, number>, month = '2026-11') => ({
   estimated: false,
   missingRate: false,
 })
-const row = (categoryId: string, validFrom: string, amountMinor: number) => ({
-  categoryId,
-  validFrom,
-  amountMinor,
+/** Each budget covers the category of the same name. */
+const compute = (
+  budgets: Record<string, number>,
+  spending: ReturnType<typeof flow>,
+  today = '2026-11-26',
+  monthStart = 1,
+) =>
+  computeBudgets(
+    Object.entries(budgets).map(([id, amountMinor]) => ({ id, amountMinor })),
+    (id) => (id in budgets ? id : undefined),
+    spending,
+    today,
+    monthStart,
+  )
+
+describe('amountIn', () => {
+  it('counts an amount from its month until the next one; 0 ends it', () => {
+    const amounts = [
+      { validFrom: '2026-11', amountMinor: 0 },
+      { validFrom: '2026-09', amountMinor: 600 },
+      { validFrom: '2027-01', amountMinor: 700 },
+    ]
+    expect(
+      ['2026-08', '2026-09', '2026-10', '2026-12', '2027-02'].map((month) =>
+        amountIn(amounts, month),
+      ),
+    ).toEqual([0, 600, 600, 0, 700])
+  })
 })
 
-describe('budgetsFor', () => {
-  const rows = [
-    row('food', '2026-11', 700),
-    row('food', '2026-09', 600),
-    row('fun', '2026-09', 300),
-    row('fun', '2026-10', 0),
+describe('coverOf', () => {
+  const categories = [
+    { id: 'food', parentId: null },
+    { id: 'out', parentId: 'food' },
+    { id: 'shop', parentId: 'food' },
+    { id: 'fun', parentId: null },
   ]
-  const of = (month: string) => Object.fromEntries(budgetsFor(rows, month))
+  const cover = (budgets: Record<string, string[]>) => {
+    const of = coverOf(
+      Object.entries(budgets).map(([id, categoryIds]) => ({ id, categoryIds })),
+      categories,
+    )
+    return categories.map((c) => of(c.id))
+  }
 
-  it('counts an amount from its month until the next one; 0 ends it', () => {
-    expect(of('2026-08')).toEqual({})
-    expect(of('2026-09')).toEqual({ food: 600, fun: 300 })
-    expect(of('2026-10')).toEqual({ food: 600 })
-    expect(of('2027-01')).toEqual({ food: 700 })
+  it('gives a subcategory its own budget, or else its main category’s', () => {
+    expect(cover({ a: ['food'] })).toEqual(['a', 'a', 'a', undefined])
+    expect(cover({ a: ['food'], b: ['out', 'fun'] })).toEqual([
+      'a',
+      'b',
+      'a',
+      'b',
+    ])
+    expect(cover({ b: ['out'] })).toEqual([
+      undefined,
+      'b',
+      undefined,
+      undefined,
+    ])
   })
 })
 
 describe('computeBudgets', () => {
   // The 26th of 30: 86.7 % of the month, so faster means over 94.7 %.
-  const states = (budget: number, spent: number, today = '2026-11-26') =>
-    computeBudgets(new Map([['c', budget]]), flow({ c: spent }), today, 1)
-      .categories[0]
+  const states = (budget: number, spent: number, today?: string) =>
+    compute({ c: budget }, flow({ c: spent }), today).budgets[0]
 
   it('says over by the haléř, whatever the rounded percent', () => {
     expect(states(100_000, 100_001)).toMatchObject({
@@ -81,17 +122,12 @@ describe('computeBudgets', () => {
     expect(states(10_000, 5_801, '2026-11-15').state).toBe('fast')
   })
 
-  it('adds up budgeted categories only and keeps the rest apart', () => {
-    const report = computeBudgets(
-      new Map([
-        ['fun', 300_000],
-        ['food', 1_600_000],
-      ]),
+  it('adds up the budgets, and keeps spending outside them apart', () => {
+    const report = compute(
+      { fun: 300_000, food: 1_600_000 },
       flow({ food: 1_396_000, fun: 346_000, gifts: 90_050 }),
-      '2026-11-26',
-      1,
     )
-    expect(report.categories.map((c) => c.categoryId)).toEqual(['food', 'fun'])
+    expect(report.budgets.map((b) => b.id)).toEqual(['food', 'fun'])
     expect(report.total).toMatchObject({
       budgetCzk: 1_900_000,
       spentCzk: 1_742_000,
@@ -103,41 +139,44 @@ describe('computeBudgets', () => {
     expect(report).toMatchObject({ day: 26, days: 30, monthPercent: 87 })
   })
 
-  it('takes a subcategory’s budget as a part of its main one’s (ADR 0015)', () => {
-    const mainOf = (id: string) => (id.startsWith('food') ? 'food' : id)
-    const spending = flow({
-      food: 20_000,
-      'food-out': 290_000,
-      'food-shop': 410_000,
-      gifts: 5_000,
-    })
-    const report = (...budgets: [string, number][]) =>
-      computeBudgets(new Map(budgets), spending, '2026-11-26', 1, mainOf)
-
-    const both = report(['food', 1_000_000], ['food-out', 280_000])
-    expect(both.categories).toMatchObject([
-      { categoryId: 'food', spentCzk: 720_000, within: null },
-      { categoryId: 'food-out', spentCzk: 290_000, within: 'food' },
+  it('adds up the categories of one budget, each spending once', () => {
+    const in_: Record<string, string> = {
+      food: 'a',
+      shop: 'a',
+      out: 'b',
+      fun: 'b',
+    }
+    const report = computeBudgets(
+      [
+        { id: 'a', amountMinor: 700_000 },
+        { id: 'b', amountMinor: 280_000 },
+        { id: 'empty', amountMinor: 20_000 },
+      ],
+      (id) => in_[id],
+      flow({ food: 20_000, shop: 410_000, out: 290_000, fun: 1, gifts: 5_000 }),
+      '2026-11-26',
+      1,
+    )
+    expect(report.budgets).toMatchObject([
+      { id: 'a', spentCzk: 430_000, state: 'ok' },
+      { id: 'b', spentCzk: 290_001, state: 'over' },
+      { id: 'empty', spentCzk: 0, state: 'ok' },
     ])
-    expect(both.categories[1].state).toBe('over')
-    expect(both.total).toMatchObject({
+    expect(report.total).toMatchObject({
       budgetCzk: 1_000_000,
-      spentCzk: 720_000,
+      spentCzk: 720_001,
     })
-    expect(both.otherCzk).toBe(5_000)
-
-    // Without the main one's, it counts by itself, and the rest of the group is outside.
-    const part = report(['food-out', 280_000])
-    expect(part.categories).toMatchObject([{ within: null }])
-    expect(part.total).toMatchObject({ budgetCzk: 280_000, spentCzk: 290_000 })
-    expect(part.otherCzk).toBe(435_000)
+    expect(report.otherCzk).toBe(5_000)
   })
 
   it('counts the days of a month that starts on a set day', () => {
-    expect(
-      computeBudgets(new Map(), flow({ c: 5 }), '2026-12-07', 8),
-    ).toMatchObject({ day: 30, days: 30, total: null, otherCzk: 5 })
-    expect(computeBudgets(new Map(), flow({}), '2026-11-08', 8)).toMatchObject({
+    expect(compute({}, flow({ c: 5 }), '2026-12-07', 8)).toMatchObject({
+      day: 30,
+      days: 30,
+      total: null,
+      otherCzk: 5,
+    })
+    expect(compute({}, flow({}), '2026-11-08', 8)).toMatchObject({
       day: 1,
       days: 30,
     })
@@ -149,128 +188,215 @@ describe('saved budgets', () => {
   let cleanup: () => Promise<void>
   let me: string
   let food: string
+  let out: string
   let fun: string
+  const A = '00000000-0000-4000-8000-00000000000a'
+  const B = '00000000-0000-4000-8000-00000000000b'
 
   beforeEach(async () => {
     ;({ db, cleanup } = await createTestDb())
     me = await createTestUser(db)
-    const add = async (name: string) =>
-      (await createCategory(db, me, { kind: 'expense', name })).id
+    const add = async (name: string, parentId?: string) =>
+      (await createCategory(db, me, { kind: 'expense', name, parentId })).id
     food = await add('Jídlo')
+    out = await add('Restaurace', food)
     fun = await add('Zábava')
   })
   afterEach(() => cleanup())
 
-  it('stop counting for a subcategory too when its main one is archived', async () => {
-    const out = await createCategory(db, me, {
-      kind: 'expense',
-      name: 'Restaurace',
-      parentId: food,
+  const input = (
+    categoryIds: string[],
+    amountMinor = 100_000,
+    rest: Partial<BudgetInput> = {},
+  ): BudgetInput => ({
+    name: 'Rozpočet',
+    icon: 'cart',
+    color: 'sage',
+    categoryIds,
+    amountMinor,
+    ...rest,
+  })
+  const save = (id: string, ...rest: Parameters<typeof input>) =>
+    saveBudget(db, me, '2026-11', id, input(...rest))
+  /** What each budget has, by id. */
+  const stored = async (userId = me) =>
+    Object.fromEntries(
+      (await listBudgets(db, userId)).map(({ id, ...b }) => [
+        id,
+        { ...b, categoryIds: b.categoryIds.toSorted() },
+      ]),
+    )
+
+  it('keep a name, a look and any categories, and are the same when repeated', async () => {
+    const look = { name: ' Venku ', icon: 'cutlery', color: 'plum' } as const
+    await save(A, [out, fun], 250_000, look)
+    expect(await stored()).toEqual({
+      [A]: {
+        name: 'Venku',
+        icon: 'cutlery',
+        color: 'plum',
+        categoryIds: [out, fun].toSorted(),
+        amounts: [{ validFrom: '2026-11', amountMinor: 250_000 }],
+      },
     })
-    await saveBudgets(db, me, '2026-11', [
-      { categoryId: food, amountMinor: 500_000 },
-      { categoryId: out.id, amountMinor: 200_000 },
-      { categoryId: fun, amountMinor: 100_000 },
+    expect(await save(A, [fun, out], 250_000, look)).toBeNull()
+  })
+
+  it('change the amount from the month on, keep earlier ones, and can be undone', async () => {
+    await saveBudget(db, me, '2026-10', A, input([food], 600_000))
+    const first = await stored()
+    const undo = await save(A, [food], 700_000)
+    await save(A, [food], 800_000)
+    expect((await stored())[A].amounts).toEqual([
+      { validFrom: '2026-10', amountMinor: 600_000 },
+      { validFrom: '2026-11', amountMinor: 800_000 },
     ])
+    await restoreBudgets(db, me, undo!)
+    expect(await stored()).toEqual(first)
+
+    // Undoing the one that created it removes it.
+    const created = await save(B, [fun])
+    await restoreBudgets(db, me, created!)
+    expect(await stored()).toEqual(first)
+  })
+
+  it('take a category from another budget, and give it back on undo', async () => {
+    await save(A, [food, fun])
+    await save(B, [out])
+    const before = await stored()
+    const undo = await save(B, [out, fun])
+    expect((await stored())[A].categoryIds).toEqual([food])
+    expect((await stored())[B].categoryIds).toEqual([out, fun].toSorted())
+    await restoreBudgets(db, me, undo!)
+    expect(await stored()).toEqual(before)
+
+    // A subcategory chosen beside its main one leaves its budget, which stays without any.
+    await save(A, [food, out])
+    expect((await stored())[A].categoryIds).toEqual([food])
+    expect((await stored())[B]).toMatchObject({ categoryIds: [] })
+    const active = activeBudgets(
+      await listBudgets(db, me),
+      await listCategories(db, me),
+      '2026-11',
+    )
+    expect(active.map((b) => b.id).sort()).toEqual([A, B])
+  })
+
+  it('delete with their past, and come back whole', async () => {
+    await saveBudget(db, me, '2026-10', A, input([food], 600_000))
+    await save(A, [food], 700_000)
+    const before = await stored()
+    const undo = await deleteBudget(db, me, A)
+    expect(await stored()).toEqual({})
+    await restoreBudgets(db, me, undo)
+    expect(await stored()).toEqual(before)
+  })
+
+  it('drop an ended one when its last category goes', async () => {
+    await restoreBudgets(db, me, [
+      {
+        id: A,
+        budget: {
+          ...input([fun]),
+          id: A,
+          amounts: [
+            { validFrom: '2026-09', amountMinor: 5 },
+            { validFrom: '2026-10', amountMinor: 0 },
+          ],
+        },
+      },
+    ])
+    const before = await stored()
+    const undo = await save(B, [fun])
+    expect(Object.keys(await stored())).toEqual([B])
+    await restoreBudgets(db, me, undo!)
+    expect(await stored()).toEqual(before)
+  })
+
+  it('stop counting once all their categories are archived', async () => {
+    await save(A, [food], 500_000)
+    await save(B, [fun, out], 200_000)
     const report = async () => {
       const categories = await listCategories(db, me)
+      const active = activeBudgets(
+        await listBudgets(db, me),
+        categories,
+        '2026-11',
+      )
       return computeBudgets(
-        activeBudgetsFor(await listBudgets(db, me), categories, '2026-11'),
-        flow({ [food]: 10_000, [out.id]: 30_000, [fun]: 5_000 }),
+        active,
+        coverOf(active, categories),
+        flow({ [food]: 10_000, [out]: 30_000, [fun]: 5_000 }),
         '2026-11-26',
         1,
-        mainCategoryOf(categories),
       )
     }
     expect(await report()).toMatchObject({
-      total: { budgetCzk: 600_000, spentCzk: 45_000 },
+      total: { budgetCzk: 700_000, spentCzk: 45_000 },
       otherCzk: 0,
     })
-
+    // With its main one the subcategory is archived too, but its budget has another category.
     await updateCategory(db, me, food, { archived: true })
-    const archived = await report()
-    expect(archived.categories.map((c) => c.categoryId)).toEqual([fun])
-    expect(archived).toMatchObject({
-      total: { budgetCzk: 100_000, spentCzk: 5_000 },
-      otherCzk: 40_000,
+    expect(await report()).toMatchObject({
+      total: { budgetCzk: 200_000, spentCzk: 35_000 },
+      otherCzk: 10_000,
     })
-
-    // Restored, both count again.
+    await updateCategory(db, me, fun, { archived: true })
+    expect(await report()).toMatchObject({ total: null, otherCzk: 45_000 })
     await updateCategory(db, me, food, { archived: false })
-    expect((await report()).total?.budgetCzk).toBe(600_000)
+    expect((await report()).total?.budgetCzk).toBe(700_000)
   })
 
-  const stored = async (month: string) =>
-    Object.fromEntries(budgetsFor(await listBudgets(db, me), month))
-
-  it('changes this month on, keeps earlier months, and can be undone', async () => {
-    await saveBudgets(db, me, '2026-10', [
-      { categoryId: food, amountMinor: 600_000 },
-      { categoryId: fun, amountMinor: 300_000 },
-    ])
-    const before = await saveBudgets(db, me, '2026-11', [
-      { categoryId: food, amountMinor: 700_000 },
-      { categoryId: fun, amountMinor: null },
-    ])
-    expect(await stored('2026-10')).toEqual({ [food]: 600_000, [fun]: 300_000 })
-    expect(await stored('2026-11')).toEqual({ [food]: 700_000 })
-
-    await restoreBudgets(db, me, '2026-11', before)
-    expect(await stored('2026-11')).toEqual({ [food]: 600_000, [fun]: 300_000 })
-    expect(await listBudgets(db, me)).toHaveLength(2)
-  })
-
-  it('replaces an amount within its month, and writes nothing unchanged', async () => {
-    await saveBudgets(db, me, '2026-11', [{ categoryId: food, amountMinor: 1 }])
-    expect(
-      await saveBudgets(db, me, '2026-11', [
-        { categoryId: food, amountMinor: 2 },
-      ]),
-    ).toEqual([{ categoryId: food, amountMinor: 1 }])
-    expect(
-      await saveBudgets(db, me, '2026-12', [
-        { categoryId: food, amountMinor: 2 },
-        { categoryId: fun, amountMinor: null },
-      ]),
-    ).toEqual([])
-    expect(await listBudgets(db, me)).toHaveLength(1)
-  })
-
-  it('saves all or none, and refuses what cannot have a budget', async () => {
+  it('refuse what cannot be in a budget, and save nothing of it', async () => {
     const pay = await createCategory(db, me, { kind: 'income', name: 'Mzda' })
     const old = await createCategory(db, me, { kind: 'expense', name: 'Staré' })
+    await save(A, [old.id, fun])
     await updateCategory(db, me, old.id, { archived: true })
+    const before = await stored()
     for (const bad of [
-      { categoryId: pay.id, amountMinor: 100 },
-      { categoryId: old.id, amountMinor: 100 },
-      { categoryId: food, amountMinor: -100 },
-      { categoryId: food, amountMinor: 1.5 },
-      { categoryId: 'nowhere', amountMinor: 100 },
+      input([food, pay.id]),
+      input([food, old.id]),
+      input([food, 'nowhere']),
+      input([]),
+      input([food], 0),
+      input([food], -100),
+      input([food], 1.5),
+      input([food], 1, { name: ' ' }),
+      input([food], 1, { icon: 'nic' as 'cart' }),
+      input([food], 1, { color: 'nic' as 'sage' }),
     ])
-      await expect(
-        saveBudgets(db, me, '2026-11', [
-          { categoryId: fun, amountMinor: 100 },
-          bad,
-        ]),
-      ).rejects.toThrow()
-    expect(await listBudgets(db, me)).toEqual([])
+      await expect(saveBudget(db, me, '2026-11', B, bad)).rejects.toThrow()
+    await expect(save('not-an-id', [food])).rejects.toThrow()
+    expect(await stored()).toEqual(before)
+
+    // Where it already is, an archived one stays, but not alone.
+    await save(A, [old.id, fun], 5)
+    expect((await stored())[A].categoryIds).toHaveLength(2)
+    await expect(save(A, [old.id])).rejects.toThrow()
   })
 
-  it("never touches another user's categories", async () => {
+  it("never touch another user's budgets or categories", async () => {
     const other = await createTestUser(db, 'Někdo jiný')
-    await saveBudgets(db, me, '2026-11', [
-      { categoryId: food, amountMinor: 500 },
-    ])
-    await expect(
-      saveBudgets(db, other, '2026-11', [{ categoryId: food, amountMinor: 1 }]),
-    ).rejects.toThrow('not found')
-    await expect(
-      restoreBudgets(db, other, '2026-11', [
-        { categoryId: food, amountMinor: null },
-      ]),
-    ).rejects.toThrow('not found')
-    expect(await listBudgets(db, other)).toEqual([])
-    expect(await stored('2026-11')).toEqual({ [food]: 500 })
+    const theirs = await createCategory(db, other, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    await save(A, [food], 500)
+    const before = await stored()
+    const [mine] = await listBudgets(db, me)
+    const as = (id: string, categoryId: string) =>
+      saveBudget(db, other, '2026-11', id, input([categoryId]))
+    await expect(as(B, food)).rejects.toThrow('not found')
+    await expect(as(A, theirs.id)).rejects.toThrow('not found')
+    await expect(deleteBudget(db, other, A)).rejects.toThrow('not found')
+    // Neither a deletion nor a budget of theirs that an undo is made to name.
+    await restoreBudgets(db, other, [{ id: A, budget: null }])
+    for (const id of [A, B])
+      await expect(
+        restoreBudgets(db, other, [{ id, budget: { ...mine, id } }]),
+      ).rejects.toThrow('not found')
+    expect(await stored(other)).toEqual({})
+    expect(await stored()).toEqual(before)
   })
 
   it("counts euros at their day's rate, in the user's own month (AC-15)", async () => {
@@ -304,13 +430,8 @@ describe('saved budgets', () => {
       8,
     )
     // Only the 9th is in 8 November to 7 December: 10.10 € × 25.005 = 252.5505 Kč.
-    const report = computeBudgets(
-      new Map([[food, 25_254]]),
-      month,
-      '2026-11-10',
-      8,
-    )
-    expect(report.categories[0]).toMatchObject({
+    const report = compute({ [food]: 25_254 }, month, '2026-11-10', 8)
+    expect(report.budgets[0]).toMatchObject({
       spentCzk: 25_255,
       state: 'over',
     })

@@ -69,7 +69,7 @@ function BudgetsView({
 }) {
   const { t, formatPeriod } = useWords()
 
-  if (data.budgeted.length === 0 && data.others.every((c) => c.archived)) {
+  if (data.budgeted.length === 0 && data.choices.length === 0) {
     return (
       <Card>
         <EmptyState

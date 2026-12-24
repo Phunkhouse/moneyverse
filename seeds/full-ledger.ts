@@ -18,6 +18,7 @@ import {
   numbers,
   transfer,
   uid,
+  type SeedBudget,
   type SeedLedger,
   type SeedRecurring,
   type SeedTransaction,
@@ -677,10 +678,14 @@ export function fullLedger(today: Day): SeedLedger {
 }
 
 /**
- * Budgets with room, one raised this month and one ended. Zábava is always over; the restaurants'
- * is almost spent, so too fast until the last days of a month.
+ * Budgets with room, one raised this month, one ended, one without categories and one only for an
+ * archived one. Zábava is always over; the restaurants' is almost spent, so too fast until the last
+ * days of a month.
  */
-function budgets(transactions: SeedTransaction[], current: Month) {
+function budgets(
+  transactions: SeedTransaction[],
+  current: Month,
+): SeedBudget[] {
   const spent = transactions.reduce(
     (sum, { input }) =>
       input.kind === 'expense' &&
@@ -691,27 +696,109 @@ function budgets(transactions: SeedTransaction[], current: Month) {
     0,
   )
   const from = addMonths(current, -6)
-  const budget = (category: string, crowns: number, validFrom = from) => ({
-    category,
-    validFrom,
-    amountMinor: crowns * CZK,
+  const budget = (
+    key: string,
+    name: string,
+    look: Pick<SeedBudget, 'icon' | 'color'>,
+    categories: string[],
+    crowns: number,
+    now = crowns,
+  ): SeedBudget => ({
+    key,
+    name,
+    ...look,
+    categories,
+    amounts: [
+      { validFrom: from, amountMinor: crowns * CZK },
+      ...(now === crowns
+        ? []
+        : [{ validFrom: current, amountMinor: now * CZK }]),
+    ],
   })
   return [
     // The rent, to the last crown.
-    budget('cat-housing', 19_500),
-    // Limits inside a main category's own (ADR 0015).
-    budget('cat-food', 16_000),
-    budget('cat-groceries', 8_000),
-    budget('cat-groceries', 9_500, current),
-    budget('cat-energy', 4_500),
-    budget('cat-transport', 2_500),
-    budget('cat-health', 1_500),
-    budget('cat-fun', 200),
-    budget('cat-restaurants', Math.ceil(spent / 0.99 / CZK)),
-    // Only the subcategory has one, so its main category's rest is outside the total.
-    budget('cat-kids-clubs', 1_200),
-    budget('cat-household', 1_000),
-    budget('cat-household', 0, current),
+    budget(
+      'bud-housing',
+      'Bydlení',
+      { icon: 'home', color: 'terra' },
+      ['cat-housing'],
+      19_500,
+    ),
+    // A main category without the subcategory that is in the next one.
+    budget(
+      'bud-food',
+      'Jídlo doma',
+      { icon: 'cart', color: 'sage' },
+      ['cat-food'],
+      11_000,
+      12_500,
+    ),
+    budget(
+      'bud-going-out',
+      'Večery venku',
+      { icon: 'cutlery', color: 'plum' },
+      ['cat-restaurants'],
+      Math.ceil(spent / 0.99 / CZK),
+    ),
+    // Two categories together.
+    budget(
+      'bud-bills',
+      'Účty a služby',
+      { icon: 'bolt', color: 'ochre' },
+      ['cat-energy', 'cat-subscriptions'],
+      5_500,
+    ),
+    budget(
+      'bud-transport',
+      'Doprava',
+      { icon: 'train', color: 'slate' },
+      ['cat-transport'],
+      2_500,
+    ),
+    budget(
+      'bud-health',
+      'Zdraví',
+      { icon: 'heart', color: 'rose' },
+      ['cat-health'],
+      1_500,
+    ),
+    budget(
+      'bud-fun',
+      'Zábava',
+      { icon: 'ticket', color: 'indigo' },
+      ['cat-fun'],
+      200,
+    ),
+    // Only the subcategory, so its main category's rest is outside the total.
+    budget(
+      'bud-clubs',
+      'Kroužky',
+      { icon: 'dumbbell', color: 'teal' },
+      ['cat-kids-clubs'],
+      1_200,
+    ),
+    budget(
+      'bud-reserve',
+      'Rezerva',
+      { icon: 'umbrella', color: 'stone' },
+      [],
+      500,
+    ),
+    budget(
+      'bud-household',
+      'Domácnost',
+      { icon: 'bag', color: 'plum' },
+      ['cat-household'],
+      1_000,
+      0,
+    ),
+    budget(
+      'bud-daycare',
+      'Školka',
+      { icon: 'school', color: 'sky' },
+      ['cat-daycare'],
+      3_000,
+    ),
   ]
 }
 

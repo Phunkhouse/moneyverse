@@ -6,17 +6,23 @@ import { and, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { isLanguage, type Language } from '../language.ts'
 import {
-  budget,
   category,
   moneyAccount,
   moneyTransaction,
   monthValue,
   recurringMonth,
 } from '../db/schema.ts'
-import { listBudgets } from './budgets.ts'
+import {
+  convertCategoryBudgets,
+  listBudgets,
+  writeBudget,
+  type Budget,
+  type CategoryBudgetRow,
+} from './budgets.ts'
 import { isDay, isMonth, isMonthStart } from './calendar.ts'
 import { emptied } from './delete-account.ts'
 import {
+  assertName,
   createAccount,
   createCategory,
   dropDeletedAccounts,
@@ -126,8 +132,10 @@ export type ExportFile = {
   language?: Language
   /** Net worth and its charts count archived accounts too (MON-68). */
   includeArchived?: boolean
-  /** In CZK, each from its month until the category's next one; 0 ends a budget (ADR 0009). */
-  budgets?: { categoryId: string; validFrom: string; amountMinor: number }[]
+  /** Amounts in CZK, each from its month until the budget's next one; 0 ends it (ADR 0021). */
+  customBudgets?: Omit<Budget, 'id'>[]
+  /** Only in files from before ADR 0021: a budget per category, converted by the import. */
+  budgets?: CategoryBudgetRow[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
   recurring?: {
     id: string
@@ -245,15 +253,15 @@ export async function exportLedger(
     displayCurrency: settings.displayCurrency,
     ...(settings.language && { language: settings.language }),
     includeArchived: settings.includeArchived,
-    budgets: budgets
-      .sort((a, b) =>
-        a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0,
-      )
-      .map((b) => ({
-        categoryId: b.categoryId,
-        validFrom: b.validFrom,
-        amountMinor: b.amountMinor,
-      })),
+    customBudgets: budgets.map(
+      ({ name, icon, color, categoryIds, amounts }) => ({
+        name,
+        icon,
+        color,
+        categoryIds,
+        amounts,
+      }),
+    ),
     recurring: recurring.sort(byDate).map((r) => ({
       id: r.id,
       name: r.name,
@@ -536,6 +544,46 @@ export function parseExportFile(text: string): ExportFile {
           seenBudgets.add(key)
           return { categoryId, validFrom, amountMinor }
         })
+  const inBudget = new Set<string>()
+  const customBudgets =
+    root.customBudgets === undefined
+      ? undefined
+      : list(root.customBudgets, 'customBudgets').map((raw, i) => {
+          const where = `customBudgets[${i}]`
+          const b = object(raw, where)
+          const categoryIds = list(b.categoryIds, `${where}.categoryIds`).map(
+            (rawId) => {
+              const id = str(rawId, `${where}.categoryIds`)
+              if (!budgetCategories.has(id))
+                throw invalid(`${where}.categoryIds`)
+              if (inBudget.has(id))
+                throw invalid(`${where}: category in two budgets`)
+              inBudget.add(id)
+              return id
+            },
+          )
+          const months = new Set<string>()
+          const amounts = list(b.amounts, `${where}.amounts`).map(
+            (rawAmount) => {
+              const a = object(rawAmount, `${where}.amounts`)
+              const validFrom = str(a.validFrom, `${where}.validFrom`)
+              const amountMinor = int(a.amountMinor, `${where}.amountMinor`)
+              if (!isMonth(validFrom)) throw invalid(`${where}.validFrom`)
+              if (amountMinor < 0) throw invalid(`${where}.amountMinor`)
+              if (months.has(validFrom))
+                throw invalid(`${where}: repeated month`)
+              months.add(validFrom)
+              return { validFrom, amountMinor }
+            },
+          )
+          return {
+            name: str(b.name, `${where}.name`),
+            icon: oneOf(b.icon, ICONS, `${where}.icon`),
+            color: oneOf(b.color, COLORS, `${where}.color`),
+            categoryIds,
+            amounts,
+          }
+        })
   const transactionIds = new Set(transactions.map((t) => t.id))
   const usedTransactions = new Set<string>()
   const recurring =
@@ -621,6 +669,7 @@ export function parseExportFile(text: string): ExportFile {
     ...(language !== undefined && { language }),
     ...(includeArchived !== undefined && { includeArchived }),
     ...(budgets !== undefined && { budgets }),
+    ...(customBudgets !== undefined && { customBudgets }),
     ...(recurring !== undefined && { recurring }),
   }
 }
@@ -845,13 +894,14 @@ export async function importLedger(
       t.insert(monthValue).values(batch),
     )
 
-    const budgetRows = (file.budgets ?? []).map((b) => ({
-      userId,
-      categoryId: categoryMap.get(b.categoryId)!.id,
-      validFrom: b.validFrom,
-      amountMinor: b.amountMinor,
-    }))
-    await insertInBatches(budgetRows, (batch) => t.insert(budget).values(batch))
+    for (const b of file.customBudgets ??
+      convertCategoryBudgets(file.budgets ?? [], file.categories))
+      await writeBudget(t, userId, {
+        ...b,
+        id: crypto.randomUUID(),
+        name: assertName(b.name, 'customBudgets.name'),
+        categoryIds: b.categoryIds.map((id) => categoryMap.get(id)!.id),
+      })
 
     // Few rows, so each goes through the ledger's own rules.
     const transactionMap = new Map(

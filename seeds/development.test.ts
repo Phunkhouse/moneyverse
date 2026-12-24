@@ -12,8 +12,9 @@ import {
   todayInPrague,
 } from '../src/server/money/calendar.ts'
 import {
-  budgetsFor,
+  activeBudgets,
   computeBudgets,
+  coverOf,
   listBudgets,
 } from '../src/server/money/budgets.ts'
 import {
@@ -30,7 +31,6 @@ import {
 import { loadRateBook } from '../src/server/money/rates.ts'
 import {
   computeMonthlyFlows,
-  mainCategoryOf,
   netWorthByMonth,
 } from '../src/server/money/reports.ts'
 import { CALENDAR_MONTH } from '../src/server/money/types.ts'
@@ -59,6 +59,8 @@ describe('development seed', { timeout: 30_000 }, () => {
       for (const table of Object.values(schema)) {
         if (!(table instanceof SQLiteTable)) continue
         const { name, columns } = getTableConfig(table)
+        // Not used since ADR 0021, only kept for a rollback.
+        if (name === 'budget') continue
         for (const column of columns) {
           if (!column.enumValues?.length) continue
           const rows = await db.all<{ value: string }>(
@@ -70,8 +72,8 @@ describe('development seed', { timeout: 30_000 }, () => {
             for (const icon of present) icons.add(icon)
             continue
           }
-          // Accounts and categories share one set of colours, and the accounts have them all.
-          if (name === 'category' && column.name === 'color') continue
+          // Everything shares one set of colours, and the accounts have them all.
+          if (name !== 'money_account' && column.name === 'color') continue
           for (const value of column.enumValues)
             if (!present.has(value))
               missing.push(`${name}.${column.name}=${value}`)
@@ -86,7 +88,7 @@ describe('development seed', { timeout: 30_000 }, () => {
       const readme = await readFile('seeds/README.md', 'utf8')
       const keys = [...readme.matchAll(/^\|.*\| present \|$/gm)].flatMap(
         ([row]) =>
-          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx|rec)-[a-z-]+)`/g)].map(
+          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx|rec|bud)-[a-z-]+)`/g)].map(
             ([, key]) => key,
           ),
       )
@@ -94,7 +96,7 @@ describe('development seed', { timeout: 30_000 }, () => {
       const ids = new Set(
         (
           await db.all<{ id: string }>(
-            sql`select id from money_account union all select id from category union all select id from money_transaction union all select id from recurring`,
+            sql`select id from money_account union all select id from category union all select id from money_transaction union all select id from recurring union all select id from custom_budget`,
           )
         ).map((r) => r.id),
       )
@@ -150,21 +152,34 @@ describe('development seed', { timeout: 30_000 }, () => {
         [monthOf(today, monthStart)],
         monthStart,
       )
-      const budgets = budgetsFor(await listBudgets(db, userId), flow.month)
-      const mainOf = mainCategoryOf(await listCategories(db, userId))
-      return computeBudgets(budgets, flow, today, monthStart, mainOf)
+      const categories = await listCategories(db, userId)
+      const stored = await listBudgets(db, userId)
+      const budgets = activeBudgets(stored, categories, flow.month)
+      const cover = coverOf(budgets, categories)
+      return {
+        ...computeBudgets(budgets, cover, flow, today, monthStart),
+        stored,
+        cover,
+      }
     }
     try {
       const full = await report('usr-full', CALENDAR_MONTH)
-      expect(new Set(full.categories.map((c) => c.state))).toEqual(
+      expect(new Set(full.budgets.map((b) => b.state))).toEqual(
         new Set(['ok', 'fast', 'over']),
       )
-      // A limit inside a main category's own, and one that stands alone.
-      const within = new Map(
-        full.categories.map((c) => [c.categoryId, c.within]),
+      // A subcategory in another budget than its main category, and one without a budget there.
+      expect(full.cover(uid('cat-groceries'))).toBe(uid('bud-food'))
+      expect(full.cover(uid('cat-restaurants'))).toBe(uid('bud-going-out'))
+      expect(full.cover(uid('cat-kids-clubs'))).toBe(uid('bud-clubs'))
+      expect(full.cover(uid('cat-kids'))).toBeUndefined()
+      // Counted without a category; not counted once ended, or only for an archived one.
+      const counted = full.budgets.map((b) => b.id)
+      expect(counted).toContain(uid('bud-reserve'))
+      expect(full.stored.map((b) => b.id)).toEqual(
+        expect.arrayContaining([uid('bud-household'), uid('bud-daycare')]),
       )
-      expect(within.get(uid('cat-groceries'))).toBe(uid('cat-food'))
-      expect(within.get(uid('cat-kids-clubs'))).toBe(null)
+      expect(counted).not.toContain(uid('bud-household'))
+      expect(counted).not.toContain(uid('bud-daycare'))
       expect(full.total?.state).not.toBe('over')
       expect(full.otherCzk).toBeGreaterThan(0)
       expect((await report('usr-in-debt', 9)).total?.state).toBe('over')

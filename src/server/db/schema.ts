@@ -328,8 +328,8 @@ export const monthValue = sqliteTable(
   ],
 )
 
-// What a category may cost in a month, in CZK (R-14, ADR 0009). A row counts from its month until the
-// category's next one, so earlier months keep the amount they had; 0 ends the budget.
+// Until ADR 0021: a budget per category. Not read any more, only kept so that the version before it can
+// run after a rollback.
 export const budget = sqliteTable(
   'budget',
   {
@@ -355,6 +355,78 @@ export const budget = sqliteTable(
     index('budget_user_idx').on(table.userId),
     check('budget_kind', sql`${table.categoryKind} = 'expense'`),
     check('budget_amount', sql`${table.amountMinor} >= 0`),
+  ],
+)
+
+// What some categories may cost together in a month, in CZK (R-14, ADR 0021), with a look of its own.
+export const customBudget = sqliteTable(
+  'custom_budget',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    // Checked by budgets.ts, as a category's are by the ledger.
+    icon: text('icon', { enum: ICONS }).notNull(),
+    color: text('color', { enum: COLORS }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique('custom_budget_id_user_unique').on(table.id, table.userId),
+    index('custom_budget_user_idx').on(table.userId),
+  ],
+)
+
+// The categories put in a budget. The category is the key, so it is in one budget at most. A main one
+// covers its subcategories too, except those with a row of their own.
+export const customBudgetCategory = sqliteTable(
+  'custom_budget_category',
+  {
+    categoryId: text('category_id').primaryKey(),
+    budgetId: text('budget_id').notNull(),
+    userId: text('user_id').notNull(),
+    // Always 'expense': the composite key then refuses an income category.
+    categoryKind: text('category_kind', { enum: ['expense'] })
+      .notNull()
+      .default('expense'),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.budgetId, table.userId],
+      foreignColumns: [customBudget.id, customBudget.userId],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.categoryId, table.userId, table.categoryKind],
+      foreignColumns: [category.id, category.userId, category.kind],
+    }).onDelete('cascade'),
+    index('custom_budget_category_budget_idx').on(table.budgetId),
+    index('custom_budget_category_user_idx').on(table.userId),
+    check(
+      'custom_budget_category_kind',
+      sql`${table.categoryKind} = 'expense'`,
+    ),
+  ],
+)
+
+// A budget's amount from a month until its next row, so earlier months keep theirs; 0 ends it.
+export const customBudgetAmount = sqliteTable(
+  'custom_budget_amount',
+  {
+    budgetId: text('budget_id').notNull(),
+    userId: text('user_id').notNull(),
+    validFrom: text('valid_from').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.budgetId, table.validFrom] }),
+    foreignKey({
+      columns: [table.budgetId, table.userId],
+      foreignColumns: [customBudget.id, customBudget.userId],
+    }).onDelete('cascade'),
+    index('custom_budget_amount_user_idx').on(table.userId),
+    check('custom_budget_amount_minor', sql`${table.amountMinor} >= 0`),
   ],
 )
 

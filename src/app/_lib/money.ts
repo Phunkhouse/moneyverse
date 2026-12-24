@@ -17,8 +17,9 @@ import {
   todayInPrague,
 } from '@/server/money/calendar.ts'
 import {
-  activeBudgetsFor,
+  activeBudgets,
   computeBudgets,
+  coverOf,
   listBudgets,
   type BudgetReport,
   type BudgetUse,
@@ -578,14 +579,9 @@ export const accountDetail = cache(async (userId: string, id: string) => {
   }
 })
 
-// ---- Budgets (R-14, AC-10, ADR 0009) ----
+// ---- Budgets (R-14, AC-10, ADR 0009, ADR 0021) ----
 
-type BudgetCategory = {
-  id: string
-  name: string
-  icon: IconName
-  color: ColorName
-}
+type Look = { id: string; name: string; icon: IconName; color: ColorName }
 
 /** A budget as decided in CZK, with its amounts in the currency shown (ADR 0011). */
 export type ShownBudget = BudgetUse & {
@@ -594,44 +590,49 @@ export type ShownBudget = BudgetUse & {
 
 export type BudgetsData = Omit<
   BudgetReport,
-  'categories' | 'total' | 'otherCzk'
+  'budgets' | 'total' | 'otherCzk'
 > & {
   monthStart: MonthStart
   /** What the shown amounts are in; budgets themselves are set in CZK. */
   currency: Currency
   total: ShownBudget | null
-  /** Spending in categories without a budget, as shown. */
+  /** Spending no budget covers, as shown. */
   other: number
-  /** Categories whose budget stands alone (ADR 0015), the largest budget first. */
-  budgeted: (BudgetCategory & ShownBudget & { parts: BudgetPart[] })[]
+  /** The budgets that count now, the largest first. */
+  budgeted: MonthBudget[]
   /**
-   * Main categories without a budget, with the spending no budget covers. An archived one is listed
-   * only while the month has any.
+   * Main categories in no budget, with the spending no budget covers. An archived one is listed only
+   * while the month has any.
    */
-  others: (BudgetCategory & {
-    spentCzk: number
-    /** The same as shown. */
+  others: (Look & {
+    /** As shown. */
     spent: number
     archived: boolean
-    /** Some of its subcategories have budgets of their own, so their spending is not in here. */
+    /** Some of its subcategories are in a budget, so their spending is not in here. */
     partly: boolean
   })[]
-  /** What the sheet sets: every active category, subcategories after their main one. */
-  fields: (BudgetCategory & {
-    budgetCzk: number
-    spentCzk: number
-    isPart: boolean
-  })[]
+  /**
+   * What a budget can cover: expense categories, subcategories after their main one. Archived ones
+   * only when a budget has them.
+   */
+  choices: BudgetChoice[]
 }
 
-/** What a main category's budget covers: a subcategory, or with its own id what went straight to it. */
-export type BudgetPart = BudgetCategory & {
-  /** With the main category's name, for where it stands alone. */
+export type MonthBudget = Look &
+  ShownBudget & {
+    /** The categories put in it, also archived ones. */
+    categoryIds: string[]
+    /** The same by name, each with its subcategories that are in another budget. */
+    covers: { name: string; without: string[] }[]
+    /** What the month's spending in it is made of, when it is more than one category. */
+    parts: (Look & { spent: number })[]
+  }
+
+export type BudgetChoice = Look & {
+  /** With its main category's name. */
   fullName: string
-  spent: number
+  parentId: string | null
   archived: boolean
-  /** Its own limit inside the main one. */
-  budget: ShownBudget | null
 }
 
 /** This month's budgets against its spending, for Plán and Přehled. */
@@ -665,84 +666,34 @@ export const budgetsOverview = cache(
       [month],
       monthStart,
     )
-    const spending = categories.filter((c) => c.kind === 'expense')
-    const budgets = activeBudgetsFor(stored, spending, month)
-    const mainOf = mainCategoryOf(categories)
-    const {
-      categories: used,
-      total,
-      otherCzk,
-      ...report
-    } = computeBudgets(budgets, flow, today, monthStart, mainOf)
-    const byMain = sumByMain(flow.spentByCategory, mainOf)
-    const ownSpent = (id: string) => flow.spentByCategory[id] ?? 0
+    const spending = categories
+      .filter((c) => c.kind === 'expense')
+      .sort((a, b) => compareNames(a.name, b.name))
+    const active = activeBudgets(stored, spending, month)
+    const cover = coverOf(active, spending)
+    const { budgets, total, otherCzk, ...report } = computeBudgets(
+      active,
+      cover,
+      flow,
+      today,
+      monthStart,
+    )
+    const spentOn = (id: string) => flow.spentByCategory[id] ?? 0
     const subsOf = (id: string) => spending.filter((c) => c.parentId === id)
-    const byId = new Map(spending.map((c) => [c.id, c]))
+    const mains = spending.filter((c) => c.parentId === null)
     const show = (czkMinor: number) => display.inMonth(czkMinor, month)
     const shownOf = (use: BudgetUse): ShownBudget => {
       const budget = show(use.budgetCzk)
       const spent = show(use.spentCzk)
       return { ...use, shown: { budget, spent, left: budget - spent } }
     }
-    /** The parts worth a line: with a limit or any spending. None without subcategories. */
-    const partsOf = (main: string): BudgetPart[] => {
-      const parts = [...subsOf(main), byId.get(main)!]
-        .filter((c) => c.id !== main || ownSpent(main) > 0)
-        .map((c) => {
-          const use = used.find((u) => u.within && u.categoryId === c.id)
-          return {
-            id: c.id,
-            name: c.name,
-            fullName: c.fullName,
-            icon: c.icon,
-            color: c.color,
-            archived: c.archived,
-            spent: show(ownSpent(c.id)),
-            budget: use ? shownOf(use) : null,
-          }
-        })
-        .filter((c) => c.budget || c.spent > 0)
-        .sort((a, b) => b.spent - a.spent || compareNames(a.name, b.name))
-      return parts.some((c) => c.id !== main) ? parts : []
-    }
-    const fields = () => {
-      const field = (c: (typeof spending)[number]) => ({
-        id: c.id,
-        name: c.fullName,
-        icon: c.icon,
-        color: c.color,
-        budgetCzk: budgets.get(c.id) ?? 0,
-        spentCzk: c.parentId === null ? (byMain[c.id] ?? 0) : ownSpent(c.id),
-        isPart: c.parentId !== null,
-      })
-      const open = spending.filter((c) => !c.archived)
-      return (
-        open
-          .filter((c) => c.parentId === null)
-          .map((c) => {
-            const parts = open.filter((p) => p.parentId === c.id).map(field)
-            const own = field(c)
-            const limits = parts.reduce((sum, p) => sum + p.budgetCzk, 0)
-            return { own, parts, limit: own.budgetCzk || limits }
-          })
-          // What has a budget first, then what is spent on the most.
-          .sort(
-            (a, b) =>
-              b.limit - a.limit ||
-              b.own.spentCzk - a.own.spentCzk ||
-              compareNames(a.own.name, b.own.name),
-          )
-          .flatMap(({ own, parts }) => [
-            own,
-            ...parts.sort(
-              (a, b) =>
-                b.budgetCzk - a.budgetCzk ||
-                b.spentCzk - a.spentCzk ||
-                compareNames(a.name, b.name),
-            ),
-          ])
-      )
-    }
+    const lookOf = ({ id, name, icon, color }: Look): Look => ({
+      id,
+      name,
+      icon,
+      color,
+    })
+    const taken = new Set(active.flatMap((b) => b.categoryIds))
     return {
       ...report,
       monthStart,
@@ -750,36 +701,52 @@ export const budgetsOverview = cache(
       estimated: report.estimated || display.estimatedIn(month),
       total: total && shownOf(total),
       other: show(otherCzk),
-      budgeted: used
-        .filter((c) => c.within === null)
-        .map(({ categoryId, ...use }) => {
-          const { id, fullName: name, icon, color } = byId.get(categoryId)!
-          return { id, name, icon, color, ...shownOf(use), parts: partsOf(id) }
-        }),
-      others: spending
-        .filter((c) => c.parentId === null && !budgets.has(c.id))
-        .map(({ id, name, icon, color, archived }) => {
-          const withOwn = subsOf(id).filter((c) => budgets.has(c.id))
-          const spentCzk = withOwn.reduce(
-            (left, c) => left - ownSpent(c.id),
-            byMain[id] ?? 0,
-          )
+      budgeted: budgets.map((use) => {
+        const budget = active.find((b) => b.id === use.id)!
+        const parts = spending
+          .filter((c) => cover(c.id) === use.id && spentOn(c.id) > 0)
+          .sort((a, b) => spentOn(b.id) - spentOn(a.id))
+        return {
+          ...lookOf(budget),
+          ...shownOf(use),
+          categoryIds: budget.categoryIds,
+          covers: spending
+            .filter((c) => budget.categoryIds.includes(c.id))
+            .map((c) => ({
+              name: c.name,
+              without: subsOf(c.id)
+                .filter((sub) => cover(sub.id) !== use.id)
+                .map((sub) => sub.name),
+            })),
+          parts:
+            parts.length > 1
+              ? parts.map((c) => ({ ...lookOf(c), spent: show(spentOn(c.id)) }))
+              : [],
+        }
+      }),
+      others: mains
+        .filter((c) => !cover(c.id))
+        .map((c) => {
+          const group = [c, ...subsOf(c.id)]
+          const outside = group.filter((one) => !cover(one.id))
           return {
-            id,
-            name,
-            icon,
-            color,
-            archived,
-            spentCzk,
-            spent: show(spentCzk),
-            partly: withOwn.length > 0,
+            ...lookOf(c),
+            archived: c.archived,
+            spent: show(outside.reduce((sum, one) => sum + spentOn(one.id), 0)),
+            partly: outside.length < group.length,
           }
         })
-        .filter((c) => !c.archived || c.spentCzk > 0)
-        .sort(
-          (a, b) => b.spentCzk - a.spentCzk || compareNames(a.name, b.name),
-        ),
-      fields: fields(),
+        .filter((c) => !c.archived || c.spent > 0)
+        .sort((a, b) => b.spent - a.spent),
+      choices: mains
+        .flatMap((c) => [c, ...subsOf(c.id)])
+        .filter((c) => !c.archived || taken.has(c.id))
+        .map((c) => ({
+          ...lookOf(c),
+          fullName: c.fullName,
+          parentId: c.parentId,
+          archived: c.archived,
+        })),
     }
   },
 )

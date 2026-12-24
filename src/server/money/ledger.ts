@@ -111,7 +111,7 @@ export function optionalText(value: unknown, field: string): string | null {
   return value.trim() || null
 }
 
-function assertOneOf<T extends string>(
+export function assertOneOf<T extends string>(
   value: unknown,
   options: readonly T[],
   field: string,

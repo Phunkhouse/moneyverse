@@ -60,12 +60,9 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   await page.goto('/plan')
   await expect(main.getByText(usd(4_000)).first()).toBeVisible()
   await expect(main.getByText(`spent of ${usd(8_000)}.`)).toBeVisible()
-  await page.getByRole('button', { name: 'Edit budgets' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Monthly budgets' })
-  await expect(sheet.getByLabel('Jídlo')).toHaveValue(/^2000/)
-  await expect(
-    sheet.getByText(`This month ${formatMoney(100_000, 'CZK')}`),
-  ).toBeVisible()
+  await page.getByRole('button', { name: /^Jídlo/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Edit budget' })
+  await expect(sheet.getByLabel('Amount a month (CZK)')).toHaveValue(/^2000/)
 
   // Without any rate the totals stay in crowns and Nastavení says so; Undo returns to dollars.
   await page.goto('/settings')

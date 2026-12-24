@@ -20,7 +20,7 @@ import {
   updateCategory,
 } from '../src/server/money/ledger.ts'
 import { createRecurring } from '../src/server/money/recurring.ts'
-import { saveBudgets } from '../src/server/money/budgets.ts'
+import { saveBudget } from '../src/server/money/budgets.ts'
 import { exchangeRate, exchangeRateDay } from '../src/server/db/schema.ts'
 import {
   addDays,
@@ -680,9 +680,13 @@ export default async function globalSetup() {
     amountMinor: 100_000,
     categoryId: displayFood.id,
   })
-  await saveBudgets(db, displayUser.id, now.slice(0, 7), [
-    { categoryId: displayFood.id, amountMinor: 200_000 },
-  ])
+  await saveBudget(db, displayUser.id, now.slice(0, 7), crypto.randomUUID(), {
+    name: 'Jídlo',
+    icon: 'cart',
+    color: 'sage',
+    categoryIds: [displayFood.id],
+    amountMinor: 200_000,
+  })
   await writeState(E2E_STATE_DISPLAY, await signedSession(displayUser.id))
 
   // Names in English, so any Czech on this user's screens is the app's own.
@@ -744,10 +748,17 @@ export default async function globalSetup() {
       amountMinor: 10_000,
       date: today,
     })
-    await saveBudgets(db, userId, today.slice(0, 7), [
-      { categoryId: food.id, amountMinor: 50_000 },
-      { categoryId: home.id, amountMinor: 500_000 },
-    ])
+    for (const [category, amountMinor] of [
+      [food, 50_000],
+      [home, 500_000],
+    ] as const)
+      await saveBudget(db, userId, today.slice(0, 7), crypto.randomUUID(), {
+        name: category.name,
+        icon: 'cart',
+        color: 'sage',
+        categoryIds: [category.id],
+        amountMinor,
+      })
     await createRecurring(db, userId, crypto.randomUUID(), {
       everyMonths: 1,
       entry: {

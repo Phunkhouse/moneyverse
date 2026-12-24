@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { BudgetPart, BudgetsData, ShownBudget } from '@/app/_lib/money.ts'
+import type { BudgetsData, MonthBudget, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 
 import { Figure, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
@@ -14,7 +14,7 @@ function BudgetBar({
   tint,
 }: Pick<BudgetUse, 'percent' | 'state'> & {
   monthPercent: number
-  /** A category's own colour; the total is drawn in the ink. */
+  /** A budget's own colour; the total is drawn in the ink. */
   tint?: Tint
 }) {
   return (
@@ -97,18 +97,31 @@ function StateTag({ state, over }: { state: BudgetState; over: string }) {
   return null
 }
 
-/** One category's budget: its name and state, spent of the budget, and the bar. */
+/** One budget: its name and state, spent of the amount, the bar, and in Plán what it covers. */
 export function BudgetLine({
   budget,
   currency,
   monthPercent,
+  covers,
 }: {
-  budget: Pick<BudgetPart, 'id' | 'name' | 'icon' | 'color'> & ShownBudget
+  budget: MonthBudget
   currency: BudgetsData['currency']
   monthPercent: number
+  covers?: boolean
 }) {
   const { formatMoney, t } = useWords()
 
+  // Left out below when it would only repeat the budget's name.
+  const covered =
+    covers &&
+    (budget.covers
+      .map((c) =>
+        c.without.length > 0
+          ? t.budgets.coversWithout(c.name, c.without)
+          : c.name,
+      )
+      .join(', ') ||
+      t.budgets.noCovers)
   const whole = (minor: number) =>
     formatMoney(minor, currency, { decimals: 'never' })
   return (
@@ -134,6 +147,9 @@ export function BudgetLine({
           monthPercent={monthPercent}
           tint={budget.color}
         />
+        {covered && covered !== budget.name && (
+          <span className={styles.covers}>{covered}</span>
+        )}
       </span>
     </>
   )

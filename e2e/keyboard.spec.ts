@@ -23,7 +23,7 @@ const SHEETS = [
   { path: '/accounts', open: 'Add account', title: 'New account' },
   { path: '/accounts', open: 'Enter', title: 'Investment values' },
   { path: '/categories', open: 'Add category', title: 'New category' },
-  { path: '/plan', open: 'Edit budgets', title: 'Monthly budgets' },
+  { path: '/plan', open: 'New budget', title: 'New budget' },
   {
     path: '/plan?view=calendar',
     open: 'Add payment',

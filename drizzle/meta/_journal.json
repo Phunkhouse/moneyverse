@@ -141,6 +141,13 @@
       "when": 1798106055934,
       "tag": "0019_custom_repeat",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798108968658,
+      "tag": "0020_custom_budgets",
+      "breakpoints": true
     }
   ]
 }
