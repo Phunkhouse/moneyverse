@@ -602,9 +602,9 @@ describe('export and re-import (AC-13)', () => {
     ])
     const account = accounts.find((a) => a.name === 'Běžný účet')!
     const cat = categories.find((c) => c.kind === 'expense' && !c.archived)!
-    const make = (name: string) =>
+    const make = (name: string, everyMonths = 1) =>
       createRecurring(db, me, crypto.randomUUID(), {
-        everyMonths: 1,
+        everyMonths,
         entry: {
           kind: 'expense',
           date: '2026-08-31',
@@ -615,7 +615,7 @@ describe('export and re-import (AC-13)', () => {
         },
       })
     const phone = await make('Telefon')
-    const old = await make('Staré předplatné')
+    const old = await make('Staré předplatné', 24)
     await setRecurringEnded(db, me, old.id, true)
     await confirmRecurring(db, me, phone.id, '2026-08', '2026-11-26')
     await skipRecurring(db, me, phone.id, '2026-09')
@@ -634,7 +634,7 @@ describe('export and re-import (AC-13)', () => {
     expect(
       copies.map((r) => [r.name, r.startsOn, r.everyMonths, r.ended]).sort(),
     ).toEqual([
-      ['Staré předplatné', '2026-08-31', 1, true],
+      ['Staré předplatné', '2026-08-31', 24, true],
       ['Telefon', '2026-08-31', 1, false],
     ])
     const months = await listRecurringMonths(db, other)
@@ -654,7 +654,8 @@ describe('export and re-import (AC-13)', () => {
       (r: { months: unknown[] }) => r.months.length > 0,
     )
     for (const [change, message] of [
-      [{ everyMonths: 2 }, 'everyMonths'],
+      [{ everyMonths: 0 }, 'everyMonths'],
+      [{ everyMonths: 121 }, 'everyMonths'],
       [{ startsOn: '2026-02-30' }, 'startsOn'],
       [{ accountId: 'x' }, 'accountId'],
       [

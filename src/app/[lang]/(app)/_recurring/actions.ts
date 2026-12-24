@@ -7,6 +7,7 @@ import { parseAmount } from '@/server/money/parse.ts'
 import {
   confirmRecurring,
   createRecurring,
+  isEveryMonths,
   setRecurringEnded,
   skipRecurring,
   unskipRecurring,
@@ -64,6 +65,7 @@ export type RecurringPayload = {
   accountId: string
   toAccountId: string
   categoryId: string
+  /** Whole months, years already counted as 12 each. */
   everyMonths: number
   /** The first day it is due; null when an edit leaves it alone. */
   date: string | null
@@ -90,6 +92,8 @@ export async function saveRecurringAction(
     if (transfer && payload.toAccountId === payload.accountId)
       fields.toAccountId = t.quickAdd.sameAccount
     if (!transfer && !payload.categoryId) fields.categoryId = t.recurring.choose
+    if (!isEveryMonths(payload.everyMonths))
+      fields.everyMonths = t.recurring.everyInvalid
     // An edit may keep a day that has passed, but earlier ones would add months to confirm.
     const today = todayInPrague()
     const earliest =

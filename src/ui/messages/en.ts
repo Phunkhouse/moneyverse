@@ -93,6 +93,7 @@ export const en: Messages = {
     nameRequired: 'Enter a name (up to 80 characters).',
     amountInvalid: 'Enter an amount such as 1,234.50.',
     amountRange: 'Enter an amount from {min} to {max}.',
+    countRange: (min, max) => `Enter a whole number from ${min} to ${max}.`,
     dateInvalid: 'Enter a valid date.',
     debtPositive: 'Enter the debt as a positive number.',
   },
@@ -552,12 +553,22 @@ export const en: Messages = {
     emptyBody:
       'Add your rent, subscriptions, salary or a transfer to savings. When one is due, you confirm it with one tap.',
     noAccounts: 'First add an account in Accounts.',
-    every: {
-      1: 'Monthly',
-      3: 'Every 3 months',
-      6: 'Every 6 months',
-      12: 'Yearly',
+    every: (months) =>
+      months === 1
+        ? 'Monthly'
+        : months === 12
+          ? 'Yearly'
+          : months % 12 === 0
+            ? `Every ${months / 12} years`
+            : `Every ${months} months`,
+    custom: 'Custom…',
+    customCount: 'Repeat every',
+    customUnit: 'Unit',
+    units: {
+      months: (n) => (n === 1 ? 'month' : 'months'),
+      years: (n) => (n === 1 ? 'year' : 'years'),
     },
+    everyInvalid: 'Enter 1 to 120 months, or 1 to 10 years.',
     dueOn: (day) => `Due since ${day}`,
     nextOn: (day) => `Next on ${day}`,
     confirm: 'Confirm',

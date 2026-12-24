@@ -43,6 +43,31 @@ const SAME = [
   /^plan\.title$/,
 ]
 
+describe('how often a payment repeats', () => {
+  it('counts in months, and in years when they are whole', () => {
+    const said = (language: 'cs' | 'en') =>
+      [1, 2, 5, 12, 18, 24, 60].map(messages[language].recurring.every)
+    expect(said('cs')).toEqual([
+      'Každý měsíc',
+      'Každé 2 měsíce',
+      'Každých 5 měsíců',
+      'Každý rok',
+      'Každých 18 měsíců',
+      'Každé 2 roky',
+      'Každých 5 let',
+    ])
+    expect(said('en')).toEqual([
+      'Monthly',
+      'Every 2 months',
+      'Every 5 months',
+      'Yearly',
+      'Every 18 months',
+      'Every 2 years',
+      'Every 5 years',
+    ])
+  })
+})
+
 describe('the English texts', () => {
   it('have no Czech left in them', () => {
     const czech = [...en].filter(

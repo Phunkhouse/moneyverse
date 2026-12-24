@@ -87,6 +87,8 @@ export const cs = {
     nameRequired: 'Vyplňte název (nejvýš 80 znaků).',
     amountInvalid: 'Zadejte částku jako 1\u00a0234,50.',
     amountRange: 'Zadejte částku od {min} do {max}.',
+    countRange: (min: number, max: number) =>
+      `Zadejte celé číslo od ${min} do ${max}.`,
     dateInvalid: 'Zadejte platné datum.',
     debtPositive: 'Dluh zadejte jako kladné číslo.',
   },
@@ -588,12 +590,23 @@ export const cs = {
     emptyBody:
       'Přidejte nájem, předplatné, výplatu nebo převod na spoření. V den splatnosti je potvrdíte jedním klepnutím.',
     noAccounts: 'Nejdřív si v Účtech založte účet.',
-    every: {
-      1: 'Každý měsíc',
-      3: 'Každé 3 měsíce',
-      6: 'Každých 6 měsíců',
-      12: 'Každý rok',
-    } as Record<number, string>,
+    /** By whole months; whole years are said in years. */
+    every: (months: number) => {
+      const years = months % 12 === 0
+      const n = years ? months / 12 : months
+      if (n === 1) return years ? 'Každý rok' : 'Každý měsíc'
+      if (n <= 4) return `Každé ${n} ${years ? 'roky' : 'měsíce'}`
+      return `Každých ${n} ${years ? 'let' : 'měsíců'}`
+    },
+    custom: 'Vlastní…',
+    /** With the number and the unit after it: "Opakovat po 2 měsících". */
+    customCount: 'Opakovat po',
+    customUnit: 'Jednotka',
+    units: {
+      months: (n: number): string => (n === 1 ? 'měsíci' : 'měsících'),
+      years: (n: number): string => (n === 1 ? 'roce' : 'letech'),
+    },
+    everyInvalid: 'Zadejte 1 až 120 měsíců, nebo 1 až 10 let.',
     dueOn: (day: string) => `Čeká od ${day}`,
     nextOn: (day: string) => `Příště ${day}`,
     confirm: 'Potvrdit',

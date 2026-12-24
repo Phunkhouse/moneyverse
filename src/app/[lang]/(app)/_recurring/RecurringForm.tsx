@@ -7,6 +7,7 @@ import {
   AmountField,
   Banner,
   Button,
+  CountField,
   DateField,
   Note,
   Segmented,
@@ -17,6 +18,7 @@ import { useWords } from '#words'
 import { endRecurringAction, saveRecurringAction } from './actions.ts'
 import styles from './recurring.module.scss'
 
+/** The cadences offered by name; any other is "Custom". */
 const EVERY = [1, 3, 6, 12]
 
 /** Sets up or changes a recurring payment, income or transfer (R-15). */
@@ -59,7 +61,20 @@ export function RecurringForm({
   const [categoryId, setCategoryId] = useState(
     known(edit?.categoryId, data.categories),
   )
-  const [everyMonths, setEveryMonths] = useState(edit?.everyMonths ?? 1)
+  const saved = edit?.everyMonths ?? 1
+  const [custom, setCustom] = useState(!EVERY.includes(saved))
+  const [named, setNamed] = useState(custom ? 1 : saved)
+  // Custom starts at 2 months, the shortest one without a name of its own.
+  const [unit, setUnit] = useState<'months' | 'years'>(
+    custom && saved % 12 === 0 ? 'years' : 'months',
+  )
+  const [count, setCount] = useState<number | null>(
+    custom ? saved / (unit === 'years' ? 12 : 1) : 2,
+  )
+  // Rounded as the field does when it is left, for Enter pressed inside it.
+  const everyMonths = custom
+    ? Math.round(count ?? 0) * (unit === 'years' ? 12 : 1)
+    : named
   const [date, setDate] = useState(edit?.nextOn ?? data.today)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
@@ -198,13 +213,41 @@ export function RecurringForm({
       )}
       <Select
         label={t.recurring.repeat}
-        value={String(everyMonths)}
-        onValueChange={(value) => setEveryMonths(Number(value))}
-        options={EVERY.map((months) => ({
-          value: String(months),
-          label: t.recurring.every[months],
-        }))}
+        value={custom ? 'custom' : String(named)}
+        onValueChange={(value) => {
+          setCustom(value === 'custom')
+          if (value !== 'custom') setNamed(Number(value))
+        }}
+        options={[
+          ...EVERY.map((months) => ({
+            value: String(months),
+            label: t.recurring.every(months),
+          })),
+          { value: 'custom', label: t.recurring.custom },
+        ]}
       />
+      {custom && (
+        <div className={styles.custom}>
+          <CountField
+            label={t.recurring.customCount}
+            value={count}
+            onValueChange={setCount}
+            min={1}
+            max={unit === 'years' ? 10 : 120}
+            autoComplete="off"
+            error={errors.everyMonths}
+          />
+          <Select
+            label={t.recurring.customUnit}
+            value={unit}
+            onValueChange={(value) => setUnit(value as typeof unit)}
+            options={(['months', 'years'] as const).map((one) => ({
+              value: one,
+              label: t.recurring.units[one](count ?? 0),
+            }))}
+          />
+        </div>
+      )}
       <DateField
         label={edit ? t.recurring.nextDue : t.recurring.firstOn}
         hint={Number(date.slice(8)) > 28 ? t.recurring.dayHint : undefined}

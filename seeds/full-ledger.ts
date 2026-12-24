@@ -808,6 +808,30 @@ function recurring(
       ),
       everyMonths: 12,
     },
+    {
+      ...payment(
+        'rec-water',
+        'Vodné a stočné',
+        addDays(today, 12),
+        'acc-checking',
+        'cat-housing',
+        780 * CZK,
+      ),
+      everyMonths: 2,
+    },
+    // Skipped last time, so the next one is past the end of the calendar.
+    {
+      ...payment(
+        'rec-antivirus',
+        'Antivir',
+        from(addMonths(current, -2), 15),
+        'acc-checking',
+        'cat-subscriptions',
+        1_190 * CZK,
+      ),
+      everyMonths: 24,
+      months: { [addMonths(current, -2)]: null },
+    },
     // On the 31st, so on the last day of a shorter month.
     payment(
       'rec-month-end',

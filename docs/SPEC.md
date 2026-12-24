@@ -48,7 +48,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-33 | Overview starts with the everyday balance: the accounts chosen as everyday money, less card debt, in the currency totals are shown in (owner, 2026-12-23, MON-78, [ADR 0020](decisions/0020-everyday-balance.md)) |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 | R-14 | A monthly budget in CZK per expense category, with progress and overspending; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md)) |
-| R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |
+| R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, or any other number of months or years up to 10 years (owner, 2026-12-24, MON-96), on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |
 | R-16 | A due recurring payment is recorded only when confirmed, in one tap or with another amount or day (same decision) |
 | R-30 | One month of a recurring payment can be skipped without ending it (owner, 2026-12-21; same decision) |
 

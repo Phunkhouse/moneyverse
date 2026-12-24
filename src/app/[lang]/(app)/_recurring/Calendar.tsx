@@ -26,7 +26,8 @@ import styles from './recurring.module.scss'
 
 /** Plán's calendar (R-15, R-16): the month, what waits for a tap, and the payments themselves. */
 export function Calendar({ data }: { data: RecurringData }) {
-  const { t, formatMonthLong, formatDayLong, formatDayMonth } = useWords()
+  const { t, formatMonthLong, formatDate, formatDayLong, formatDayMonth } =
+    useWords()
 
   const { data: quickAdd, notify } = useQuickAdd()
   const { today, months, occurrences } = data
@@ -252,7 +253,7 @@ export function Calendar({ data }: { data: RecurringData }) {
                     title={payment.name}
                     meta={
                       <>
-                        {t.recurring.every[payment.everyMonths]} ·{' '}
+                        {t.recurring.every(payment.everyMonths)} ·{' '}
                         {/* The target alone: both names do not fit a phone. */}
                         {payment.toAccountName
                           ? `→ ${payment.toAccountName}`
@@ -261,7 +262,10 @@ export function Calendar({ data }: { data: RecurringData }) {
                         {(payment.nextOn < today
                           ? t.recurring.dueOn
                           : t.recurring.nextOn)(
-                          formatDayMonth(payment.nextOn as IsoDate),
+                          // Past the calendar's year a day needs its own.
+                          (payment.nextOn.slice(0, 7) > months.at(-1)!
+                            ? formatDate
+                            : formatDayMonth)(payment.nextOn as IsoDate),
                         )}
                       </>
                     }

@@ -116,3 +116,52 @@ test('a monthly transfer shows on the account it goes to', async ({ page }) => {
     ),
   ).toBeVisible()
 })
+
+test('a payment repeats every few months or years (R-15, MON-96)', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const form = page.getByRole('dialog')
+  const repeats = form.getByLabel('Repeats')
+  const every = form.getByLabel('Repeat every')
+  const unit = form.getByLabel('Unit')
+  const row = (cadence: string) =>
+    main.getByRole('button', { name: new RegExp(`^Antivir.*${cadence}`) })
+  const save = async () => {
+    await form.getByRole('button', { name: 'Save payment' }).click()
+    await expect(form).toBeHidden()
+  }
+
+  await page.goto('/plan?view=calendar')
+  await main.getByRole('button', { name: 'Add payment' }).click()
+  await form.getByLabel('Name').fill('Antivir')
+  await form.getByLabel('Amount').fill('1190')
+  await form.getByLabel('Category').selectOption({ label: 'Služby' })
+  await expect(every).toHaveCount(0)
+  await repeats.selectOption('Custom…')
+  await expect(every).toHaveValue('2')
+  await every.fill('121')
+  await form.getByRole('button', { name: 'Save payment' }).click()
+  await expect(form.getByText('Enter 1 to 120 months')).toBeVisible()
+  await expectAccessible(page)
+  await every.fill('2')
+  await unit.selectOption('years')
+  await save()
+
+  // Confirmed, the next one is two years ahead, past the calendar's end.
+  const year = new Date().getFullYear()
+  await main.getByRole('button', { name: /^Confirm Antivir/ }).click()
+  await expect(row('Every 2 years')).toContainText(String(year + 2))
+
+  // It opens as it was set; twelve months are a year, one of the named choices.
+  await row('Every 2 years').click()
+  await expect(repeats).toHaveValue('custom')
+  await expect(every).toHaveValue('2')
+  await expect(unit).toHaveValue('years')
+  await unit.selectOption('months')
+  await every.fill('12')
+  await save()
+  await row('Yearly').click()
+  await expect(repeats).toHaveValue('12')
+  await expect(every).toHaveCount(0)
+})

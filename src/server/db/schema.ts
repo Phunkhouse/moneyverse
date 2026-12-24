@@ -398,7 +398,7 @@ export const recurring = sqliteTable(
     }),
     index('recurring_user_idx').on(table.userId),
     check('recurring_amount_positive', sql`${table.amountMinor} > 0`),
-    check('recurring_every', sql`${table.everyMonths} in (1, 3, 6, 12)`),
+    check('recurring_every', sql`${table.everyMonths} between 1 and 120`),
     check(
       'recurring_shape',
       sql`(${table.kind} = 'transfer' and ${table.toAccountId} is not null and ${table.toAmountMinor} > 0 and ${table.categoryId} is null and ${table.toAccountId} <> ${table.accountId})

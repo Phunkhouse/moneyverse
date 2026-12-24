@@ -5,7 +5,7 @@ import { and, eq } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { moneyTransaction, recurring, recurringMonth } from '../db/schema.ts'
 import { toSafeNumber } from './arithmetic.ts'
-import { assertDay, assertMonth, monthsBetween } from './calendar.ts'
+import { addMonths, assertDay, assertMonth, monthsBetween } from './calendar.ts'
 import {
   assertId,
   assertName,
@@ -20,11 +20,16 @@ import { MoneyError, type Day, type Month } from './types.ts'
 export type Recurring = typeof recurring.$inferSelect
 export type RecurringMonth = typeof recurringMonth.$inferSelect
 
-export const EVERY_MONTHS = [1, 3, 6, 12] as const
-export type EveryMonths = (typeof EVERY_MONTHS)[number]
+/** The longest time between two payments: 10 years. */
+export const MAX_EVERY_MONTHS = 120
 
-export function isEveryMonths(value: unknown): value is EveryMonths {
-  return EVERY_MONTHS.includes(value as EveryMonths)
+/** How often a payment repeats, in whole months; whole years are 12, 24 and so on. */
+export function isEveryMonths(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    (value as number) >= 1 &&
+    (value as number) <= MAX_EVERY_MONTHS
+  )
 }
 
 type Schedule = Pick<Recurring, 'startsOn' | 'everyMonths'>
@@ -53,6 +58,39 @@ export type Occurrence = {
   transactionId: string | null
 }
 
+type Decision = Pick<
+  RecurringMonth,
+  'recurringId' | 'month' | 'dueOn' | 'transactionId'
+>
+
+/** The decisions that still count: a confirmation does not once its transaction is deleted. */
+const standing = <T extends Decision>(
+  decisions: T[],
+  transactionIds: ReadonlySet<string>,
+) =>
+  decisions.filter(
+    (d) => d.transactionId === null || transactionIds.has(d.transactionId),
+  )
+
+/**
+ * The first day a payment is due that is neither confirmed nor skipped, however far ahead: one made
+ * every 10 years is next due long after the calendar ends.
+ */
+export function nextDueOn(
+  payment: Pick<Recurring, 'id' | 'startsOn' | 'everyMonths'>,
+  decisions: Decision[],
+  transactionIds: ReadonlySet<string>,
+): Day {
+  const decided = new Set(
+    standing(decisions, transactionIds)
+      .filter((d) => d.recurringId === payment.id)
+      .map((d) => d.month),
+  )
+  let month = payment.startsOn.slice(0, 7)
+  while (decided.has(month)) month = addMonths(month, payment.everyMonths)
+  return dueDayIn(payment, month)!
+}
+
 /**
  * Every occurrence up to the month `to`, by day: what was confirmed or skipped, everything
  * unconfirmed since the start, and what is planned. A decision whose transaction has been deleted
@@ -60,18 +98,13 @@ export type Occurrence = {
  */
 export function occurrencesOf(
   payments: Pick<Recurring, 'id' | 'startsOn' | 'everyMonths' | 'ended'>[],
-  decisions: Pick<
-    RecurringMonth,
-    'recurringId' | 'month' | 'dueOn' | 'transactionId'
-  >[],
+  decisions: Decision[],
   transactionIds: ReadonlySet<string>,
   { today, to }: { today: Day; to: Month },
 ): Occurrence[] {
   const found: Occurrence[] = []
   const decided = new Set<string>()
-  for (const d of decisions) {
-    if (d.transactionId !== null && !transactionIds.has(d.transactionId))
-      continue
+  for (const d of standing(decisions, transactionIds)) {
     decided.add(`${d.recurringId}:${d.month}`)
     if (d.month > to) continue
     found.push({
@@ -166,7 +199,10 @@ async function toRow(
   { entry, everyMonths }: RecurringInput,
 ) {
   if (!isEveryMonths(everyMonths))
-    throw new MoneyError('INVALID', 'everyMonths must be 1, 3, 6 or 12')
+    throw new MoneyError(
+      'INVALID',
+      `everyMonths must be a whole number from 1 to ${MAX_EVERY_MONTHS}`,
+    )
   const name = assertName(entry.what, 'what')
   const valid = await validateEntry(db, userId, entry)
   return {
