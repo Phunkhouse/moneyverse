@@ -18,6 +18,19 @@ describe('downhill', () => {
     expect(today.y).toBeGreaterThan(zero)
     expect(today.y).toBeLessThan(0.99)
   })
+
+  it('still draws a budget that rounds to zero in the currency shown', () => {
+    for (const left of [
+      [0, 0],
+      [0, 0, -5],
+    ]) {
+      const { line, zero } = downhill(left, 30)
+      for (const y of [zero, ...line.map((p) => p.y)]) {
+        expect(y).toBeGreaterThanOrEqual(0)
+        expect(y).toBeLessThanOrEqual(1)
+      }
+    }
+  })
 })
 
 describe('cornerIsFree', () => {

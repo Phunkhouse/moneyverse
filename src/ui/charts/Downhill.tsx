@@ -9,7 +9,10 @@ const FIGURE = 48
 const WIDE = 620
 const PLOT = 230
 
-/** About how wide the figure is, in its own font sizes: digits, marks, the small parts, the word. */
+/**
+ * About how wide the figure is, in its own font sizes: digits, marks, the small parts, the word.
+ * Fitted to Geist's digits and DM Sans, so measure again when either font changes.
+ */
 function emsOf(amount: string, word: string) {
   const { sign, before, whole, decimals, after } = splitAmount(amount)
   const digits = whole.replace(/\D/g, '').length

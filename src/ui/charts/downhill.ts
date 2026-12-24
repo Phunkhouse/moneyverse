@@ -20,7 +20,8 @@ export function downhill(
   leftByDay: number[],
   days: number,
 ): Downhill {
-  const budget = leftByDay[0]
+  // A few haléře shown in euros or dollars round to 0, which nothing can be a share of.
+  const budget = leftByDay[0] || 1
   const lowest = Math.min(0, ...leftByDay.map((left) => left / budget)) * BELOW
   const y = (share: number) =>
     TOP + ((1 - share) / (1 - lowest)) * (BOTTOM - TOP)

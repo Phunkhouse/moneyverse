@@ -114,7 +114,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 605 tests, the production build and all of `pnpm e2e` (276) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). The card looked right at phone and computer width, in light and dark, with the seed's people and in every situation at `/dev/kit`.
+- **Commands:** format:check, lint, typecheck, 606 tests, the production build and all of `pnpm e2e` (276) passed; after the last fix, for a budget that rounds to zero, the budget browser tests again (5) (`.claude/` left out of format, lint and tests: another worktree's files are there). The card looked right at phone and computer width, in light and dark, with the seed's people and in every situation at `/dev/kit`.
 - **Revision:** branch `feat/budget-downhill-chart`, from `main` at `75c8962`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
