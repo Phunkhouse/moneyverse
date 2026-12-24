@@ -190,6 +190,64 @@ test('a picture is a round badge over the account’s colour, as large as a draw
   expect(await mark(pictureIn(page, name))).toEqual({ ...badge, chosen: true })
 })
 
+test('accounts to choose from show their picture or icon, and choosing one moves none (MON-100)', async ({
+  page,
+}) => {
+  const name = unique('Účet s dlouhým názvem na výlety')
+  await create(page, name)
+  await page.goto('/transactions')
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Add transaction' })
+    .click()
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
+  await sheet.getByRole('radio', { name: 'Transfer' }).click()
+  const from = sheet.getByRole('radiogroup', { name: 'From account' })
+  const to = sheet.getByRole('radiogroup', { name: 'To account' })
+  const chip = (group: Locator, of: string) =>
+    group.locator('.sf-choice').filter({ hasText: of })
+  // Read by its name alone.
+  await from.getByRole('radio', { name: 'Hotovost', exact: true }).click()
+  await to.getByRole('radio', { name: 'Hotovost', exact: true }).click()
+  await expect(chip(from, name).locator('img')).toBeVisible()
+  await expect(chip(from, 'Hotovost').locator('svg')).toBeHidden()
+
+  const places = () =>
+    sheet
+      .locator('.sf-choice')
+      .evaluateAll((all) =>
+        (all as HTMLElement[]).map((el) => [
+          el.offsetLeft,
+          el.offsetTop,
+          el.offsetWidth,
+        ]),
+      )
+  await settled(page)
+  const before = await places()
+  // The tick takes the picture's place.
+  await from.getByRole('radio', { name, exact: true }).click()
+  await expect(chip(from, name).locator('img')).toBeHidden()
+  await expect(chip(from, 'Hotovost').locator('svg')).toBeVisible()
+  // The warning about the same account under "To account" is gone, below all these chips' places.
+  const accounts = (all: number[][]) => all.slice(0, -2)
+  expect(accounts(await places())).toEqual(accounts(before))
+
+  await sheet.getByRole('button', { name: '5', exact: true }).click()
+  await sheet.getByRole('button', { name: /Save transfer/ }).click()
+  await expect(sheet).toBeHidden()
+
+  // The filter has them too; a picture that cannot be loaded gives way to the drawn icon.
+  await page.goto('/transactions')
+  const main = page.getByRole('main')
+  await expect(chip(main, name).locator('img')).toBeVisible()
+  await page.route('**/api/pictures/**', (route) => route.abort())
+  await page.goto('/transactions')
+  await expect(chip(main, name).locator('svg')).toBeVisible()
+  await expect(chip(main, name).locator('img')).toHaveCount(0)
+  await main.getByRole('radio', { name, exact: true }).check()
+  await expect(main.getByRole('button', { name: /Transfer/ })).toHaveCount(1)
+})
+
 test('a website gives its icon, kept with where it came from', async ({
   page,
 }) => {

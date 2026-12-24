@@ -75,6 +75,46 @@ test('opens without a connection, takes an entry and sends it when back online',
   ).toHaveCount(1)
 })
 
+test('takes an entry with accounts an older version stored, without icons (MON-100)', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('moneyverse')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('form', 'readwrite')
+      const store = tx.objectStore('form')
+      const request = store.get('form')
+      request.onsuccess = () => {
+        const form = request.result
+        for (const account of form.accounts) {
+          delete account.icon
+          delete account.color
+          delete account.picture
+        }
+        store.put(form, 'form')
+      }
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+    })
+    db.close()
+  })
+  const offline = await openOffline(page, context)
+  await offline.getByRole('button', { name: 'Add transaction' }).click()
+  const account = offline.locator('.sf-choice').filter({ hasText: 'Karta' })
+  await expect(account).toBeVisible()
+  await expect(account.locator('svg')).toHaveCount(0)
+  await offline.getByRole('button', { name: 'Close' }).click()
+  const what = unique('Přívoz')
+  await add(offline, what)
+  await expect(offline.getByRole('button', { name: what })).toBeVisible()
+})
+
 test('an old Czech address opens with and without a connection', async ({
   page,
   context,
@@ -184,7 +224,15 @@ test('keeps no page or answer with financial data on the device', async ({
     'today',
     'userId',
   ])
-  expect(stored.account).toEqual(['currency', 'id', 'name', 'valueTracked'])
+  expect(stored.account).toEqual([
+    'color',
+    'currency',
+    'icon',
+    'id',
+    'name',
+    'picture',
+    'valueTracked',
+  ])
 })
 
 test('after signing out, offers nothing of the last user', async ({

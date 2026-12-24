@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { E2E_STATE_LIST } from './env.ts'
 
 // The sums and the filter on Transakce (MON-28), on an invented ledger no test changes.
@@ -88,6 +88,24 @@ test('search finds by name, category and note, and adds up what it found (R-6)',
 
 test.describe('on a computer', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('the filter by account stands in line with the search (MON-100)', async ({
+    page,
+  }) => {
+    await page.goto('/transactions')
+    const main = page.getByRole('main')
+    const middle = (of: Locator) =>
+      of.evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect()
+        return top + height / 2
+      })
+    const chip = main.locator('.sf-choice').filter({ hasText: 'Karta' })
+    await expect(chip.locator('svg')).toBeVisible()
+    expect(await middle(chip)).toBeCloseTo(
+      await middle(main.getByRole('searchbox')),
+      0,
+    )
+  })
 
   test('the month stands in numbers above a table that opens an entry', async ({
     page,

@@ -84,7 +84,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Account badges** (MON-85, PR #90, merged): an account's picture is a round badge over the account's coloured spot, instead of a white tile. No migration.
 - **Navigation of icons** (MON-87, PR #91, merged, owner checked on a phone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
 - **Custom repeats** (MON-96, PR #95, merged, owner checked on a phone): a payment can repeat every X months or years ([ADR 0010](decisions/0010-recurring-payments.md)). Production has its migration `0019_custom_repeat` (owner, 2026-12-24).
-- In review (branch `feat/custom-budgets`, MON-97): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). **Migration `0020_custom_budgets`** converts today's budgets and keeps the old table unused, for a rollback: back up on `main`, then migrate on the branch, before merging. Dropping the old table is a later task.
+- **Custom budgets** (MON-97, PR #96, merged, owner checked on a phone): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). Production has its migration `0020_custom_budgets` (owner, 2026-12-24). The old table stays unused until MON-104.
+- In review (branch `feat/account-icons-in-pickers`, MON-100): accounts show their icon or picture where one is chosen, in the transaction form and in Transactions' filter, which now stands in line with the search. No migration.
 - **Dark home screen icon** (MON-94, PR #94, merged): with a larger mark; the owner's check on the iPhone is open. An app already added has to be removed and added again to show it. No migration.
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
@@ -94,7 +95,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review MON-97, back up and migrate, then merge.
+1. Review and merge MON-100.
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -112,7 +113,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 598 tests, the production build and all of `pnpm e2e` (271) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). The form and the list looked right at phone and computer width, in light and dark.
-- **Revision:** branch `feat/custom-budgets`, from `main` at `c7e5a0a`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 598 tests, the production build and all of `pnpm e2e` (276) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). The chips looked right in the form and the filter at phone and computer width, in light and dark.
+- **Revision:** branch `feat/account-icons-in-pickers`, from `main` at `48425f9`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, and the migration on Turso (the owner runs it).
+- **Not run:** a real phone.

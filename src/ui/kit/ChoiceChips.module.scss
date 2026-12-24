@@ -12,20 +12,22 @@
   }
 }
 
-// A chip with an icon near its round end. Once chosen, the tick stands in the icon's place, so the
+// A chip with an icon or a picture near its round end. Once chosen, the tick stands in its place, so the
 // chip keeps its width and no chip moves under the finger.
 .chips :global(.sf-choice:has(.sf-choice__media)) {
+  --mark: 34px;
+
   gap: 6px;
   padding-inline: 4px 14px;
 
-  :global(.sf-choice__media) > span {
-    width: 34px;
-    height: 34px;
-  }
-
   &:has(:checked) {
-    :global(.sf-choice__media) svg {
+    :global(.sf-choice__media) :is(svg, img) {
       visibility: hidden;
+    }
+
+    // The spot is whole again without the picture that cuts into it.
+    :global(.sf-choice__media) > span::before {
+      mask: none;
     }
 
     // Centred where the icon is drawn: 4 px in, on 34 px.
@@ -44,6 +46,12 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+// Without its name in view, a row that scrolls needs no room under it, and stands centred beside
+// a field. The row keeps its own room for focus rings.
+.hideLabel :global(.sf-choice-group__options[data-sf-scroll-row]) {
+  margin-block-start: calc(-1 * var(--sf-scroll-row-ring));
 }
 
 .tag {

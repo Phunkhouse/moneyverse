@@ -7,7 +7,7 @@ export type ChipOption<V extends string> = {
   label: ReactNode
   /** A short tag before the label, such as a currency. */
   tag?: ReactNode
-  /** A spot icon before the label; screen readers skip it. */
+  /** A spot icon or an account's mark before the label; screen readers skip it. */
   icon?: ReactNode
 }
 

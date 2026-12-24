@@ -244,9 +244,23 @@ export function KitGallery() {
               <ChoiceChips
                 label="Účet"
                 options={[
-                  { value: 'bezny', label: 'Běžný účet' },
-                  { value: 'karta', label: 'Karta' },
-                  { value: 'eur', label: 'Cesty', tag: 'EUR' },
+                  {
+                    value: 'bezny',
+                    label: 'Běžný účet',
+                    icon: <SpotIcon name="wallet" tint="sage" />,
+                  },
+                  {
+                    value: 'karta',
+                    label: 'Karta',
+                    icon: <PictureBadge src={logos[0]} tint="terra" />,
+                  },
+                  {
+                    value: 'eur',
+                    label: 'Cesty',
+                    tag: 'EUR',
+                    icon: <SpotIcon name="plane" tint="sky" />,
+                  },
+                  { value: 'bez', label: 'Bez ikony' },
                 ]}
                 value={chip}
                 onValueChange={setChip}

@@ -4,7 +4,14 @@ import { useEffect, useMemo, useState } from 'react'
 import type { TransactionItem } from '@/app/_lib/money.ts'
 import type { DayTotal } from '@/server/money/entries.ts'
 import { SEARCH_MAX_LENGTH, tidyQuery } from '@/server/money/search.ts'
-import { ChoiceChips, Money, Note, SearchField } from '@/ui/kit/index.ts'
+import type { AccountLook } from '@/server/money/types.ts'
+import {
+  AccountMark,
+  ChoiceChips,
+  Money,
+  Note,
+  SearchField,
+} from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { TransactionList } from '../_quickadd/TransactionList.tsx'
 import { searchTotalsAction, type FoundTotals } from './actions.ts'
@@ -16,7 +23,13 @@ type Props = {
   items: TransactionItem[]
   totals: Totals
   /** The accounts to filter by, each with its own day totals. */
-  accounts: { id: string; name: string; totals: Totals }[]
+  accounts: (AccountLook & {
+    id: string
+    name: string
+    /** The hash of its own picture, if it has one (R-29). */
+    picture: string | null
+    totals: Totals
+  })[]
   today: string
 }
 
@@ -71,7 +84,11 @@ export function FilteredTransactions({
             scroll
             options={[
               { value: ALL, label: t.transactions.allAccounts },
-              ...accounts.map((a) => ({ value: a.id, label: a.name })),
+              ...accounts.map((a) => ({
+                value: a.id,
+                label: a.name,
+                icon: <AccountMark account={a} />,
+              })),
             ]}
             value={accountId ?? ALL}
             onValueChange={setChosen}
