@@ -111,6 +111,7 @@ function createFormats(language: Language) {
   const weekdayLong = dateFormat({ weekday: 'long' })
   const weekdayShort = dateFormat({ weekday: 'short' })
   const dayMonth = dateFormat({ day: 'numeric', month: 'long' })
+  const dayShort = dateFormat({ day: 'numeric', month: 'short' })
   const monthName = dateFormat({ month: 'long' })
   const monthShort = dateFormat({ month: 'short' })
   const monthYear = dateFormat({ month: 'long', year: 'numeric' })
@@ -210,6 +211,9 @@ function createFormats(language: Language) {
 
     /** `2026-11-30` → "30. listopadu", for a day inside a sentence. */
     formatDayMonth,
+
+    /** `2026-11-08` → "8. 11.", in English "8 Nov", for a chart's ends. */
+    formatDayAxis: (day: IsoDate): string => dayShort(parseIsoDate(day)),
 
     /** The days from one to another: "8. listopadu – 7. prosince". */
     formatPeriod: (from: IsoDate, to: IsoDate): string =>

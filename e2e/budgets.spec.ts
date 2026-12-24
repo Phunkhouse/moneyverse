@@ -26,7 +26,7 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   const amount = sheet.getByLabel('Amount a month (CZK)')
 
   await page.goto('/plan')
-  await expect(main.getByText('No budgets yet')).toBeVisible()
+  await expect(main.getByText(/^No budget yet/)).toBeVisible()
   await main.getByRole('button', { name: 'New budget' }).click()
   await expect(name).toBeFocused()
   await save.click()
@@ -48,7 +48,9 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   const fun = main.getByRole('button', { name: /^Večery venku/ })
   await expect(fun).toContainText(`${czk(46)} over`)
   await expect(fun).toContainText('Zábava')
+  // The sentence is for screen readers; what is seen is the chart's figure and its word.
   await expect(main.getByText(`spent of ${czk(300)}`)).toBeVisible()
+  await expect(main.getByText('over', { exact: true })).toBeVisible()
   await expect(
     main.getByText(`Spent ${czk(600)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
@@ -67,6 +69,8 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   await save.click()
   await expect(sheet).toBeHidden()
   await expect(main.getByText(`spent of ${czk(5300)}`)).toBeVisible()
+  await expect(main.getByText('left', { exact: true })).toBeVisible()
+  await expectAccessible(page)
   await page.goto('/')
   await expect(main.getByText(`${czk(4354)} left`)).toBeVisible()
   await expect(main.getByText(`${czk(46)} over`)).toBeVisible()

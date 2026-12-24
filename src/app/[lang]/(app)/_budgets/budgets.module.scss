@@ -7,6 +7,41 @@
   gap: var(--sp-5);
 }
 
+// Below a chart or a button.
+.note {
+  margin-top: var(--sp-3);
+}
+
+.none {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-4);
+  color: var(--ink-2);
+}
+
+// The board's quiet note in the card's head, with a dot of the accent.
+.days {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: var(--w-text);
+  white-space: nowrap;
+  color: var(--ink-2);
+
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+}
+
+// On Přehled, where the head has a link.
+.toGo {
+  margin-bottom: var(--sp-3);
+}
+
 .add {
   display: inline-flex;
   align-items: center;
@@ -20,26 +55,6 @@
 
 .pos {
   color: var(--pos);
-}
-
-.neg {
-  color: var(--neg);
-}
-
-.lead {
-  font-size: 21px;
-  --line-height: 1.35;
-  letter-spacing: -0.01em;
-
-  strong {
-    @include figure.type;
-    white-space: nowrap;
-  }
-
-  .neg,
-  .pos {
-    --figure-quiet: currentcolor;
-  }
 }
 
 // ---- The bar and today's mark ----
@@ -68,19 +83,6 @@
   }
 }
 
-.total {
-  --tint: var(--ink);
-
-  height: 8px;
-  margin-top: 20px;
-
-  > b {
-    top: -4px;
-    height: 16px;
-    background: var(--accent);
-  }
-}
-
 // A state's colour wins over the category's own, which is set on the element.
 .fast > i {
   background: var(--warn);
@@ -88,20 +90,6 @@
 
 .over > i {
   background: var(--neg);
-}
-
-.scale {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--sp-3);
-  margin-top: var(--sp-3);
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-
-.today {
-  color: var(--accent);
 }
 
 // ---- A line per budget ----

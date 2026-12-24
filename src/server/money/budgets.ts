@@ -10,14 +10,22 @@ import {
 } from '../db/schema.ts'
 import { assertMinor, divideRounded, toSafeNumber } from './arithmetic.ts'
 import { assertMonth, daysBetween, firstDayOf, lastDayOf } from './calendar.ts'
-import { assertId, assertName, assertOneOf, listCategories } from './ledger.ts'
-import type { MonthFlow } from './reports.ts'
+import {
+  assertId,
+  assertName,
+  assertOneOf,
+  listCategories,
+  type Transaction,
+} from './ledger.ts'
+import type { RateBook } from './rates.ts'
+import { convertToCzk, type MonthFlow } from './reports.ts'
 import {
   categoryColor,
   COLORS,
   ICONS,
   MoneyError,
   type ColorName,
+  type Currency,
   type Day,
   type IconName,
   type Month,
@@ -450,6 +458,11 @@ export type BudgetReport = {
   monthPercent: number
   /** All budgets together; null without any. */
   total: BudgetUse | null
+  /**
+   * Less is left of the total than if the same were spent every day. Stricter than a budget's own
+   * `fast`, which allows some points.
+   */
+  belowPace: boolean
   /** The largest budget first. */
   budgets: (BudgetUse & { id: string })[]
   /** Spending no budget covers: outside the total (owner, 2026-12-22). */
@@ -493,23 +506,61 @@ export function computeBudgets(
   const sum = (of: (b: BudgetUse) => number) =>
     toSafeNumber(used.reduce((all, b) => all + BigInt(of(b)), 0n))
   const spent = sum((b) => b.spentCzk)
+  const total =
+    used.length > 0
+      ? against(
+          sum((b) => b.budgetCzk),
+          spent,
+        )
+      : null
   return {
     month: flow.month,
     day,
     days,
     monthPercent: percentOf(day, days),
-    total:
-      used.length > 0
-        ? against(
-            sum((b) => b.budgetCzk),
-            spent,
-          )
-        : null,
+    total,
+    belowPace:
+      total !== null &&
+      BigInt(total.leftCzk) * BigInt(days) <
+        BigInt(total.budgetCzk) * BigInt(days - day),
     budgets: used,
     otherCzk: flow.spentCzk - spent,
     estimated: flow.estimated,
     missingRate: flow.missingRate,
   }
+}
+
+/**
+ * What was spent in the budgets by the end of each day of the month: 0 at its start, then a sum for
+ * every day up to today. The last one is the total's `spentCzk`, so an entry dated later in the month
+ * counts today, and one without a rate not at all.
+ */
+export function spentByDay(
+  { month, day }: Pick<BudgetReport, 'month' | 'day'>,
+  cover: CoverOf,
+  accounts: { id: string; currency: Currency }[],
+  transactions: Transaction[],
+  book: RateBook,
+  monthStart: MonthStart,
+): number[] {
+  const first = firstDayOf(month, monthStart)
+  const last = lastDayOf(month, monthStart)
+  const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
+  const spent = Array.from({ length: day + 1 }, () => 0n)
+  for (const tx of transactions) {
+    if (tx.kind !== 'expense' || tx.date < first || tx.date > last) continue
+    if (!tx.categoryId || !cover(tx.categoryId)) continue
+    const { czk } = convertToCzk(
+      book,
+      tx.amountMinor,
+      currencyOf.get(tx.accountId)!,
+      tx.date,
+    )
+    if (czk !== null)
+      spent[Math.min(day, daysBetween(first, tx.date) + 1)] += BigInt(czk)
+  }
+  let sum = 0n
+  return spent.map((amount) => toSafeNumber((sum += amount)))
 }
 
 const percentOf = (part: number, whole: number) =>

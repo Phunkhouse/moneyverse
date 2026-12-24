@@ -6,7 +6,6 @@ import type { BudgetsData } from '@/app/_lib/money.ts'
 import {
   Button,
   Card,
-  EmptyState,
   Money,
   Row,
   RowList,
@@ -18,18 +17,16 @@ import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
 import { undoBudgetsAction } from './actions.ts'
 import { BudgetForm } from './BudgetForm.tsx'
-import { BudgetLine, BudgetNotes, BudgetSummary } from './BudgetParts.tsx'
+import {
+  BudgetLine,
+  BudgetNotes,
+  BudgetSummary,
+  DaysToGo,
+} from './BudgetParts.tsx'
 import styles from './budgets.module.scss'
 
 /** Plán's budgets (R-14, ADR 0021): the total, a line per budget, and the sheet that sets one. */
-export function Budgets({
-  data,
-  period,
-}: {
-  data: BudgetsData
-  /** The month's days, when it is not a calendar one. */
-  period: string | null
-}) {
+export function Budgets({ data }: { data: BudgetsData }) {
   const { formatMonthName, t, formatMoney } = useWords()
 
   const { notify } = useQuickAdd()
@@ -51,18 +48,19 @@ export function Budgets({
   )
   return (
     <div className={styles.page}>
-      <Card hero title={t.budgets.summary(month)} icon={<PlanIcon />}>
-        {period && <p className={styles.muted}>{period}</p>}
+      <Card
+        hero
+        title={t.budgets.summary(month)}
+        icon={<PlanIcon />}
+        action={data.total && <DaysToGo data={data} />}
+      >
         {data.total ? (
           <BudgetSummary total={data.total} data={data} />
         ) : (
-          <EmptyState
-            icon={<PlanIcon />}
-            title={t.budgets.emptyTitle}
-            action={<Button onClick={() => show({})}>{add}</Button>}
-          >
-            {t.budgets.emptyBody}
-          </EmptyState>
+          <div className={styles.none}>
+            <p>{t.budgets.empty}</p>
+            <Button onClick={() => show({})}>{add}</Button>
+          </div>
         )}
         <BudgetNotes data={data} />
       </Card>

@@ -1,0 +1,169 @@
+@use '../styles/figure';
+
+// The card's own width decides, not the screen's: on Overview it can be half of it. The width is
+// also in Downhill.tsx.
+$wide: 620px;
+
+.downhill {
+  container-type: inline-size;
+}
+
+.even {
+  --tone: var(--chart-pos);
+}
+
+.below {
+  --tone: var(--chart-warn);
+}
+
+.over {
+  --tone: var(--neg);
+}
+
+.body {
+  position: relative;
+}
+
+.figure {
+  // Down from the board's size only when the amount would not fit.
+  font-size: min(38px, 100cqi / var(--ems));
+  --line-height: 1.1;
+  white-space: nowrap;
+  @include figure.type;
+
+  > span:last-child {
+    font-family: var(--font-body);
+    font-size: max(0.42em, var(--fs-xs));
+    font-weight: var(--w-text);
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
+  .over & {
+    --figure-quiet: currentcolor;
+    color: var(--neg);
+
+    > span:last-child {
+      color: inherit;
+    }
+  }
+}
+
+.plot {
+  position: relative;
+  height: 170px;
+  margin-top: 14px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  polyline {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.spent,
+.ahead {
+  fill: var(--tone);
+  opacity: 0.3;
+}
+
+.ahead {
+  opacity: 0.13;
+}
+
+.line,
+.dots {
+  stroke: var(--tone);
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dots {
+  stroke-width: 2.5px;
+  stroke-dasharray: 2 7;
+}
+
+.pace {
+  stroke: var(--ink-2);
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 6;
+  opacity: 0.75;
+}
+
+.floor {
+  stroke: var(--line);
+  stroke-width: 1.5px;
+}
+
+.now {
+  position: absolute;
+  bottom: 0;
+  border-left: 1.5px solid var(--accent);
+  translate: -50%;
+}
+
+.dot {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% -50%;
+}
+
+.ends {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  min-height: 20px;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  --line-height: 1.5;
+  color: var(--ink-2);
+
+  b {
+    position: absolute;
+    font-weight: var(--w-head);
+    color: var(--accent);
+  }
+}
+
+.touches,
+.near {
+  visibility: hidden;
+}
+
+@container (min-width: #{$wide}) {
+  .figure {
+    font-size: min(48px, 100cqi / var(--ems));
+  }
+
+  .plot {
+    height: 230px;
+  }
+
+  .corner {
+    .figure {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+    }
+
+    .plot {
+      margin-top: 0;
+    }
+  }
+
+  .near {
+    visibility: visible;
+  }
+}

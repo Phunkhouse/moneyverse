@@ -11,6 +11,7 @@ import {
   listBudgets,
   restoreBudgets,
   saveBudget,
+  spentByDay,
   type BudgetInput,
 } from './budgets.ts'
 import {
@@ -137,6 +138,17 @@ describe('computeBudgets', () => {
     })
     expect(report.otherCzk).toBe(90_050)
     expect(report).toMatchObject({ day: 26, days: 30, monthPercent: 87 })
+  })
+
+  it('says when less is left than an even pace would leave', () => {
+    const below = (spent: number, today: string) =>
+      compute({ c: 30_000 }, flow({ c: spent }), today).belowPace
+    // A thousand a day: exactly on it is not below.
+    expect(below(10_000, '2026-11-10')).toBe(false)
+    expect(below(10_001, '2026-11-10')).toBe(true)
+    expect(below(0, '2026-11-01')).toBe(false)
+    expect(below(30_000, '2026-11-30')).toBe(false)
+    expect(compute({}, flow({ c: 5 })).belowPace).toBe(false)
   })
 
   it('adds up the categories of one budget, each spending once', () => {
@@ -435,5 +447,77 @@ describe('saved budgets', () => {
       spentCzk: 25_255,
       state: 'over',
     })
+    // The 8th, 9th and 10th, after the start.
+    expect(
+      spentByDay(
+        report,
+        (id) => (id === food ? 'c' : undefined),
+        await listAccounts(db, me),
+        await listTransactions(db, me),
+        await loadRateBook(db),
+        8,
+      ),
+    ).toEqual([0, 0, 25_255, 25_255])
+  })
+
+  it('follows the spending in budgets day by day, up to what the total says', async () => {
+    const account = (name: string, currency: 'CZK' | 'EUR') =>
+      createAccount(db, me, {
+        name,
+        type: 'checking',
+        currency,
+        openedOn: '2026-01-01',
+      })
+    const crowns = await account('Běžný', 'CZK')
+    const euros = await account('Cesty', 'EUR')
+    const spend = (
+      date: string,
+      amountMinor: number,
+      categoryId: string,
+      accountId = crowns.id,
+    ) =>
+      createTransaction(db, me, crypto.randomUUID(), {
+        kind: 'expense',
+        date,
+        accountId,
+        amountMinor,
+        categoryId,
+      })
+    await spend('2026-10-31', 1, food)
+    await spend('2026-11-01', 100, food)
+    await spend('2026-11-03', 20, out)
+    await spend('2026-11-03', 3, food)
+    await spend('2026-11-04', 5_000, fun)
+    // No rate is known, so it is left out of the total too.
+    await spend('2026-11-04', 700, food, euros.id)
+    // Entered ahead: the total has it already.
+    await spend('2026-11-20', 4_000, food)
+    await spend('2026-12-01', 9, food)
+
+    const accounts = await listAccounts(db, me)
+    const transactions = await listTransactions(db, me)
+    const book = await loadRateBook(db)
+    const cover = coverOf(
+      [{ id: 'a', categoryIds: [food] }],
+      await listCategories(db, me),
+    )
+    const [month] = computeMonthlyFlows(
+      accounts,
+      transactions,
+      book,
+      ['2026-11'],
+      1,
+    )
+    const report = computeBudgets(
+      [{ id: 'a', amountMinor: 10_000 }],
+      cover,
+      month,
+      '2026-11-05',
+      1,
+    )
+    const days = spentByDay(report, cover, accounts, transactions, book, 1)
+    expect(days).toEqual([0, 100, 100, 123, 123, 4_123])
+    expect(days.at(-1)).toBe(report.total?.spentCzk)
+    expect(report.missingRate).toBe(true)
   })
 })

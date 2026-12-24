@@ -38,6 +38,7 @@ import {
   BudgetLine,
   BudgetNotes,
   BudgetSummary,
+  DaysToGo,
 } from '../_budgets/BudgetParts.tsx'
 import { SpendingGauge } from '../_budgets/SpendingGauge.tsx'
 import budgetStyles from '../_budgets/budgets.module.scss'
@@ -214,22 +215,34 @@ function BudgetSpending({
   const { t, formatMonthName, formatMoney, formatPeriod } = useWords()
 
   const total = data.total!
+  const over = total.state === 'over'
   const period = periodOf(formatPeriod, data.month, data.monthStart)
   const notable = data.budgeted.filter((b) =>
-    total.state === 'over' ? b.state !== 'ok' : b.state === 'over',
+    over ? b.state !== 'ok' : b.state === 'over',
   )
   return (
     <Card
       hero
-      icon={<TagIcon />}
-      title={t.charts.spentIn(formatMonthName(data.month))}
+      icon={over ? <PlanIcon /> : <TagIcon />}
+      title={
+        over
+          ? t.budgets.summary(formatMonthName(data.month))
+          : t.charts.spentIn(formatMonthName(data.month))
+      }
       action={<Link href="/plan">{t.budgets.open}</Link>}
     >
-      {period && <p className={styles.muted}>{period}</p>}
-      {total.state === 'over' ? (
-        <BudgetSummary total={total} data={data} />
+      {over ? (
+        <>
+          <p className={budgetStyles.toGo}>
+            <DaysToGo data={data} />
+          </p>
+          <BudgetSummary total={total} data={data} />
+        </>
       ) : (
-        <SpendingGauge total={total} data={data} />
+        <>
+          {period && <p className={styles.muted}>{period}</p>}
+          <SpendingGauge total={total} data={data} />
+        </>
       )}
       {notable.length > 0 && (
         <ul className={`${budgetStyles.list} ${budgetStyles.notable}`}>

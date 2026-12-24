@@ -175,6 +175,21 @@ export function edgeLedger(today: Day): SeedLedger {
     remindersClosedFor: addMonths(monthOf(today, CALENDAR_MONTH), -1),
     // Counts archived accounts in net worth, a debt among them (MON-68).
     includeArchived: true,
+    budgets: [
+      {
+        key: 'edge-bud-untouched',
+        name: 'Zatím nic',
+        icon: 'umbrella',
+        color: 'stone',
+        categories: ['edge-cat-nothing'],
+        amounts: [
+          {
+            validFrom: addMonths(monthOf(today, CALENDAR_MONTH), -1),
+            amountMinor: 987_654_321_00,
+          },
+        ],
+      },
+    ],
     // An order of their own (MON-72): on Accounts, and another on Overview across the groups.
     accountOrder: ['edge-acc-usd', 'edge-acc-long-name'],
     overviewOrder: ['edge-acc-large', 'edge-acc-usd', 'edge-acc-long-name'],
@@ -277,6 +292,8 @@ export function edgeLedger(today: Day): SeedLedger {
         name: 'Mimořádně dlouhý název kategorie, která se nevejde na jeden řádek',
       },
       { key: 'edge-cat-same-name', kind: 'expense', name: 'Dary' },
+      // Nothing spent, against a budget as wide as they get (MON-101).
+      { key: 'edge-cat-nothing', kind: 'expense', name: 'Bez útrat' },
       { key: 'edge-cat-same-name-income', kind: 'income', name: 'Dary' },
     ],
     transactions: [

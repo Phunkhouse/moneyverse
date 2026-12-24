@@ -13,7 +13,6 @@ import {
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { Budgets } from '../_budgets/Budgets.tsx'
-import { periodOf } from '../_month/period.ts'
 import { Calendar } from '../_recurring/Calendar.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
@@ -33,7 +32,7 @@ export default function PlanPage({ searchParams }: PageProps<'/[lang]/plan'>) {
       <Suspense
         fallback={
           <ScreenSkeleton>
-            <SkeletonBox height={190} />
+            <SkeletonBox height={340} />
             <SkeletonRows count={6} lead meta trail />
           </ScreenSkeleton>
         }
@@ -67,7 +66,7 @@ function BudgetsView({
 }: {
   data: Awaited<ReturnType<typeof budgetsOverview>>
 }) {
-  const { t, formatPeriod } = useWords()
+  const { t } = useWords()
 
   if (data.budgeted.length === 0 && data.choices.length === 0) {
     return (
@@ -84,10 +83,5 @@ function BudgetsView({
       </Card>
     )
   }
-  return (
-    <Budgets
-      data={data}
-      period={periodOf(formatPeriod, data.month, data.monthStart)}
-    />
-  )
+  return <Budgets data={data} />
 }

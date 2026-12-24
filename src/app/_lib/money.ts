@@ -21,6 +21,7 @@ import {
   computeBudgets,
   coverOf,
   listBudgets,
+  spentByDay,
   type BudgetReport,
   type BudgetUse,
 } from '@/server/money/budgets.ts'
@@ -607,6 +608,11 @@ export type BudgetsData = Omit<
   /** What the shown amounts are in; budgets themselves are set in CZK. */
   currency: Currency
   total: ShownBudget | null
+  /**
+   * What was left of the total, as shown: all of it at the month's start, then at the end of each day
+   * up to today. Empty without a total.
+   */
+  leftByDay: number[]
   /** Spending no budget covers, as shown. */
   other: number
   /** The budgets that count now, the largest first. */
@@ -704,13 +710,24 @@ export const budgetsOverview = cache(
       icon,
       color,
     })
+    const shownTotal = total && shownOf(total)
     const taken = new Set(active.flatMap((b) => b.categoryIds))
     return {
       ...report,
       monthStart,
       currency: display.currency,
       estimated: report.estimated || display.estimatedIn(month),
-      total: total && shownOf(total),
+      total: shownTotal,
+      leftByDay: shownTotal
+        ? spentByDay(
+            report,
+            cover,
+            accounts,
+            transactions,
+            book,
+            monthStart,
+          ).map((spent) => shownTotal.shown.budget - show(spent))
+        : [],
       other: show(otherCzk),
       budgeted: budgets.map((use) => {
         const budget = active.find((b) => b.id === use.id)!
