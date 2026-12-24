@@ -13,10 +13,12 @@ type Props = {
   onValueChange: (value: string) => void
   maxLength?: number
   className?: string
+  /** Takes the focus when it appears, also in a sheet that opens with it. */
+  autoFocus?: boolean
 }
 
 /** Filters what is under it as one types: Subfloor's search field, with its clear button. */
-export function SearchField({ className, ...rest }: Props) {
+export function SearchField({ className, autoFocus, ...rest }: Props) {
   const { t } = useWords()
 
   return (
@@ -24,6 +26,8 @@ export function SearchField({ className, ...rest }: Props) {
       <SearchIcon />
       <SubfloorTextField
         {...rest}
+        autoFocus={autoFocus}
+        data-autofocus={autoFocus ? '' : undefined}
         type="search"
         hideLabel
         clearLabel={t.common.clearSearch}

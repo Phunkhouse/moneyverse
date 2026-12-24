@@ -297,8 +297,8 @@ export function KitGallery() {
                 onValueChange={setChip}
               />
               <div className={styles.row}>
-                <ActionChip>Další…</ActionChip>
-                <ActionChip>+ Nová</ActionChip>
+                <ActionChip>Zaplaceno</ActionChip>
+                <ActionChip>Přeskočit</ActionChip>
               </div>
             </div>
           </Card>

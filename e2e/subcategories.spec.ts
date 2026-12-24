@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { categoryField, searchClosed } from './entry.ts'
 import { E2E_STATE_SUBCATEGORIES } from './env.ts'
 
 // Categories one level deep (R-32, ADR 0014), on a ledger of their own from global-setup.ts.
@@ -124,24 +125,34 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await open.click()
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   await sheet.getByRole('button', { name: '7', exact: true }).click()
-  await sheet.getByRole('button', { name: 'More…' }).click()
-  const transport = sheet.getByRole('radiogroup', { name: 'Doprava' })
-  const food = sheet.getByRole('radiogroup', { name: 'Jídlo' })
-  await food.getByRole('radio', { name: 'Restaurace' }).click()
-  await transport.getByRole('radio', { name: 'Ostatní' }).click()
-  // One choice across the groups.
+  const field = categoryField(sheet)
+  await field.getByRole('button').click()
+  await field.getByRole('button', { name: 'All categories' }).click()
   await expect(
-    sheet.getByRole('radio', { name: 'Restaurace' }),
-  ).not.toBeChecked()
+    field
+      .getByRole('group', { name: 'Jídlo' })
+      .getByRole('button', { name: 'Restaurace' }),
+  ).toBeVisible()
+  await expect(
+    field
+      .getByRole('group', { name: 'Doprava' })
+      .getByRole('button', { name: 'Ostatní' }),
+  ).toBeVisible()
   await noViolations(page)
 
   // A new one, made on the spot under a main category.
-  await sheet.getByRole('button', { name: '+ New' }).click()
+  await field.getByRole('button', { name: 'New category' }).click()
   await sheet.getByLabel('Name of the new category').fill('Train')
   await sheet.getByLabel('Belongs under').selectOption('Doprava')
+  await noViolations(page)
   await sheet.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(transport.getByRole('radio', { name: 'Train' })).toBeChecked()
-  await transport.getByRole('radio', { name: 'Ostatní' }).click()
+  await searchClosed(sheet)
+  await field.getByRole('button', { name: 'Train in Doprava' }).click()
+
+  // The main one's name finds it too.
+  await page.getByRole('searchbox').fill('doprava')
+  await field.getByRole('button', { name: 'Ostatní in Doprava' }).click()
+  await searchClosed(sheet)
   await sheet.getByRole('button', { name: /Save expense/ }).click()
 
   await expect(page.getByRole('status')).toContainText('Doprava · Ostatní')
@@ -151,11 +162,9 @@ test('an entry goes to a subcategory, found under its main one', async ({
 
   // Next time it is among the first ones, by its short name.
   await open.click()
+  await field.getByRole('button').click()
   await expect(
-    sheet
-      .getByRole('radiogroup', { name: 'Category' })
-      .getByRole('radio')
-      .first(),
+    field.getByRole('group', { name: 'Recent' }).getByRole('button').first(),
   ).toHaveAccessibleName(/Ostatní$/)
 })
 

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
 
 // R-5, ADR 0012: the app opens without a connection, with quick add and the waiting entries.
@@ -38,9 +39,13 @@ async function add(page: Page, what: string) {
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
-  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
-  // Needs the server, so it is not offered here.
-  await expect(sheet.getByRole('button', { name: '+ New' })).toHaveCount(0)
+  // A new category needs the server, so it is not offered here.
+  await categoryField(sheet).getByRole('button').first().click()
+  await expect(sheet.getByRole('group', { name: 'Recent' })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /^New/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to the transaction' }).click()
+  await searchClosed(sheet)
+  await chooseCategory(sheet, 'Jídlo')
   await sheet.getByLabel('What (optional)').fill(what)
   await sheet.getByRole('button', { name: /Save expense/ }).click()
   await expect(sheet).toBeHidden()

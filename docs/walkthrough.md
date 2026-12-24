@@ -33,7 +33,7 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 
 ## AC-4 New category during entry (R-4)
 
-1. In quick add, tap **+ New**, type a name, **Add**: it is selected without leaving the sheet.
+1. In quick add, tap **Search categories**, type a name that isn't there, tap **New: “…”**, then **Add**: it is selected without leaving the sheet.
 2. Save; the category is listed in Categories.
 
 ## AC-6 Monthly investment values (R-8)

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { chooseCategory } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
 
 // R-5, ADR 0012: entries made without a connection wait on the device and are recorded once. Each
@@ -25,7 +26,7 @@ async function add(page: Page, what: string) {
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
-  await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+  await chooseCategory(sheet, 'Jídlo')
   await sheet.getByLabel('What (optional)').fill(what)
   await sheet.getByRole('button', { name: /Save expense/ }).click()
   return sheet

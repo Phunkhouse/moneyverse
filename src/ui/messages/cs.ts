@@ -104,8 +104,21 @@ export const cs = {
     backspace: 'Smazat číslici',
     decimal: 'Desetinná čárka',
     category: 'Kategorie',
-    moreCategories: 'Další…',
-    newCategory: '+ Nová',
+    searchCategories: 'Hledat kategorii',
+    change: 'Změnit',
+    recent: 'Nedávné',
+    allCategories: 'Všechny kategorie',
+    inMain: (main: string) => `· ${main}`,
+    found: (n: number) =>
+      n === 0
+        ? 'Žádná kategorie nenalezena'
+        : count(n, 'kategorie', 'kategorie', 'kategorií'),
+    newCategory: 'Nová kategorie',
+    newNamed: (name: string) => `Nová: „${name}“`,
+    backToEntry: 'Zpět na transakci',
+    backToSearch: 'Zpět na hledání',
+    closeSearch: 'Zavřít hledání',
+    closeNew: 'Zavřít novou kategorii',
     newCategoryName: 'Název nové kategorie',
     addCategory: 'Přidat',
     noCategories: 'Zatím žádné kategorie. Přidejte první.',

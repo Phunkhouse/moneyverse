@@ -203,7 +203,11 @@ test.describe('with Czech chosen on another device', () => {
     await expect(
       sheet.getByText('1,5\u00a0Kč', { exact: true }).first(),
     ).toBeVisible()
-    await sheet.getByRole('radio', { name: 'Jídlo' }).click()
+    await sheet.getByRole('button', { name: 'Hledat kategorii' }).click()
+    await expect(sheet.getByRole('group', { name: 'Nedávné' })).toBeVisible()
+    await sheet.getByRole('searchbox').fill('jidlo')
+    await sheet.getByRole('searchbox').press('Enter')
+    await expect(sheet.getByRole('searchbox')).toHaveCount(0)
     await sheet.getByRole('button', { name: /Uložit výdaj/ }).click()
     await expect(page.getByRole('status')).toContainText(
       'Uloženo 1,50\u00a0Kč · Jídlo',

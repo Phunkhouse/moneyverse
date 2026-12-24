@@ -50,3 +50,42 @@
     scroll-padding-block: var(--sp-6) 96px;
   }
 }
+
+// Subfloor's largest height caps it, which grows with a keyboard as that of the sheet under it.
+.full {
+  height: 100dvh;
+}
+
+// The sheet under it has already dimmed the page.
+.over::backdrop {
+  background: transparent;
+}
+
+// The way back stands before the title, though Subfloor puts a header's actions after it.
+.over > :global(.sf-dialog__header) {
+  gap: var(--sp-1);
+  padding-right: 20px;
+  padding-left: 8px;
+
+  > :global(.sf-dialog__actions) {
+    order: -1;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.aside {
+  font-size: var(--fs-md);
+  font-weight: var(--w-text);
+  color: var(--ink-2);
+}
