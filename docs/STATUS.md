@@ -116,7 +116,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 610 tests, the production build and all of `pnpm e2e` (286) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at on phone and computer widths, light and dark, in English and Czech, with the seed's people, and in the iPhone Simulator with its keyboard open.
+- **Commands:** format:check, lint, typecheck, 610 tests, the production build and `pnpm e2e` passed: 289 of 290 in the full run, and the last one (`languages.spec.ts`, a click before the busy page was ready) in six repeats (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at on phone and computer widths, light and dark, in English and Czech, with the seed's people, and in the iPhone Simulator with its keyboard open.
 - **Revision:** branch `feat/category-search`, from `main` at `c7dc91c`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

@@ -156,6 +156,7 @@ export function CategoryPicker({
       onCreated={(category) => {
         chosen.current = true
         onCreated(category)
+        // The answer comes later, when the `close` it was sent with may be out of date.
         closeRef.current()
       }}
       onClose={wide ? close : undefined}
@@ -173,14 +174,12 @@ export function CategoryPicker({
       onKeyDown={(event) => {
         // Back to the form at once: not out of the form too, and not only clearing the search.
         if (!picking || event.key !== 'Escape') return
-        // An open list of main categories closes alone.
-        const { target } = event
-        if (
-          target instanceof HTMLSelectElement &&
-          CSS.supports('selector(:open)') &&
-          target.matches(':open')
-        )
+        // An open list of main categories closes alone. The key comes from the option in it.
+        const list = (event.target as HTMLElement).closest('select')
+        if (list && CSS.supports('selector(:open)') && list.matches(':open')) {
+          event.stopPropagation()
           return
+        }
         event.preventDefault()
         event.stopPropagation()
         close()
@@ -321,6 +320,8 @@ function Content({
         onKeyDown={(event) => {
           if (
             event.key !== 'Enter' ||
+            // It confirms a word that is still being composed.
+            event.nativeEvent.isComposing ||
             !(event.target instanceof HTMLInputElement)
           )
             return
@@ -494,9 +495,10 @@ function NewCategory({
   })
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Enter') return
+      if (event.key !== 'Enter' || event.isComposing) return
       const target = event.target as HTMLElement
-      if (target.matches('button')) return
+      // In the list of main categories it chooses one.
+      if (target.matches('button') || target.closest('select')) return
       event.preventDefault()
       // In the search for an icon it does nothing.
       if (!target.matches('[type="search"]')) addRef.current()

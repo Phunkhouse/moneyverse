@@ -212,6 +212,40 @@ test('creates a missing category during entry without leaving it (AC-4)', async 
   ).toBeChecked()
 })
 
+for (const { device, width, height } of [
+  { device: 'a phone', width: 390, height: 844 },
+  { device: 'a computer', width: 1280, height: 900 },
+])
+  test(`keys in the list of main categories stay in it on ${device} (MON-102)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    const sheet = await openQuickAdd(page)
+    await categoryField(sheet).getByRole('button').click()
+    await page.getByRole('button', { name: 'New category' }).click()
+    const name = sheet.getByLabel('Name of the new category')
+    await name.fill('Parkování')
+    const main = sheet.getByLabel('Belongs under')
+    const isOpen = () => main.evaluate((list) => list.matches(':open'))
+
+    // Escape closes only the list.
+    await main.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(isOpen).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(name).toHaveValue('Parkování')
+
+    // Enter chooses in the list, and does not add the category yet.
+    await page.keyboard.press('Space')
+    await expect.poll(isOpen).toBe(true)
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect.poll(isOpen).toBe(false)
+    await expect(main).not.toHaveValue('')
+    await expect(name).toHaveValue('Parkování')
+  })
+
 test('typing digits and Enter save on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const sheet = await openQuickAdd(page)
