@@ -191,7 +191,7 @@ describe('development seed', { timeout: 30_000 }, () => {
         new Set(['confirmed', 'skipped', 'due', 'planned']),
       )
       expect(new Set(payments.map((p) => p.everyMonths))).toEqual(
-        new Set([1, 3, 12]),
+        new Set([1, 2, 3, 12, 24]),
       )
       const waiting = found.filter((o) => o.state === 'due')
       expect(waiting.length).toBeLessThan(6)

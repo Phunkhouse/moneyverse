@@ -22,6 +22,7 @@ import {
   Card,
   ChoiceCards,
   ChoiceChips,
+  CountField,
   Disclosure,
   EmptyState,
   Figure,
@@ -290,6 +291,12 @@ export function KitGallery() {
                 label="Částka s chybou"
                 defaultValue={-50}
                 error="Dluh zadejte jako kladné číslo."
+              />
+              <CountField
+                label="Počet měsíců"
+                defaultValue={2}
+                min={1}
+                max={120}
               />
               <TextField
                 label="Nedostupné"

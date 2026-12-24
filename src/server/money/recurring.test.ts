@@ -13,8 +13,10 @@ import {
   confirmRecurring,
   createRecurring,
   dueDayIn,
+  isEveryMonths,
   listRecurring,
   listRecurringMonths,
+  nextDueOn,
   occurrencesOf,
   recurringTotals,
   setRecurringEnded,
@@ -51,6 +53,56 @@ describe('dueDayIn', () => {
     expect(dueDayIn(quarterly, '2027-02')).toBe('2027-02-10')
     expect(dueDayIn(schedule('2026-11-10', 12), '2027-11')).toBe('2027-11-10')
     expect(dueDayIn(schedule('2026-11-10', 6), '2027-11')).toBe('2027-11-10')
+  })
+})
+
+describe('a custom cadence (MON-96)', () => {
+  const due = (startsOn: string, everyMonths: number, months: string[]) =>
+    months.map((month) => dueDayIn({ startsOn, everyMonths }, month))
+
+  it('is due every 2 months, from the 31st on the last day of a shorter one', () => {
+    expect(
+      due('2026-12-31', 2, ['2027-01', '2027-02', '2027-03', '2027-04']),
+    ).toEqual([null, '2027-02-28', null, '2027-04-30'])
+    expect(due('2026-12-31', 2, ['2027-08'])).toEqual(['2027-08-31'])
+  })
+
+  it('is due every 2 years, from 29 February on the 28th unless the year has it', () => {
+    expect(
+      due('2028-02-29', 24, ['2029-02', '2030-02', '2030-03', '2032-02']),
+    ).toEqual([null, '2030-02-28', null, '2032-02-29'])
+  })
+
+  it('takes whole months up to 10 years', () => {
+    expect([1, 2, 24, 120].every(isEveryMonths)).toBe(true)
+    expect(
+      [0, -1, 1.5, 121, NaN, Infinity, '2', null].some(isEveryMonths),
+    ).toBe(false)
+  })
+
+  it('finds the next due day past the end of the calendar', () => {
+    const payment = { id: 'p', startsOn: '2026-10-31', everyMonths: 120 }
+    const month = (month: string, transactionId: string | null) => ({
+      recurringId: 'p',
+      month,
+      dueOn: `${month}-31`,
+      transactionId,
+    })
+    const recorded = new Set(['t'])
+    expect(nextDueOn(payment, [], recorded)).toBe('2026-10-31')
+    expect(nextDueOn(payment, [month('2026-10', 't')], recorded)).toBe(
+      '2036-10-31',
+    )
+    expect(nextDueOn(payment, [month('2026-10', null)], recorded)).toBe(
+      '2036-10-31',
+    )
+    // Its transaction was deleted, or the decision is another payment's.
+    expect(nextDueOn(payment, [month('2026-10', 'gone')], recorded)).toBe(
+      '2026-10-31',
+    )
+    expect(
+      nextDueOn({ ...payment, id: 'q' }, [month('2026-10', 't')], recorded),
+    ).toBe('2026-10-31')
   })
 })
 
@@ -176,6 +228,32 @@ describe('recurring payments in the database', () => {
       '2026-10-20 due',
       '2026-11-20 confirmed',
       '2026-12-20 planned',
+    ])
+  })
+
+  it('keeps a custom cadence through confirming, skipping and editing', async () => {
+    const { id } = await create(phone({ everyMonths: 2 }))
+    await confirmRecurring(db, me, id, '2026-10', TODAY)
+    await expect(
+      confirmRecurring(db, me, id, '2026-11', TODAY),
+    ).rejects.toMatchObject({ code: 'INVALID' })
+    await skipRecurring(db, me, id, '2026-12')
+    expect(await states('2027-04')).toEqual([
+      '2026-10-20 confirmed',
+      '2026-12-20 skipped',
+      '2027-02-20 planned',
+      '2027-04-20 planned',
+    ])
+    const next = phone({ everyMonths: 24 })
+    await updateRecurring(db, me, id, {
+      ...next,
+      entry: { ...next.entry, date: '2027-02-20' },
+    })
+    expect(await states('2029-02')).toEqual([
+      '2026-10-20 confirmed',
+      '2026-12-20 skipped',
+      '2027-02-20 planned',
+      '2029-02-20 planned',
     ])
   })
 
@@ -347,9 +425,10 @@ describe('recurring payments in the database', () => {
     await expect(
       create({ ...unnamed, entry: { ...unnamed.entry, what: ' ' } }),
     ).rejects.toMatchObject({ code: 'INVALID' })
-    await expect(create(phone({ everyMonths: 2 }))).rejects.toMatchObject({
-      code: 'INVALID',
-    })
+    for (const everyMonths of [0, -1, 1.5, 121])
+      await expect(create(phone({ everyMonths }))).rejects.toMatchObject({
+        code: 'INVALID',
+      })
     const { id } = await create()
     await updateAccount(db, me, bank, { archived: true })
     await expect(

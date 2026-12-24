@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-23 by Claude Code
+Updated: 2026-12-24 by Claude Code
 
 ## Goal
 
@@ -83,7 +83,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Everyday balance** (MON-78, PR #88, merged): it leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). Migration `0018_everyday_accounts` ran in production, and the owner checked it on the phone (2026-12-23).
 - **Account badges** (MON-85, PR #90, merged): an account's picture is a round badge over the account's coloured spot, instead of a white tile. No migration.
 - **Navigation of icons** (MON-87, PR #91, merged, owner checked on a phone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
-- In review (branch `feat/dark-home-icon`, MON-94): a dark home screen icon with a larger mark. An app already added has to be removed and added again to show it. No migration.
+- In review (branch `feat/custom-repeat`, MON-96): a payment can repeat every X months or years ([ADR 0010](decisions/0010-recurring-payments.md)). **Migration `0019_custom_repeat`**, which rebuilds the table of recurring payments: back up on `main`, then migrate on the branch, before merging.
+- **Dark home screen icon** (MON-94, PR #94, merged): with a larger mark; the owner's check on the iPhone is open. An app already added has to be removed and added again to show it. No migration.
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
@@ -92,9 +93,10 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review MON-94, then add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
-2. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
-3. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
+1. Review MON-96, back up and migrate, then merge.
+2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
+3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
+4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
 **Then:** the owner picks the next task from the Backlog.
 
@@ -109,7 +111,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 581 tests and the build passed (`.claude/` left out of format and lint: another worktree's build files are there). `pnpm e2e` not run in full locally: only pictures, their script and one test changed; that test (`delete-account`, which measured a sheet still fading in and failed in CI) passed.
-- **Revision:** branch `feat/dark-home-icon`, from `main` at `570d496`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 589 tests, the production build and all of `pnpm e2e` (271) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). The form and the list looked right at phone and computer width, in light and dark.
+- **Revision:** branch `feat/custom-repeat`, from `main` at `8012644`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone.
+- **Not run:** a real phone, and the migration on Turso (the owner runs it).

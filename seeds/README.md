@@ -96,6 +96,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Limits inside a main category's budget, and a budget on a subcategory only (ADR 0015) | `cat-food`, `cat-groceries`, `cat-restaurants`; `cat-kids`, `cat-kids-clubs`, `tx-kids-shoes`, `tx-kids-clubs`, `tx-kids-clubs-before` | Klára → Plan, Overview, Charts | present |
 | Categories without any budget | `first-cat-transport` | Petr → Plan | present |
 | Recurring payments (R-15, R-16): confirmed every month, a few days late, due today in euros, every three months, once a year | `rec-rent`, `rec-phone`, `rec-hosting`, `rec-insurance`, `rec-domain` | Klára → Plan → Calendar, Overview | present |
+| Custom cadences (MON-96): every 2 months, and every 2 years with the next one past the calendar's end | `rec-water`, `rec-antivirus` | Klára → Plan → Calendar | present |
 | Recurring income and transfers, one into dollars; what arrives every month in Accounts | `rec-salary`, `rec-to-savings`, `rec-to-brokerage` | Klára → Plan → Calendar, Accounts | present |
 | A month skipped (R-30), a payment that ended, and one on the 31st | `rec-gym`, `rec-magazine`, `rec-month-end` | Klára → Plan → Calendar, last month and next February | present |
 | A payment that waits with an archived category | `rec-daycare` | Klára → Plan → Calendar | present |

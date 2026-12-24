@@ -40,6 +40,7 @@ import { loadRateBook } from '@/server/money/rates.ts'
 import {
   listRecurring,
   listRecurringMonths,
+  nextDueOn,
   occurrencesOf,
   recurringTotals,
   type Occurrence,
@@ -869,6 +870,7 @@ export const recurringOverview = cache(
     const categoryById = new Map(categories.map((c) => [c.id, c]))
     const transactionById = new Map(transactions.map((t) => [t.id, t]))
     const paymentById = new Map(payments.map((p) => [p.id, p]))
+    const transactionIds = new Set(transactionById.keys())
 
     /** The payment as set up, or a confirmed month as it was really recorded. */
     const look = (
@@ -908,12 +910,10 @@ export const recurringOverview = cache(
       }
     }
 
-    const all = occurrencesOf(
-      payments,
-      decisions,
-      new Set(transactionById.keys()),
-      { today, to },
-    )
+    const all = occurrencesOf(payments, decisions, transactionIds, {
+      today,
+      to,
+    })
     const summed = all.map(({ transactionId, ...occurrence }) => {
       const recorded = transactionId ? transactionById.get(transactionId) : null
       const payment = paymentById.get(occurrence.recurringId)!
@@ -962,12 +962,7 @@ export const recurringOverview = cache(
           accountId: p.accountId,
           categoryId: p.categoryId,
           toAccountId: p.toAccountId,
-          nextOn:
-            occurrences.find(
-              (o) =>
-                o.recurringId === p.id &&
-                (o.state === 'due' || o.state === 'planned'),
-            )?.dueOn ?? p.startsOn,
+          nextOn: nextDueOn(p, decisions, transactionIds),
         }))
         .sort(
           (a, b) =>
