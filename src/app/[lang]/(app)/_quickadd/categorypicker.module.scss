@@ -1,0 +1,191 @@
+@use '../../../../ui/kit/states';
+@use '../../../../ui/styles/sheet';
+
+.field {
+  display: grid;
+  // A long name shortens, instead of widening the form.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  border-radius: var(--r-control);
+
+  &:focus-visible {
+    outline-offset: 6px;
+  }
+}
+
+.label,
+.name {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+// A button that looks like a field: the search opens with the real one.
+.choose {
+  --mark: 34px;
+
+  @include states.control-states;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  text-align: start;
+
+  // The magnifier; the category's own icon has its size.
+  > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-3);
+  }
+
+  // A spot icon has its own room at the start.
+  &:has(> .chosen) {
+    padding-left: 6px;
+  }
+
+  &:active {
+    transform: none;
+  }
+}
+
+.chosen {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--w-name);
+}
+
+.placeholder {
+  color: var(--ink-3);
+}
+
+.main {
+  font-weight: var(--w-text);
+  color: var(--ink-2);
+}
+
+.change {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
+  color: var(--accent);
+}
+
+.covering,
+.inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-4);
+}
+
+// On a computer: under the field, in the form.
+.inline {
+  .list,
+  &:not(:has(.list)) {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--bg);
+    box-shadow: var(--float);
+  }
+
+  gap: 6px;
+
+  &:not(:has(.list)) {
+    gap: var(--sp-3);
+  }
+}
+
+.search {
+  position: relative;
+}
+
+// On a phone the field stays in view while the categories scroll under it.
+.covering .search {
+  position: sticky;
+  z-index: 2;
+  top: calc(-1 * var(--sp-4));
+  margin-top: calc(-1 * var(--sp-4));
+  padding-block: var(--sp-4) var(--sp-2);
+  background: var(--bg);
+}
+
+.close {
+  --sf-button-bg: transparent;
+  --sf-button-border-color: transparent;
+
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 2px;
+  translate: 0 -50%;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+
+  // It takes the focus only so that the keyboard closes.
+  &:focus {
+    outline: none;
+  }
+}
+
+.name {
+  margin: 0 0 var(--sp-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-chip-gap);
+}
+
+button.all,
+button.new {
+  font-size: var(--fs-sm);
+}
+
+button.all {
+  --sf-button-bg: var(--surface-2);
+}
+
+// A long typed name is cut, not the button.
+.newName {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// In view while the icons scroll: at the end of its own sheet on a phone, and on a computer right
+// above the form's foot, which is 71 px high and reaches 20 px into the sheet's padding.
+.covering .add {
+  @include sheet.foot;
+}
+
+.inline .add {
+  position: sticky;
+  z-index: 2;
+  bottom: 51px;
+  padding: var(--sp-2) 0;
+  background: var(--bg);
+}

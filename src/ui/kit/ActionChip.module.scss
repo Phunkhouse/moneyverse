@@ -14,3 +14,17 @@
   font-size: var(--fs-sm);
   font-weight: var(--w-text);
 }
+
+// With an icon near its round end, as ChoiceChips has. The one chosen before is outlined.
+.withIcon {
+  --mark: 34px;
+
+  gap: 6px;
+  padding-inline: 4px 14px;
+  text-align: start;
+
+  &[aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}

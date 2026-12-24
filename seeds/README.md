@@ -55,7 +55,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Archived categories with entries | `cat-daycare`, `cat-scholarship`, `tx-scholarship` | Klára → Categories → Archived | present |
 | Subcategories (R-32): a main category also used by itself, and one name under two main ones | `cat-food`, `cat-food-other`, `cat-transport-other`, `tx-food-main`, `tx-food-other`, `tx-transport-other` | Klára → Categories; Transactions, two and three days ago; + → More… | present |
 | An archived main category with one subcategory archived earlier | `cat-car`, `cat-car-fuel`, `cat-car-wash`, `tx-car-fuel` | Klára → Categories → Archived | present |
-| Category never used | `cat-unused` | Klára → + → More… | present |
+| Category never used | `cat-unused` | Klára → + → Search categories → All categories | present |
 | Search (R-6): "káva" by name, "kava" also the category "Restaurace a kavárny", "účtenka" by note, "transfer" for transfers, in several currencies | `tx-with-note`, `tx-eur-recent` and the regular entries | Klára → Transactions, search | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transactions, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |

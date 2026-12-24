@@ -2,19 +2,8 @@
 
 import Link from 'next/link'
 import { unstable_rethrow } from 'next/navigation'
-import {
-  Fragment,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from 'react'
-import {
-  fullNameOf,
-  groupCategories,
-  shortNames,
-} from '@/app/_lib/category-choices.ts'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { fullNameOf } from '@/app/_lib/category-choices.ts'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import type {
   EntryLook,
@@ -26,16 +15,9 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import {
-  type ColorName,
-  DEFAULT_CATEGORY_ICON,
-  type IconName,
-} from '@/server/money/types.ts'
 import type { Currency } from '@/ui/format.ts'
-import { CategoryLook } from '../_category/CategoryLook.tsx'
 import {
   AccountMark,
-  ActionChip,
   AmountField,
   applyKey,
   Banner,
@@ -46,22 +28,18 @@ import {
   Keypad,
   Note,
   Segmented,
-  Select,
-  SpotIcon,
   TextField,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import {
-  createCategoryInlineAction,
   deleteTransactionAction,
   updateTransactionAction,
   type UndoOp,
 } from './actions.ts'
+import { CategoryPicker, type Picking } from './CategoryPicker.tsx'
 import styles from './quickadd.module.scss'
 
 type Kind = 'expense' | 'income' | 'transfer'
-
-const SHOWN_CATEGORIES = 6
 
 function addDays(day: string, count: number) {
   const [y, m, d] = day.split('-').map(Number)
@@ -111,7 +89,7 @@ function fieldsOf(item: TransactionItem): EntryPayload {
   }
 }
 
-/** The quick add sheet (W-4): keypad first, recent categories, last account and today filled in. */
+/** The quick add sheet (W-4): keypad first, then the category; last account and today filled in. */
 export function QuickAddForm({
   data,
   edit,
@@ -151,13 +129,7 @@ export function QuickAddForm({
   const [date, setDate] = useState(from?.date ?? data.today)
   const [what, setWhat] = useState(from?.what ?? '')
   const [note, setNote] = useState(from?.note ?? '')
-  const [showAll, setShowAll] = useState(false)
-  const [newCategory, setNewCategory] = useState<string | null>(null)
-  const [newParentId, setNewParentId] = useState('')
-  // null: its main category's icon, or the default of the entry's kind.
-  const [newIcon, setNewIcon] = useState<IconName | null>(null)
-  // null: its main category's colour, or its icon's.
-  const [newColor, setNewColor] = useState<ColorName | null>(null)
+  const [picking, setPicking] = useState<Picking>(null)
   const [extraCategories, setExtraCategories] = useState<
     QuickAddData['categories']
   >([])
@@ -172,17 +144,6 @@ export function QuickAddForm({
     ].filter((c) => kind !== 'transfer' && c.kind === kind)
   }, [data.categories, extraCategories, kind])
   const selected = categories.find((c) => c.id === categoryId)
-  const top = showAll ? categories : categories.slice(0, SHOWN_CATEGORIES)
-  // Everything at once is easier to go through under the main categories.
-  const { groups, single } = groupCategories(showAll ? categories : [])
-  const mains = categories.filter((c) => !c.parentId)
-  const newMain = mains.find((c) => c.id === newParentId)
-  const iconOfNew =
-    newIcon ??
-    newMain?.icon ??
-    DEFAULT_CATEGORY_ICON[kind === 'income' ? 'income' : 'expense']
-  // The selected category stays visible even when it is not among the top ones.
-  const shown = selected && !top.includes(selected) ? [...top, selected] : top
 
   const account = data.accounts.find((a) => a.id === accountId)
   const toAccount = data.accounts.find((a) => a.id === toAccountId)
@@ -296,50 +257,25 @@ export function QuickAddForm({
     })
   }
 
-  function addCategory() {
-    const name = newCategory?.trim()
-    if (!name || kind === 'transfer' || pending) return
-    run(async () => {
-      const result = await createCategoryInlineAction(
-        kind,
-        name,
-        iconOfNew,
-        newColor,
-        newMain?.id ?? null,
-      )
-      if (result.status === 'error') return setError(result.message)
-      setExtraCategories((list) => [...list, result.category])
-      setCategoryId(result.category.id)
-      setNewCategory(null)
-      setNewIcon(null)
-      setNewColor(null)
-      setNewParentId('')
-    })
-  }
-
   // On a computer, digits typed anywhere outside a text field go to the amount; Enter saves.
-  // A new category's name that is waiting comes first: Enter adds the category, wherever the focus
-  // is (Safari moves none to a clicked icon), and never saves the entry from its fields.
-  function enter(target: HTMLElement) {
-    if (newCategory?.trim() && kind !== 'transfer') addCategory()
-    else if (!target.closest('[data-new-category]')) save()
-  }
-  const enterRef = useRef(enter)
+  // While a category is being chosen, its search has the keys.
+  const keysRef = useRef({ save, picking })
   useEffect(() => {
-    enterRef.current = enter
+    keysRef.current = { save, picking }
   })
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (keysRef.current.picking) return
       const target = event.target as HTMLElement
       const inField = target.matches('input, textarea, select')
       if (event.key === 'Enter') {
         // Enter on a chip just tapped (a radio) still saves (prototype); buttons keep their own Enter.
         if (target.matches('button')) return
         event.preventDefault()
-        // In the search for an icon, it neither adds the category nor saves.
+        // The Enter that has just chosen a category in the search does not also save.
         if (target.matches('[type="search"]')) return
-        enterRef.current(target)
+        keysRef.current.save()
         return
       }
       if (inField) return
@@ -364,23 +300,7 @@ export function QuickAddForm({
     )
   }
 
-  /** Chips for one choice of a category; several groups share the choice. */
-  const categoryChips = (label: string, options: typeof categories) => {
-    const names = shortNames(categories, options)
-    return (
-      <ChoiceChips
-        label={label}
-        options={options.map((c) => ({
-          value: c.id,
-          label: names.get(c.id)!,
-          icon: <SpotIcon name={c.icon} tint={c.color} />,
-        }))}
-        value={options.some((c) => c.id === categoryId) ? categoryId! : ''}
-        onValueChange={setCategoryId}
-      />
-    )
-  }
-
+  const amountText = `${(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`
   const yesterday = addDays(data.today, -1)
   return (
     <div className={styles.form}>
@@ -390,6 +310,7 @@ export function QuickAddForm({
           value={kind}
           onChange={(next) => {
             setKind(next)
+            setPicking(null)
             if (next !== 'transfer' && selected && selected.kind !== next)
               setCategoryId(null)
           }}
@@ -415,9 +336,7 @@ export function QuickAddForm({
         aria-live="polite"
       >
         <span className="sr-only">{t.quickAdd.amount}: </span>
-        <Figure
-          text={`${(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`}
-        />
+        <Figure text={amountText} />
       </p>
 
       <Keypad
@@ -462,79 +381,20 @@ export function QuickAddForm({
         </>
       ) : (
         <>
-          <div className={styles.field}>
-            {groups.length === 0 ? (
-              categoryChips(t.quickAdd.category, shown)
-            ) : (
-              <div className={styles.groups}>
-                {groups.map(({ main, items }) => (
-                  <Fragment key={main.id}>
-                    {categoryChips(main.name, items)}
-                  </Fragment>
-                ))}
-                {single.length > 0 &&
-                  categoryChips(t.quickAdd.singleCategories, single)}
-              </div>
-            )}
-            {((!showAll && categories.length > SHOWN_CATEGORIES) ||
-              (newCategory === null && !offlinePage)) && (
-              <div className={styles.actions}>
-                {!showAll && categories.length > SHOWN_CATEGORIES && (
-                  <ActionChip onClick={() => setShowAll(true)}>
-                    {t.quickAdd.moreCategories}
-                  </ActionChip>
-                )}
-                {newCategory === null && !offlinePage && (
-                  <ActionChip onClick={() => setNewCategory('')}>
-                    {t.quickAdd.newCategory}
-                  </ActionChip>
-                )}
-              </div>
-            )}
-            {categories.length === 0 && newCategory === null && (
-              <Note>{t.quickAdd.noCategories}</Note>
-            )}
-            {newCategory !== null && (
-              <div className={styles.newCategory} data-new-category="">
-                <TextField
-                  label={t.quickAdd.newCategoryName}
-                  value={newCategory}
-                  onValueChange={setNewCategory}
-                  maxLength={80}
-                  autoComplete="off"
-                  autoFocus
-                />
-                {mains.length > 0 && (
-                  <Select
-                    label={t.categories.parent}
-                    value={newParentId}
-                    onValueChange={setNewParentId}
-                    options={[
-                      { value: '', label: t.categories.noParent },
-                      ...mains.map((c) => ({ value: c.id, label: c.name })),
-                    ]}
-                  />
-                )}
-                <CategoryLook
-                  icon={iconOfNew}
-                  color={newColor}
-                  main={newMain}
-                  onIconChange={setNewIcon}
-                  onColorChange={setNewColor}
-                />
-                <div className={styles.addCategory}>
-                  <Button
-                    variant="ghost"
-                    block
-                    onClick={addCategory}
-                    busy={pending}
-                  >
-                    {t.quickAdd.addCategory}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
+          <CategoryPicker
+            kind={kind}
+            categories={categories}
+            value={categoryId}
+            onValueChange={setCategoryId}
+            onCreated={(category) => {
+              setExtraCategories((list) => [...list, category])
+              setCategoryId(category.id)
+            }}
+            picking={picking}
+            onPickingChange={setPicking}
+            amount={amountText}
+            canCreate={!offlinePage}
+          />
           <ChoiceChips
             label={t.quickAdd.account}
             options={cashAccounts.map(accountOption)}
