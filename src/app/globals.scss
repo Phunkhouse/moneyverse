@@ -26,6 +26,8 @@
   --neg: #f0937f;
   --neg-soft: #43261f;
   --warn: #e0c07e;
+  --chart-pos: #93c29a;
+  --chart-warn: #d9b465;
   --warn-soft: #3a3122;
   --s1: #86a3bf;
   --s2: #d38a6c;
@@ -67,6 +69,9 @@
   --neg: #a33a2a;
   --neg-soft: #f4ddd6;
   --warn: #80612a;
+  // Lighter than the roles above, which are for text; lines in a chart need 3:1 only.
+  --chart-pos: #5f8a68;
+  --chart-warn: #a87b22;
   --warn-soft: #f3ead6;
 
   // Named colours, for icons and tints; the same in both themes

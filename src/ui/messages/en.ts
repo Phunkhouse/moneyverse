@@ -616,8 +616,10 @@ export const en: Messages = {
           ? 'left until tomorrow.'
           : `left for ${days}\u00a0more\u00a0days.`,
     overBy: 'That’s over budget by',
-    spentPercent: (percent) => `${percent} spent`,
-    monthPercent: (percent) => `Today: ${percent} of month`,
+    // After the chart's large figure: "11,530 Kč left".
+    leftWord: 'left',
+    overWord: 'over',
+    today: 'Today',
     remaining: (amount) => `${amount} left`,
     daysToGo: (days) =>
       days === 0 ? 'last day of the month' : `${count(days, 'day')} to go`,
@@ -638,8 +640,7 @@ export const en: Messages = {
     coversWithout: (name, without) =>
       `${name} without ${new Intl.ListFormat('en').format(without)}`,
     noCovers: 'No categories. Its amount still counts.',
-    emptyBody:
-      'Choose how much you want to spend each month, and on which categories. You’ll see what’s left and where you’re spending faster.',
+    empty: 'No budget yet. Set how much you want to spend each month.',
     noCategories: 'A budget covers spending categories. Add one first.',
     add: 'New budget',
     addTitle: 'New budget',

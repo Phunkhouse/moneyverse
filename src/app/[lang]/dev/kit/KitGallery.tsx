@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import type { IconName } from '@/server/money/types.ts'
 import { defaultAccountLook } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
@@ -11,6 +11,7 @@ import {
   PairedBars,
   StackedColumns,
 } from '@/ui/charts/Chart.tsx'
+import { Downhill } from '@/ui/charts/Downhill.tsx'
 import { useWords } from '#words'
 import {
   AccountLookPicker,
@@ -93,6 +94,36 @@ const colours = [
   's2',
   's3',
   's4',
+]
+
+/** The board "Budget card · situations": the share of the budget left after each day of 30. */
+const steady = [100, 97, 95, 94, 88, 88, 85, 84, 80, 78, 76, 72, 71]
+const fast = [100, 97, 94, 93, 87, 87, 82, 80, 42, 39, 37, 33, 32, 29, 25, 24]
+const downhills: {
+  title: string
+  left: number[]
+  tone: ComponentProps<typeof Downhill>['tone']
+  amount?: string
+}[] = [
+  { title: 'První den, nic neutraceno', left: [100, 100], tone: 'even' },
+  { title: 'Nad rovnoměrným tempem', left: steady, tone: 'even' },
+  { title: 'Moc rychle', left: fast, tone: 'below' },
+  {
+    title: 'Šetřivý měsíc, vysoká čára pod číslem',
+    left: [...steady, ...Array(8).fill(70)],
+    tone: 'even',
+    amount: '1 048 950 Kč',
+  },
+  {
+    title: 'Přes rozpočet',
+    left: [...fast, 20, 17, 14, 12, 9, 7, 5, 2, 0, -2, -3],
+    tone: 'over',
+  },
+  {
+    title: 'Poslední den',
+    left: [...fast, ...Array(14).fill(18), 16],
+    tone: 'even',
+  },
 ]
 
 const periods = [
@@ -532,6 +563,24 @@ export function KitGallery() {
             />
           </Card>
         </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Rozpočet den po dni</h2>
+        {downhills.map(({ title, left, tone, amount }) => (
+          <Card key={title} hero title={title}>
+            <Downhill
+              leftByDay={left}
+              days={30}
+              tone={tone}
+              amount={
+                amount ?? formatMoney(Math.abs(left.at(-1)!) * 69_950, 'CZK')
+              }
+              word={tone === 'over' ? 'přes' : 'zbývá'}
+              labels={{ first: '8. 11.', today: 'Dnes', last: '7. 12.' }}
+            />
+          </Card>
+        ))}
       </section>
 
       <section className={styles.section}>

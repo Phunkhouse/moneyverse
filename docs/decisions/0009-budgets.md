@@ -13,7 +13,7 @@ The owner wants a budget per spending category with progress and overspending (R
 - **The month is the user's own** (ADR 0008). Rows keep the month's name, so changing its start regroups the spending and leaves the budgets.
 - **Spending is in CZK at each day's rate** (ADR 0003, AC-15), from the same sums as Grafy. Amounts without any rate are left out, with a note.
 - **The total covers categories with a budget.** Other spending is shown beside it, never inside. An archived category's budget stops counting; its spending goes to the others.
-- **States, on exact amounts:** over is any haléř above the budget. "Rychlejší tempo" is spending more than 8 percentage points ahead of the month, the prototype's rule, but not a budget spent exactly, such as rent, as the board shows.
+- **States, on exact amounts:** over is any haléř above the budget. "Rychlejší tempo" is spending more than 8 percentage points ahead of the month, the prototype's rule, but not a budget spent exactly, such as rent, as the board shows. The whole budget's chart is stricter (owner, 2026-12-24, MON-101): it turns ochre as soon as less is left than an even pace would leave, while a budget's own row keeps the 8 points.
 - **Export** carries every row without a new file version; an older file imports without budgets.
 
 ## Alternatives considered

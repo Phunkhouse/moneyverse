@@ -659,8 +659,9 @@ export const cs = {
             ? `na další ${days}\u00a0dny.`
             : `na dalších ${days}\u00a0dní.`,
     overBy: 'To je přes rozpočet o',
-    spentPercent: (percent: string) => `Utraceno ${percent}`,
-    monthPercent: (percent: string) => `Dnes: ${percent} měsíce`,
+    leftWord: 'zbývá',
+    overWord: 'přes',
+    today: 'Dnes',
     remaining: (amount: string) => `Zbývá ${amount}`,
     daysToGo: (days: number) =>
       days === 0
@@ -683,8 +684,7 @@ export const cs = {
     coversWithout: (name: string, without: string[]) =>
       `${name} (kromě: ${without.join(', ')})`,
     noCovers: 'Bez kategorií. Částka se dál počítá.',
-    emptyBody:
-      'Vyberte, kolik chcete za měsíc utratit a za které kategorie. Uvidíte, co zbývá a kde utrácíte rychleji.',
+    empty: 'Zatím žádný rozpočet. Nastavte, kolik chcete za měsíc utratit.',
     noCategories:
       'Rozpočet zahrnuje kategorie výdajů. Nejdřív nějakou přidejte.',
     add: 'Nový rozpočet',

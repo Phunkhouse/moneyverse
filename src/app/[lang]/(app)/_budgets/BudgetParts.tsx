@@ -2,8 +2,12 @@ import type { CSSProperties } from 'react'
 import type { BudgetsData, MonthBudget, ShownBudget } from '@/app/_lib/money.ts'
 import type { BudgetState, BudgetUse } from '@/server/money/budgets.ts'
 
-import { Figure, SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
+import { firstDayOf, lastDayOf } from '@/server/money/calendar.ts'
+import { Downhill } from '@/ui/charts/Downhill.tsx'
+import type { IsoDate } from '@/ui/format.ts'
+import { SpotIcon, Tag, type Tint } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
+import { periodOf } from '../_month/period.ts'
 import styles from './budgets.module.scss'
 
 /** How much of a budget is spent, with a mark where the month is. The text beside it says both. */
@@ -14,19 +18,13 @@ function BudgetBar({
   tint,
 }: Pick<BudgetUse, 'percent' | 'state'> & {
   monthPercent: number
-  /** A budget's own colour; the total is drawn in the ink. */
-  tint?: Tint
+  /** The budget's own colour. */
+  tint: Tint
 }) {
   return (
     <span
-      className={[
-        styles.bar,
-        !tint && styles.total,
-        state !== 'ok' && styles[state],
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      style={tint && ({ '--tint': `var(--${tint})` } as CSSProperties)}
+      className={`${styles.bar} ${state === 'ok' ? '' : styles[state]}`}
+      style={{ '--tint': `var(--${tint})` } as CSSProperties}
       aria-hidden="true"
     >
       <i style={{ width: `${Math.min(100, percent)}%` }} />
@@ -35,56 +33,58 @@ function BudgetBar({
   )
 }
 
-/** All budgets together: a sentence, the bar, and spending beside the month (boards 09 and 03). */
+/** How much of the month is left, for the head of the whole budget's card. */
+export function DaysToGo({ data }: { data: BudgetsData }) {
+  const { t } = useWords()
+
+  return (
+    <span className={styles.days}>
+      <i aria-hidden="true" />
+      {t.budgets.daysToGo(data.days - data.day)}
+    </span>
+  )
+}
+
+/** All budgets together: what is left, drawn day by day, and the same as a sentence for a screen reader. */
 export function BudgetSummary({
   total,
-  data: { day, days, monthPercent, currency },
+  data,
 }: {
   total: ShownBudget
   data: BudgetsData
 }) {
-  const { formatPercent, formatMoney, t } = useWords()
-  const percent = (whole: number) => formatPercent(whole / 100, { digits: 0 })
+  const { formatDayAxis, formatMoney, formatPeriod, t } = useWords()
 
   const { budget, spent, left } = total.shown
-  const money = (minor: number) => formatMoney(minor, currency)
+  const money = (minor: number) => formatMoney(minor, data.currency)
+  const over = total.state === 'over'
+  const figure = money(Math.abs(left))
+  const period = periodOf(formatPeriod, data.month, data.monthStart)
   return (
     <div>
-      <p className={styles.lead}>
-        <strong>
-          <Figure text={money(spent)} />
-        </strong>{' '}
-        {t.budgets.spentOf(money(budget))}{' '}
-        {total.state === 'over' ? (
-          <>
-            {t.budgets.overBy}{' '}
-            <strong className={styles.neg}>
-              <Figure text={money(Math.abs(left))} />
-            </strong>
-            .
-          </>
-        ) : (
-          <>
-            {t.budgets.left}{' '}
-            <strong className={styles.pos}>
-              <Figure text={money(left)} />
-            </strong>{' '}
-            {t.budgets.leftFor(days - day)}
-          </>
-        )}
+      <p className="sr-only">
+        {period && `${period}: `}
+        {money(spent)} {t.budgets.spentOf(money(budget))}{' '}
+        {over
+          ? `${t.budgets.overBy} ${figure}.`
+          : `${t.budgets.left} ${figure} ${t.budgets.leftFor(data.days - data.day)}`}
       </p>
-      <BudgetBar
-        percent={total.percent}
-        // Being ahead of the month is said by the two percentages, so only over has a colour.
-        state={total.state === 'over' ? 'over' : 'ok'}
-        monthPercent={monthPercent}
+      <Downhill
+        leftByDay={data.leftByDay}
+        days={data.days}
+        tone={over ? 'over' : data.belowPace ? 'below' : 'even'}
+        amount={figure}
+        word={over ? t.budgets.overWord : t.budgets.leftWord}
+        labels={{
+          first: formatDayAxis(
+            firstDayOf(data.month, data.monthStart) as IsoDate,
+          ),
+          today: t.budgets.today,
+          last: formatDayAxis(
+            lastDayOf(data.month, data.monthStart) as IsoDate,
+          ),
+        }}
       />
-      <p className={styles.scale}>
-        <span>{t.budgets.spentPercent(percent(total.percent))}</span>
-        <span className={styles.today}>
-          {t.budgets.monthPercent(percent(monthPercent))}
-        </span>
-      </p>
     </div>
   )
 }
@@ -161,7 +161,7 @@ export function BudgetNotes({ data }: { data: BudgetsData }) {
 
   if (!data.estimated && !data.missingRate) return null
   return (
-    <p className={styles.muted}>
+    <p className={`${styles.muted} ${styles.note}`}>
       {data.missingRate ? t.budgets.missingRate : t.charts.estimatedNote}
     </p>
   )
