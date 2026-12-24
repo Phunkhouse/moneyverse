@@ -44,10 +44,10 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-27 | Each account has an icon and a colour from a set: the same icons, and 12 colours (owner, 2026-12-23, MON-70) |
 | R-28 | Each account shows its change this year, computed on the server |
 | R-29 | An account can show a picture instead of its icon: uploaded, or a website's icon fetched once by the server (owner, 2026-12-22, MON-57, [ADR 0013](decisions/0013-account-pictures.md)). Built: both |
-| R-32 | A category can sit under a main one, one level deep; an entry can go to either (owner, 2026-12-22, MON-64, [ADR 0014](decisions/0014-subcategories.md)). A main category's total and budget include its subcategories (owner, 2026-12-22, MON-65, [ADR 0015](decisions/0015-subcategory-totals.md)) |
+| R-32 | A category can sit under a main one, one level deep; an entry can go to either (owner, 2026-12-22, MON-64, [ADR 0014](decisions/0014-subcategories.md)). A main category's total and budget include its subcategories (owner, 2026-12-22, MON-65, [ADR 0015](decisions/0015-subcategory-totals.md)), except subcategories in another budget (MON-97) |
 | R-33 | Overview starts with the everyday balance: the accounts chosen as everyday money, less card debt, in the currency totals are shown in (owner, 2026-12-23, MON-78, [ADR 0020](decisions/0020-everyday-balance.md)) |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
-| R-14 | A monthly budget in CZK per expense category, with progress and overspending; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md)) |
+| R-14 | Monthly budgets in CZK, each with a name, icon, colour and any expense categories, with progress and overspending; a category is in one budget at most; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md); owner, 2026-12-24, MON-97, [ADR 0021](decisions/0021-custom-budgets.md)) |
 | R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, or any other number of months or years up to 10 years (owner, 2026-12-24, MON-96), on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |
 | R-16 | A due recurring payment is recorded only when confirmed, in one tap or with another amount or day (same decision) |
 | R-30 | One month of a recurring payment can be skipped without ending it (owner, 2026-12-21; same decision) |
@@ -90,7 +90,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; test (R-23)
 - [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; walkthrough (R-25)
 
-- [x] **AC-10** A category over budget is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
+- [x] **AC-10** A budget that is over is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
 - [x] **AC-11** A monthly payment appears on every due day in the calendar, and a due one is posted only after one tap (R-15, R-16) — Covered by `recurring.test.ts` and `e2e/recurring.spec.ts` (MON-34).
 
 ## Data and trust boundaries

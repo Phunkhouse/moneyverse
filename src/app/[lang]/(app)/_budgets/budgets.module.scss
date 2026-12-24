@@ -7,6 +7,12 @@
   gap: var(--sp-5);
 }
 
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
 .muted {
   font-size: var(--fs-sm);
   color: var(--ink-3);
@@ -98,7 +104,7 @@
   color: var(--accent);
 }
 
-// ---- A line per category ----
+// ---- A line per budget ----
 
 // On Přehled, below the total.
 .notable {
@@ -150,27 +156,6 @@ button.row {
   }
 }
 
-// Under a main category's budget: what it is spent on.
-.parts {
-  margin: 0;
-  padding: 0 0 var(--sp-2) var(--sp-5);
-  list-style: none;
-
-  .row {
-    min-height: 44px;
-    padding: 6px 0;
-  }
-}
-
-.plain {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px var(--sp-2);
-  min-width: 0;
-}
-
 .line {
   flex: 1;
   min-width: 0;
@@ -184,6 +169,14 @@ button.row {
   gap: 2px var(--sp-2);
   margin-bottom: var(--sp-2);
   font-size: var(--fs-md);
+}
+
+.covers {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
 }
 
 .name {
@@ -308,28 +301,9 @@ button.row {
   gap: var(--sp-4);
 }
 
-.fields {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    padding: var(--sp-3) 0;
-    border-top: 1px solid var(--line);
-  }
-}
-
-.fields .part {
-  padding-left: var(--sp-5);
-}
-
-.field {
-  flex: 1;
-}
-
+// Save stays in view however far down the icons go. What went wrong is said beside it.
 .save {
   @include sheet.foot;
+  display: grid;
+  gap: var(--sp-3);
 }

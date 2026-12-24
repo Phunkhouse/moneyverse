@@ -215,17 +215,9 @@ function BudgetSpending({
 
   const total = data.total!
   const period = periodOf(formatPeriod, data.month, data.monthStart)
-  // Limits inside a main category's budget too, each by its full name.
-  const notable = data.budgeted
-    .flatMap((c) => [
-      c,
-      ...c.parts.flatMap(({ id, fullName: name, icon, color, budget }) =>
-        budget ? [{ id, name, icon, color, ...budget }] : [],
-      ),
-    ])
-    .filter((c) =>
-      total.state === 'over' ? c.state !== 'ok' : c.state === 'over',
-    )
+  const notable = data.budgeted.filter((b) =>
+    total.state === 'over' ? b.state !== 'ok' : b.state === 'over',
+  )
   return (
     <Card
       hero

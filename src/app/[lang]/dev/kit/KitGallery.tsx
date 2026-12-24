@@ -20,6 +20,7 @@ import {
   Banner,
   Button,
   Card,
+  CheckList,
   ChoiceCards,
   ChoiceChips,
   CountField,
@@ -107,6 +108,7 @@ export function KitGallery() {
   const [busy, setBusy] = useState(false)
   const [chip, setChip] = useState('karta')
   const [card, setCard] = useState<'a' | 'b'>('a')
+  const [ticked, setTicked] = useState<string[]>(['Jídlo'])
   const [icon, setIcon] = useState<IconName>('cart')
   const [look, setLook] = useState(defaultAccountLook('brokerage', 'USD'))
   const [sheet, setSheet] = useState(false)
@@ -254,6 +256,34 @@ export function KitGallery() {
                 <ActionChip>+ Nová</ActionChip>
               </div>
             </div>
+          </Card>
+          <Card title="Zaškrtávací seznam">
+            <CheckList
+              label="Kategorie"
+              items={(['Jídlo', 'Restaurace', 'Zábava'] as const).map(
+                (label, i) => ({
+                  id: label,
+                  label,
+                  hint: [
+                    'Se všemi podkategoriemi',
+                    'Zahrnuto s kategorií Jídlo',
+                    undefined,
+                  ][i],
+                  icon: (['cart', 'cutlery', 'ticket'] as const)[i],
+                  tint: (['sage', 'ochre', 'plum'] as const)[i],
+                  checked:
+                    ticked.includes(label) ||
+                    (i === 1 && ticked.includes('Jídlo')),
+                  disabled: i === 1 && ticked.includes('Jídlo'),
+                  nested: i === 1,
+                }),
+              )}
+              onCheckedChange={(id, checked) =>
+                setTicked((all) =>
+                  checked ? [...all, id] : all.filter((one) => one !== id),
+                )
+              }
+            />
           </Card>
           <Card title="Ikona kategorie">
             <IconPicker value={icon} onValueChange={setIcon} />

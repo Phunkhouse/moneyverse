@@ -20,7 +20,7 @@ import {
   updateCategory,
 } from './ledger.ts'
 import { findPicture, preparePicture, setPicture } from './pictures.ts'
-import { listBudgets, saveBudgets } from './budgets.ts'
+import { listBudgets, writeBudget } from './budgets.ts'
 import {
   confirmRecurring,
   createRecurring,
@@ -138,14 +138,28 @@ async function seed(userId: string) {
     month: '2026-10',
     valueMinor: 1_050_000,
   })
-  await saveBudgets(db, userId, '2026-09', [
-    { categoryId: food.id, amountMinor: 600_000 },
-    { categoryId: gone.id, amountMinor: 50_000 },
-  ])
-  await saveBudgets(db, userId, '2026-10', [
-    { categoryId: food.id, amountMinor: 700_000 },
-    { categoryId: gone.id, amountMinor: null },
-  ])
+  const amounts = (...all: number[]) =>
+    all.map((amountMinor, i) => ({
+      validFrom: ['2026-09', '2026-10'][i],
+      amountMinor,
+    }))
+  await writeBudget(db, userId, {
+    id: crypto.randomUUID(),
+    name: 'Velké nákupy',
+    icon: 'bag',
+    color: 'teal',
+    categoryIds: [food.id],
+    amounts: amounts(600_000, 700_000),
+  })
+  // Ended, for a category archived since.
+  await writeBudget(db, userId, {
+    id: crypto.randomUUID(),
+    name: 'Kouření',
+    icon: 'tag',
+    color: 'stone',
+    categoryIds: [gone.id],
+    amounts: amounts(50_000, 0),
+  })
   await updateAccount(db, userId, old.id, { archived: true })
   await updateCategory(db, userId, gone.id, { archived: true })
 }
@@ -197,18 +211,40 @@ describe('export and re-import (AC-13)', () => {
     const names = new Map(
       (await listCategories(db, other)).map((c) => [c.id, c.name]),
     )
+    const budgets = await listBudgets(db, other)
     expect(
-      (await listBudgets(db, other))
-        .map(
-          (b) => `${names.get(b.categoryId)} ${b.validFrom} ${b.amountMinor}`,
-        )
-        .sort(),
-    ).toEqual([
-      'Jídlo 2026-09 600000',
-      'Jídlo 2026-10 700000',
-      'Kouření 2026-09 50000',
-      'Kouření 2026-10 0',
-    ])
+      budgets.map(({ name, icon, color, amounts, categoryIds }) => ({
+        name,
+        icon,
+        color,
+        amounts,
+        categories: categoryIds.map((id) => names.get(id)),
+      })),
+    ).toEqual(
+      expect.arrayContaining([
+        {
+          name: 'Velké nákupy',
+          icon: 'bag',
+          color: 'teal',
+          categories: ['Jídlo'],
+          amounts: [
+            { validFrom: '2026-09', amountMinor: 600_000 },
+            { validFrom: '2026-10', amountMinor: 700_000 },
+          ],
+        },
+        {
+          name: 'Kouření',
+          icon: 'tag',
+          color: 'stone',
+          categories: ['Kouření'],
+          amounts: [
+            { validFrom: '2026-09', amountMinor: 50_000 },
+            { validFrom: '2026-10', amountMinor: 0 },
+          ],
+        },
+      ]),
+    )
+    expect(budgets).toHaveLength(2)
     const imported = await listTransactions(db, other)
     const transfer = imported.find((t) => t.kind === 'transfer')!
     expect(transfer).toMatchObject({
@@ -684,35 +720,90 @@ describe('export and re-import (AC-13)', () => {
     }
   })
 
-  it('refuses broken budgets, and takes an older file without any', async () => {
+  it('refuses broken budgets, and takes a file without any', async () => {
     await seed(me)
     const good = JSON.parse(JSON.stringify(await exportLedger(db, me)))
     const income = good.categories.find(
       (c: { kind: string }) => c.kind === 'income',
     )
+    const amount = (validFrom: string, amountMinor: number) => ({
+      validFrom,
+      amountMinor,
+    })
+    const [first, ...rest] = good.customBudgets
     for (const [change, message] of [
-      [{ categoryId: income.id }, 'categoryId'],
-      [{ validFrom: '2026-13' }, 'validFrom'],
-      [{ amountMinor: -1 }, 'amountMinor'],
+      [{ categoryIds: [income.id] }, 'categoryIds'],
+      [{ categoryIds: ['nowhere'] }, 'categoryIds'],
+      [
+        { categoryIds: [...first.categoryIds, ...rest[0].categoryIds] },
+        'category in two budgets',
+      ],
+      [{ icon: 'nic' }, 'icon'],
+      [{ color: 'nic' }, 'color'],
+      [{ amounts: [amount('2026-13', 1)] }, 'validFrom'],
+      [{ amounts: [amount('2026-10', -1)] }, 'amountMinor'],
+      [
+        { amounts: [amount('2026-10', 1), amount('2026-10', 2)] },
+        'repeated month',
+      ],
     ] as const) {
-      const [first, ...rest] = good.budgets
-      const budgets = [{ ...first, ...change }, ...rest]
+      const customBudgets = [{ ...first, ...change }, ...rest]
       expect(() =>
-        parseExportFile(JSON.stringify({ ...good, budgets })),
+        parseExportFile(JSON.stringify({ ...good, customBudgets })),
       ).toThrow(message)
     }
-    expect(() =>
-      parseExportFile(
-        JSON.stringify({
-          ...good,
-          budgets: [good.budgets[0], good.budgets[0]],
-        }),
-      ),
-    ).toThrow('repeated month')
-    delete good.budgets
+    delete good.customBudgets
     delete good.recurring
     await importLedger(db, other, parseExportFile(JSON.stringify(good)))
     expect(await listBudgets(db, other)).toEqual([])
+  })
+
+  it('converts the budgets per category of an older file (ADR 0021)', async () => {
+    await seed(me)
+    const old = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    const food = old.categories.find(
+      (c: { name: string }) => c.name === 'Jídlo',
+    )
+    delete old.customBudgets
+    old.categories.push({
+      ...food,
+      id: 'part',
+      name: 'Oběd',
+      icon: 'cutlery',
+      color: null,
+      parentId: food.id,
+    })
+    const row = (
+      categoryId: string,
+      validFrom: string,
+      amountMinor: number,
+    ) => ({
+      categoryId,
+      validFrom,
+      amountMinor,
+    })
+    old.budgets = [
+      row(food.id, '2026-09', 600_000),
+      row('part', '2026-10', 150_000),
+    ]
+    await importLedger(db, other, parseExportFile(JSON.stringify(old)))
+    const budgets = await listBudgets(db, other)
+    expect(
+      Object.fromEntries(
+        budgets.map((b) => [b.name, b.amounts.map((a) => a.amountMinor)]),
+      ),
+    ).toEqual({ Jídlo: [600_000, 450_000], Oběd: [150_000] })
+
+    const broken = [
+      [row(food.id, '2026-13', 1)],
+      [row(food.id, '2026-10', -1)],
+      [row('nowhere', '2026-10', 1)],
+      [row(food.id, '2026-10', 1), row(food.id, '2026-10', 1)],
+    ]
+    for (const budgets of broken)
+      expect(() =>
+        parseExportFile(JSON.stringify({ ...old, budgets })),
+      ).toThrow('budgets[')
   })
 
   it('leaves the settings alone when an older file has none', async () => {

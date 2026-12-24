@@ -151,9 +151,12 @@ export function inDebtLedger(today: Day): SeedLedger {
     // Less than today's entry alone, so the whole budget is over on any day.
     budgets: [
       {
-        category: 'debt-cat-living',
-        validFrom: addMonths(current, -4),
-        amountMinor: 500_00,
+        key: 'debt-bud-living',
+        name: 'Živobytí',
+        icon: 'cart',
+        color: 'sage',
+        categories: ['debt-cat-living'],
+        amounts: [{ validFrom: addMonths(current, -4), amountMinor: 500_00 }],
       },
     ],
   }

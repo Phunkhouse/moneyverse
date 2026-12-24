@@ -1,7 +1,7 @@
 # 0009. Monthly budgets per category
 
 Date: 2026-12-22  
-Status: accepted
+Status: accepted; what a budget covers and how it is stored are replaced by [ADR 0021](0021-custom-budgets.md)
 
 ## Context
 
