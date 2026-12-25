@@ -68,7 +68,10 @@
   gap: var(--sp-2);
 }
 
-.date {
+.dateRow .date {
+  // As large as the chips beside it.
+  --sf-field-font-size: var(--fs-sm);
+
   flex: 1 1 10rem;
 }
 

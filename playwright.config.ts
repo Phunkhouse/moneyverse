@@ -53,6 +53,7 @@ export default defineConfig({
         'keyboard.spec.ts',
         'account-order.spec.ts',
         'old-addresses.spec.ts',
+        'field-text.spec.ts',
       ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },

@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `fix/what-field-height`, MON-120): "What" in the transaction form is as high as the fields around it, empty or filled in. No migration.
+- In review (branch `fix/date-row-text-size`, MON-121): fields draw their text at the kit's 15 px, and the transaction form's date at the chips' 13 px, while their font size stays 16 px so iOS does not zoom in (`--sf-field-font-aspect` in `globals.scss`). No migration.
+- **Same height for "What"** (MON-120, PR #110, merged, deployed): it is as high as the fields around it, empty or filled in. No migration.
 - **Net worth graph** (MON-119, PR #109, merged, deployed, works on the owner's phone, 2026-12-26): net worth on Charts is a smooth graph with its own periods and a view of every account ([design](design/README.md)); AC-7 changed (D-10). No migration.
 - **Same text weight when chosen** (MON-118, PR #108, merged, deployed): choosing something no longer makes its text bold, so nothing moves; the open setting and a list's chosen option have a thin ring instead. No migration.
 - **Past descriptions in quick add's search** (MON-113, PR #107, merged, deployed, works on the owner's phone, 2026-12-25): each brings the category it was last saved with; creating a category there is gone and AC-4 is dropped (D-9). The device also keeps past descriptions for offline entry ([ADR 0012](decisions/0012-offline-entry.md)). MON-102 and MON-94 are closed too.
@@ -108,7 +109,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-120.
+1. Review and merge MON-121.
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -126,7 +127,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` (328 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at the field at 390 px in light, 320 px in dark and 1280 px in both, with invented data.
-- **Revision:** branch `fix/what-field-height`, from `main` at `b8576fd`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` (332 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at the forms at 390 px (WebKit) and 1280 px in light and 320 px in dark, with invented data, and in Safari on the iPhone 17 simulator, where tapping a field does not zoom.
+- **Revision:** branch `fix/date-row-text-size`, from `main` at `fe3cccc`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
