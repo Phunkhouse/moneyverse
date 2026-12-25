@@ -3,6 +3,7 @@ import { CURRENCIES as SERVER_CURRENCIES } from '../server/money/types.ts'
 import {
   CURRENCIES,
   formatsFor,
+  spaceThousands,
   splitAmount,
   todayInPrague,
   type IsoDate,
@@ -34,11 +35,11 @@ describe('splitAmount', () => {
   const signed = { signed: true }
 
   it.each([
-    [en.formatMoney(123_456_789, 'CZK'), ['', '', '1,234,567', '.89', ' Kč']],
-    [en.formatMoney(123_400, 'CZK'), ['', '', '1,234', '', ' Kč']],
-    [en.formatMoney(-5_180_000, 'CZK'), ['-', '', '51,800', '', ' Kč']],
-    [en.formatMoney(-123_600, 'EUR'), ['-', '€', '1,236', '.00', '']],
-    [en.formatMoney(2_845_000, 'USD', signed), ['+', '$', '28,450', '.00', '']],
+    [en.formatMoney(123_456_789, 'CZK'), ['', '', '1 234 567', '.89', ' Kč']],
+    [en.formatMoney(123_400, 'CZK'), ['', '', '1 234', '', ' Kč']],
+    [en.formatMoney(-5_180_000, 'CZK'), ['-', '', '51 800', '', ' Kč']],
+    [en.formatMoney(-123_600, 'EUR'), ['-', '€', '1 236', '.00', '']],
+    [en.formatMoney(2_845_000, 'USD', signed), ['+', '$', '28 450', '.00', '']],
     [cs.formatMoney(123_456_789, 'CZK'), ['', '', '1 234 567', ',89', ' Kč']],
     [cs.formatMoney(-123_600, 'EUR'), ['-', '', '1 236', ',00', ' €']],
     [cs.formatMoney(2_845_000, 'USD'), ['', '', '28 450', ',00', ' US$']],
@@ -51,6 +52,21 @@ describe('splitAmount', () => {
     expect(split.map(plain)).toEqual(parts)
     expect(split.join('')).toBe(text)
   })
+})
+
+describe('spaceThousands', () => {
+  it.each([
+    ['', ''],
+    ['0', '0'],
+    ['999', '999'],
+    ['1234', '1 234'],
+    ['1234567.5', '1 234 567.5'],
+    ['1234,', '1 234,'],
+    ['0,1234', '0,1234'],
+    ['\u2212123456', '\u2212123 456'],
+  ])('writes %j as %j', (text, spaced) =>
+    expect(plain(spaceThousands(text))).toBe(spaced),
+  )
 })
 
 describe('formatMoney', () => {
@@ -174,17 +190,17 @@ describe('currencies', () => {
   })
 })
 
-// As in the mockups (ADR 0016): the koruna after the number, the euro and dollar sign in front.
+// ADR 0016: a space between thousands (MON-111), the koruna after the number, the euro and dollar sign in front.
 describe('in English', () => {
   const en = formatsFor('en')
 
   it.each([
-    [5_842_000, 'CZK', '58,420 Kč'],
-    [123_450, 'CZK', '1,234.50 Kč'],
-    [123_600, 'EUR', '€1,236.00'],
-    [2_845_000, 'USD', '$28,450.00'],
+    [5_842_000, 'CZK', '58 420 Kč'],
+    [123_450, 'CZK', '1 234.50 Kč'],
+    [123_600, 'EUR', '€1 236.00'],
+    [2_845_000, 'USD', '$28 450.00'],
     [-199, 'USD', '-$1.99'],
-    [-250_000, 'CZK', '-2,500 Kč'],
+    [-250_000, 'CZK', '-2 500 Kč'],
   ] as const)('%i minor units of %s is %s', (minor, currency, expected) => {
     expect(plain(en.formatMoney(minor, currency))).toBe(expected)
   })
@@ -194,14 +210,16 @@ describe('in English', () => {
       '+€50.00',
     )
     expect(plain(en.formatMoney(123_450, 'USD', { decimals: 'never' }))).toBe(
-      '$1,235',
+      '$1 235',
     )
-    expect(plain(en.formatAmount(140_050))).toBe('1,400.50')
+    expect(plain(en.formatAmount(140_050))).toBe('1 400.50')
     expect(plain(en.formatPercent(0.031, { signed: true }))).toBe('+3.1%')
     expect(plain(en.formatCompact(123_456_700, 'CZK'))).toMatch(
       /^1\.2\s?[mM]n? Kč$/,
     )
-    expect(en.formatCount(1_234)).toBe('1,234')
+    expect(plain(en.formatPercent(12.34))).toBe('1 234%')
+    // The space never breaks a line.
+    expect(en.formatCount(1_234_567)).toBe('1\u00a0234\u00a0567')
   })
 
   it('writes British dates', () => {

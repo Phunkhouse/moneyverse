@@ -127,7 +127,7 @@ test.describe('an archived investment', () => {
 
     // The newest month is carried, so it would read "Zatím nezadáno" if it could be entered.
     await expect(main.getByRole('listitem').first()).toHaveText(
-      /carried over\s*12,000\sKč$/,
+      /carried over\s*12\s000\sKč$/,
     )
     await expect(main.getByText('Not entered yet')).toHaveCount(0)
     await expect(main.getByText(/value is missing/)).toHaveCount(0)

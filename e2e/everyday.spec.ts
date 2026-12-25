@@ -3,8 +3,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { chooseCategory } from './entry.ts'
 import { E2E_STATE_EVERYDAY } from './env.ts'
 
-// MON-78 with an invented user: 3,570 Kč in the bank, 121,060 Kč on savings and a card's debt of
-// 51,800 Kč.
+// MON-78 with an invented user: 3 570 Kč in the bank, 121 060 Kč on savings and a card's debt of
+// 51 800 Kč.
 test.use({ storageState: E2E_STATE_EVERYDAY })
 
 const balance = (page: Page) =>
@@ -29,17 +29,17 @@ test('a savings account counts in the everyday balance once chosen', async ({
 }) => {
   await countSavings(page, false)
   await page.goto('/')
-  await expect(balance(page).getByText('-48,230\u00a0Kč').first()).toBeVisible()
+  await expect(balance(page).getByText('-48 230\u00a0Kč').first()).toBeVisible()
   await expect(tiles(page)).toHaveCount(2)
 
   await countSavings(page, true)
   await page.goto('/')
-  await expect(balance(page).getByText('72,830\u00a0Kč').first()).toBeVisible()
+  await expect(balance(page).getByText('72 830\u00a0Kč').first()).toBeVisible()
   // The card's debt comes last.
   await expect(tiles(page)).toContainText([
-    /Banka\s*3,570/,
-    /Rezerva\s*121,060/,
-    /Karta\s*-51,800/,
+    /Banka\s*3\s570/,
+    /Rezerva\s*121\s060/,
+    /Karta\s*-51\s800/,
   ])
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -48,7 +48,7 @@ test('a savings account counts in the everyday balance once chosen', async ({
 
   // It stays in its own group, and net worth is the same either way.
   const strip = page.getByRole('link', { name: /^Net worth/ })
-  await expect(strip).toContainText('72,830\u00a0Kč')
+  await expect(strip).toContainText('72 830\u00a0Kč')
   await strip.click()
   await expect(page).toHaveURL('/accounts')
   await expect(
@@ -91,7 +91,7 @@ test('pointing at the line shows a day, and a tap still opens Accounts', async (
   const total = balance(page).getByRole('link', { name: /^Everyday balance/ })
   const line = (await total.locator('svg').boundingBox())!
   await page.mouse.move(line.x + 2, line.y + line.height / 2)
-  await expect(total).toContainText(/no change\s*Balance -?[\d,]+\u00a0Kč/)
+  await expect(total).toContainText(/no change\s*Balance -?\d[\d\s]*Kč/)
   await expect(total).not.toContainText('Today')
   await page.mouse.move(1, 1)
   await expect(total).toContainText('Today no change')
@@ -114,7 +114,7 @@ test('Accounts draws everyday and savings by day, and pointing shows one', async
     await svg.scrollIntoViewIfNeeded()
     const line = (await svg.boundingBox())!
     await page.mouse.move(line.x + line.width / 2, line.y + 10)
-    await expect(group).toContainText(/no change\s*Balance -?[\d,]+\u00a0Kč/)
+    await expect(group).toContainText(/no change\s*Balance -?\d[\d\s]*Kč/)
     await page.mouse.move(1, 1)
     await expect(group).not.toContainText('Balance')
   }

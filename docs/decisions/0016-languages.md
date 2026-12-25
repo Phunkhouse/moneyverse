@@ -1,14 +1,14 @@
 # 0016. English and Czech
 
 Date: 2026-12-23  
-Status: accepted
+Status: accepted; the thousands mark in English changed on 2026-12-25 (MON-111)
 
 ## Context
 
 The app is Czech only (R-25). On 2026-12-22 the owner asked for English as the main language, with Czech as a choice in Settings (MON-61 to MON-63). The owner decided on 2026-12-23:
 
 - everyone gets English on the day it becomes the default, people who already use the app included,
-- amounts look like the mockups: `58,420 Kč`, `€1,236.00`, `$28,450.00`, with British dates such as `26 November 2026`,
+- amounts look like the mockups: `58 420 Kč`, `€1 236.00`, `$28 450.00`, with British dates such as `26 November 2026` (until 2026-12-25 with a comma between thousands, `58,420 Kč`; the owner then chose a space, as in Czech),
 - where nobody has chosen a language, the sign-in and invite pages follow the device,
 - page addresses change to English.
 
@@ -35,6 +35,7 @@ About 70 files read one Czech list of texts, and formats and sorting are fixed t
 
 - One list per language in `src/ui/messages/`, both of one type, so a missing text fails the type check. Each has its own plural rules. Still no translation library. Browsers get both lists, about 10 kB more compressed, because the texts include functions, which a server cannot send.
 - `src/ui/format.ts` takes the language. Names sort by its alphabet. Weeks start on Monday and days follow Czech time in both.
+- **Thousands** are separated by a non-breaking space in both languages; the decimal mark and the currency's place stay the language's own (`1 234.50 Kč`, `1 234,50 Kč`). No English locale writes numbers so in every browser, so the formatter replaces the comma itself. Subfloor's field leaves thousands unmarked in English, so `AmountField` adds the spaces when the field is not being typed in.
 - **Typed amounts:** spaces separate thousands and a comma or a dot starts the decimals, as today. In English, a comma followed by exactly three digits separates thousands: `1,234` is 1234 and `1,50` is still 1.50. In Czech `1,234` stays an error, as it is more likely a slip. Subfloor's field reads `1,234` as 1.234 in every language, so the kit's `AmountField` must handle it first, and the server is told the language and applies the same rule.
 - What people typed (accounts, categories, notes) is never translated. The rule for two categories with the same name does not depend on the language.
 
@@ -46,6 +47,7 @@ About 70 files read one Czech list of texts, and formats and sorting are fixed t
 - Reading the setting while each page renders: no move of files, but no page could be prepared at build time, so every one would open slower.
 - A library such as `next-intl`: useful with many languages or outside translators. For two, a typed list does the same with nothing to install.
 - `CZK 1,234.50`, the standard British form: the owner chose the mockups' form.
+- A comma between thousands in English, the usual form and the app's until 2026-12-25: the owner reads a space more easily. MON-112 may offer it as a choice.
 - Addresses in the user's language: every page would have two, and a shared link would not match the reader's.
 
 ## Consequences

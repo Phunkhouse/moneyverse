@@ -9,7 +9,7 @@ test('Overview gives net worth in one line, the same as the chart on Charts (AC-
   await page.goto('/')
   const strip = page.getByRole('main').getByRole('link', { name: /^Net worth/ })
   await expect(strip).toHaveAttribute('href', '/accounts')
-  const [figure] = /-?[\d,]+\sKč/.exec(await strip.innerText())!
+  const [figure] = /-?\d[\d\s]*Kč/.exec(await strip.innerText())!
 
   // Keyboard: focus the chart, and the left arrow selects the latest month.
   await page.goto('/charts')
@@ -63,7 +63,7 @@ test.describe('Grafy’s spending', () => {
     const food = page.getByRole('listitem').filter({ hasText: 'Jídlo' })
     await expect(food).toContainText(/500\sKč/)
     await expect(food).toContainText(/average \d+\sKč/)
-    await expect(food).toContainText(/\+[\d,]+%/)
+    await expect(food).toContainText(/\+\d[\d\s]*%/)
     await expect(
       page.getByText(/^You saved/).filter({ visible: true }),
     ).toHaveText(/of income\.$/)

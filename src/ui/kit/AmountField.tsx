@@ -5,8 +5,15 @@ import {
   NumberField as SubfloorNumberField,
   type NumberFieldProps,
 } from '@subfloor/react'
-import type { FormEvent, ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  type FocusEvent,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { thousandsIn } from '@/server/money/parse.ts'
+import { spaceThousands } from '../format.ts'
 import { useWords } from '#words'
 import styles from './TextField.module.scss'
 
@@ -15,6 +22,14 @@ import styles from './TextField.module.scss'
  * exactly with two decimals, so the text sent to the server is the amount typed.
  */
 export const AMOUNT_LIMIT = 999_999_999_999
+
+/** Writes the spaces between thousands into a field with a number in it. */
+function space(input: HTMLInputElement) {
+  const value = parseNumber(input.value)
+  if (value === null || Number.isNaN(value)) return
+  const text = spaceThousands(input.value.replace(/\s/g, ''))
+  if (text !== input.value) input.value = text
+}
 
 type Props = Omit<
   NumberFieldProps,
@@ -28,6 +43,7 @@ type Props = Omit<
   | 'rangeMessage'
   | 'step'
   | 'buttons'
+  | 'ref'
 > & {
   label: ReactNode
   hint?: string
@@ -38,10 +54,10 @@ type Props = Omit<
 
 /**
  * An amount of money on Subfloor's NumberField (ADR 0007): the language's form (1 234,50 or
- * 1234.50), at most two decimals, the kit's field look. `onValueChange` gets a number, null when empty, or NaN while the
- * text cannot be read: Subfloor reports only numbers, so without NaN a sheet would keep the last
- * one and could save an amount other than the one shown. A form sends the text as shown. Either
- * way the server parses and checks it into minor units (`parseAmount`), never this.
+ * 1 234.50), at most two decimals, the kit's field look. `onValueChange` gets a number, null when
+ * empty, or NaN while the text cannot be read: Subfloor reports only numbers, so without NaN a
+ * sheet would keep the last one and could save an amount other than the one shown. A form sends
+ * the text as shown. Either way the server parses and checks it into minor units (`parseAmount`), never this.
  */
 export function AmountField({
   className,
@@ -52,17 +68,32 @@ export function AmountField({
   onValueChange,
   onChange,
   onInputCapture,
+  onBlur,
   ...rest
 }: Props) {
-  const { t, language } = useWords()
+  const { t, language, formatAmount } = useWords()
+  const input = useRef<HTMLInputElement>(null)
+
+  // Subfloor writes no thousands mark where the language's own is not a space, as in English. It
+  // writes when `value` changes and when the field is left, and a form that is reset goes back to
+  // `defaultValue`; what is being typed stays as it is.
+  useLayoutEffect(() => {
+    if (input.current && input.current !== document.activeElement)
+      space(input.current)
+  })
 
   return (
     <SubfloorNumberField
       {...rest}
+      ref={input}
       // Subfloor writes any number it is given into the field, NaN too ("NaN"); undefined leaves
       // the text being typed as it is.
       value={value !== undefined && Number.isNaN(value) ? undefined : value}
       onValueChange={onValueChange}
+      onBlur={(event: FocusEvent<HTMLInputElement>) => {
+        space(event.currentTarget)
+        onBlur?.(event)
+      }}
       // Subfloor reads every comma as the decimal mark, so commas between thousands go first.
       // Not by setting `value`: React would then miss the change.
       onInputCapture={(event) => {
@@ -83,7 +114,9 @@ export function AmountField({
       min={min}
       max={max}
       invalidMessage={t.forms.amountInvalid}
-      rangeMessage={t.forms.amountRange}
+      rangeMessage={t.forms.amountRange
+        .replace('{min}', formatAmount(Math.round(min * 100)))
+        .replace('{max}', formatAmount(Math.round(max * 100)))}
       fieldClassName={[styles.field, inline && styles.inline, className]
         .filter(Boolean)
         .join(' ')}

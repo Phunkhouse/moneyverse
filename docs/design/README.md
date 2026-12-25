@@ -33,7 +33,7 @@ The boards also show things that are not in the redesign. The decisions below wi
 - Exact values on hover or tap in every chart (AC-7), with a crosshair and a tooltip.
 - Light, dark and "Podle systému" themes.
 - Keyboard access, visible `:focus-visible` rings, reduced motion respected, and a label in the user's language for every control, icon-only ones included. Touch targets are 44 px, also where a board draws a control 38 px tall.
-- Amounts use tabular figures and the language's formats (Czech `1 234,50 Kč`, `26. 11. 2026`; English `1,234.50 Kč`, `26 November 2026`). Amounts in another currency show their own currency, with "≈" and the converted value below.
+- Amounts use tabular figures and the language's formats (Czech `1 234,50 Kč`, `26. 11. 2026`; English `1 234.50 Kč`, `26 November 2026`). Amounts in another currency show their own currency, with "≈" and the converted value below.
 
 ## Visual system
 

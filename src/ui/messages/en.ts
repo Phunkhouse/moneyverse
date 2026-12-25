@@ -1,11 +1,12 @@
 // The English texts (R-25, ADR 0016), in British English and in the mockups' words
 // (docs/design/mockups/). The shape comes from the Czech list, so a missing text fails the type
 // check. Months and days arrive formatted and keep their capital letter.
+import { formatsFor } from '../format.ts'
 import type { Messages } from './index.ts'
 
 /** English counting: 1 account, 0 or 2+ accounts. */
 const count = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
+  `${formatsFor('en').formatCount(n)} ${n === 1 ? one : many}`
 
 const entries = (n: number) => count(n, 'entry', 'entries')
 
@@ -95,7 +96,7 @@ export const en: Messages = {
     notFound: 'This entry no longer exists. Reload the page.',
     failed: 'Saving failed. Try again.',
     nameRequired: 'Enter a name (up to 80 characters).',
-    amountInvalid: 'Enter an amount such as 1,234.50.',
+    amountInvalid: 'Enter an amount such as 1\u00a0234.50.',
     amountRange: 'Enter an amount from {min} to {max}.',
     countRange: (min, max) => `Enter a whole number from ${min} to ${max}.`,
     dateInvalid: 'Enter a valid date.',
@@ -341,7 +342,7 @@ export const en: Messages = {
     emptyBody:
       'Once you add accounts and your first transactions, you’ll see your net worth, accounts and monthly spending here.',
     everyday: 'Everyday balance',
-    // Under the balance's line: "Today −640 Kč"; pointing at a day, "Balance 86,730 Kč".
+    // Under the balance's line: "Today −640 Kč"; pointing at a day, "Balance 86 730 Kč".
     today: 'Today',
     noChange: 'no change',
     balance: 'Balance',
@@ -626,7 +627,7 @@ export const en: Messages = {
     summary: (month) => `${month} budget`,
     of: (budget) => `of ${budget}`,
     spentOf: (budget) => `spent of ${budget}.`,
-    // "You have 11,530 Kč left for 4 more days."
+    // "You have 11 530 Kč left for 4 more days."
     left: 'You have',
     leftFor: (days) =>
       days === 0
@@ -635,7 +636,7 @@ export const en: Messages = {
           ? 'left until tomorrow.'
           : `left for ${days}\u00a0more\u00a0days.`,
     overBy: 'That’s over budget by',
-    // After the chart's large figure: "11,530 Kč left".
+    // After the chart's large figure: "11 530 Kč left".
     leftWord: 'left',
     overWord: 'over',
     today: 'Today',
@@ -648,7 +649,7 @@ export const en: Messages = {
       `Spent ${amount}. It doesn’t count towards the budget.`,
     // Spending in the smaller budgets, together.
     others: 'Other',
-    // For screen readers: "Food: 5,153 Kč, 150 Kč over", and what is in "Other".
+    // For screen readers: "Food: 5 153 Kč, 150 Kč over", and what is in "Other".
     block: (name, amount, over) =>
       over === null ? `${name}: ${amount}` : `${name}: ${amount}, ${over} over`,
     blockOf: (block, parts) => `${block} (${parts.join('; ')})`,

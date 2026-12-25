@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { E2E_STATE_ARCHIVED } from './env.ts'
 
-// MON-68 with an invented user: 50,000 Kč on a current account and 12,000 Kč on old savings, which
+// MON-68 with an invented user: 50 000 Kč on a current account and 12 000 Kč on old savings, which
 // also paid 500 Kč this month. The end puts everything back, so a retry starts from the same place.
 test.use({ storageState: E2E_STATE_ARCHIVED })
 
@@ -30,19 +30,19 @@ test('an archived account leaves net worth until the switch includes it', async 
     await page.getByRole('button', { name: 'Edit account' }).click()
     const sheet = page.getByRole('dialog', { name: 'Edit account' })
     if (name === 'Archive')
-      await expect(sheet.getByText(/balance is 12,000\sKč/)).toBeVisible()
+      await expect(sheet.getByText(/balance is 12\s000\sKč/)).toBeVisible()
     await sheet.getByRole('button', { name, exact: true }).click()
     await expect(sheet).toBeHidden()
   }
 
-  await everywhere('62,000 Kč')
+  await everywhere('62 000 Kč')
   await expect(include).toHaveCount(0)
 
   await page.goto('/accounts')
   await main.getByRole('link', { name: /^Staré spoření/ }).click()
   await archiveButton('Archive')
   await expect(main.getByText(/isn’t counted in your net worth/)).toBeVisible()
-  await everywhere('50,000 Kč', '62,000 Kč')
+  await everywhere('50 000 Kč', '62 000 Kč')
 
   await expect(include).not.toBeChecked()
   const { violations } = await new AxeBuilder({ page })
@@ -51,16 +51,16 @@ test('an archived account leaves net worth until the switch includes it', async 
   expect(violations).toEqual([])
   await Promise.all([saved(), include.click()])
   await expect(
-    main.getByText('62,000 Kč', { exact: true }).first(),
+    main.getByText('62 000 Kč', { exact: true }).first(),
   ).toBeVisible()
-  await everywhere('62,000 Kč')
+  await everywhere('62 000 Kč')
   await page.goto('/accounts')
   await expect(include).toBeChecked()
 
   await Promise.all([saved(), include.click()])
   await expect(include).not.toBeChecked()
   await expect(
-    main.getByText('50,000 Kč', { exact: true }).first(),
+    main.getByText('50 000 Kč', { exact: true }).first(),
   ).toBeVisible()
   await main.getByRole('group').getByText('Archived').click()
   await main.getByRole('link', { name: /^Staré spoření/ }).click()

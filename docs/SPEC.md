@@ -88,7 +88,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 - [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are in the file since R-14 (MON-33), recurring payments since R-15 (MON-34).
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; test (R-23)
-- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; walkthrough (R-25)
+- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1 234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; walkthrough (R-25)
 
 - [x] **AC-10** A budget that is over is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
 - [x] **AC-11** A monthly payment appears on every due day in the calendar, and a due one is posted only after one tap (R-15, R-16) — Covered by `recurring.test.ts` and `e2e/recurring.spec.ts` (MON-34).

@@ -39,7 +39,7 @@ test('last month’s values are entered on one screen, and the current month car
   // The first field takes focus as the sheet opens (data-autofocus), so a phone's keyboard opens.
   const fund = sheet.getByLabel('Fond')
   await expect(fund).toBeFocused()
-  await expect(fund).toHaveAccessibleDescription(/^Opening value: 10,000\sKč$/)
+  await expect(fund).toHaveAccessibleDescription(/^Opening value: 10\s000\sKč$/)
   await expect(sheet.getByText('0 of 1 entered')).toBeVisible()
   await fund.fill('12 500')
   await expect(sheet.getByText('1 of 1 entered')).toBeVisible()
@@ -65,14 +65,14 @@ test('last month’s values are entered on one screen, and the current month car
     /Not entered yet\s*—/,
   )
   await expect(rows.filter({ hasText: previous })).toHaveText(
-    /^\S+\s*12,500\sKč$/,
+    /^\S+\s*12\s500\sKč$/,
   )
 
   // The sheet names the month the running one still takes its value from.
   await main.getByRole('button', { name: /^Enter/ }).click()
   await sheet.getByRole('radio', { name: current, exact: true }).click()
   await expect(fund).toHaveAccessibleDescription(
-    new RegExp(`^${previous}( \\d{4})?: 12,500\\sKč$`),
+    new RegExp(`^${previous}( \\d{4})?: 12\\s500\\sKč$`),
   )
 })
 

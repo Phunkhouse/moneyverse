@@ -55,7 +55,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
     main.getByRole('img', { name: `${period}, today is` }),
   ).toBeVisible()
   await expect(calendar).not.toBeChecked()
-  await expect(page.getByText(/^Saved: From the/)).toBeVisible()
+  await expect(page.getByText(/^Saved: From the/).first()).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
@@ -91,7 +91,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   // Back to the calendar month, and Undo returns the set day.
   await page.goto('/settings/month')
   await calendar.check()
-  await expect(page.getByText('Saved: Calendar month')).toBeVisible()
+  await expect(page.getByText('Saved: Calendar month').first()).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(day).toBeChecked()
 
@@ -100,14 +100,14 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   page.on('request', (request) => {
     if (request.method() === 'POST' && request.headers()['next-action']) saves++
   })
-  await expect(page.getByText('Saved: Calendar month')).toBeHidden()
+  await expect(page.getByText('Saved: Calendar month').first()).toBeHidden()
   await calendar.focus()
   await page.keyboard.press('Space')
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
   await expect(
     main.getByRole('radio', { name: '4', exact: true }),
   ).toBeChecked()
-  await expect(page.getByText('Saved: From the 4th')).toBeVisible()
+  await expect(page.getByText('Saved: From the 4th').first()).toBeVisible()
   expect(saves).toBe(1)
   await page.reload()
   await expect(

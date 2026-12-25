@@ -19,9 +19,15 @@
   justify-content: center;
   align-items: baseline;
   gap: 6px;
-  font-size: var(--fs-3xl);
+  container-type: inline-size;
+  --largest: var(--fs-3xl);
   @include figure.type;
   --line-height: 1.1;
+}
+
+// Never wider than its place, on the narrowest phone too.
+.amount > :last-child {
+  font-size: min(var(--largest), calc(100cqi / var(--ems)));
 }
 
 // The board's ochre spot, off centre behind the amount.
@@ -46,7 +52,7 @@
 // Many digits stay on one line on a narrow phone; QuickAddForm sets it from the length, which
 // depends on the size above.
 .long {
-  font-size: 36px;
+  --largest: 36px;
 }
 
 .field {

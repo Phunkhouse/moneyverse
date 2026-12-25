@@ -74,7 +74,7 @@ test('keeps an entry offline, lets it be changed, and sends it once when back on
 
   await context.setOffline(false)
   await expect(recorded(page, what)).toHaveCount(1)
-  await expect(recordedRow(page, what)).toContainText(/1,295/)
+  await expect(recordedRow(page, what)).toContainText(/1\s295/)
   await expect(page.getByText(/Waiting to be sent:/)).toHaveCount(0)
 })
 
@@ -119,7 +119,7 @@ test('records an entry once when the answer got lost, and keeps a change made me
   await edit.getByRole('button', { name: /Save changes/ }).click()
 
   await expect(recorded(page, what)).toHaveCount(1)
-  await expect(recordedRow(page, what)).toContainText(/1,295/)
+  await expect(recordedRow(page, what)).toContainText(/1\s295/)
 })
 
 test('stays open when the connection drops right after an entry was sent', async ({

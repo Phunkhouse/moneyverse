@@ -120,7 +120,7 @@ test('a subcategory can be in another budget than its main category (ADR 0021)',
   await box('Restaurace').check()
   await expect(sheet.getByText('Moves here from Venku')).toBeVisible()
   await save()
-  await expect(budget('Jídlo')).toContainText('1,000')
+  await expect(budget('Jídlo')).toContainText('1 000')
   await expect(budget('Venku')).not.toContainText('over')
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(budget('Venku')).toContainText(`${czk(150)} over`)

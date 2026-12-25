@@ -43,6 +43,17 @@ function parseIsoDate(day: IsoDate): Date {
 
 const firstOf = (month: string) => parseIsoDate(`${month}-01` as IsoDate)
 
+/** Between thousands, in both languages: a space that never breaks a line. */
+const GAP = '\u00a0'
+
+/** A number typed or written without them gets its spaces between thousands: "1234.5" → "1 234.5". */
+export function spaceThousands(text: string): string {
+  const [whole] = /^[^.,]*/.exec(text)!
+  return (
+    whole.replace(/\d(?=(?:\d{3})+$)/g, `$&${GAP}`) + text.slice(whole.length)
+  )
+}
+
 /** A formatted amount's parts, for a large figure; together they are the same text. */
 export function splitAmount(text: string) {
   // Up to two digits after the last mark are decimals: thousands have three.
@@ -67,18 +78,29 @@ function createFormats(language: Language) {
     text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
 
   const numbers = new Map<string, Intl.NumberFormat>()
-  function numberFormat(options: Intl.NumberFormatOptions) {
+  /**
+   * English has a space between thousands instead of its comma (owner, 2026-12-25, MON-111), a
+   * form no locale has in every browser.
+   */
+  function formatNumber(
+    value: number | `${number}`,
+    options: Intl.NumberFormatOptions = {},
+  ) {
     const key = JSON.stringify(options)
     let format = numbers.get(key)
     if (!format) {
       format = new Intl.NumberFormat(locale, options)
       numbers.set(key, format)
     }
+    if (!english) return format.format(value)
     return format
+      .formatToParts(value)
+      .map((part) => (part.type === 'group' ? GAP : part.value))
+      .join('')
   }
 
   /**
-   * English writes "€1,236.00" and "$28,450.00", but "58,420 Kč" as the design does (owner,
+   * English writes "€1 236.00" and "$28 450.00", but "58 420 Kč" as the design does (owner,
    * 2026-12-23), a form Intl does not have.
    */
   function currencyText(
@@ -87,13 +109,13 @@ function createFormats(language: Language) {
     options: Intl.NumberFormatOptions,
   ) {
     if (english && currency === 'CZK')
-      return `${numberFormat(options).format(value)}\u00a0Kč`
-    return numberFormat({
+      return `${formatNumber(value, options)}\u00a0Kč`
+    return formatNumber(value, {
       ...options,
       style: 'currency',
       currency,
       ...(english && { currencyDisplay: 'narrowSymbol' }),
-    }).format(value)
+    })
   }
 
   const dateFormat = (options: Intl.DateTimeFormatOptions) => {
@@ -125,10 +147,10 @@ function createFormats(language: Language) {
     /** Orders names by the language's alphabet. */
     compareNames: new Intl.Collator(locale).compare,
 
-    /** A plain count: 1234 → "1 234", in English "1,234". */
-    formatCount: (count: number): string => numberFormat({}).format(count),
+    /** A plain count: 1234 → "1 234". */
+    formatCount: (count: number): string => formatNumber(count),
 
-    /** Integer minor units in their currency: 123450, CZK → "1 234,50 Kč", "1,234.50 Kč". */
+    /** Integer minor units in their currency: 123450, CZK → "1 234,50 Kč", "1 234.50 Kč". */
     formatMoney(
       minor: number | bigint,
       currency: Currency,
@@ -164,10 +186,10 @@ function createFormats(language: Language) {
     formatAmount(minor: number | bigint): string {
       const value = BigInt(minor)
       const digits = value % 10n ** BigInt(MINOR_DIGITS) === 0n ? 0 : 2
-      return numberFormat({
+      return formatNumber(minorToDecimal(value), {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits,
-      }).format(minorToDecimal(value))
+      })
     },
 
     /** A short amount for chart axes: 123456700 → "1,2 mil. Kč". Never for exact values. */
@@ -182,11 +204,11 @@ function createFormats(language: Language) {
       ratio: number,
       { signed = false, digits = 1 }: { signed?: boolean; digits?: 0 | 1 } = {},
     ): string =>
-      numberFormat({
+      formatNumber(ratio, {
         style: 'percent',
         maximumFractionDigits: digits,
         signDisplay: signed ? 'exceptZero' : 'auto',
-      }).format(ratio),
+      }),
 
     /** `2026-11-26` → "26. 11. 2026", "26 November 2026". */
     formatDate: (day: IsoDate): string => date(parseIsoDate(day)),

@@ -14,7 +14,7 @@ test('each day has its total, and a filter counts one account', async ({
   const day = (name: string) =>
     main.getByRole('row').filter({ has: page.getByRole('rowheader', { name }) })
   const today = day('Today')
-  await expect(today).toHaveText(/^Today\+1,500\sKč$/)
+  await expect(today).toHaveText(/^Today\+1\s500\sKč$/)
   // The tests' database has no ČNB rates, so the day in euros stays in euros.
   const march = day('Tue 10 March')
   await expect(march).toHaveText(/March( 2026)?[−-]€12\.00$/)
@@ -112,9 +112,9 @@ test.describe('on a computer', () => {
   }) => {
     await page.goto('/transactions')
     const month = page.getByRole('region', { name: /in numbers/ })
-    await expect(month).toContainText(/Income in \S+?\+2,000\sKč/)
+    await expect(month).toContainText(/Income in \S+?\+2\s000\sKč/)
     await expect(month).toContainText(/Spent in \S+?500\sKč/)
-    await expect(month).toContainText(/Saved in \S+?1,500\sKč/)
+    await expect(month).toContainText(/Saved in \S+?1\s500\sKč/)
     await expect(month).toContainText(/Entries in \S+?3/)
 
     const table = page.getByRole('table', { name: 'Transactions' })

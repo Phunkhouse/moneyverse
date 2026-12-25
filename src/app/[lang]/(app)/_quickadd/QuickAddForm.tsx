@@ -2,7 +2,14 @@
 
 import Link from 'next/link'
 import { unstable_rethrow } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type CSSProperties,
+} from 'react'
 import { fullNameOf } from '@/app/_lib/category-choices.ts'
 import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import type {
@@ -15,7 +22,7 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import type { Currency } from '@/ui/format.ts'
+import { spaceThousands, type Currency } from '@/ui/format.ts'
 import {
   AccountMark,
   AmountField,
@@ -25,6 +32,7 @@ import {
   ChoiceChips,
   DateField,
   Figure,
+  figureEms,
   Keypad,
   Note,
   Segmented,
@@ -300,7 +308,7 @@ export function QuickAddForm({
     )
   }
 
-  const amountText = `${(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`
+  const amountText = `${spaceThousands(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`
   const yesterday = addDays(data.today, -1)
   return (
     <div className={styles.form}>
@@ -327,12 +335,12 @@ export function QuickAddForm({
         className={[
           styles.amount,
           kind === 'income' && styles.income,
-          // Characters as typed, without gaps between thousands: more than 6 at .amount's 56 px do
-          // not fit a narrow phone beside the currency.
+          // More than 6 characters typed, at .amount's 56 px, do not fit a phone beside the currency.
           amount.length > 6 && styles.long,
         ]
           .filter(Boolean)
           .join(' ')}
+        style={{ '--ems': figureEms(amountText).toFixed(2) } as CSSProperties}
         aria-live="polite"
       >
         <span className="sr-only">{t.quickAdd.amount}: </span>

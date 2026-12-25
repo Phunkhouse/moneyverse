@@ -858,7 +858,7 @@ try { DISP = localStorage.getItem("mv-cs-disp") || "CZK"; } catch(e){}
 const toBase = (v, cur) => v * FX[cur];
 const fromBase = (v, cur) => v / FX[cur];
 function nf(v, cur, dec){
-  const n = new Intl.NumberFormat("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(Math.abs(v)); const sg = v<0?"−":"";
+  const n = new Intl.NumberFormat("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(Math.abs(v)).replace(/,/g,"\u00a0"); const sg = v<0?"−":"";
   return cur==="CZK" ? sg+n+" Kč" : sg+(cur==="EUR"?"€":"$")+n;
 }
 // amount in its own currency
@@ -866,9 +866,9 @@ function fmtA(v, cur){ const r=Math.round(v*100)/100; const dec = cur==="CZK" ? 
 // base CZK value shown in the display currency
 function fmtD(baseV, dec){ const v = fromBase(baseV, DISP); return nf(v, DISP, dec===undefined?0:dec); }
 function compactD(baseV){ const v = fromBase(baseV, DISP);
-  const n = new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Math.abs(v)); const sg=v<0?"−":""; return DISP==="CZK" ? sg+n+" Kč" : sg+(DISP==="EUR"?"€":"$")+n; }
+  const n = new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Math.abs(v)).replace(/,/g,"\u00a0"); const sg=v<0?"−":""; return DISP==="CZK" ? sg+n+" Kč" : sg+(DISP==="EUR"?"€":"$")+n; }
 function symbol(cur){ return {CZK:"Kč",EUR:"€",USD:"$"}[cur]||cur; }
-const numCs = (v,dec) => new Intl.NumberFormat("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(v);
+const numCs = (v,dec) => new Intl.NumberFormat("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}).format(v).replace(/,/g,"\u00a0");
 
 /* ---------- sample data ---------- */
 const ACCOUNTS = [
