@@ -12,6 +12,10 @@ import {
   StackedColumns,
 } from '@/ui/charts/Chart.tsx'
 import { Downhill } from '@/ui/charts/Downhill.tsx'
+import {
+  SpendingBlocks,
+  type SpendingBlock,
+} from '@/ui/charts/SpendingBlocks.tsx'
 import { useWords } from '#words'
 import {
   AccountLookPicker,
@@ -123,6 +127,66 @@ const downhills: {
     title: 'Poslední den',
     left: [...fast, ...Array(14).fill(18), 16],
     tone: 'even',
+  },
+]
+
+const block = (
+  name: string,
+  icon: IconName,
+  color: SpendingBlock['color'],
+  crowns: number,
+  over: number | null = null,
+): SpendingBlock => ({
+  id: name,
+  name,
+  icon,
+  color,
+  minor: crowns * 100,
+  over: over === null ? null : over * 100,
+})
+const housing = block('Bydlení', 'home', 'terra', 23_750)
+const food = block('Potraviny', 'cart', 'sage', 13_960)
+const cafes = block('Kavárny a restaurace', 'cup', 'ochre', 5_120)
+const fun = block('Zábava', 'ticket', 'plum', 4_380)
+const spendings: {
+  title: string
+  blocks: SpendingBlock[]
+  over?: number
+}[] = [
+  { title: 'Nic neutraceno', blocks: [] },
+  { title: 'Jeden rozpočet', blocks: [food] },
+  { title: 'Dva rozpočty', blocks: [food, cafes] },
+  { title: 'Tři rozpočty', blocks: [housing, food, cafes] },
+  { title: 'Čtyři rozpočty', blocks: [housing, food, cafes, fun] },
+  {
+    title: 'Přes rozpočet, víc než čtyři',
+    over: 2_140,
+    blocks: [
+      housing,
+      { ...food, over: 380_00 },
+      { ...cafes, over: 150_00 },
+      fun,
+      block('Doprava', 'train', 'slate', 3_260),
+      block('Zdraví', 'heart', 'rose', 2_410, 410),
+    ],
+  },
+  {
+    title: 'Malé vedle velké',
+    blocks: [
+      block('Bydlení', 'home', 'indigo', 48_000),
+      block('Doprava', 'train', 'teal', 120),
+      block('Zdraví', 'heart', 'sky', 35),
+      block('Dárky', 'gift', 'olive', 9),
+    ],
+  },
+  {
+    title: 'Dlouhé názvy a částky',
+    blocks: [
+      block('Rekonstrukce rodinného domu', 'home', 'clay', 1_948_500),
+      block('Nejdelší možný název rozpočtu', 'box', 'stone', 1_204_300),
+      block('Mimoškolní volnočasové aktivity', 'school', 'rose', 1_020_000),
+      block('Dovolená', 'plane', 'sky', 1_001_000),
+    ],
   },
 ]
 
@@ -578,6 +642,21 @@ export function KitGallery() {
               }
               word={tone === 'over' ? 'přes' : 'zbývá'}
               labels={{ first: '8. 11.', today: 'Dnes', last: '7. 12.' }}
+            />
+          </Card>
+        ))}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Útrata po rozpočtech</h2>
+        {spendings.map(({ title, blocks, over }) => (
+          <Card key={title} hero title={title}>
+            <SpendingBlocks
+              spent={blocks.reduce((sum, b) => sum + b.minor, 0)}
+              budget={over ? 5_000_000 : 6_995_000}
+              over={over ? over * 100 : null}
+              blocks={blocks}
+              currency="CZK"
             />
           </Card>
         ))}

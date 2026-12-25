@@ -641,8 +641,6 @@ export type MonthBudget = Look &
     categoryIds: string[]
     /** The same by name, each with its subcategories that are in another budget. */
     covers: { name: string; without: string[] }[]
-    /** What the month's spending in it is made of, when it is more than one category. */
-    parts: (Look & { spent: number })[]
   }
 
 export type BudgetChoice = Look & {
@@ -731,9 +729,6 @@ export const budgetsOverview = cache(
       other: show(otherCzk),
       budgeted: budgets.map((use) => {
         const budget = active.find((b) => b.id === use.id)!
-        const parts = spending
-          .filter((c) => cover(c.id) === use.id && spentOn(c.id) > 0)
-          .sort((a, b) => spentOn(b.id) - spentOn(a.id))
         return {
           ...lookOf(budget),
           ...shownOf(use),
@@ -746,10 +741,6 @@ export const budgetsOverview = cache(
                 .filter((sub) => cover(sub.id) !== use.id)
                 .map((sub) => sub.name),
             })),
-          parts:
-            parts.length > 1
-              ? parts.map((c) => ({ ...lookOf(c), spent: show(spentOn(c.id)) }))
-              : [],
         }
       }),
       others: mains

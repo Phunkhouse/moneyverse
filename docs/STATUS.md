@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page; history lives in Git.
 
-Updated: 2026-12-24 by Claude Code
+Updated: 2026-12-25 by Claude Code
 
 ## Goal
 
@@ -79,7 +79,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category colours** (MON-74, PR #84, owner checked on a phone): a colour for each category, or its main category's ([ADR 0019](decisions/0019-category-colours.md)). Production has its migration `0017_category_color` (owner, 2026-12-23).
 - **Offline worker** (MON-77, PR #85, deployed): a new version takes over only once the app is closed, so it cannot hold back pages ([ADR 0012](decisions/0012-offline-entry.md)).
 - **Whole-pixel text lines** (MON-91, PR #86, deployed): on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)).
-- **Subfloor `1.0.0`** (PR #87, deployed), without our own code that opened a sheet at the top. Its exception in `pnpm-workspace.yaml` can go from 2026-12-24 18:48 on.
+- **Subfloor `1.0.0`** (PR #87, deployed), without our own code that opened a sheet at the top.
 - **Everyday balance** (MON-78, PR #88, merged): it leads Overview, with a tile per account and net worth in one line ([ADR 0020](decisions/0020-everyday-balance.md)). Migration `0018_everyday_accounts` ran in production, and the owner checked it on the phone (2026-12-23).
 - **Account badges** (MON-85, PR #90, merged): an account's picture is a round badge over the account's coloured spot, instead of a white tile. No migration.
 - **Navigation of icons** (MON-87, PR #91, merged, owner checked on a phone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
@@ -87,7 +87,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Custom budgets** (MON-97, PR #96, merged, owner checked on a phone): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). Production has its migration `0020_custom_budgets` (owner, 2026-12-24). The old table stays unused until MON-104.
 - **Account icons in pickers** (MON-100, PR #97, merged): accounts show their icon or picture where one is chosen, in the transaction form and in Transactions' filter, which now stands in line with the search. No migration.
 - **Monthly budget as a chart** (MON-101, PR #98, merged, owner checked on a phone): the money left runs down to the month's end, on Plan and, once over, on Overview. No migration.
-- In review (branch `feat/category-search`, MON-102): quick add's category is chosen in a search, with recent ones first, instead of chips. No migration.
+- **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
+- In review (branch `feat/spending-blocks`, MON-106): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Small fixes** (MON-99, PR #99, merged, deployed): Links to Plan always open the view they name, the header's logo leads to Overview, phones show no subtitles, and buttons, card heads and the net worth arrow are aligned. No migration.
 - **Dark home screen icon** (MON-94, PR #94, merged): with a larger mark; the owner's check on the iPhone is open. An app already added has to be removed and added again to show it. No migration.
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
@@ -98,7 +99,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-102.
+1. Review and merge MON-106; add an expense with a recent category on the iPhone (MON-102).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -116,7 +117,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 610 tests, the production build and `pnpm e2e` passed: 289 of 290 in the full run, and the last one (`languages.spec.ts`, a click before the busy page was ready) in six repeats (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at on phone and computer widths, light and dark, in English and Czech, with the seed's people, and in the iPhone Simulator with its keyboard open.
-- **Revision:** branch `feat/category-search`, from `main` at `c7dc91c`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 627 tests, the production build and `pnpm e2e` (290 of 290) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). In an earlier full run `recurring.spec.ts` failed once, when Plan's calendar was checked before its title had arrived; it passed in the next four runs. Looked at from 320 to 1280 px wide, light and dark, in English and Czech, with the seed's people and every situation at `/dev/kit`.
+- **Revision:** branch `feat/spending-blocks`, from `main` at `647fdc3`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

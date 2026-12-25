@@ -288,10 +288,27 @@ const ICONS: Record<SpotIconName, ReactNode> = {
 type Props =
   { name: IconName | 'transfer'; tint?: Tint } | { name: IconName; tint: Tint }
 
+/** The icon's lines alone, in the colour of the text around it. Decorative. */
+export function LineIcon({ name }: { name: SpotIconName }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable={false}
+      aria-hidden="true"
+    >
+      {/* A name this version does not know (written by a newer one) shows as the tag. */}
+      {ICONS[name] ?? ICONS.tag}
+    </svg>
+  )
+}
+
 /** The icon of a category, account or transfer in a row. Decorative: the row names it. */
 export function SpotIcon({ name, tint }: Props) {
-  // A name this version does not know (written by a newer one) shows as the tag.
-  const icon = ICONS[name] ?? ICONS.tag
   return (
     <span
       className={styles.spot}
@@ -302,17 +319,7 @@ export function SpotIcon({ name, tint }: Props) {
       }
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        focusable={false}
-      >
-        {icon}
-      </svg>
+      <LineIcon name={name} />
     </span>
   )
 }

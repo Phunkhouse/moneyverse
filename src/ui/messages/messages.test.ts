@@ -40,6 +40,7 @@ const SAME = [
   /^values\.last\(/,
   /^recurring\.about\(/,
   /^charts\.(share|averageIs)\(/,
+  /^budgets\.blockOf\(/,
   /^plan\.title$/,
 ]
 

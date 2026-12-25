@@ -19,7 +19,6 @@
 .quiet,
 .unit {
   color: var(--figure-quiet, var(--ink-2));
-  fill: currentcolor;
   // Never smaller than the smallest text, in a figure that is itself small.
   font-size: max(0.56em, var(--fs-xs));
   letter-spacing: 0;

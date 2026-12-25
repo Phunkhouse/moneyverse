@@ -1,28 +1,40 @@
 import { splitAmount } from '../format.ts'
 import styles from './Figure.module.scss'
 
-/** A formatted amount as a large figure's parts, in spans or, in a drawing, tspans. */
+/**
+ * About how wide a figure is, in its own font sizes and never too little: digits, marks and the
+ * small parts. Fitted to Geist's digits and DM Sans, so measure again when either font changes.
+ */
+export function figureEms(text: string) {
+  const { sign, before, whole, decimals, after } = splitAmount(text)
+  const digits = whole.replace(/\D/g, '').length
+  return (
+    (sign.length + digits) * 0.62 +
+    (whole.length - digits) * 0.3 +
+    `${before}${decimals}${after}`.length * 0.36
+  )
+}
+
+/** A formatted amount as a large figure's parts. */
 export function FigureParts({
   text,
-  as: Part = 'span',
   unitClassName = '',
 }: {
   text: string
   /** For the currency after the digits. */
   unitClassName?: string
-  as?: 'span' | 'tspan'
 }) {
   const { sign, before, whole, decimals, after } = splitAmount(text)
   return (
     <>
       {sign}
-      {before && <Part className={styles.unit}>{before}</Part>}
+      {before && <span className={styles.unit}>{before}</span>}
       {whole}
-      {decimals && <Part className={styles.quiet}>{decimals}</Part>}
+      {decimals && <span className={styles.quiet}>{decimals}</span>}
       {after && (
-        <Part className={`${styles.unit} ${styles.after} ${unitClassName}`}>
+        <span className={`${styles.unit} ${styles.after} ${unitClassName}`}>
           {after}
-        </Part>
+        </span>
       )}
     </>
   )

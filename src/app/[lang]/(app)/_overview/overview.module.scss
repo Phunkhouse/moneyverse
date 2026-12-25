@@ -107,6 +107,16 @@ section.plain {
   @include figure.type;
 }
 
+.period {
+  margin-left: var(--sp-2);
+  font-weight: var(--w-text);
+  color: var(--ink-2);
+
+  @include bp.narrow {
+    display: none;
+  }
+}
+
 .muted {
   font-size: var(--fs-sm);
   color: var(--ink-3);

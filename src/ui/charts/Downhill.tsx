@@ -1,29 +1,12 @@
 import type { CSSProperties } from 'react'
 import { cornerIsFree, downhill } from './downhill.ts'
-import { splitAmount } from '../format.ts'
-import { FigureParts } from '../kit/Figure.tsx'
+import { FigureParts, figureEms } from '../kit/Figure.tsx'
 import styles from './Downhill.module.scss'
 
 /** The figure's size on a wide card and that card's least width, as in the styles. */
 const FIGURE = 48
 const WIDE = 620
 const PLOT = 230
-
-/**
- * About how wide the figure is, in its own font sizes: digits, marks, the small parts, the word.
- * Fitted to Geist's digits and DM Sans, so measure again when either font changes.
- */
-function emsOf(amount: string, word: string) {
-  const { sign, before, whole, decimals, after } = splitAmount(amount)
-  const digits = whole.replace(/\D/g, '').length
-  const small = `${before}${decimals}${after}`.length
-  return (
-    (sign.length + digits) * 0.62 +
-    (whole.length - digits) * 0.3 +
-    small * 0.36 +
-    (word.length + 1) * 0.24
-  )
-}
 
 /**
  * The money left of a budget, running down to the month's end, against an even pace (board
@@ -52,7 +35,8 @@ export function Downhill({
     `${(x * 1000).toFixed(1)},${(y * 1000).toFixed(1)}`
   const points = line.map(at).join(' ')
   const floor = (x: number) => at({ x, y: zero })
-  const ems = emsOf(amount, word)
+  // The word after it is small too.
+  const ems = figureEms(amount) + (word.length + 1) * 0.24
   const corner = cornerIsFree(drawn, {
     width: Math.min(1, (ems * FIGURE) / WIDE),
     height: (FIGURE * 1.1 + 10) / PLOT,
