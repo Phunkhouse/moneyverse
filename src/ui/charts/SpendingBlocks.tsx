@@ -146,7 +146,13 @@ export function SpendingBlocks({
                 </span>
                 <div
                   className={styles.block}
-                  data-over={block.over !== null || undefined}
+                  // "Other" too, when a budget in it is over; its text says which.
+                  data-over={
+                    block.over !== null ||
+                    (block.id === 'others' &&
+                      rest.some((b) => b.over !== null)) ||
+                    undefined
+                  }
                   aria-hidden="true"
                 >
                   <LineIcon name={block.icon} />

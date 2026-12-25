@@ -117,7 +117,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 627 tests, the production build and `pnpm e2e` (290 of 290) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). In an earlier full run `recurring.spec.ts` failed once, when Plan's calendar was checked before its title had arrived; it passed in the next two runs. Looked at from 320 to 1280 px wide, light and dark, in English and Czech, with the seed's people and every situation at `/dev/kit`.
+- **Commands:** format:check, lint, typecheck, 627 tests, the production build and `pnpm e2e` (290 of 290) passed (`.claude/` left out of format, lint and tests: another worktree's files are there). In an earlier full run `recurring.spec.ts` failed once, when Plan's calendar was checked before its title had arrived; it passed in the next three runs. Looked at from 320 to 1280 px wide, light and dark, in English and Czech, with the seed's people and every situation at `/dev/kit`.
 - **Revision:** branch `feat/spending-blocks`, from `main` at `647fdc3`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

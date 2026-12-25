@@ -167,7 +167,7 @@ const spendings: {
       { ...cafes, over: 150_00 },
       fun,
       block('Doprava', 'train', 'slate', 3_260),
-      block('Zdraví', 'heart', 'rose', 2_410),
+      block('Zdraví', 'heart', 'rose', 2_410, 410),
     ],
   },
   {
