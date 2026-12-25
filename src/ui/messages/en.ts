@@ -720,16 +720,37 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     months: (n) => count(n, 'month'),
     covers: (n) => `Charts cover ${count(n, 'month')} so far.`,
     netWorth: 'Net worth',
-    composition: 'What your net worth is made of',
-    debt: 'Debts',
-    change: (percent, months) => `${percent} in ${months}`,
-    share: (name, percent) => `${name} ${percent}`,
-    compositionNote: (currency) =>
-      `Shares are of assets, without debts. Months without an investment value use the last one. ${
-        currency === 'CZK'
-          ? 'EUR and USD accounts are converted at the ČNB rate at the end of the month.'
-          : `Amounts in ${currency} are converted at the ČNB rate at the end of each month, so they also move with the rate.`
-      }`,
+    worth: {
+      show: 'What to show',
+      accounts: 'Accounts',
+      byAccount: 'Net worth by account',
+      period: 'Net worth period',
+      periods: {
+        1: { short: '1M', long: '1 month' },
+        3: { short: '3M', long: '3 months' },
+        6: { short: '6M', long: '6 months' },
+        12: { short: '1Y', long: '1 year' },
+        all: { short: 'All', long: 'All time' },
+        custom: { short: 'Dates', long: 'Custom' },
+      },
+      from: 'From',
+      to: 'To',
+      in: (period) => `in ${period}`,
+      since: (day) => `since ${day}`,
+      added: (amount) => `, of which ${amount} from accounts you added`,
+      on: (day) => `${day}: `,
+      dayColumn: 'Day',
+      list: 'Accounts in the graph',
+      notYet: 'not added yet',
+      tooShort: 'The graph appears once it has at least two days.',
+      failed: 'The period couldn’t be loaded. Try again.',
+      note: (currency) =>
+        `Investments and pensions move evenly between the values you enter. ${
+          currency === 'CZK'
+            ? 'EUR and USD accounts are converted at each day’s ČNB rate.'
+            : `Amounts in ${currency} are converted at each day’s ČNB rate, so they also move with the rate.`
+        }`,
+    },
     estimatedNote: 'Some amounts are converted at the last known rate.',
     missingNote:
       'Some EUR or USD amounts can’t be converted, because their ČNB rate is missing. Totals and charts leave them out for now.',

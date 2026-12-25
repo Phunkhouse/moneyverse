@@ -4,11 +4,11 @@
 - **Format:** 2
 - **Profile:** Standard; budget 4 hours across sessions, used 1.5; checkpoint C
 - **Decision owner:** Owner and primary user (P-1)
-- **Updated:** 2026-12-25 by Claude (session 6)
+- **Updated:** 2026-12-25 by Claude (session 7)
 
 ## Resume here
 
-- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7). Session 5: a space separates thousands in English too (D-8). Session 6: AC-4 dropped; entry finds past descriptions as well as categories (D-9).
+- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7). Session 5: a space separates thousands in English too (D-8). Session 6: AC-4 dropped; entry finds past descriptions as well as categories (D-9). Session 7: net worth is a graph with periods, split by account (D-10).
 - **Waiting on:** P-1 to answer Q-1 and Q-3 to Q-10 during the build; none blocks the start.
 - **Next step:** Engineering fills `docs/SPEC.md` and `docs/assumptions.md` from `handover.md`. Changes to problem, scope or criteria come back here first.
 
@@ -39,6 +39,7 @@
 - **SRC-5** Owner's requests and answers in the Claude Code session: "Plan switching app to english with secondary czech option (from settings)", 2026-12-22, and approval of the decision record on languages, 2026-12-23
 - **SRC-6** Owner's task MON-111 in the project's Vikunja queue, 2026-12-25: write thousands with a space in English, `121 060`
 - **SRC-7** Owner's task MON-113 in the project's Vikunja queue, 2026-12-25: search past descriptions and categories when adding a transaction, and create categories only on their own page
+- **SRC-8** Owner's task MON-119 in the project's Vikunja queue, and answers in its session, 2026-12-25: the net worth graph's periods and its view of accounts
 
 | ID | Entry | Source | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -160,7 +161,7 @@
 - [ ] **AC-6** All investment values for a month are entered on one screen; a skipped month carries the last value forward and is marked as carried; checked by walkthrough (R-8)
 
 **W-6 Review**
-- [ ] **AC-7** Net worth shows per month for the last 12 months, split by kind of account, with exact values on hover or tap; checked by walkthrough against hand-calculated totals (R-10)
+- [ ] **AC-7** Net worth shows as a graph over a chosen period, from 1 month to all time or between any two days, as one amount or split by account, with exact values on hover or tap; checked by walkthrough against hand-calculated totals (R-10)
 - [ ] **AC-8** Each account shows its month-end balance over time; checked by test (R-11)
 - [ ] **AC-9** Spending per category this month is shown next to the average of the previous months; transfers are excluded; checked by test (R-12)
 - [ ] **AC-10** A category over budget is shown in a distinct state with the amount over; checked by walkthrough (R-14)
@@ -209,3 +210,4 @@
 | D-7 | R-25 and AC-16: English interface with Czech as a choice, instead of Czech only; handover regenerated | Owner chose it after using the app (S-10) | approved | P-1, 2026-12-23 (SRC-5) |
 | D-8 | AC-16: a space separates thousands in English, as in Czech, instead of a comma; handover regenerated | Owner chose it after using the app | approved | P-1, 2026-12-25 (SRC-6) |
 | D-9 | Drop AC-4: categories are created only on their own page; entry finds past descriptions, which bring their last category; handover regenerated | Owner chose it after using the app | approved | P-1, 2026-12-25 (SRC-7) |
+| D-10 | AC-7: net worth is a graph over a chosen period, split by account instead of by kind, not 12 monthly values; the split by kind stays on Accounts (R-10); handover regenerated | With two months of data, monthly columns say little; owner chose it from drawn variants | approved | P-1, 2026-12-25 (SRC-8) |

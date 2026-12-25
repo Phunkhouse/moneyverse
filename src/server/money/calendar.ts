@@ -100,6 +100,14 @@ export function addDays(day: Day, count: number): Day {
   return new Date(Date.UTC(y, m - 1, d + count)).toISOString().slice(0, 10)
 }
 
+/** The same day `count` calendar months earlier, or that month's last day when it is shorter. */
+export function monthsBefore(day: Day, count: number): Day {
+  const month = addMonths(day.slice(0, 7), -count)
+  const same = `${month}-${day.slice(8)}`
+  const last = lastCalendarDay(month)
+  return same < last ? same : last
+}
+
 /** How many days `to` is after `from`. */
 export function daysBetween(from: Day, to: Day): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)

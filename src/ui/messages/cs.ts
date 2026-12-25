@@ -763,16 +763,39 @@ export const cs = {
     covers: (n: number) =>
       `Grafy zatím pokrývají ${n === 1 ? '1 měsíc' : n <= 4 ? `${n} měsíce` : `${n} měsíců`}.`,
     netWorth: 'Čisté jmění',
-    composition: 'Složení čistého jmění',
-    debt: 'Dluhy',
-    change: (percent: string, months: string) => `${percent} za ${months}`,
-    share: (name: string, percent: string) => `${name} ${percent}`,
-    compositionNote: (currency: string) =>
-      `Podíly jsou z majetku bez dluhů. Měsíce bez zadané hodnoty investic používají poslední hodnotu. ${
-        currency === 'CZK'
-          ? 'Účty v EUR a USD jsou přepočtené kurzem ČNB ke konci měsíce.'
-          : `Částky v ${currency} jsou přepočtené kurzem ČNB ke konci každého měsíce, takže se mění i s kurzem.`
-      }`,
+    /** The net worth card (MON-119). */
+    worth: {
+      show: 'Co ukázat',
+      accounts: 'Účty',
+      byAccount: 'Čisté jmění podle účtů',
+      period: 'Období čistého jmění',
+      /** Short on phones, whole elsewhere and for screen readers. */
+      periods: {
+        1: { short: '1M', long: '1 měsíc' },
+        3: { short: '3M', long: '3 měsíce' },
+        6: { short: '6M', long: '6 měsíců' },
+        12: { short: '1R', long: '1 rok' },
+        all: { short: 'Vše', long: 'Vše' },
+        custom: { short: 'Dny', long: 'Vlastní' },
+      },
+      from: 'Od',
+      to: 'Do',
+      in: (period: string) => `za ${period}`,
+      since: (day: string) => `od ${day}`,
+      added: (amount: string) => `, z toho ${amount} z přidaných účtů`,
+      on: (day: string) => `${day}: `,
+      dayColumn: 'Den',
+      list: 'Účty v grafu',
+      notYet: 'zatím nepřidaný',
+      tooShort: 'Graf se ukáže, až bude mít aspoň dva dny.',
+      failed: 'Období se nepodařilo načíst. Zkuste to znovu.',
+      note: (currency: string) =>
+        `Investice a penze se mezi zadanými hodnotami mění rovnoměrně. ${
+          currency === 'CZK'
+            ? 'Účty v EUR a USD jsou přepočtené kurzem ČNB daného dne.'
+            : `Částky v ${currency} jsou přepočtené kurzem ČNB daného dne, takže se mění i s kurzem.`
+        }`,
+    },
     estimatedNote: 'Některé částky jsou přepočtené posledním známým kurzem.',
     missingNote:
       'Některé částky v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Součty a grafy je zatím nezahrnují.',

@@ -5,13 +5,9 @@ import type {
   CategoryCompared,
   ChartRange,
   InsightsData,
+  WorthData,
 } from '@/app/_lib/money.ts'
-import {
-  ColumnChart,
-  Legend,
-  LineChart,
-  StackedColumns,
-} from '@/ui/charts/Chart.tsx'
+import { ColumnChart, Legend, LineChart } from '@/ui/charts/Chart.tsx'
 import { formatMonthNumeric } from '@/ui/format.ts'
 import {
   Banner,
@@ -26,12 +22,12 @@ import {
   Segmented,
   SpotIcon,
 } from '@/ui/kit/index.ts'
-import { AccountsIcon, ChartsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
+import { AccountsIcon, ListIcon, TagIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
 import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
-import { DISPLAY_GROUPS } from '../accounts/view.ts'
 import { periodOf } from '../_month/period.ts'
+import { NetWorth } from './NetWorth.tsx'
 import styles from './insights.module.scss'
 
 /** The part of the data the chosen range shows, with its month labels. */
@@ -52,7 +48,13 @@ function useWhole(currency: InsightsData['currency']) {
 }
 
 /** The Grafy screen: net worth, spending, comparison and income (AC-7, R-10, R-12, R-13). */
-export function Insights({ data }: { data: InsightsData }) {
+export function Insights({
+  data,
+  worth,
+}: {
+  data: InsightsData
+  worth: WorthData | null
+}) {
   const { formatMonthShort, formatMonthLong, t } = useWords()
 
   const [range, setRange] = useState<ChartRange>('12')
@@ -70,7 +72,16 @@ export function Insights({ data }: { data: InsightsData }) {
   }
   return (
     <>
-      {/* A shorter history looks the same in every range. */}
+      {(worth?.graphs.all?.missingRate ||
+        data.flows.slice(-months.length).some((m) => m.missingRate)) && (
+        <Banner tone="attention">{t.charts.missingNote}</Banner>
+      )}
+      {data.archived.any && (
+        <IncludeArchived included={data.archived.included} />
+      )}
+      {worth && <NetWorth data={worth} />}
+      {/* The rest works in whole months, so its range is its own (MON-119). A shorter history looks
+          the same in every range. */}
       {all > 6 && (
         <Segmented<ChartRange>
           label={t.charts.range}
@@ -88,104 +99,12 @@ export function Insights({ data }: { data: InsightsData }) {
       {range !== 'all' && all < Number(range) && (
         <Note>{t.charts.covers(all)}</Note>
       )}
-      {[...data.netWorth, ...data.flows]
-        .filter((m) => m.month >= months[0])
-        .some((m) => m.missingRate) && (
-        <Banner tone="attention">{t.charts.missingNote}</Banner>
-      )}
-      {data.archived.any && (
-        <IncludeArchived included={data.archived.included} />
-      )}
       <div className={styles.grid}>
-        <NetWorth {...shown} />
         <Spending {...shown} />
         <Comparison {...shown} />
         <IncomeAndSpending {...shown} />
       </div>
     </>
-  )
-}
-
-function NetWorth({ data, sums, from, labels, tipLabels }: Shown) {
-  const { t, formatPercent } = useWords()
-
-  const whole = useWhole(data.currency)
-  // Not cut at `netWorthFrom`, as on Přehled: the charts here share their months, so ones before the
-  // first counted account stay empty (MON-68). The change is measured only from that account on.
-  const months = data.netWorth.slice(from)
-  const now = months.at(-1)!
-  const groups = DISPLAY_GROUPS.map(({ key, tint }) => ({
-    name: t.accounts.groups[key],
-    color: `var(--${tint})`,
-    values: months.map((m) => m.assets[key]),
-    now: now.assets[key],
-  }))
-    .filter((group) => group.values.some((value) => value !== 0))
-    // The largest at the bottom of the columns and first in the legend.
-    .sort((a, b) => b.now - a.now)
-  const debts = months.map((m) => m.debt)
-  const parts = [
-    ...groups,
-    ...(debts.some((debt) => debt !== 0)
-      ? [{ name: t.charts.debt, color: 'var(--neg)', values: debts }]
-      : []),
-  ]
-  const assets = groups.reduce((sum, group) => sum + group.now, 0)
-  return (
-    <Card
-      className={`${styles.plain} ${styles.span}`}
-      icon={<ChartsIcon />}
-      title={t.charts.netWorth}
-    >
-      <div className={styles.worth}>
-        <span className={styles.figure}>
-          <Figure text={whole(now.total)} />
-        </span>
-        {sums.change && (
-          <span
-            className={styles.change}
-            data-trend={trendOf(sums.change.tenths)}
-          >
-            {t.charts.change(
-              formatPercent(sums.change.tenths / 1000, { signed: true }),
-              t.charts.months(sums.change.months),
-            )}
-          </span>
-        )}
-      </div>
-      <div className={styles.chart}>
-        <StackedColumns
-          label={t.charts.composition}
-          labels={labels}
-          tipLabels={tipLabels}
-          currency={data.currency}
-          total={{
-            name: t.charts.netWorth,
-            values: months.map((m) => m.total),
-          }}
-          parts={parts}
-        />
-      </div>
-      <Legend
-        items={[
-          ...groups.map(({ name, color, now }) => ({
-            name:
-              assets > 0
-                ? t.charts.share(
-                    name,
-                    formatPercent(now / assets, { digits: 0 }),
-                  )
-                : name,
-            color,
-          })),
-          ...parts.slice(groups.length),
-        ]}
-      />
-      <Note className={styles.note}>
-        {t.charts.compositionNote(data.currency)}
-        {months.some((m) => m.estimated) && ` ${t.charts.estimatedNote}`}
-      </Note>
-    </Card>
   )
 }
 

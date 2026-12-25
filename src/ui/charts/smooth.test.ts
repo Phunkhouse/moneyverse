@@ -35,6 +35,20 @@ describe('smooth', () => {
     },
   )
 
+  it('never goes past a neighbour when the days are unevenly apart', () => {
+    const points = [0, 0.1, 1, 5, 5.2].map((x, i) => ({
+      x,
+      y: [3, 9, 10, 2, 1.9][i],
+    }))
+    smooth(points).forEach((curve, i) => {
+      const [low, high] = [points[i].y, points[i + 1].y].sort((a, b) => a - b)
+      for (let t = 0; t <= 1; t += 0.05) {
+        expect(at(curve, t)).toBeGreaterThanOrEqual(low - 1e-9)
+        expect(at(curve, t)).toBeLessThanOrEqual(high + 1e-9)
+      }
+    })
+  })
+
   it('has no corner at a day in the middle of a fall', () => {
     const [a, b] = smooth(dayPoints([100, 80, 20], 3))
     const end = (a.to.y - a.c2.y) / (a.to.x - a.c2.x)

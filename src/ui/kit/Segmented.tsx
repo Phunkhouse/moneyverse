@@ -1,9 +1,14 @@
 'use client'
 
 import { Segmented as SubfloorSegmented } from '@subfloor/react'
+import type { ReactNode } from 'react'
 import styles from './Segmented.module.scss'
 
-type Option<T extends string> = { value: T; label: string }
+type Option<T extends string> = {
+  value: T
+  label: ReactNode
+  disabled?: boolean
+}
 
 type Props<T extends string> = {
   /** The group's accessible name. */
@@ -12,6 +17,8 @@ type Props<T extends string> = {
   value: T
   onChange: (value: T) => void
   disabled?: boolean
+  /** Equal columns that wrap, for more than five choices. */
+  wrap?: boolean
 }
 
 /**

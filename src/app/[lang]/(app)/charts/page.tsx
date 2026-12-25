@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { insightsData } from '@/app/_lib/money.ts'
+import { insightsData, worthOverview } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { Card, EmptyState } from '@/ui/kit/index.ts'
 import { ChartsIcon } from '@/ui/kit/icons.tsx'
@@ -31,7 +31,10 @@ async function Charts() {
   const { t } = await getWords()
 
   const user = await requireUser()
-  const data = await insightsData(user.id)
+  const [data, worth] = await Promise.all([
+    insightsData(user.id),
+    worthOverview(user.id),
+  ])
   if (!data.hasAccounts) {
     return (
       <Card>
@@ -41,5 +44,5 @@ async function Charts() {
       </Card>
     )
   }
-  return <Insights data={data} />
+  return <Insights data={data} worth={worth} />
 }

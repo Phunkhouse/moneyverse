@@ -200,10 +200,14 @@ function createFormats(version: Version) {
     },
 
     /** A short amount for chart axes: 123456700 → "1,2 mil. Kč". Never for exact values. */
-    formatCompact: (minor: number | bigint, currency: Currency): string =>
+    formatCompact: (
+      minor: number | bigint,
+      currency: Currency,
+      digits = 1,
+    ): string =>
       currencyText(minorToDecimal(BigInt(minor)), currency, {
         notation: 'compact',
-        maximumFractionDigits: 1,
+        maximumFractionDigits: digits,
       }),
 
     /** A share or change as a percentage: 0.031 → "3,1 %", or "+3,1 %" when signed. */

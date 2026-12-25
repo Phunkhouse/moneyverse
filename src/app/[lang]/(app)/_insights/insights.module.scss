@@ -14,22 +14,16 @@
   @include bp.wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     // The comparison is as tall as its list; what it needs beyond the left column goes last.
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     align-items: start;
     gap: var(--sp-5);
-  }
-}
-
-.span {
-  @include bp.wide {
-    grid-column: 1 / -1;
   }
 }
 
 .tall {
   @include bp.wide {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -52,19 +46,133 @@ section.plain {
   }
 }
 
-.worth {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px var(--sp-3);
-  margin-bottom: var(--sp-3);
-}
-
-.figure {
-  font-size: 24px;
+// The net worth card (MON-119).
+.netFigure {
+  font-size: 34px;
   @include figure.type;
   white-space: nowrap;
+
+  @include bp.wide {
+    font-size: 44px;
+  }
+}
+
+.netChange {
+  margin: 2px 0 var(--sp-3);
+  font-size: var(--fs-base);
+  color: var(--ink-2);
+
+  // Two lines on a phone, whatever they say: the graph must not move while a day is looked at.
+  @include bp.narrow {
+    min-height: calc(2 * 1.5em);
+  }
+}
+
+.periods {
+  margin-top: var(--sp-3);
+
+  --sf-segmented-columns: 6;
+
+  @include bp.narrow {
+    --sf-segmented-padding: 2px;
+  }
+
+  @include bp.wide {
+    max-width: 600px;
+  }
+}
+
+.short {
+  @include bp.wide {
+    display: none;
+  }
+}
+
+.long {
+  // Still read out on a phone, where the short one is drawn.
+  @include bp.narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  max-width: 440px;
+  margin-top: var(--sp-3);
+
+  // Beside each other the days would be cut off.
+  @media (max-width: 359px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.layers {
+  display: grid;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-6);
+  }
+
+  li {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    > i {
+      flex: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+
+    > span:not(:last-child) {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > span:last-child {
+      white-space: nowrap;
+    }
+
+    // The words keep their colour, which has to stay readable; the picked one has a ground.
+    &[data-quiet] > i {
+      opacity: 0.35;
+    }
+
+    &[aria-pressed='true'] {
+      margin-inline: -8px;
+      width: calc(100% + 16px);
+      padding-inline: 8px;
+      border-radius: var(--r-sm);
+      background: var(--surface-2);
+    }
+  }
 }
 
 .change,

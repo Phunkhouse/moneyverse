@@ -1,0 +1,47 @@
+// A light tint with a line in the same colour on top, as the small lines on account tiles have.
+.layer {
+  --worth-line: var(--clay);
+}
+
+.tint {
+  fill: currentcolor;
+  opacity: 0.24;
+
+  .picked & {
+    opacity: 0.42;
+  }
+
+  .quiet & {
+    opacity: 0.08;
+  }
+}
+
+.line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .quiet & {
+    opacity: 0.3;
+  }
+}
+
+// `text` as well, to be stronger than the axis labels' own rule.
+text.name {
+  fill: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-name);
+  pointer-events: none;
+}
+
+.quietName {
+  opacity: 0.45;
+}
+
+.spot {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
