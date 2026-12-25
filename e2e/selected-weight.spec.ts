@@ -3,12 +3,18 @@ import { E2E_STATE_ENGLISH } from './env.ts'
 
 // MON-118: what is chosen has the same text weight as the rest, so choosing moves nothing.
 
-/** The weight, place and size of each element, to compare before and after a choice. */
+/**
+ * The weight, place and size of each element, to compare before and after a choice. Rounded: at the
+ * end of a dialog's opening, 44 px can still be 43.99999.
+ */
 const looks = (all: Locator) =>
   all.evaluateAll((elements) =>
     elements.map((e) => {
       const { x, width, height } = e.getBoundingClientRect()
-      return { weight: getComputedStyle(e).fontWeight, x, width, height }
+      const [left, wide, high] = [x, width, height].map(
+        (px) => Math.round(px * 100) / 100,
+      )
+      return { weight: getComputedStyle(e).fontWeight, left, wide, high }
     }),
   )
 

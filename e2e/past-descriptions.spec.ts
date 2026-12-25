@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-import { categoryField, searchClosed } from './entry.ts'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_DESCRIPTIONS } from './env.ts'
 
 // MON-113: quick add's search finds past descriptions, which bring their last category. The tests
@@ -76,6 +76,38 @@ for (const { device, width, height } of [
       await expect(
         sheet.getByRole('button', { name: /Save expense/ }),
       ).toBeEnabled()
+    })
+
+    // MON-120
+    test('the field is as high as the ones around it, whatever is chosen', async ({
+      page,
+    }) => {
+      const { sheet, field, search, description, rows } = await openSearch(page)
+      const note = sheet.getByLabel('Note (optional)')
+      // Rounded: at the end of a dialog's opening, 44 px can still be 43.99999.
+      const height = async (part: Locator) =>
+        Math.round(((await part.boundingBox())?.height ?? 0) * 100) / 100
+      const sameHeights = async () => {
+        const expected = await height(description)
+        expect(expected).toBeGreaterThanOrEqual(44)
+        expect(await height(note)).toBe(expected)
+        expect(await height(field.getByRole('button'))).toBe(expected)
+      }
+      await page.keyboard.press('Escape')
+      await searchClosed(sheet)
+      await sameHeights()
+
+      await chooseCategory(sheet, 'Groceries')
+      await sameHeights()
+
+      // Two lines: the category and the description it came with.
+      await field.getByRole('button').click()
+      await search.fill('toy')
+      await rows.first().click()
+      await searchClosed(sheet)
+      await expect(field.getByText('Last used with toy shop')).toBeVisible()
+      await note.fill('For a birthday')
+      await sameHeights()
     })
 
     test('Enter takes the highlighted match, and arrows move through the rest', async ({

@@ -27,8 +27,9 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 50px;
-  padding: 4px 14px;
+  // As high as the fields around it, also with an icon and two lines inside.
+  min-height: var(--sf-touch-target);
+  padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
   background: var(--surface);
