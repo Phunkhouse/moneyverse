@@ -7,6 +7,7 @@ import {
   count,
   eq,
   getTableColumns,
+  gte,
   notExists,
   or,
   sql,
@@ -780,11 +781,17 @@ export async function getTransaction(db: Db, userId: string, id: string) {
   return found
 }
 
-export async function listTransactions(db: Db, userId: string) {
+/** Every transaction of the user, or those since a day. */
+export async function listTransactions(db: Db, userId: string, from?: Day) {
   return db
     .select()
     .from(moneyTransaction)
-    .where(eq(moneyTransaction.userId, userId))
+    .where(
+      and(
+        eq(moneyTransaction.userId, userId),
+        from ? gte(moneyTransaction.date, from) : undefined,
+      ),
+    )
 }
 
 /** How many transactions each account has in a range of days; a transfer counts on both sides. */

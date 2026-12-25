@@ -1,0 +1,18 @@
+.line {
+  display: block;
+  width: 100%;
+  // The ends of the line are round, also at the edges.
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.today {
+  stroke: currentcolor;
+  stroke-width: 2.5;
+}

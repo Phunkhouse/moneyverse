@@ -26,7 +26,7 @@ import {
   type BudgetUse,
 } from '@/server/money/budgets.ts'
 import { byGroup } from '@/server/money/account-order.ts'
-import { everydayBalance } from '@/server/money/everyday.ts'
+import { everydayBalance, trendFrom } from '@/server/money/everyday.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
@@ -213,12 +213,19 @@ export const accountsOverview = cache(async (userId: string) => {
   }
 })
 
-/** The everyday balance with its accounts and the last 12 months (ADR 0020), or null without any. */
+/** The everyday balance with its accounts, both by day (ADR 0020), or null without any. */
 export async function everydayOverview(userId: string) {
-  const { items, month, display } = await accountsOverview(userId)
+  const [{ items, today, month, display }, transactions, book] =
+    await Promise.all([
+      accountsOverview(userId),
+      listTransactions(getDb(), userId, trendFrom(todayInPrague())),
+      rateBook(),
+    ])
   return everydayBalance(
     byGroup(items, (i) => i.account.type),
-    monthsBetween(addMonths(month, -11), month),
+    transactions,
+    { today, month },
+    book,
     display,
   )
 }

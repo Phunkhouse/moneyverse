@@ -7,14 +7,7 @@ const TOP = 6
 const BOTTOM = 36
 
 /** The shape of a trend, without a scale: decorative, so exact values belong elsewhere. */
-export function Sparkline({
-  values,
-  tint,
-}: {
-  values: number[]
-  /** `on-balance-trend` is for the everyday balance's own ground. */
-  tint: Tint | 'on-balance-trend'
-}) {
+export function Sparkline({ values, tint }: { values: number[]; tint: Tint }) {
   if (values.length < 2) return null
   const min = Math.min(...values)
   const max = Math.max(...values)

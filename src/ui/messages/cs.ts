@@ -360,6 +360,12 @@ export const cs = {
     emptyBody:
       'Až přidáte účty a první transakce, uvidíte tu čisté jmění, účty a výdaje za měsíc.',
     everyday: 'Peníze na každý den',
+    today: 'Dnes',
+    noChange: 'beze změny',
+    balance: 'Zůstatek',
+    started: (day: string) => `Začátek ${day}`,
+    byDay: (start: string, day: string, now: string) =>
+      `${day} to bylo ${start}, dnes ${now}.`,
     thisMonth: 'tento měsíc',
     missingRate:
       'Některé účty v EUR nebo USD v součtech chybí, protože k nim není kurz ČNB.',
