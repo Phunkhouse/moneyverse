@@ -88,3 +88,16 @@
   font-weight: var(--w-name);
   color: var(--ink-2);
 }
+
+// The everyday balance's own ground.
+.balance {
+  padding: var(--sp-5);
+  border-radius: var(--r-card);
+  background: var(--balance);
+  color: var(--on-balance);
+
+  > h3 {
+    font-size: var(--fs-sm);
+    font-weight: var(--w-head);
+  }
+}

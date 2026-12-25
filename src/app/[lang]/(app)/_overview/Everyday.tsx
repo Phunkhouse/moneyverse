@@ -1,9 +1,12 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import type { everydayOverview } from '@/app/_lib/money.ts'
-import { Sparkline } from '@/ui/charts/Sparkline.tsx'
+import { TREND_DAYS } from '@/server/money/everyday.ts'
+import { DayLine } from '@/ui/charts/DayLine.tsx'
+import { dayPoints } from '@/ui/charts/smooth.ts'
 import { AccountMark, Figure, Money } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
+import { BalanceDays } from './BalanceDays.tsx'
 import styles from './everyday.module.scss'
 
 type Balance = NonNullable<Awaited<ReturnType<typeof everydayOverview>>>
@@ -67,11 +70,15 @@ export function Everyday({ balance }: { balance: Balance }) {
           </span>
         </div>
         <div className={styles.totalTrend}>
-          <Sparkline values={balance.trend} tint="on-balance-trend" />
+          <BalanceDays
+            days={balance.days}
+            count={TREND_DAYS}
+            currency={currency}
+          />
         </div>
       </Link>
       <ul className={styles.tiles} data-pairs={phoneColumns === 2 || undefined}>
-        {items.map(({ account, balance: own, converted, months }, i) => (
+        {items.map(({ account, balance: own, converted, days }, i) => (
           <li key={account.id}>
             <Link
               href={`/accounts/${account.id}`}
@@ -106,8 +113,11 @@ export function Everyday({ balance }: { balance: Balance }) {
                 )}
               </span>
               <span className={styles.trend}>
-                <Sparkline
-                  values={months.map((m) => m.minor)}
+                <DayLine
+                  points={dayPoints(
+                    days.map((d) => d.minor),
+                    TREND_DAYS,
+                  )}
                   tint={account.color}
                 />
               </span>

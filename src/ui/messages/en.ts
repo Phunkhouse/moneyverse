@@ -344,6 +344,12 @@ export const en: Messages = {
     emptyBody:
       'Once you add accounts and your first transactions, you’ll see your net worth, accounts and monthly spending here.',
     everyday: 'Everyday balance',
+    // Under the balance's line: "Today −640 Kč"; pointing at a day, "Balance 86,730 Kč".
+    today: 'Today',
+    noChange: 'no change',
+    balance: 'Balance',
+    started: (day) => `Started ${day}`,
+    byDay: (start, day, now) => `From ${start} on ${day} to ${now} today.`,
     thisMonth: 'this month',
     missingRate:
       'Some EUR or USD accounts aren’t in these totals, because their ČNB rate is missing.',

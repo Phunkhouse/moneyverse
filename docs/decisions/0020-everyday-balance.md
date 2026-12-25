@@ -12,6 +12,7 @@ Net worth was Overview's key figure, but investments and pensions move it more t
 - **A new column `money_account.everyday`** (migration `0018`), added in place. Empty means it follows the type: current accounts and credit cards count, savings do not. A choice is stored only when it differs from the type.
 - **`isEveryday()` in `types.ts`** is the only place that works this out. Accounts tracked by monthly values (investments, pensions) never count, whatever is stored, and their form has no switch.
 - **Only Overview uses it.** The groups on Accounts, the split of net worth, Charts and past months stay by type.
+- **By day** (owner, 2026-12-25, MON-110): the balance's line has the last 14 days, worked back from today's balances by the entries since. Every day is converted at today's rate, so an exchange rate alone never moves it; the last day is the total shown.
 - **The sum** is made on the server by net worth's own rules (`everyday.ts` on `computeNetWorth`): balances are signed, so a debt lowers it; currencies are converted to CZK, then once to the currency shown (ADR 0003, ADR 0011); an account without a known rate is left out, and the screen says so.
 - **Archived accounts never count**, also when net worth includes them (MON-68). Neither does an account that opens later.
 - **Export** writes `everyday` only when it was chosen, and keeps the file version.

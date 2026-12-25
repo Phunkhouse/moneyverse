@@ -283,6 +283,7 @@ export default async function globalSetup() {
       openingBalanceMinor,
       openedOn: '2026-01-01',
     })
+  await createCategory(db, everydayUser.id, { kind: 'expense', name: 'Jídlo' })
   await writeState(E2E_STATE_EVERYDAY, await signedSession(everydayUser.id))
 
   // Eight accounts to put in order (MON-72), so that Přehled leaves two out.

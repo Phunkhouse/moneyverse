@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { chooseCategory } from './entry.ts'
 import { E2E_STATE_EVERYDAY } from './env.ts'
 
 // MON-78 with an invented user: 3,570 Kč in the bank, 121,060 Kč on savings and a card's debt of
@@ -57,6 +58,46 @@ test('a savings account counts in the everyday balance once chosen', async ({
       })
       .getByRole('link', { name: /^Rezerva/ }),
   ).toBeVisible()
+})
+
+// MON-110: the last 14 days under the balance.
+test('a new expense moves today, and undoing it moves it back', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const total = balance(page).getByRole('link', { name: /^Everyday balance/ })
+  await expect(total).toContainText('Today no change')
+
+  const add = page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Add transaction' })
+  await expect(add).not.toHaveAttribute('aria-disabled', 'true')
+  await add.click()
+  const sheet = page.getByRole('dialog', { name: 'New transaction' })
+  for (const digit of '250')
+    await sheet.getByRole('button', { name: digit, exact: true }).click()
+  await chooseCategory(sheet, 'Jídlo')
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
+  await expect(total).toContainText('Today -250\u00a0Kč')
+
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(total).toContainText('Today no change')
+})
+
+test('pointing at the line shows a day, and a tap still opens Accounts', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const total = balance(page).getByRole('link', { name: /^Everyday balance/ })
+  const line = (await total.locator('svg').boundingBox())!
+  await page.mouse.move(line.x + 2, line.y + line.height / 2)
+  await expect(total).toContainText(/no change\s*Balance -?[\d,]+\u00a0Kč/)
+  await expect(total).not.toContainText('Today')
+  await page.mouse.move(1, 1)
+  await expect(total).toContainText('Today no change')
+
+  await total.locator('svg').tap()
+  await expect(page).toHaveURL('/accounts')
 })
 
 test('the form offers the setting only where the balance adds up transactions', async ({

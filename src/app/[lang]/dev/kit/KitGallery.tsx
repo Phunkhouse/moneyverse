@@ -55,10 +55,59 @@ import {
   ThemeMenu,
 } from '@/ui/kit/index.ts'
 import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
+import { addDays } from '@/server/money/calendar.ts'
+import { TREND_DAYS } from '@/server/money/everyday.ts'
+import { BalanceDays } from '../../(app)/_overview/BalanceDays.tsx'
 import { ThemeSwitch } from '../../(app)/_shell/ThemeSwitch.tsx'
 import styles from './KitGallery.module.scss'
 
 // Invented sample values only (public repository).
+/** Balances by day in whole crowns, the last one today. */
+const balances: { title: string; crowns: number[] }[] = [
+  {
+    title: 'Běžné dny',
+    crowns: [
+      89_690, 86_730, 86_730, 86_340, 85_100, 84_540, 81_190, 78_910, 77_720,
+      77_720, 76_980, 75_360, 73_470, 72_830,
+    ],
+  },
+  {
+    title: 'Dnes beze změny',
+    crowns: [
+      89_690, 86_730, 86_730, 86_340, 85_100, 84_540, 81_190, 78_910, 77_720,
+      77_720, 76_980, 75_360, 73_470, 73_470,
+    ],
+  },
+  {
+    title: 'Výplata',
+    crowns: [
+      45_200, 44_100, 43_800, 42_300, 41_900, 41_900, 40_600, 39_890, 39_890,
+      91_890, 91_170, 89_690, 88_200, 87_950,
+    ],
+  },
+  {
+    title: 'Jeden malý nákup',
+    crowns: [
+      ...Array<number>(9).fill(120_000),
+      ...Array<number>(5).fill(119_800),
+    ],
+  },
+  {
+    title: 'Pod nulou',
+    crowns: [
+      4_200, 3_100, 2_500, 900, -400, -1_200, -1_200, -2_900, -3_400, -3_400,
+      -4_100, -5_800, -6_200, -7_050,
+    ],
+  },
+  {
+    title: 'Devět dní',
+    crowns: [
+      50_000, 49_200, 49_200, 47_800, 47_100, 46_900, 45_000, 44_600, 44_100,
+    ],
+  },
+  { title: 'Tři dny', crowns: [20_000, 19_400, 18_900] },
+  { title: 'První den', crowns: [18_500] },
+]
 /** On white, filled, a rounded app icon and a wide wordmark: on white, as stored pictures are. */
 const logos = [
   '<circle cx="12" cy="12" r="7" fill="none" stroke="#111" stroke-width="3"/><path d="M12 5v14" stroke="#111" stroke-width="3"/>',
@@ -660,6 +709,26 @@ export function KitGallery() {
             />
           </Card>
         ))}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Zůstatek den po dni</h2>
+        <div className={styles.grid}>
+          {balances.map(({ title, crowns }) => (
+            <div key={title} className={styles.balance}>
+              <h3>{title}</h3>
+              <BalanceDays
+                days={crowns.map((c, i) => ({
+                  day: addDays('2026-12-25', i + 1 - crowns.length),
+                  minor: c * 100,
+                  change: i === 0 ? null : (c - crowns[i - 1]) * 100,
+                }))}
+                count={TREND_DAYS}
+                currency="CZK"
+              />
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className={styles.section}>
