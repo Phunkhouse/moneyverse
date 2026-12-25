@@ -207,8 +207,10 @@ test.describe('with Czech chosen on another device', () => {
     await expect(
       sheet.getByText('1,5\u00a0Kč', { exact: true }).first(),
     ).toBeVisible()
-    await sheet.getByRole('button', { name: 'Hledat kategorii' }).click()
-    await expect(sheet.getByRole('group', { name: 'Nedávné' })).toBeVisible()
+    await sheet.getByRole('button', { name: 'Hledat, např. Albert' }).click()
+    await expect(
+      sheet.getByRole('group', { name: 'Nedávné kategorie' }),
+    ).toBeVisible()
     await sheet.getByRole('searchbox').fill('jidlo')
     await sheet.getByRole('searchbox').press('Enter')
     await expect(sheet.getByRole('searchbox')).toHaveCount(0)

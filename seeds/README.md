@@ -59,6 +59,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Search (R-6): "káva" by name, "kava" also the category "Restaurace a kavárny", "účtenka" by note, "transfer" for transfers, in several currencies | `tx-with-note`, `tx-eur-recent` and the regular entries | Klára → Transactions, search | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transactions, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
+| A past description last saved under another category, and one whose category is archived (MON-113) | `tx-shop-before`, `tx-shop-last`; `cat-daycare` | Klára → + → search "zahr" (comes with Dárky) and "škol" (only the description) | present |
 | The first account without any transactions, one of four first steps done | `fresh-acc-checking` | Jana → Overview | present |
 | Net worth in all four groups with a debt, and more than a year for "All" (R-13) | `acc-card`, `acc-pension` | Klára → Charts | present |
 | Debts and hardly anything owned | `debt-acc-checking` | Dana → Charts | present |

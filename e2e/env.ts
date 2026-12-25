@@ -51,6 +51,8 @@ export const E2E_STATE_ENGLISH = `${PREFIX}-state-english.json`
 export const E2E_STATE_CZECH = `${PREFIX}-state-czech.json`
 /** A user of their own for changing the language. */
 export const E2E_STATE_LANGUAGE = `${PREFIX}-state-language.json`
+/** A user of their own with past descriptions, for quick add's search. */
+export const E2E_STATE_DESCRIPTIONS = `${PREFIX}-state-descriptions.json`
 /** A user of their own for changing how numbers are written, with something on every screen. */
 export const E2E_STATE_NUMBERS = `${PREFIX}-state-numbers.json`
 export const E2E_ENV = {

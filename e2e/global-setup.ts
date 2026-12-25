@@ -34,6 +34,7 @@ import {
   E2E_STATE_BUDGETS,
   E2E_STATE_CURRENCY,
   E2E_STATE_CZECH,
+  E2E_STATE_DESCRIPTIONS,
   E2E_STATE_DISPLAY,
   E2E_STATE_EMPTY,
   E2E_STATE_ENGLISH,
@@ -443,6 +444,20 @@ export default async function globalSetup() {
   })
   await writeState(E2E_STATE_NUMBERS, await signedSession(numbersUser.id))
 
+  const descriptionsUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-descriptions@example.test',
+      name: 'Regular shopper',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await seedDescriptions(descriptionsUser.id)
+  await writeState(
+    E2E_STATE_DESCRIPTIONS,
+    await signedSession(descriptionsUser.id),
+  )
+
   // One expense yesterday and one today: a month that starts today leaves out the first.
   const monthUser = await internalAdapter.createUser(
     {
@@ -710,6 +725,44 @@ export default async function globalSetup() {
   await writeState(E2E_STATE_DISPLAY, await signedSession(displayUser.id))
 
   // Names in English, so any Czech on this user's screens is the app's own.
+  /** Past entries for quick add's search (MON-113), the oldest first. */
+  async function seedDescriptions(userId: string) {
+    const account = await createAccount(db, userId, {
+      name: 'Bank',
+      type: 'checking',
+      currency: 'CZK',
+      openingBalanceMinor: 1_000_000,
+      openedOn: '2026-01-01',
+    })
+    const ids = new Map<string, string>()
+    for (const [kind, name] of [
+      ['expense', 'Groceries'],
+      ['expense', 'Gifts'],
+      ['expense', 'Alarm'],
+      ['expense', 'Nursery'],
+      ['income', 'Salary'],
+    ] as const)
+      ids.set(name, (await createCategory(db, userId, { kind, name })).id)
+    for (const [kind, what, category, daysAgo] of [
+      ['expense', 'Albert', 'Groceries', 9],
+      ['expense', 'Day care', 'Nursery', 8],
+      ['income', 'Albert refund', 'Salary', 7],
+      ['expense', 'Káva s Janou', 'Groceries', 6],
+      ['expense', 'Lunch with Albert', 'Groceries', 5],
+      ['expense', 'Toy shop', 'Groceries', 4],
+      ['expense', 'toy shop', 'Gifts', 3],
+    ] as const)
+      await createTransaction(db, userId, crypto.randomUUID(), {
+        kind,
+        date: addDays(todayInPrague(), -daysAgo),
+        accountId: account.id,
+        amountMinor: 10_000,
+        categoryId: ids.get(category)!,
+        what,
+      })
+    await updateCategory(db, userId, ids.get('Nursery')!, { archived: true })
+  }
+
   async function seedNamed(
     userId: string,
     names: { accounts: string[]; categories: string[]; payment: string },

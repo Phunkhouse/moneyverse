@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 
-// AC-1, AC-3 and AC-4 on a phone-sized screen, against invented data from global-setup.ts.
+// AC-1 and AC-3 on a phone-sized screen, against invented data from global-setup.ts.
 
 async function openQuickAdd(page: Page, path = '/') {
   await page.goto(path)
@@ -178,74 +178,6 @@ test('editing and deleting update the list and the balance (AC-3)', async ({
   await expect(page.getByRole('button', { name: /Pečivo/ })).toBeVisible()
 })
 
-test('creates a missing category during entry without leaving it (AC-4)', async ({
-  page,
-}) => {
-  const sheet = await openQuickAdd(page)
-  await typeAmount(sheet, '45')
-  // With a category already chosen, so the entry itself could be saved.
-  await chooseCategory(sheet, 'Doprava')
-  await categoryField(sheet).getByRole('button').click()
-  await page.getByRole('searchbox').fill('Káva')
-  await page.getByRole('button', { name: 'New: “Káva”' }).click()
-  await expect(sheet.getByLabel('Name of the new category')).toHaveValue('Káva')
-  const icons = sheet.getByRole('group', { name: 'Icon' })
-  await expect(icons.getByRole('radio', { name: 'Tag' })).toBeChecked()
-  // Enter in the search for one does nothing.
-  const search = icons.getByRole('searchbox', { name: 'Search icons' })
-  await search.fill('coffee')
-  await search.press('Enter')
-  await expect(sheet.getByLabel('Name of the new category')).toBeVisible()
-  // Enter on an icon adds the category; it does not save the entry.
-  await icons.getByRole('radio', { name: 'Cup' }).check()
-  await page.keyboard.press('Enter')
-  await expect(
-    categoryField(sheet).getByRole('button', { name: /^Káva/ }),
-  ).toBeVisible()
-  await sheet.getByRole('button', { name: /Save expense/ }).click()
-  await expect(page.getByRole('status')).toContainText('Saved 45 Kč · Káva')
-
-  await page.goto('/categories')
-  await page.getByRole('button', { name: 'Káva' }).click()
-  await expect(
-    page.getByRole('dialog').getByRole('radio', { name: 'Cup' }),
-  ).toBeChecked()
-})
-
-for (const { device, width, height } of [
-  { device: 'a phone', width: 390, height: 844 },
-  { device: 'a computer', width: 1280, height: 900 },
-])
-  test(`keys in the list of main categories stay in it on ${device} (MON-102)`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height })
-    const sheet = await openQuickAdd(page)
-    await categoryField(sheet).getByRole('button').click()
-    await page.getByRole('button', { name: 'New category' }).click()
-    const name = sheet.getByLabel('Name of the new category')
-    await name.fill('Parkování')
-    const main = sheet.getByLabel('Belongs under')
-    const isOpen = () => main.evaluate((list) => list.matches(':open'))
-
-    // Escape closes only the list.
-    await main.focus()
-    await page.keyboard.press('Space')
-    await expect.poll(isOpen).toBe(true)
-    await page.keyboard.press('Escape')
-    await expect.poll(isOpen).toBe(false)
-    await expect(name).toHaveValue('Parkování')
-
-    // Enter chooses in the list, and does not add the category yet.
-    await page.keyboard.press('Space')
-    await expect.poll(isOpen).toBe(true)
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('Enter')
-    await expect.poll(isOpen).toBe(false)
-    await expect(main).not.toHaveValue('')
-    await expect(name).toHaveValue('Parkování')
-  })
-
 test('typing digits and Enter save on a computer', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const sheet = await openQuickAdd(page)
@@ -265,10 +197,12 @@ for (const { device, width, height } of [
     await page.setViewportSize({ width, height })
     const sheet = await openQuickAdd(page)
     await typeAmount(sheet, '12')
-    await sheet.getByLabel('What (optional)').fill('Kept')
+    await sheet.getByLabel('Description (optional)').fill('Kept')
     const field = categoryField(sheet)
-    const open = field.getByRole('button', { name: 'Search categories' })
-    const search = page.getByRole('searchbox', { name: 'Search categories' })
+    const open = field.getByRole('button', { name: 'Search, e.g. Albert' })
+    const search = page.getByRole('searchbox', {
+      name: 'Search descriptions and categories',
+    })
 
     // Escape goes back to the form, not out of it.
     await open.focus()
@@ -284,20 +218,19 @@ for (const { device, width, height } of [
     await expect(search).toHaveValue('')
     await page.keyboard.type('xyz')
     await expect(
-      field.getByRole('group', { name: 'No category found' }),
+      field.getByText('Nothing found for “xyz”.').last(),
     ).toBeVisible()
     await page.keyboard.press('Enter')
     await expect(search).toBeFocused()
-    await search.fill('JID')
-    await expect(field.getByRole('button', { name: /^New: / })).toBeVisible()
-    await search.fill('jidlo')
-    await expect(field.getByRole('button', { name: /^New: / })).toHaveCount(0)
+    await search.fill('JIDLO')
+    // Categories are added on their own page only (MON-113).
+    await expect(field.getByRole('button', { name: /New/ })).toHaveCount(0)
     await page.keyboard.press('Enter')
     await searchClosed(sheet)
     await expect(field.getByRole('button', { name: /^Jídlo/ })).toBeVisible()
 
     // The 5 went to the search only; the rest is as it was, and Enter saves now.
-    await expect(sheet.getByLabel('What (optional)')).toHaveValue('Kept')
+    await expect(sheet.getByLabel('Description (optional)')).toHaveValue('Kept')
     await expect(field).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('status')).toContainText('Saved 12 Kč')
@@ -311,7 +244,7 @@ test('a click elsewhere in the form closes the search on a computer', async ({
   const field = categoryField(sheet)
   await field.getByRole('button').click()
   // Under the field, all of it above the form's foot.
-  const all = field.getByRole('button', { name: 'New category' })
+  const all = field.getByRole('group', { name: 'Recent categories' })
   await expect(all).toBeInViewport({ ratio: 1 })
   const save = sheet.getByRole('button', { name: /Save expense/ })
   const [list, foot] = [await all.boundingBox(), await save.boundingBox()]

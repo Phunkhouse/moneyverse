@@ -67,6 +67,8 @@ import {
 import {
   categoryScores,
   lastUsedAccountId,
+  pastDescriptions,
+  type PastDescription,
   newestFirst,
 } from '@/server/money/usage.ts'
 import {
@@ -288,6 +290,8 @@ export type QuickAddData = {
     /** The main category of a subcategory (ADR 0014). */
     parentId: string | null
   }[]
+  /** Missing on a device whose data an older version of the app stored (MON-113). */
+  descriptions?: PastDescription[]
   lastAccountId: string | null
 }
 
@@ -330,6 +334,10 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
         color,
         parentId,
       })),
+    descriptions: pastDescriptions(
+      transactions,
+      new Set(categories.filter((c) => !c.archived).map((c) => c.id)),
+    ),
     lastAccountId: lastUsedAccountId(transactions),
   }
 }

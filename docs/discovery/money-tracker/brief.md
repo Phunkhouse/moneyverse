@@ -4,11 +4,11 @@
 - **Format:** 2
 - **Profile:** Standard; budget 4 hours across sessions, used 1.5; checkpoint C
 - **Decision owner:** Owner and primary user (P-1)
-- **Updated:** 2026-12-25 by Claude (session 5)
+- **Updated:** 2026-12-25 by Claude (session 6)
 
 ## Resume here
 
-- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7). Session 5: a space separates thousands in English too (D-8).
+- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7). Session 5: a space separates thousands in English too (D-8). Session 6: AC-4 dropped; entry finds past descriptions as well as categories (D-9).
 - **Waiting on:** P-1 to answer Q-1 and Q-3 to Q-10 during the build; none blocks the start.
 - **Next step:** Engineering fills `docs/SPEC.md` and `docs/assumptions.md` from `handover.md`. Changes to problem, scope or criteria come back here first.
 
@@ -38,6 +38,7 @@
 - **SRC-4** Owner's approval in the Claude Code session: "Approve defaults" to a plan that asked to approve D-1 to D-3 and to waive H-2, 2026-11-26
 - **SRC-5** Owner's requests and answers in the Claude Code session: "Plan switching app to english with secondary czech option (from settings)", 2026-12-22, and approval of the decision record on languages, 2026-12-23
 - **SRC-6** Owner's task MON-111 in the project's Vikunja queue, 2026-12-25: write thousands with a space in English, `121 060`
+- **SRC-7** Owner's task MON-113 in the project's Vikunja queue, 2026-12-25: search past descriptions and categories when adding a transaction, and create categories only on their own page
 
 | ID | Entry | Source | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -93,7 +94,7 @@
 - **W-1 Log a transaction, today:** P-1 — makes a purchase or receives money → opens the current tracker → enters what, account, date, category, optional note → saves. Hurts at: unknown (Q-9). (S-1)
 - **W-2 Monthly investment update, today:** P-1 — month ends → looks up each portfolio, wallet, fund and pension value → writes the values down by hand. Hurts at: manual, and the values sit apart from daily spending, so no single net worth view. (S-2)
 - **W-3 Review money, today:** P-1 — wants to know where money goes and whether net worth grows → uses whatever the current tracker shows plus the manual values. Hurts at: unknown which charts are missing (Q-9). (S-5)
-- **W-4 Log a transaction, with the solution:** P-1 — opens the app from the home screen → types the amount on a keypad that is ready immediately → taps a category (recent first) → account and date are already filled with the last used account and today → optionally adds what and a note → saves. Failure cases: wrong entry → undo from the confirmation, or edit and delete later; category missing → create it in place; no connection → see A-6. Replaces W-1.
+- **W-4 Log a transaction, with the solution:** P-1 — opens the app from the home screen → types the amount on a keypad that is ready immediately → taps a category (recent first), or finds a past description, which brings its last category → account and date are already filled with the last used account and today → optionally adds what and a note → saves. Failure cases: wrong entry → undo from the confirmation, or edit and delete later; category missing → add it on the Categories page first (D-9); no connection → see A-6. Replaces W-1.
 - **W-5 Monthly snapshot, with the solution:** P-1 — the month turns and the app shows that values are due → one screen lists every investment account with last month's value → types new values → net worth updates. Failure cases: a skipped month → the last value carries forward and is marked as carried; a value in another currency → see A-2. Replaces W-2.
 - **W-6 Review and plan, with the solution:** P-1 — opens the dashboard → sees net worth and its trend, this month's spending against budgets, and upcoming payments → drills into composition, balance over time, category comparisons and trends. Failure cases: little history → charts say how many months they cover; a budget overspent → shown in a distinct state with the amount over. Replaces W-3.
 - **W-7 Recurring payments, with the solution:** P-1 — sets up rent, subscriptions, salary with a cadence → the calendar shows what is due and when → on the due date confirms with one tap, adjusting the amount if it changed. Failure cases: a payment not confirmed → stays flagged as due, never silently posted (A-7). New; today no equivalent (S-4).
@@ -152,7 +153,7 @@
 - [ ] **AC-1** From the home screen, an expense with amount and category is saved in 3 taps after typing the amount, with today's date and the last used account filled in; checked by walkthrough (R-1)
 - [ ] **AC-2** A credit card payment moves money from checking to the card, changes both balances, and does not appear in spending totals; checked by test (R-2)
 - [ ] **AC-3** Right after saving, Undo removes the entry; later, editing or deleting it updates balances and charts; checked by walkthrough (R-3)
-- [ ] **AC-4** A missing category can be created during entry without leaving it; checked by walkthrough (R-4)
+- **AC-4** Dropped by D-9: a missing category can be created during entry without leaving it (R-4)
 
 **W-5 Monthly snapshot**
 - [ ] **AC-5** All seven account types can be created, and each appears in net worth with the right sign (debt negative); checked by test (R-7)
@@ -207,3 +208,4 @@
 | D-6 | Hand over the approved scope to engineering (`handover.md`) | Gate met after D-1 to D-3 and D-5 | approved | P-1, 2026-11-26 |
 | D-7 | R-25 and AC-16: English interface with Czech as a choice, instead of Czech only; handover regenerated | Owner chose it after using the app (S-10) | approved | P-1, 2026-12-23 (SRC-5) |
 | D-8 | AC-16: a space separates thousands in English, as in Czech, instead of a comma; handover regenerated | Owner chose it after using the app | approved | P-1, 2026-12-25 (SRC-6) |
+| D-9 | Drop AC-4: categories are created only on their own page; entry finds past descriptions, which bring their last category; handover regenerated | Owner chose it after using the app | approved | P-1, 2026-12-25 (SRC-7) |

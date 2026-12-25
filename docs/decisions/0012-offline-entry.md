@@ -27,7 +27,7 @@ What it builds on:
 
 ### On the device
 
-- One IndexedDB database with two things: the **waiting entries**, and what quick add needs, namely the names, ids, icons, colours, types and currencies of the active accounts and categories, their recent order, and the user's id. No balances, totals or history.
+- One IndexedDB database with two things: the **waiting entries**, and what quick add needs, namely the names, ids, icons, colours, types and currencies of the active accounts and categories, their recent order, and the user's id. Since MON-113 also past descriptions, each with its last category and the day it was last used, at most 300 for expenses and 300 for incomes. No amounts, balances or totals.
 - Waiting entries carry their user's id. They are shown and sent only for that user, and the server checks that it matches the session.
 - Not encrypted: a key kept beside the data would add nothing. The phone's lock protects it, as it does the signed-in session.
 - `navigator.storage.persist()` is asked for, where the browser has it.
@@ -70,7 +70,7 @@ One pull request each. No database migration is expected.
 
 - Logging works underground and abroad. Entries reach other devices only after the app has been open with a connection.
 - Until then they exist only on that phone: losing it, or deleting the app or its data, loses them.
-- Account and category names, and the amounts and notes of waiting entries, are readable to someone who gets into the unlocked phone.
+- Account and category names, past descriptions with their last day, and the amounts and notes of waiting entries, are readable to someone who gets into the unlocked phone.
 - A faulty service worker outlives a rollback, so its changes need the end-to-end tests and care.
 - The owner checks on their own phone, in airplane mode: open, log, close, reconnect, open again.
 - Revisit when shared ledgers arrive (R-20), or if entries get lost on iOS.

@@ -27,7 +27,7 @@ async function add(page: Page, what: string) {
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
   await chooseCategory(sheet, 'Jídlo')
-  await sheet.getByLabel('What (optional)').fill(what)
+  await sheet.getByLabel('Description (optional)').fill(what)
   await sheet.getByRole('button', { name: /Save expense/ }).click()
   return sheet
 }
@@ -67,7 +67,7 @@ test('keeps an entry offline, lets it be changed, and sends it once when back on
   await page.getByRole('button', { name: 'Show' }).click()
   await waitingList(page).getByRole('button', { name: what }).click()
   const edit = page.getByRole('dialog', { name: 'Edit transaction' })
-  await expect(edit.getByLabel('What (optional)')).toHaveValue(what)
+  await expect(edit.getByLabel('Description (optional)')).toHaveValue(what)
   await edit.getByRole('button', { name: '5', exact: true }).click()
   await edit.getByRole('button', { name: /Save changes/ }).click()
   await expect(edit).toBeHidden()

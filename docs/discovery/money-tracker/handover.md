@@ -1,7 +1,7 @@
 # Handover: Personal money tracker
 
 - **Source:** `brief.md`, Updated 2026-12-25. This file is a snapshot of the approved parts of that brief. If the brief's `Updated` is later, this handover is stale: ask for it to be regenerated before relying on it.
-- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5), 2026-12-23 (D-7) and 2026-12-25 (D-8)
+- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5), 2026-12-23 (D-7) and 2026-12-25 (D-8, D-9)
 - **Direction:** Build the smallest slice of the custom PWA (O-4): fast entry, all accounts, monthly snapshots, core charts, single user. Budgets and recurring payments come next. H-2 (trying existing trackers first) is waived (D-5).
 
 ## Problem and outcome
@@ -36,7 +36,7 @@ A developer who tracks every transaction by hand, and investment values monthly,
 
 ## User workflows
 
-- **W-4 Log a transaction** P-1: makes a purchase or receives money → opens the app from the home screen → types the amount on a keypad that is ready immediately → taps a category (recent first) → account and date are already filled with the last used account and today → optionally adds what and a note → saves. Failure cases: wrong entry → undo from the confirmation, or edit and delete later; category missing → create it in place; no connection → see A-6.
+- **W-4 Log a transaction** P-1: makes a purchase or receives money → opens the app from the home screen → types the amount on a keypad that is ready immediately → taps a category (recent first), or finds a past description, which brings its last category → account and date are already filled with the last used account and today → optionally adds what and a note → saves. Failure cases: wrong entry → undo from the confirmation, or edit and delete later; category missing → add it on the Categories page first (D-9); no connection → see A-6.
 - **W-5 Monthly snapshot** P-1: the month turns and the app shows that values are due → one screen lists every investment account with last month's value → types new values → net worth updates. Failure cases: a skipped month → the last value carries forward and is marked as carried; a value in another currency → converted (R-23).
 - **W-6 Review and plan** P-1: opens the dashboard → sees net worth and its trend, this month's spending against budgets, and upcoming payments → drills into composition, balance over time, category comparisons and trends. Failure cases: little history → charts say how many months they cover; a budget overspent → shown in a distinct state with the amount over.
 - **W-7 Recurring payments** (optional scope, R-15, R-16) P-1: sets up rent, subscriptions, salary with a cadence → the calendar shows what is due → on the due date confirms with one tap, adjusting the amount if it changed. Failure cases: a payment not confirmed stays flagged as due, never silently posted (A-7).
@@ -47,7 +47,6 @@ A developer who tracks every transaction by hand, and investment values monthly,
 - [ ] **AC-1** From the home screen, an expense with amount and category is saved in 3 taps after typing the amount, with today's date and the last used account filled in; checked by walkthrough (R-1)
 - [ ] **AC-2** A credit card payment moves money from checking to the card, changes both balances, and does not appear in spending totals; checked by test (R-2)
 - [ ] **AC-3** Right after saving, Undo removes the entry; later, editing or deleting it updates balances and charts; checked by walkthrough (R-3)
-- [ ] **AC-4** A missing category can be created during entry without leaving it; checked by walkthrough (R-4)
 
 **W-5 Monthly snapshot**
 - [ ] **AC-5** All seven account types can be created, and each appears in net worth with the right sign (debt negative); checked by test (R-7)
@@ -153,6 +152,7 @@ Hypotheses to test during the build: **H-1** keypad-first entry is fast enough t
 - **D-5** Skip H-2 and build without first trying existing trackers: the owner's choice; A-10 accepted, unverified.
 - **D-7** English interface with Czech as a choice, instead of Czech only: the owner chose it after using the app.
 - **D-8** A space separates thousands in English, as in Czech, instead of a comma (AC-16): the owner chose it after using the app.
+- **D-9** AC-4 (creating a category during entry) is dropped: categories are created only on their own page, and entry finds past descriptions, which bring their last category. The owner chose it after using the app.
 
 ## For the engineering agent
 

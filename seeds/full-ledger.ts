@@ -444,6 +444,27 @@ export function fullLedger(today: Day): SeedLedger {
       { what: 'Jízdenka do Vídně' },
     ),
   )
+  // One shop under two categories, written differently: quick add offers the last (MON-113).
+  add(
+    expense(
+      'tx-shop-before',
+      addDays(today, -6),
+      'acc-cash',
+      'cat-household',
+      240 * CZK,
+      { what: 'Zahradnictví' },
+    ),
+  )
+  add(
+    expense(
+      'tx-shop-last',
+      addDays(today, -3),
+      'acc-cash',
+      'cat-gifts',
+      180 * CZK,
+      { what: 'zahradnictví' },
+    ),
+  )
   add(
     expense(
       'tx-with-note',

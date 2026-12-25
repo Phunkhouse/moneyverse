@@ -13,6 +13,15 @@ export const tidyQuery = (query: string) =>
     .trim()
     .replace(/\s+/g, ' ')
 
+/** For comparing names: lower case, single spaces and no accents. */
+export const plainText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ')
+
 /**
  * One word as a pattern over decomposed text. A letter typed without its accent finds both, so
  * "kava" finds "Káva" and "kavárna"; one typed with it means it, so "káva" finds only "Káva".

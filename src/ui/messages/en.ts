@@ -120,23 +120,31 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     backspace: 'Delete digit',
     decimal: 'Decimal point',
     category: 'Category',
-    searchCategories: 'Search categories',
+    /** Over the search while no category is chosen: it finds past descriptions too. */
+    whatOrCategory: 'What',
+    search: 'Search descriptions and categories',
+    searchHint: {
+      expense: 'Search, e.g. Albert',
+      income: 'Search, e.g. Salary',
+    },
     change: 'Change',
-    recent: 'Recent',
+    /** Under a category that came with a past description. */
+    lastUsedWith: (what) => `Last used with ${what}`,
+    descriptions: 'Descriptions',
+    categories: 'Categories',
+    recentDescriptions: 'Recent descriptions',
+    recentCategories: 'Recent categories',
     allCategories: 'All categories',
     /** After a subcategory's name. */
     inMain: (main) => `in ${main}`,
-    found: (n) =>
-      n === 0 ? 'No category found' : count(n, 'category', 'categories'),
-    newCategory: 'New category',
-    newNamed: (name) => `New: “${name}”`,
+    /** Read out as one types; the first match is highlighted. */
+    found: (descriptions, categories, first) =>
+      `${count(descriptions, 'description')}, ${count(categories, 'category', 'categories')}. Enter chooses ${first}.`,
+    nothingFound: (query) => `Nothing found for “${query}”.`,
     backToEntry: 'Back to the transaction',
-    backToSearch: 'Back to the search',
     closeSearch: 'Close the search',
-    closeNew: 'Close the new category',
-    newCategoryName: 'Name of the new category',
-    addCategory: 'Add',
-    noCategories: 'No categories yet. Add the first one.',
+    noCategories:
+      'No categories yet. Add the first one in Settings, under Categories.',
     singleCategories: 'Without subcategories',
     account: 'Account',
     fromAccount: 'From account',
@@ -149,7 +157,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     today: 'Today',
     yesterday: 'Yesterday',
     pickDate: 'Pick a date',
-    what: 'What (optional)',
+    what: 'Description (optional)',
     whatPlaceholder: 'e.g. Coffee with Jana',
     note: 'Note (optional)',
     notePlaceholder: 'Anything you want to remember',

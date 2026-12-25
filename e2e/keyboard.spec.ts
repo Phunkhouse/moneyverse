@@ -101,7 +101,7 @@ test('moving to another field with the keyboard open brings it into view', async
     .getByRole('button', { name: 'Add transaction' })
     .click()
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
-  const what = sheet.getByLabel('What (optional)')
+  const what = sheet.getByLabel('Description (optional)')
   const note = sheet.getByLabel('Note (optional)')
   await what.focus()
   await setKeyboard(page, KEYBOARD)

@@ -3,7 +3,6 @@ import {
   findCategories,
   fullNameOf,
   groupCategories,
-  hasCategory,
   shortNames,
 } from './category-choices.ts'
 
@@ -76,10 +75,5 @@ describe('searching for a category (MON-102)', () => {
   it('finds nothing for an unknown name, also with special characters', () => {
     expect(ids('xyz')).toEqual([])
     expect(ids('(')).toEqual([])
-  })
-
-  it('knows a name that is there already', () => {
-    expect(hasCategory(all, 'kava')).toBe(true)
-    expect(hasCategory(all, 'káv')).toBe(false)
   })
 })

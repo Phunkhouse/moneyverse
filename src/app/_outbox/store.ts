@@ -2,7 +2,7 @@ import type { QuickAddData } from '../_lib/money.ts'
 import type { WaitingEntry } from './entry.ts'
 
 // The device's own database (ADR 0012): entries waiting to be sent, and the names quick add needs
-// when the app opens without a connection. No balances, totals or history.
+// when the app opens without a connection. No amounts of past entries, balances or totals.
 const NAME = 'moneyverse'
 const ENTRIES = 'entries'
 const FORM = 'form'
