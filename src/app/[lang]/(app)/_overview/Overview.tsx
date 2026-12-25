@@ -93,7 +93,7 @@ export async function Overview() {
           now={netWorth.at(-1)!}
           currency={data.currency}
           change={netWorthChange(netWorth, 1)?.tenths ?? null}
-          trend={netWorth.slice(-12).map((m) => m.total)}
+          weeks={data.netWorthWeeks}
         />
         {(everyday?.missingRate || netWorth.at(-1)!.missingRate) && (
           <Note>{t.overview.missingRate}</Note>

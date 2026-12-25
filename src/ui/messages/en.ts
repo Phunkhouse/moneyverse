@@ -350,6 +350,8 @@ export const en: Messages = {
     balance: 'Balance',
     started: (day) => `Started ${day}`,
     byDay: (start, day, now) => `From ${start} on ${day} to ${now} today.`,
+    byMonth: (start, month, now) =>
+      `From ${start} in ${month} to ${now} today.`,
     thisMonth: 'this month',
     missingRate:
       'Some EUR or USD accounts aren’t in these totals, because their ČNB rate is missing.',

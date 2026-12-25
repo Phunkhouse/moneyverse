@@ -6,7 +6,7 @@ import { DayLine } from '@/ui/charts/DayLine.tsx'
 import { dayPoints } from '@/ui/charts/smooth.ts'
 import { AccountMark, Figure, Money } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
-import { BalanceDays } from './BalanceDays.tsx'
+import { BalanceLine } from '../_days/BalanceLine.tsx'
 import styles from './everyday.module.scss'
 
 type Balance = NonNullable<Awaited<ReturnType<typeof everydayOverview>>>
@@ -70,7 +70,7 @@ export function Everyday({ balance }: { balance: Balance }) {
           </span>
         </div>
         <div className={styles.totalTrend}>
-          <BalanceDays
+          <BalanceLine
             days={balance.days}
             count={TREND_DAYS}
             currency={currency}

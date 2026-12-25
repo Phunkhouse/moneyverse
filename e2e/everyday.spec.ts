@@ -100,6 +100,26 @@ test('pointing at the line shows a day, and a tap still opens Accounts', async (
   await expect(page).toHaveURL('/accounts')
 })
 
+// MON-114: the groups that have a balance for each day.
+test('Accounts draws everyday and savings by day, and pointing shows one', async ({
+  page,
+}) => {
+  await page.goto('/accounts')
+  for (const name of ['Everyday', 'Savings']) {
+    const group = page
+      .locator('section', { has: page.getByRole('heading', { name }) })
+      .last()
+    await expect(group).toContainText(/\d+ [A-Z][a-z]+\s*no change/)
+    const svg = group.locator('svg[viewBox="0 0 1000 100"]')
+    await svg.scrollIntoViewIfNeeded()
+    const line = (await svg.boundingBox())!
+    await page.mouse.move(line.x + line.width / 2, line.y + 10)
+    await expect(group).toContainText(/no change\s*Balance -?[\d,]+\u00a0Kč/)
+    await page.mouse.move(1, 1)
+    await expect(group).not.toContainText('Balance')
+  }
+})
+
 test('the form offers the setting only where the balance adds up transactions', async ({
   page,
 }) => {

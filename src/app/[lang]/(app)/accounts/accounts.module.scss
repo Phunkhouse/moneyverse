@@ -133,7 +133,13 @@ section.group {
 }
 
 .trend {
-  margin: var(--sp-3) -4px 14px;
+  --above: var(--sp-3);
+  --plot: 56px;
+  // The card's own.
+  --ground: color-mix(in srgb, var(--tint) 18%, var(--bg));
+  --strong: var(--ink);
+  --quiet: var(--figure-quiet);
+  margin-bottom: 14px;
 }
 
 .line {

@@ -7,18 +7,11 @@ const at = ({ x, y }: Point) =>
 const through = (curves: Curve[]) =>
   `M${at(curves[0].from)}${curves.map(({ c1, c2, to }) => `C${at(c1)} ${at(c2)} ${at(to)}`).join('')}`
 
+/** `on-balance-trend` is for the everyday balance's own ground. */
+export type LineTint = Tint | 'on-balance-trend'
+
 /** A smooth line through days, as `dayPoints` places them. Decorative: exact values are beside it. */
-export function DayLine({
-  points,
-  tint,
-  today = false,
-}: {
-  points: Point[]
-  /** `on-balance-trend` is for the everyday balance's own ground. */
-  tint: Tint | 'on-balance-trend'
-  /** Marks the way from yesterday, in the colour of the text around it. */
-  today?: boolean
-}) {
+export function DayLine({ points, tint }: { points: Point[]; tint: LineTint }) {
   const curves = smooth(points)
   if (curves.length === 0) return null
   const color = `var(--${tint})`
@@ -36,12 +29,6 @@ export function DayLine({
         opacity="0.22"
       />
       <path className={styles.stroke} d={line} stroke={color} />
-      {today && (
-        <path
-          className={`${styles.stroke} ${styles.today}`}
-          d={through(curves.slice(-1))}
-        />
-      )}
     </svg>
   )
 }

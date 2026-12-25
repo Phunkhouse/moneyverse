@@ -91,6 +91,11 @@
 
 // The everyday balance's own ground.
 .balance {
+  --above: 14px;
+  --plot: 64px;
+  --ground: var(--balance);
+  --strong: var(--on-balance);
+  --quiet: var(--on-balance-2);
   padding: var(--sp-5);
   border-radius: var(--r-card);
   background: var(--balance);

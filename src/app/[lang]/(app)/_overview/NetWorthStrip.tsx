@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { InsightsData } from '@/app/_lib/money.ts'
-import { Sparkline } from '@/ui/charts/Sparkline.tsx'
+import { DayLine } from '@/ui/charts/DayLine.tsx'
+import { dayPoints } from '@/ui/charts/smooth.ts'
 import { Money } from '@/ui/kit/index.ts'
 import { ForwardIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
@@ -11,13 +12,14 @@ export function NetWorthStrip({
   now,
   currency,
   change,
-  trend,
+  weeks,
 }: {
   now: InsightsData['netWorth'][number]
   currency: InsightsData['currency']
   /** Since the end of last month, in tenths of a percent; null when it would mislead. */
   change: number | null
-  trend: number[]
+  /** Net worth by week, today last. */
+  weeks: number[]
 }) {
   const { t, formatPercent } = useWords()
 
@@ -48,7 +50,7 @@ export function NetWorthStrip({
         </span>
       </span>
       <span className={styles.stripTrend}>
-        <Sparkline values={trend} tint="sage" />
+        <DayLine points={dayPoints(weeks, weeks.length)} tint="sage" />
       </span>
       <span className={styles.forward}>
         <ForwardIcon />
