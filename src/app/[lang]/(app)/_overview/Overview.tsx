@@ -7,10 +7,12 @@ import {
   monthValuesData,
   recurringOverview,
   recentAccountUse,
+  type ShownBudget,
 } from '@/app/_lib/money.ts'
 import { netWorthChange } from '@/server/money/reports.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { PairedBars } from '@/ui/charts/Chart.tsx'
+import { SpendingBlocks } from '@/ui/charts/SpendingBlocks.tsx'
 
 import { periodOf } from '../_month/period.ts'
 import {
@@ -34,14 +36,7 @@ import {
 } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import { getWords } from '@/ui/use-words.server.ts'
-import {
-  BudgetLine,
-  BudgetNotes,
-  BudgetSummary,
-  DaysToGo,
-} from '../_budgets/BudgetParts.tsx'
-import { SpendingGauge } from '../_budgets/SpendingGauge.tsx'
-import budgetStyles from '../_budgets/budgets.module.scss'
+import { BudgetNotes } from '../_budgets/BudgetParts.tsx'
 import { nextUp } from '../_recurring/next-up.ts'
 import { Occurrences } from '../_recurring/Occurrences.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
@@ -206,62 +201,50 @@ function Accounts({
   )
 }
 
-/** This month against the budgets (R-14, AC-10): the gauge, or once over, what went over. */
+/** This month's spending against the budgets (R-14), in a block per budget (MON-106). */
 function BudgetSpending({
   data,
 }: {
   data: Awaited<ReturnType<typeof budgetsOverview>>
 }) {
-  const { t, formatMonthName, formatMoney, formatPeriod } = useWords()
+  const { t, formatMonthName, formatPeriod } = useWords()
 
-  const total = data.total!
-  const over = total.state === 'over'
+  const { shown } = data.total!
   const period = periodOf(formatPeriod, data.month, data.monthStart)
-  const notable = data.budgeted.filter((b) =>
-    over ? b.state !== 'ok' : b.state === 'over',
-  )
+  /** How much is over; null within a budget. */
+  const overOf = ({ state, shown }: ShownBudget) =>
+    state === 'over' ? Math.abs(shown.left) : null
   return (
     <Card
       hero
-      icon={over ? <PlanIcon /> : <TagIcon />}
+      icon={<TagIcon />}
       title={
-        over
-          ? t.budgets.summary(formatMonthName(data.month))
-          : t.charts.spentIn(formatMonthName(data.month))
+        <>
+          {t.charts.spentIn(formatMonthName(data.month))}
+          {period && (
+            <span className={styles.period} aria-hidden="true">
+              {period}
+            </span>
+          )}
+        </>
       }
       action={<Link href="/plan">{t.budgets.open}</Link>}
     >
-      {over ? (
-        <>
-          <p className={budgetStyles.toGo}>
-            <DaysToGo data={data} />
-          </p>
-          <BudgetSummary total={total} data={data} />
-        </>
-      ) : (
-        <>
-          {period && <p className={styles.muted}>{period}</p>}
-          <SpendingGauge total={total} data={data} />
-        </>
-      )}
-      {notable.length > 0 && (
-        <ul className={`${budgetStyles.list} ${budgetStyles.notable}`}>
-          {notable.map((budget) => (
-            <li key={budget.id} className={budgetStyles.row}>
-              <BudgetLine
-                budget={budget}
-                currency={data.currency}
-                monthPercent={data.monthPercent}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      {data.other > 0 && (
-        <p className={styles.muted}>
-          {t.budgets.outside(formatMoney(data.other, data.currency))}
-        </p>
-      )}
+      <SpendingBlocks
+        spent={shown.spent}
+        budget={shown.budget}
+        over={overOf(data.total!)}
+        blocks={data.budgeted.map((budget) => ({
+          id: budget.id,
+          name: budget.name,
+          icon: budget.icon,
+          color: budget.color,
+          minor: budget.shown.spent,
+          over: overOf(budget),
+        }))}
+        currency={data.currency}
+        period={period}
+      />
       <BudgetNotes data={data} />
     </Card>
   )

@@ -634,7 +634,6 @@ export const en: Messages = {
     leftWord: 'left',
     overWord: 'over',
     today: 'Today',
-    remaining: (amount) => `${amount} left`,
     daysToGo: (days) =>
       days === 0 ? 'last day of the month' : `${count(days, 'day')} to go`,
     over: (amount) => `${amount} over`,
@@ -642,7 +641,9 @@ export const en: Messages = {
     without: 'Without a budget',
     withoutSpent: (amount) =>
       `Spent ${amount}. It doesn’t count towards the budget.`,
-    outside: (amount) => `Outside budgets: ${amount}`,
+    // Spending in the smaller budgets, together.
+    others: 'Other',
+    nothingSpent: 'Nothing spent yet',
     emptyTitle: 'No budgets yet',
     toCategories: 'Add category',
     missingRate:

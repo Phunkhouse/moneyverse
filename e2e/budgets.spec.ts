@@ -55,8 +55,20 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
     main.getByText(`Spent ${czk(600)}. It doesn’t count towards the budget.`),
   ).toBeVisible()
   await page.goto('/')
-  await expect(main.getByText('That’s over budget by')).toBeVisible()
-  await expect(main.getByText(`Outside budgets: ${czk(600)}`)).toBeVisible()
+  // Overview draws a block per budget, and says to a screen reader what is over (MON-106).
+  const spending = main.locator('section').filter({
+    has: page.getByRole('heading', { name: /spending$/ }),
+  })
+  const blocks = spending.getByRole('listitem')
+  await expect(
+    spending.getByText(
+      `${czk(346)} spent of ${czk(300)}. That’s over budget by ${czk(46)}.`,
+    ),
+  ).toBeVisible()
+  await expect(blocks).toHaveCount(1)
+  await expect(blocks).toContainText(
+    `Večery venku: ${czk(346)}, ${czk(46)} over`,
+  )
   await expectAccessible(page)
 
   // A budget for Jídlo, started from it, brings the total back under; the other is still over.
@@ -72,8 +84,20 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   await expect(main.getByText('left', { exact: true })).toBeVisible()
   await expectAccessible(page)
   await page.goto('/')
-  await expect(main.getByText(`${czk(4354)} left`)).toBeVisible()
-  await expect(main.getByText(`${czk(46)} over`)).toBeVisible()
+  await expect(
+    spending.getByText(`${czk(946)} spent of ${czk(5300)}.`, { exact: true }),
+  ).toBeVisible()
+  // The largest first, across a phone's card beside the other; both in view.
+  await expect(blocks).toContainText([
+    `Jídlo: ${czk(600)}`,
+    `Večery venku: ${czk(346)}, ${czk(46)} over`,
+  ])
+  const [food, out] = [
+    await blocks.first().boundingBox(),
+    await blocks.last().boundingBox(),
+  ]
+  expect(food!.width).toBeGreaterThan(out!.width)
+  expect(out!.x).toBeGreaterThanOrEqual(food!.x + food!.width - 1)
   await expectAccessible(page)
 
   // Deleted, it no longer counts; Undo returns it.

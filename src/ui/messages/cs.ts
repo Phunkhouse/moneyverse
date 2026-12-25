@@ -676,7 +676,6 @@ export const cs = {
     leftWord: 'zbývá',
     overWord: 'přes',
     today: 'Dnes',
-    remaining: (amount: string) => `Zbývá ${amount}`,
     daysToGo: (days: number) =>
       days === 0
         ? 'poslední den měsíce'
@@ -686,7 +685,8 @@ export const cs = {
     without: 'Bez rozpočtu',
     withoutSpent: (amount: string) =>
       `Utraceno ${amount}. Do rozpočtu se nepočítá.`,
-    outside: (amount: string) => `Mimo rozpočty: ${amount}`,
+    others: 'Ostatní',
+    nothingSpent: 'Zatím nic neutraceno',
     emptyTitle: 'Zatím žádné rozpočty',
     toCategories: 'Přidat kategorii',
     missingRate:

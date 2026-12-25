@@ -128,8 +128,14 @@ test('a subcategory can be in another budget than its main category (ADR 0021)',
   await expectAccessible(page)
 
   await page.goto('/')
-  await expect(main.getByText(`${czk(2350)} left`)).toBeVisible()
-  await main.locator('summary').filter({ hasText: 'Venku' }).click()
-  await expect(main.getByText('Restaurace')).toBeVisible()
+  await expect(
+    main.getByText(`${czk(1100)} spent of ${czk(3450)}.`, { exact: true }),
+  ).toBeVisible()
+  await expect(
+    main.getByRole('listitem').filter({ hasText: /^(Venku|Jídlo): / }),
+  ).toContainText([
+    `Venku: ${czk(600)}, ${czk(150)} over`,
+    `Jídlo: ${czk(500)}`,
+  ])
   await expectAccessible(page)
 })
