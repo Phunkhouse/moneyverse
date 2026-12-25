@@ -1,7 +1,7 @@
 # Handover: Personal money tracker
 
 - **Source:** `brief.md`, Updated 2026-12-25. This file is a snapshot of the approved parts of that brief. If the brief's `Updated` is later, this handover is stale: ask for it to be regenerated before relying on it.
-- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5), 2026-12-23 (D-7) and 2026-12-25 (D-8, D-9)
+- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5), 2026-12-23 (D-7) and 2026-12-25 (D-8, D-9, D-10)
 - **Direction:** Build the smallest slice of the custom PWA (O-4): fast entry, all accounts, monthly snapshots, core charts, single user. Budgets and recurring payments come next. H-2 (trying existing trackers first) is waived (D-5).
 
 ## Problem and outcome
@@ -53,7 +53,7 @@ A developer who tracks every transaction by hand, and investment values monthly,
 - [ ] **AC-6** All investment values for a month are entered on one screen; a skipped month carries the last value forward and is marked as carried; checked by walkthrough (R-8)
 
 **W-6 Review**
-- [ ] **AC-7** Net worth shows per month for the last 12 months, split by kind of account, with exact values on hover or tap; checked by walkthrough against hand-calculated totals (R-10)
+- [ ] **AC-7** Net worth shows as a graph over a chosen period, from 1 month to all time or between any two days, as one amount or split by account, with exact values on hover or tap; checked by walkthrough against hand-calculated totals (R-10)
 - [ ] **AC-8** Each account shows its month-end balance over time; checked by test (R-11)
 - [ ] **AC-9** Spending per category this month is shown next to the average of the previous months; transfers are excluded; checked by test (R-12)
 - [ ] **AC-10** A category over budget is shown in a distinct state with the amount over; checked by walkthrough (R-14; applies when the optional budgets are built)
@@ -153,6 +153,7 @@ Hypotheses to test during the build: **H-1** keypad-first entry is fast enough t
 - **D-7** English interface with Czech as a choice, instead of Czech only: the owner chose it after using the app.
 - **D-8** A space separates thousands in English, as in Czech, instead of a comma (AC-16): the owner chose it after using the app.
 - **D-9** AC-4 (creating a category during entry) is dropped: categories are created only on their own page, and entry finds past descriptions, which bring their last category. The owner chose it after using the app.
+- **D-10** Net worth is a graph over a chosen period, split by account instead of by kind (AC-7), because monthly columns say little with two months of data; the split by kind stays on Accounts (R-10). The owner chose it from drawn variants.
 
 ## For the engineering agent
 

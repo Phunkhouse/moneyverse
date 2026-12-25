@@ -43,11 +43,12 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 2. All investment accounts are on one screen. Enter values for some, leave one empty, save.
 3. The empty one shows "carried over" on its account page for that month; the others show the value.
 
-## AC-7 Net worth over 12 months (R-10)
+## AC-7 Net worth over a period (R-10)
 
-1. Calculate by hand the net worth at the end of last month: the sum of every account's balance (debts negative; EUR and USD at that month's last ČNB rate, as shown on the account).
-2. On Charts, hover or tap last month on "What your net worth is made of": the tooltip shows cash, investments, debts and the total. The total matches your calculation (to the haléř).
-3. Switch between 6 and 12 months.
+1. Calculate by hand the net worth at the end of last month: the sum of every account's balance (debts negative; EUR and USD at that day's ČNB rate, as shown on the account).
+2. On Charts, hover or tap that day in the net worth graph, or move to it with the arrow keys: the amount above follows. It matches your calculation (shown in whole crowns; the graph's hidden table has the haléře).
+3. Choose **Accounts**: on the same day the amounts under the graph, debts negative, add up to the one above.
+4. Try each period, and **Custom** with two days of your choice. A period longer than your history is greyed out. The last day is always the net worth on Overview, unless Custom ends earlier.
 
 ## AC-13 Export and import (R-18)
 

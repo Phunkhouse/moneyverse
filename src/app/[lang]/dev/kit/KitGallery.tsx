@@ -4,13 +4,7 @@ import { useState, type ComponentProps } from 'react'
 import type { IconName } from '@/server/money/types.ts'
 import { defaultAccountLook } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
-import {
-  ColumnChart,
-  Legend,
-  LineChart,
-  PairedBars,
-  StackedColumns,
-} from '@/ui/charts/Chart.tsx'
+import { ColumnChart, LineChart, PairedBars } from '@/ui/charts/Chart.tsx'
 import { Downhill } from '@/ui/charts/Downhill.tsx'
 import {
   SpendingBlocks,
@@ -607,47 +601,6 @@ export function KitGallery() {
       <section className={styles.section}>
         <h2>Grafy</h2>
         <div className={styles.grid}>
-          <Card title="Skládané sloupce s dluhem">
-            <StackedColumns
-              label="Ukázkové skládané sloupce"
-              labels={['srp', 'zář', 'říj', 'lis']}
-              tipLabels={[
-                'Srpen 2026',
-                'Září 2026',
-                'Říjen 2026',
-                'Listopad 2026',
-              ]}
-              currency="CZK"
-              total={{
-                name: 'Celkem',
-                values: [27_000_000, 29_000_000, 30_000_000, 30_600_000],
-              }}
-              parts={[
-                {
-                  name: 'Investice',
-                  color: 'var(--slate)',
-                  values: [20_000_000, 21_000_000, 22_500_000, 22_000_000],
-                },
-                {
-                  name: 'Každodenní',
-                  color: 'var(--ochre)',
-                  values: [8_000_000, 9_000_000, 8_500_000, 9_600_000],
-                },
-                {
-                  name: 'Dluhy',
-                  color: 'var(--neg)',
-                  values: [-1_000_000, -1_000_000, -1_000_000, -1_000_000],
-                },
-              ]}
-            />
-            <Legend
-              items={[
-                { name: 'Investice', color: 'var(--slate)' },
-                { name: 'Každodenní', color: 'var(--ochre)' },
-                { name: 'Dluhy', color: 'var(--neg)' },
-              ]}
-            />
-          </Card>
           <Card title="Sloupce s průměrem">
             <ColumnChart
               label="Ukázkové sloupce"

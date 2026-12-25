@@ -61,7 +61,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
 | A past description last saved under another category, and one whose category is archived (MON-113) | `tx-shop-before`, `tx-shop-last`; `cat-daycare` | Klára → + → search "zahr" (comes with Dárky) and "škol" (only the description) | present |
 | The first account without any transactions, one of four first steps done | `fresh-acc-checking` | Jana → Overview | present |
-| Net worth in all four groups with a debt, and more than a year for "All" (R-13) | `acc-card`, `acc-pension` | Klára → Charts | present |
+| Net worth by account (MON-119): two years with every kind of account, a debt and an account added in the last 3 months; an account below zero and above it by turns; one large account over small ones, with archived ones counted; less than a week; opened today, without a graph | `acc-card`, `acc-pension`; `debt-acc-checking`; `edge-acc-large`; `first-acc-checking`; `fresh-acc-checking` | Klára; Dana; Okrajové; Petr; Jana → Charts → Accounts | present |
 | Debts and hardly anything owned | `debt-acc-checking` | Dana → Charts | present |
 | Only a few days of data | `first-acc-checking` | Petr → Charts | present |
 | Overview lists the most used accounts (MON-76): a small one beside a card with a larger debt, while larger investments are left out | `acc-cash`, `acc-card`, `acc-fund`, `acc-crypto` | Klára → Overview, Accounts | present |

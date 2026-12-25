@@ -10,7 +10,7 @@ import { VALUE_TRACKED, type Day, type MonthStart } from './types.ts'
 export const WEEKS = 52
 
 /** An account's balance on any day from its opening to today, in its own currency. */
-function balanceOn(
+export function balanceOn(
   { account, months }: AccountSeries,
   transactions: Transaction[],
   today: Day,

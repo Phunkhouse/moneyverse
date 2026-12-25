@@ -28,6 +28,13 @@ import {
 import { byGroup } from '@/server/money/account-order.ts'
 import { firstOfDays, GROUP_DAYS, groupsByDay } from '@/server/money/by-day.ts'
 import { netWorthByWeek } from '@/server/money/by-week.ts'
+import {
+  firstWorthDay,
+  worthGraph,
+  worthPeriods,
+  type WorthGraph,
+  type WorthPeriod,
+} from '@/server/money/worth-graph.ts'
 import { everydayBalance, TREND_DAYS } from '@/server/money/everyday.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
@@ -59,7 +66,6 @@ import {
   mainCategoryOf,
   sumByMain,
   flowTotals,
-  netWorthChange,
   convertToCzk,
   monthEndBalances,
   type CategorySpending,
@@ -75,7 +81,6 @@ import {
   CALENDAR_MONTH,
   VALUE_TRACKED,
   type ColorName,
-  type AccountGroup,
   type IconName,
   type Currency,
   type Day,
@@ -1025,9 +1030,6 @@ export type InsightsData = {
   netWorth: {
     month: string
     total: number
-    /** What is owned, by Účty's groups; with the debt (zero or negative) it makes the total. */
-    assets: Record<AccountGroup, number>
-    debt: number
     estimated: boolean
     missingRate: boolean
   }[]
@@ -1048,8 +1050,6 @@ export type InsightsData = {
   ranges: Record<
     ChartRange,
     {
-      /** Net worth against `months` ago; null when a percentage would mislead. */
-      change: { months: number; tenths: number } | null
       /** This month against the average of the range's earlier months. */
       spending: {
         monthsInAverage: number
@@ -1083,13 +1083,12 @@ export type CategoryCompared = {
   changePercent: number | null
 }
 
-export async function insightsData(userId: string): Promise<InsightsData> {
-  const { compareNames } = await getWords()
+/** Everything net worth is worked out from, once a request. */
+const worthSource = cache(async (userId: string) => {
   const db = getDb()
   const today = todayInPrague()
   const [
     accounts,
-    categories,
     transactions,
     values,
     book,
@@ -1097,7 +1096,6 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     display,
   ] = await Promise.all([
     listAccounts(db, userId),
-    listCategories(db, userId),
     listTransactions(db, userId),
     listMonthValues(db, userId),
     rateBook(),
@@ -1111,31 +1109,119 @@ export async function insightsData(userId: string): Promise<InsightsData> {
   )
   const firstOpened = firstDay && monthOf(firstDay, monthStart)
   const from = firstOpened && firstOpened < current ? firstOpened : current
-  const months = monthsBetween(from, current)
   const series = computeMonthEndBalances(accounts, transactions, values, book, {
     from,
     to: current,
     today,
     monthStart,
   })
-  const counted = countedAccounts(series, includeArchived)
+  return {
+    today,
+    monthStart,
+    includeArchived,
+    accounts,
+    transactions,
+    book,
+    display,
+    current,
+    /** Every month since the first account opened. */
+    months: monthsBetween(from, current),
+    /** The accounts net worth counts, with all those months. */
+    counted: countedAccounts(series, includeArchived),
+  }
+})
+
+export type WorthData = {
+  today: string
+  /** The first day with an account net worth counts. */
+  first: string
+  currency: Currency
+  /** A graph for each named period; null where there is not that much history. */
+  graphs: Record<WorthPeriod, WorthGraph | null>
+  /** Whether there is a whole period of history, not only a part of it. */
+  whole: Record<WorthPeriod, boolean>
+  accounts: Record<string, { name: string; color: ColorName }>
+}
+
+/** Grafy's net worth card, or null while net worth counts no account. */
+export async function worthOverview(userId: string): Promise<WorthData | null> {
+  const { today, monthStart, transactions, book, display, counted } =
+    await worthSource(userId)
+  const first = firstWorthDay(counted, today)
+  if (first === null) return null
+  const periods = worthPeriods(first, today)
+  const graph = (period: WorthPeriod) =>
+    worthGraph(
+      counted,
+      transactions,
+      { from: periods[period].from, to: today, today, monthStart },
+      book,
+      display,
+    )
+  return {
+    today,
+    first,
+    currency: display.currency,
+    graphs: {
+      // The card opens on three months however little there is, and a month is part of them.
+      1: graph('1'),
+      3: graph('3'),
+      6: periods[6].whole ? graph('6') : null,
+      12: periods[12].whole ? graph('12') : null,
+      all: graph('all'),
+    },
+    whole: {
+      1: periods[1].whole,
+      3: periods[3].whole,
+      6: periods[6].whole,
+      12: periods[12].whole,
+      all: true,
+    },
+    accounts: Object.fromEntries(
+      counted.map(({ account: { id, name, color } }) => [id, { name, color }]),
+    ),
+  }
+}
+
+/** The same card's graph between two chosen days. */
+export async function worthBetween(userId: string, from: string, to: string) {
+  const { today, monthStart, transactions, book, display, counted } =
+    await worthSource(userId)
+  return worthGraph(
+    counted,
+    transactions,
+    { from, to, today, monthStart },
+    book,
+    display,
+  )
+}
+
+export async function insightsData(userId: string): Promise<InsightsData> {
+  const { compareNames } = await getWords()
+  const [
+    {
+      today,
+      monthStart,
+      includeArchived,
+      accounts,
+      transactions,
+      book,
+      display,
+      current,
+      months,
+      counted,
+    },
+    categories,
+  ] = await Promise.all([worthSource(userId), categoriesOf(userId)])
   // Hiding an old account can leave the first months without any.
   const since = counted
     .map((one) => monthOf(one.account.openedOn, monthStart))
     .reduce((first, m) => (m < first ? m : first), current)
   const netWorthFrom = Math.max(months.indexOf(since), 0)
   const netWorth = computeNetWorth(counted, months).map((m) => {
-    const show = (czkMinor: number) => display.inMonth(czkMinor, m.month)
     return {
       month: m.month,
-      total: show(m.totalCzk),
-      assets: {
-        everyday: show(m.assets.everyday),
-        savings: show(m.assets.savings),
-        investments: show(m.assets.investments),
-        retirement: show(m.assets.retirement),
-      },
-      debt: show(m.debtCzk),
+      total: display.inMonth(m.totalCzk, m.month),
       estimated: m.estimated || display.estimatedIn(m.month),
       missingRate: m.missingRate,
     }
@@ -1185,7 +1271,6 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     })
     const totals = flowTotals(flows.slice(-span))
     return {
-      change: netWorthChange(netWorth.slice(netWorthFrom), span),
       spending: {
         monthsInAverage: report.monthsInAverage,
         average: report.average,

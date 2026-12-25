@@ -39,7 +39,8 @@ const SAME = [
   /^accounts\.types\.private_debt$/,
   /^values\.last\(/,
   /^recurring\.about\(/,
-  /^charts\.(share|averageIs)\(/,
+  /^charts\.averageIs\(/,
+  /^charts\.worth\.(periods\.\d\.short$|on\()/,
   /^budgets\.blockOf\(/,
   /^plan\.title$/,
 ]

@@ -23,29 +23,34 @@ export function dayPoints(balances: number[], days: number): Point[] {
   }))
 }
 
-/** Cubic curves through evenly spaced points, without going past any of them (Steffen's slopes). */
+/** Cubic curves through points from left to right, without going past any of them (Steffen's slopes). */
 export function smooth(points: Point[]): Curve[] {
-  const steps = points.slice(1).map((p, i) => p.y - points[i].y)
-  /** How much the line rises around a point: level where it turns, or where a side is level. */
+  const widths = points.slice(1).map((p, i) => p.x - points[i].x)
+  const steps = points.slice(1).map((p, i) => (p.y - points[i].y) / widths[i])
+  /** How steep the line is at a point: level where it turns, or where a side is level. */
   const slopes = points.map((_, i) => {
     const before = steps[i - 1] ?? steps[i]
     const after = steps[i] ?? before
-    return before * after <= 0
-      ? 0
-      : Math.sign(after) *
-          Math.min(
-            2 * Math.abs(before),
-            2 * Math.abs(after),
-            Math.abs(before + after) / 2,
-          )
+    if (!(before * after > 0)) return 0
+    const w0 = widths[i - 1] ?? widths[i]
+    const w1 = widths[i] ?? w0
+    return (
+      Math.sign(after) *
+      Math.min(
+        2 * Math.abs(before),
+        2 * Math.abs(after),
+        // The nearer neighbour counts more.
+        Math.abs(before * w1 + after * w0) / (w0 + w1),
+      )
+    )
   })
   return points.slice(1).map((to, i) => {
     const from = points[i]
-    const third = (to.x - from.x) / 3
+    const third = widths[i] / 3
     return {
       from,
-      c1: { x: from.x + third, y: from.y + slopes[i] / 3 },
-      c2: { x: to.x - third, y: to.y - slopes[i + 1] / 3 },
+      c1: { x: from.x + third, y: from.y + slopes[i] * third },
+      c2: { x: to.x - third, y: to.y - slopes[i + 1] * third },
       to,
     }
   })

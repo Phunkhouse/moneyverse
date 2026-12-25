@@ -23,7 +23,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-4 | Manage own categories |
 | R-7 | Accounts of type checking, credit card, savings, brokerage, crypto, managed fund, private debt (money lent out, an investment; owner, 2026-12-23, MON-71) and retirement; the type can be changed later (owner, 2026-12-23, MON-69, [ADR 0017](decisions/0017-changing-account-type.md)). An archived account can be deleted with its history; transfers with other accounts stay there (owner, 2026-12-23, MON-67, [ADR 0018](decisions/0018-deleting-an-account.md)). The user can put accounts in their own order: one within each group on Účty, which the lists for choosing an account follow, and one for Přehled (owner, 2026-12-23, MON-72) |
 | R-8 | A monthly value per investment account, with its history |
-| R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68); one line on Overview, charts on Charts (owner, 2026-12-23, MON-78) |
+| R-10 | Net worth over time, and its composition by kind of account; archived accounts are left out unless the user includes them (owner, 2026-12-23, MON-68); one line on Overview, charts on Charts (owner, 2026-12-23, MON-78); by kind on Accounts and by account on Charts (owner, 2026-12-25, D-10) |
 | R-11 | Balance over time per account |
 | R-12 | Spending by category compared between months |
 | R-17 | Login required; nobody can sign up without an invite |
@@ -78,7 +78,7 @@ When the month turns, the app shows that values are due. One screen lists every 
 
 The dashboard shows net worth and its trend and this month's spending; from there the owner drills into composition, balance over time and category comparisons. With little history, charts say how many months they cover.
 
-- [ ] **AC-7** Net worth shows per month for the last 12 months, split by kind of account, with exact values on hover or tap; walkthrough against hand-calculated totals (R-10)
+- [ ] **AC-7** Net worth shows as a graph over a chosen period, from 1 month to all time or between any two days, as one amount or split by account, with exact values on hover or tap; walkthrough against hand-calculated totals (R-10)
 - [x] **AC-8** Each account shows its month-end balance over time; test (R-11) — Covered by `reports.test.ts` (month-end balances); shown on each account's page since PR #48 (on Grafy from PR #11 to MON-31).
 - [x] **AC-9** Spending per category this month is shown next to the average of the previous months; transfers are excluded; test (R-12) — Covered by `reports.test.ts` (category vs. average, transfers excluded); shown on Přehled and Grafy since PR #11.
 
