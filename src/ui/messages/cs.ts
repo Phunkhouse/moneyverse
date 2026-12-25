@@ -686,6 +686,12 @@ export const cs = {
     withoutSpent: (amount: string) =>
       `Utraceno ${amount}. Do rozpočtu se nepočítá.`,
     others: 'Ostatní',
+    block: (name: string, amount: string, over: string | null) =>
+      over === null
+        ? `${name}: ${amount}`
+        : `${name}: ${amount}, o ${over} přes`,
+    blockOf: (block: string, parts: string[]) =>
+      `${block} (${parts.join('; ')})`,
     nothingSpent: 'Zatím nic neutraceno',
     emptyTitle: 'Zatím žádné rozpočty',
     toCategories: 'Přidat kategorii',

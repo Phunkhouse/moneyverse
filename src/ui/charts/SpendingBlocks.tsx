@@ -17,7 +17,10 @@ export type SpendingBlock = {
   over: number | null
 }
 
-/** A block's amount at its smallest text, with the space around it. */
+/**
+ * A block's amount at its smallest text, with the space around it. Like `figureEms`, this and
+ * `wantOf` are fitted to the font: measure again when it changes, or text may be cut off.
+ */
 const needOf = (digits: string) => {
   const count = digits.replace(/\D/g, '').length
   return Math.ceil(count * 8.4 + (digits.length - count) * 4) + 24
@@ -70,7 +73,11 @@ export function SpendingBlocks({
     return sign + digits
   }
   const spoken = ({ name, minor, over }: SpendingBlock) =>
-    `${name}: ${formatMoney(minor, currency)}${over === null ? '' : `, ${t.budgets.over(formatMoney(over, currency))}`}`
+    t.budgets.block(
+      name,
+      formatMoney(minor, currency),
+      over === null ? null : formatMoney(over, currency),
+    )
 
   const { shown, rest } = topBlocks(blocks)
   const drawn: SpendingBlock[] =
@@ -139,10 +146,9 @@ export function SpendingBlocks({
                 }
               >
                 <span className="sr-only">
-                  {spoken(block)}
-                  {block.id === 'others' &&
-                    rest.length > 0 &&
-                    ` (${rest.map(spoken).join('; ')})`}
+                  {block.id === 'others'
+                    ? t.budgets.blockOf(spoken(block), rest.map(spoken))
+                    : spoken(block)}
                 </span>
                 <div
                   className={styles.block}

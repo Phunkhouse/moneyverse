@@ -39,7 +39,7 @@ export function sharesOf(amounts: number[], least: number[]): number[] {
   }
 }
 
-/** The narrowest the blocks get: a 320 px phone, and a card just wide enough for the total beside. */
+/** In px, the narrowest the blocks get: on a 320 px phone, and just wide enough for the total beside. */
 const NARROW = 250
 const WIDE = 340
 
@@ -56,11 +56,7 @@ export function blockLayouts(
   const all = amounts.map((_, i) => i)
   const sum = (of: number[]) => of.reduce((total, i) => total + amounts[i], 0)
   const width = (i: number) => Math.max(needs[i], 65)
-  const row = (
-    of: number[],
-    in_: Omit<Place, 'x'> & { x: number },
-    px: number,
-  ) => {
+  const row = (of: number[], space: Place, px: number) => {
     const wanted = of.map((i) => Math.max(width(i), wants[i]) / px)
     const least =
       wanted.reduce((total, w) => total + w, 0) <= 1
@@ -71,15 +67,15 @@ export function blockLayouts(
       least,
     )
     return shares.map((share, i) => ({
-      ...in_,
-      x: in_.x + shares.slice(0, i).reduce((a, b) => a + b, 0) * in_.width,
-      width: share * in_.width,
+      ...space,
+      x: space.x + shares.slice(0, i).reduce((a, b) => a + b, 0) * space.width,
+      width: share * space.width,
     }))
   }
   const whole = { x: 0, y: 0, width: 1, height: 1 }
 
   /** Rows under one another, as large as what is in them. */
-  const stack = (rows: number[][], in_: Place, px: number, least: number) => {
+  const stack = (rows: number[][], space: Place, px: number, least: number) => {
     const shares = sharesOf(
       rows.map(sum),
       rows.map(() => least),
@@ -88,7 +84,7 @@ export function blockLayouts(
       row(
         of,
         {
-          ...in_,
+          ...space,
           y: shares.slice(0, i).reduce((a, b) => a + b, 0),
           height: shares[i],
         },
@@ -99,6 +95,7 @@ export function blockLayouts(
 
   const [first, second, ...others] = all
   const beside = all.slice(1)
+  // Whether all but the largest fit in one row, even on the narrowest phone.
   const fits = beside.reduce((total, i) => total + width(i), 0) <= NARROW
   const narrow =
     all.length <= 2
