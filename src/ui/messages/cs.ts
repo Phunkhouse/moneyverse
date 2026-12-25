@@ -32,25 +32,27 @@ export const cs = {
     system: 'Podle systému',
     light: 'Světlý',
     dark: 'Tmavý',
+    intro: 'Podle systému se řídí vaším telefonem nebo počítačem.',
   },
   settings: {
     title: 'Nastavení',
     backTo: 'Zpět na Nastavení',
-    display: 'Zobrazení',
+    look: 'Zobrazení',
     language: 'Jazyk',
+    languageIntro: 'Změní se s ním i data a čísla.',
     // Each in its own language, so people find theirs whatever is shown.
     languages: { en: 'English', cs: 'Čeština' },
+    money: 'Peníze',
     currency: 'Měna součtů',
     currencies: { CZK: 'Koruny', EUR: 'Eura', USD: 'Dolary' },
-    currencyHint:
-      'Součty, rozpočty a grafy. Účty a transakce zůstávají ve své měně a rozpočty se dál zadávají v korunách.',
+    currencyIntro:
+      'Platí pro součty, rozpočty a grafy. Rozpočty se dál zadávají v korunách.',
+    oneTotal: 'Jeden součet',
     currencyNoRate: 'Zatím chybí kurz ČNB, proto součty zůstávají v korunách.',
     currencySaved: (name: string) => `Měna součtů: ${name}`,
     manage: 'Správa',
-    categories: 'Názvy a ikony výdajů a příjmů',
-    data: 'Stáhnout nebo nahrát zálohu',
     account: 'Přihlášení',
-    signedInAs: (name: string) => `Přihlášeno: ${name}`,
+    signedIn: 'Přihlášeno',
   },
   // Subfloor's DateField (its own words, in Czech).
   dateField: {
@@ -231,23 +233,18 @@ export const cs = {
     /** A day of the month among the choices. */
     day: (day: number) => `${day}.`,
     title: 'Váš měsíc',
-    change: 'Změnit',
-    changeLabel: 'Změnit začátek měsíce',
     intro:
-      'Vyberte den, kdy vám začíná měsíc, třeba podle výplaty. Změní se přehledy a grafy, transakce ani zadané hodnoty ne.',
-    starts: 'Začátek měsíce',
+      'Vyberte den, kdy začíná, třeba podle výplaty. Transakce se nezmění.',
     calendar: 'Kalendářní měsíc',
     calendarHint: 'Od prvního do posledního dne',
-    setDay: 'Začíná v určitý den',
-    setDayHint: 'Každý měsíc stejný den',
-    startsOn: 'Začíná dne',
+    orStartsOn: 'Nebo začíná dne',
     lastDay: 'Poslední den',
     weekend: 'Když den vyjde na víkend, začátek se neposouvá.',
-    dayMissing: 'Vyberte den, kdy měsíc začíná.',
     from: (day: number) => `Od ${day}. dne`,
     fromLast: 'Od posledního dne',
-    current: (month: string) => `Teď běží ${month.toLocaleLowerCase('cs-CZ')}`,
-    dayOf: (day: number, all: number) => `Den ${day} z ${all}`,
+    today: 'Dnes',
+    /** Read out instead of the picture of the month. */
+    band: (period: string, today: string) => `${period}, dnes je ${today}`,
     valuesFrom: (day: string) => `Další hodnoty investic zadáte od ${day}.`,
     saved: (name: string) => `Uloženo: ${name.toLocaleLowerCase('cs-CZ')}`,
   },
@@ -316,7 +313,8 @@ export const cs = {
   },
   data: {
     title: 'Data',
-    subtitle: 'Záloha a obnovení',
+    subtitle:
+      'Účty, kategorie, transakce, měsíční hodnoty a rozpočty v jednom souboru.',
     exportTitle: 'Stáhnout všechna data',
     exportBody:
       'Jeden soubor JSON se všemi účty, kategoriemi, transakcemi, měsíčními hodnotami a rozpočty. Uložte si ho, kam chcete; dá se znovu nahrát.',

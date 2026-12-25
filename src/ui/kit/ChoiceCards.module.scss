@@ -3,6 +3,8 @@
   --sf-radio-card-min-width: 100%;
   --sf-radius-radio-card: 16px;
 
+  --sf-radio-card-checked-border-color: var(--ink);
+
   > legend {
     position: absolute;
     width: 1px;
@@ -11,4 +13,8 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+.sideBySide {
+  --sf-radio-card-min-width: 180px;
 }

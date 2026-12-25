@@ -1,55 +1,101 @@
-.row {
+@use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
+
+.setting {
+  display: grid;
+  gap: 18px;
+}
+
+.band {
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
+  font-size: var(--fs-sm);
+
+  @include bp.wide {
+    padding: var(--sp-6);
+  }
+}
+
+.today {
+  position: relative;
+  display: block;
+  width: max-content;
+  left: var(--today);
+  font-weight: var(--w-head);
+  transform: translateX(-50%);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  margin-top: 3px;
+
+  > i {
+    flex: 1 1 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--sage) 26%, var(--bg));
+  }
+
+  // Today, over the band's edge.
+  &::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: var(--today);
+    width: 2px;
+    height: 7px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+}
+
+.running {
+  position: absolute;
+  inset: 0 auto 0 var(--from);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  width: 100%;
-
-  // Only the row's own text: the sheet is inside the row too.
-  > p span {
-    display: block;
-    font-size: var(--fs-sm);
-    color: var(--ink-3);
-  }
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-
-.muted {
-  font-size: var(--fs-sm);
-  color: var(--ink-3);
-}
-
-.preview {
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
+  width: var(--days);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--sage) 58%, var(--bg));
 
   b {
-    display: block;
-    font-size: 20px;
-    font-weight: var(--w-text);
-    letter-spacing: -0.01em;
-    color: var(--ink);
+    @include figure.type;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    font-size: 16px;
+    color: var(--bg);
+  }
+
+  span {
+    flex: 1;
+    padding-right: var(--sp-2);
+    font-weight: var(--w-head);
+    text-align: center;
+    white-space: nowrap;
+
+    @include bp.narrow {
+      padding-right: var(--sp-1);
+      font-size: var(--fs-xs);
+      letter-spacing: -0.02em;
+    }
   }
 }
 
-.bar {
-  height: 6px;
-  margin: var(--sp-3) 0 6px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--line);
+.months {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
 
-  i {
-    display: block;
-    height: 100%;
-    background: var(--sage);
+  span {
+    flex: 1 1 0;
   }
 }

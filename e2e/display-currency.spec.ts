@@ -17,10 +17,13 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   const main = page.getByRole('main')
   const choice = (name: string) => main.getByRole('radio', { name })
 
-  await page.goto('/settings')
+  await page.goto('/settings/currency')
   await expect(choice('Koruna')).toBeChecked()
   await choice('Dollar').check()
-  await expect(page.getByText('Currency for totals: Dollar')).toBeVisible()
+  // Shown, and once more for screen readers.
+  const saved = (name: string) =>
+    page.getByText(`Currency for totals: ${name}`).first()
+  await expect(saved('Dollar')).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
@@ -65,11 +68,25 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   await expect(sheet.getByLabel('Amount a month (CZK)')).toHaveValue(/^2000/)
 
   // Without any rate the totals stay in crowns and Nastavení says so; Undo returns to dollars.
-  await page.goto('/settings')
+  await page.goto('/settings/currency')
   await choice('Euro').check()
   await expect(
     main.getByText(/There is no ČNB exchange rate yet/),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(choice('Dollar')).toBeChecked()
+
+  // Chosen quickly, before the first is saved: Undo goes one step back.
+  await page.route('**/settings/currency', async (route) => {
+    if (route.request().method() === 'POST')
+      await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await choice('Koruna').check()
+  await choice('Euro').check()
+  await expect(saved('Euro')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(choice('Koruna')).toBeChecked()
+  await page.reload()
+  await expect(choice('Koruna')).toBeChecked()
 })

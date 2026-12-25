@@ -1,0 +1,70 @@
+// Subfloor's cards without their box: the picture, and under it the name, a filled pill on the
+// chosen one. The ring around the picture and the fill say what the hidden radio would.
+.choice {
+  --sf-radio-card-gap: 10px;
+  // A hair under an equal share, so exactly that many fit.
+  --sf-radio-card-min-width: calc(
+    (100% - (var(--columns) - 1) * 10px) / var(--columns) - 1px
+  );
+  --sf-radio-card-padding: 0px;
+  --sf-radio-card-border-width: 0px;
+  --sf-radio-card-bg: transparent;
+  --sf-radio-card-media-gap: 6px;
+  --sf-radius-radio-card: 15px;
+
+  > legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :global(.sf-choice) {
+    // Pictures stay above their names however wide the card is.
+    container: none;
+    justify-items: center;
+    box-shadow: none;
+  }
+
+  :global(.sf-choice__input) {
+    position: absolute;
+    opacity: 0;
+  }
+
+  :global(.sf-choice__media) {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  :global(.sf-choice .sf-choice__label) {
+    grid-column: 1 / -1;
+    // Room for the longest word of a name on the narrowest phone.
+    padding: 3px min(10px, 2vw);
+    border-radius: 14px;
+    font-size: var(--fs-base);
+    text-align: center;
+  }
+
+  :global(.sf-choice:has(:checked) .sf-choice__label) {
+    background: var(--chosen);
+    font-weight: var(--w-head);
+    color: var(--on-chosen);
+  }
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+
+  // A picture as wide as its place has the ring; a coin is filled instead.
+  :has(> :checked) * > &:has(> svg) {
+    border-color: var(--ink);
+  }
+}

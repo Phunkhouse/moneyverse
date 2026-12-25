@@ -1,0 +1,81 @@
+@use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../ui/styles/figure';
+
+.picture {
+  // The secondary colour is too faint on the panel.
+  --figure-quiet: color-mix(in srgb, var(--ink-2) 70%, var(--ink));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ochre) 18%, var(--bg));
+
+  p {
+    font-size: var(--fs-sm);
+    color: var(--figure-quiet);
+  }
+
+  @include bp.wide {
+    padding: var(--sp-6);
+  }
+}
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+
+  span {
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    white-space: nowrap;
+  }
+}
+
+.arrows {
+  flex: none;
+  width: 60px;
+  height: 112px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.total {
+  @include figure.type;
+  font-size: 28px;
+
+  @include bp.wide {
+    font-size: 32px;
+  }
+}
+
+// Three coins side by side, not stretched over the panel.
+.choice {
+  width: min(100%, 264px);
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid color-mix(in srgb, var(--ochre) 60%, var(--surface));
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 23px;
+  font-weight: var(--w-name);
+
+  :has(> :checked) * > & {
+    border-color: var(--chosen);
+    background: var(--chosen);
+    color: var(--on-chosen);
+  }
+}

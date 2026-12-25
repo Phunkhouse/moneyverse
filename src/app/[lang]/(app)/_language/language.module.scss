@@ -1,0 +1,11 @@
+@use '../../../../ui/styles/breakpoints' as bp;
+
+.ground {
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
+
+  @include bp.wide {
+    padding: var(--sp-6);
+  }
+}

@@ -1,0 +1,46 @@
+@use '../../../../ui/styles/breakpoints' as bp;
+
+.ground {
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--slate) 18%, var(--bg));
+
+  @include bp.wide {
+    padding: var(--sp-6);
+  }
+}
+
+.screen {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+}
+
+// Page, balance, two tiles and the graph: --bg, --balance, a tint and sage, as each theme has them.
+@mixin colours($page, $balance, $tile, $graph) {
+  > :nth-child(1) {
+    fill: $page;
+  }
+  > :nth-child(2) {
+    fill: $balance;
+  }
+  > :nth-child(3),
+  > :nth-child(4) {
+    fill: $tile;
+  }
+  > :nth-child(5) {
+    fill: $graph;
+  }
+}
+
+.light {
+  @include colours(#f6f1ea, #2a2420, #f3ead6, #a9bea6);
+}
+
+.dark {
+  @include colours(#1c1815, #5a4c3f, #37301f, #5c735e);
+}
+
+.half {
+  clip-path: polygon(60% 0, 100% 0, 100% 100%, 40% 100%);
+}

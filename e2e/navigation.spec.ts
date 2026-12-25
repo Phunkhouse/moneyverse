@@ -173,7 +173,6 @@ for (const width of [375, 1280]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 812 })
-    const top = page.getByRole('banner')
     const main = page.getByRole('main')
     const title = page.getByRole('heading', { level: 1 })
     // In the header, or on a phone in the screen's own top row; only one of them at a time.
@@ -183,10 +182,28 @@ for (const width of [375, 1280]) {
     await expect(page).toHaveURL('/settings')
     await expect(gear).toHaveAttribute('aria-current', 'page')
     await expect(main.getByRole('button', { name: 'Sign out' })).toBeVisible()
-    for (const name of ['Categories', 'Data']) {
-      await main.getByRole('link', { name: new RegExp(`^${name}`) }).click()
-      await expect(title).toHaveText(name)
-      await top.getByRole('link', { name: 'Back to Settings' }).click()
+    const beside = width > 760
+    for (const name of [
+      'Appearance',
+      'Language',
+      'Currency for totals',
+      'Your month',
+      'Categories',
+      'Data',
+    ]) {
+      const link = main.getByRole('link', { name: new RegExp(`^${name}`) })
+      await link.click()
+      // Beside the list on a computer; a screen of its own, with the way back, on a phone.
+      await expect(
+        page.getByRole('heading', { level: beside ? 2 : 1, name, exact: true }),
+      ).toBeVisible()
+      await expect(page).toHaveTitle(`${name} · moneyverse`)
+      await expect(gear).toHaveAttribute('aria-current', 'page')
+      if (beside) await expect(link).toHaveAttribute('aria-current', 'page')
+      else {
+        await expect(link).toBeHidden()
+        await page.getByRole('link', { name: 'Back to Settings' }).click()
+      }
       await expect(title).toHaveText('Settings')
     }
   })

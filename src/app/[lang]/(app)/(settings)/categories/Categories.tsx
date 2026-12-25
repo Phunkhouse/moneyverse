@@ -29,8 +29,8 @@ import {
   DEFAULT_CATEGORY_ICON,
   type IconName,
 } from '@/server/money/types.ts'
-import { CategoryLook } from '../_category/CategoryLook.tsx'
-import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
+import { CategoryLook } from '../../_category/CategoryLook.tsx'
+import { HeaderAddButton } from '../../_shell/HeaderAddButton.tsx'
 import {
   createCategoryAction,
   editCategoryAction,

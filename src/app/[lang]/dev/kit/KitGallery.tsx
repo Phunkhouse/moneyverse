@@ -58,7 +58,7 @@ import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
 import { addDays } from '@/server/money/calendar.ts'
 import { TREND_DAYS } from '@/server/money/everyday.ts'
 import { BalanceLine } from '../../(app)/_days/BalanceLine.tsx'
-import { ThemeSwitch } from '../../(app)/_shell/ThemeSwitch.tsx'
+import { AppearanceSetting } from '../../(app)/_theme/AppearanceSetting.tsx'
 import styles from './KitGallery.module.scss'
 
 // Invented sample values only (public repository).
@@ -261,7 +261,7 @@ export function KitGallery() {
       <div className={styles.head}>
         <Brand />
         <div className={styles.row}>
-          <ThemeSwitch />
+          <AppearanceSetting />
           <ThemeMenu />
         </div>
       </div>
