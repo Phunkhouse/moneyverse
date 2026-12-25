@@ -59,7 +59,9 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   // Confirmed with one tap on Přehled, and taken back.
   await page.goto('/')
   await confirm.click()
-  await expect(page.getByText(`Saved ${czk(499_00)} · Telefon`)).toBeVisible()
+  await expect(
+    page.getByText(`Saved ${czk(499_00)} · Telefon`).first(),
+  ).toBeVisible()
   await expect(confirm).toHaveCount(0)
   await undo.click()
   await expect(confirm).toBeVisible()

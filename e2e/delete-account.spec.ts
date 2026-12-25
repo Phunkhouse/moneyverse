@@ -86,7 +86,7 @@ test('an archived account is deleted with its history', async ({ page }, {
   await accessible(page)
   await transfer.getByRole('button', { name: 'Delete transaction' }).click()
   await expect(transfer).toBeHidden()
-  await expect(page.getByText(/^Deleted 2\s000/)).toBeVisible()
+  await expect(page.getByText(/^Deleted 2\s000/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
   await expect(
     main.getByText('10 000 Kč', { exact: true }).first(),
