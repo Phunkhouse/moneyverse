@@ -7,7 +7,8 @@
   --sf-segmented-padding: 14px;
   --sf-radius-segmented: var(--r-pill);
   --sf-segmented-current-bg: var(--chosen);
-  // The chosen one stands apart by its fill and its weight, not by its colour alone.
+  // The chosen one stands apart by its fill. The weight is the same for all, or its words would get
+  // wider and move the others (MON-118).
   --sf-segmented-current-border: transparent;
 
   border: 0;
@@ -16,10 +17,10 @@
   // Ink, not the muted colour, for words on the panel (4.5:1).
   :global(.sf-segmented__item) {
     color: var(--ink);
+    font-weight: var(--w-name);
   }
 
   :global(.sf-segmented__item:has(:checked)) {
     color: var(--on-chosen);
-    font-weight: var(--w-head);
   }
 }

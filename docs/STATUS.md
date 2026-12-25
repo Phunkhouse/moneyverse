@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `feat/search-descriptions`, MON-113): quick add's search finds past descriptions, which bring the category they were last saved with, beside categories; creating a category there is gone and AC-4 is dropped (D-9). The device also keeps past descriptions for offline entry ([ADR 0012](decisions/0012-offline-entry.md)). No migration.
+- In review (branch `fix/selected-weight`, MON-118): choosing something no longer makes its text bold, so nothing moves; the open setting and a list's chosen option have a thin ring instead ([design](design/README.md)). No migration.
+- **Past descriptions in quick add's search** (MON-113, PR #107, merged, deployed, works on the owner's phone, 2026-12-25): each brings the category it was last saved with; creating a category there is gone and AC-4 is dropped (D-9). The device also keeps past descriptions for offline entry ([ADR 0012](decisions/0012-offline-entry.md)). MON-102 and MON-94 are closed too.
 - **A comma or a space between thousands** (MON-112, PR #106, merged, deployed, migration `0021_number_format` run and the phone checked by the owner, 2026-12-25): Settings → Language, for English ([ADR 0016](decisions/0016-languages.md)).
 - **A space between thousands in English** (MON-111, PR #105, merged, deployed, owner looked at it): `1 234.50 Kč`, as Czech does, in amount fields and quick add too ([ADR 0016](decisions/0016-languages.md)). `1,234.50` can still be typed. No migration.
 - **Accounts by day, net worth by week** (MON-114, PR #103, merged, deployed, owner checked on a phone): on Accounts, Everyday and Savings are drawn by day for the last 30 days; every group's line shows its start and the change since. Overview's net worth line has a point per week. No migration.
@@ -105,7 +106,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-113; on the iPhone, add an expense with a past description and one with a recent category (also closes MON-102).
+1. Review and merge MON-118.
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -123,7 +124,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 680 tests, the production build and `pnpm e2e` (316 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at quick add's search at 320, 390 and 1280 px, in light and dark, in English and Czech.
-- **Revision:** branch `feat/search-descriptions`, from `main` at `65c09cc`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 680 tests, the production build and `pnpm e2e` (325 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at each changed control at 320, 390 and 1280 px, in light and dark, in English and Czech.
+- **Revision:** branch `fix/selected-weight`, from `main` at `8c904a8`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

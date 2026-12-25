@@ -93,8 +93,9 @@
 
   @include bp.wide {
     &:is([aria-current], [data-first]) {
+      // The ring tells it from one the pointer is over.
       background: var(--panel);
-      font-weight: var(--w-head);
+      box-shadow: inset 0 0 0 1px var(--ink);
     }
   }
 }
@@ -117,6 +118,7 @@
   flex: 1;
   min-width: 0;
   font-size: var(--fs-md);
+  font-weight: var(--w-name);
 }
 
 .value {

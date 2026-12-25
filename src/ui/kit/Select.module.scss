@@ -11,4 +11,11 @@
 
 .control {
   @include field.control;
+
+  // Subfloor makes the chosen option bold, which makes its words wider (MON-118). A ring marks it
+  // instead, as its tint is faint. Not in the closed box, which holds a copy of it.
+  option:checked:not(selectedcontent > option) {
+    font-weight: inherit;
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
 }

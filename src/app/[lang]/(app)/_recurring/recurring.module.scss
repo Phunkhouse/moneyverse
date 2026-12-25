@@ -96,7 +96,6 @@
 .day[aria-pressed='true'] {
   background: var(--chosen);
   color: var(--on-chosen);
-  font-weight: var(--w-head);
 
   .open {
     background: var(--on-chosen-neg);
