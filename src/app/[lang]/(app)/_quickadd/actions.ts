@@ -2,7 +2,6 @@
 
 import { refresh } from 'next/cache'
 import {
-  createCategory,
   createTransaction,
   deleteTransaction,
   findAccount,
@@ -10,14 +9,11 @@ import {
   listDeletedAccounts,
   updateTransaction,
   type TransactionInput,
-  listCategories,
 } from '@/server/money/ledger.ts'
-import type { ColorName, IconName } from '@/server/money/types.ts'
 import { toInput } from '@/server/money/usage.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
 import { getDb } from '@/app/_lib/db.ts'
-import type { QuickAddData } from '@/app/_lib/money.ts'
 import { formError } from '@/app/_lib/forms.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { toLedgerInput } from '@/app/_lib/entry-input.ts'
@@ -129,56 +125,6 @@ export async function undoAction(
     return { status: 'ok' }
   } catch (error) {
     const state = await formError(error)
-    return {
-      status: 'error',
-      message: state.status === 'error' ? state.message : t.forms.failed,
-    }
-  }
-}
-
-/** Creates a category during entry without leaving it (AC-4). */
-export async function createCategoryInlineAction(
-  kind: 'expense' | 'income',
-  name: string,
-  icon: IconName,
-  color: ColorName | null,
-  parentId: string | null,
-): Promise<
-  | {
-      status: 'ok'
-      category: QuickAddData['categories'][number]
-    }
-  | { status: 'error'; message: string }
-> {
-  const user = await requireUser()
-  const { t } = await actionWords()
-
-  try {
-    const created = await createCategory(getDb(), user.id, {
-      kind,
-      name,
-      icon,
-      color,
-      parentId,
-    })
-    // With its main category's colour, when it takes that.
-    const listed = (await listCategories(getDb(), user.id)).find(
-      (c) => c.id === created.id,
-    )!
-    refresh()
-    return {
-      status: 'ok',
-      category: {
-        id: created.id,
-        kind: created.kind,
-        name: created.name,
-        icon: created.icon,
-        color: listed.color,
-        parentId: created.parentId,
-      },
-    }
-  } catch (error) {
-    const state = await formError(error, t.categories.duplicate)
     return {
       status: 'error',
       message: state.status === 'error' ? state.message : t.forms.failed,

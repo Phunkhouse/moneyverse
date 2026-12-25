@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Transaction } from './ledger.ts'
-import { categoryScores, lastUsedAccountId, toInput } from './usage.ts'
+import {
+  categoryScores,
+  lastUsedAccountId,
+  pastDescriptions,
+  toInput,
+} from './usage.ts'
 
 let seq = 0
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -70,5 +75,85 @@ describe('quick add pre-fills', () => {
       what: null,
       note: null,
     })
+  })
+})
+
+describe('past descriptions (MON-113)', () => {
+  const active = new Set(['food', 'gifts', 'pay'])
+
+  it('gives each its last category and day, the last used first', () => {
+    const list = [
+      tx({ what: 'Albert', categoryId: 'food', date: '2026-11-01' }),
+      tx({ what: 'Kino', categoryId: 'food', date: '2026-11-02' }),
+      tx({ what: 'Albert', categoryId: 'gifts', date: '2026-11-03' }),
+      tx({ what: null }),
+      tx({ what: '  ' }),
+    ]
+    expect(pastDescriptions(list, active)).toEqual([
+      {
+        kind: 'expense',
+        what: 'Albert',
+        categoryId: 'gifts',
+        date: '2026-11-03',
+      },
+      { kind: 'expense', what: 'Kino', categoryId: 'food', date: '2026-11-02' },
+    ])
+  })
+
+  it('takes ones that differ in case, accents or spaces as one, as last written', () => {
+    const list = [
+      tx({ what: 'kava  s Janou', date: '2026-11-01' }),
+      tx({ what: 'Káva s Janou', date: '2026-11-02' }),
+    ]
+    expect(pastDescriptions(list, active).map((d) => d.what)).toEqual([
+      'Káva s Janou',
+    ])
+    // The whole text counts, however long.
+    const long = 'a'.repeat(200)
+    expect(
+      pastDescriptions([tx({ what: long }), tx({ what: `${long}b` })], active),
+    ).toHaveLength(2)
+  })
+
+  it('keeps expenses and incomes apart and leaves transfers out', () => {
+    const list = [
+      tx({ what: 'Petr', categoryId: 'gifts' }),
+      tx({
+        what: 'Petr',
+        kind: 'income',
+        categoryKind: 'income',
+        categoryId: 'pay',
+      }),
+      tx({ what: 'Spoření', kind: 'transfer', categoryId: null }),
+    ]
+    expect(
+      pastDescriptions(list, active).map((d) => [d.kind, d.categoryId]),
+    ).toEqual([
+      ['income', 'pay'],
+      ['expense', 'gifts'],
+    ])
+  })
+
+  it('offers no archived category, not even an older one in use', () => {
+    const list = [
+      tx({ what: 'Albert', categoryId: 'food', date: '2026-11-01' }),
+      tx({ what: 'Albert', categoryId: 'archived', date: '2026-11-02' }),
+    ]
+    expect(pastDescriptions(list, active)).toMatchObject([{ categoryId: null }])
+  })
+
+  it('stops at the limit of each kind', () => {
+    const list = ['a', 'b', 'c'].flatMap((what) => [
+      tx({ what }),
+      tx({ what, kind: 'income' }),
+    ])
+    expect(
+      pastDescriptions(list, active, 2).map((d) => [d.kind, d.what]),
+    ).toEqual([
+      ['income', 'c'],
+      ['expense', 'c'],
+      ['income', 'b'],
+      ['expense', 'b'],
+    ])
   })
 })

@@ -140,15 +140,6 @@ test('an entry goes to a subcategory, found under its main one', async ({
   ).toBeVisible()
   await noViolations(page)
 
-  // A new one, made on the spot under a main category.
-  await field.getByRole('button', { name: 'New category' }).click()
-  await sheet.getByLabel('Name of the new category').fill('Train')
-  await sheet.getByLabel('Belongs under').selectOption('Doprava')
-  await noViolations(page)
-  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
-  await searchClosed(sheet)
-  await field.getByRole('button', { name: 'Train in Doprava' }).click()
-
   // The main one's name finds it too.
   await page.getByRole('searchbox').fill('doprava')
   await field.getByRole('button', { name: 'Ostatní in Doprava' }).click()
@@ -164,7 +155,10 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await open.click()
   await field.getByRole('button').click()
   await expect(
-    field.getByRole('group', { name: 'Recent' }).getByRole('button').first(),
+    field
+      .getByRole('group', { name: 'Recent categories' })
+      .getByRole('button')
+      .first(),
   ).toHaveAccessibleName(/Ostatní$/)
 })
 

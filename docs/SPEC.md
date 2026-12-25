@@ -60,12 +60,12 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 
 ### W-4 Log a transaction
 
-The owner opens the app from the home screen, types the amount on a keypad that is ready immediately, taps a category (most used and recent first) and saves; the last used account and today's date are already filled in. What and note are optional. A wrong entry is undone from the confirmation, or edited or deleted later; a missing category is created in place.
+The owner opens the app from the home screen, types the amount on a keypad that is ready immediately, taps a category (most used and recent first) and saves; the last used account and today's date are already filled in. What and note are optional. A wrong entry is undone from the confirmation, or edited or deleted later; a missing category is added on the Categories page. The search beside the recent categories finds past descriptions too, which bring their last category (D-9).
 
 - [ ] **AC-1** From the home screen, an expense with amount and category is saved in 3 taps after typing the amount, with today's date and the last used account filled in; walkthrough (R-1)
 - [x] **AC-2** A credit card payment moves money from checking to the card, changes both balances, and does not appear in spending totals; test (R-2) — Covered by `src/server/money/reports.test.ts` (credit card payment), with the screens since PR #7 (Claude Code, 2026-11-28).
 - [ ] **AC-3** Right after saving, Undo removes the entry; later, editing or deleting it updates balances and charts; walkthrough (R-3)
-- [ ] **AC-4** A missing category can be created during entry without leaving it; walkthrough (R-4)
+- **AC-4** Dropped by the owner on 2026-12-25 (D-9): a missing category can be created during entry without leaving it (R-4).
 
 ### W-5 Monthly snapshot
 
@@ -133,7 +133,7 @@ The starter pack revision, profile and recipes are recorded in the Governance se
 2. Design tokens, app shell, theme, logo and manifest, Czech catalogue and formatters, kit part 1, `/dev/kit`. AC-14 layout, AC-16.
 3. Money rules in `src/server/`: balances, transfers, net worth, carried snapshots, conversion; ČNB rates. AC-2, AC-5, AC-8, AC-9, AC-15.
 4. Accounts and categories. R-4, R-7.
-5. Quick add and the transaction list, with Playwright and axe. AC-1, AC-3, AC-4. H-1 can start after this.
+5. Quick add and the transaction list, with Playwright and axe. AC-1, AC-3. H-1 can start after this.
 6. Monthly investment values. AC-6.
 7. Dashboard and charts. AC-7, R-10 to R-12.
 8. Export and re-import; PWA and phone checks. AC-13, AC-14.

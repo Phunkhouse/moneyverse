@@ -44,7 +44,7 @@ import {
   updateTransactionAction,
   type UndoOp,
 } from './actions.ts'
-import { CategoryPicker, type Picking } from './CategoryPicker.tsx'
+import { CategoryPicker } from './CategoryPicker.tsx'
 import styles from './quickadd.module.scss'
 
 type Kind = 'expense' | 'income' | 'transfer'
@@ -83,8 +83,6 @@ type Props = {
   edit?: TransactionItem
   /** An entry still waiting on this device to change. */
   waiting?: WaitingEntry
-  /** On the offline page: without what always needs a connection. */
-  offlinePage?: boolean
   onSaved: (notice: { message: string; undo?: SheetUndo }) => void
 }
 
@@ -98,13 +96,7 @@ function fieldsOf(item: TransactionItem): EntryPayload {
 }
 
 /** The quick add sheet (W-4): keypad first, then the category; last account and today filled in. */
-export function QuickAddForm({
-  data,
-  edit,
-  waiting,
-  offlinePage = false,
-  onSaved,
-}: Props) {
+export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const { t, formatMoney, currencySymbol, decimalMark, markThousands } =
     useWords()
 
@@ -138,20 +130,20 @@ export function QuickAddForm({
   const [date, setDate] = useState(from?.date ?? data.today)
   const [what, setWhat] = useState(from?.what ?? '')
   const [note, setNote] = useState(from?.note ?? '')
-  const [picking, setPicking] = useState<Picking>(null)
-  const [extraCategories, setExtraCategories] = useState<
-    QuickAddData['categories']
-  >([])
+  const [picking, setPicking] = useState(false)
+  /** The past description the category came with, until either is changed. */
+  const [cameWith, setCameWith] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
-  const categories = useMemo(() => {
-    const known = new Set(data.categories.map((c) => c.id))
-    return [
-      ...data.categories,
-      ...extraCategories.filter((c) => !known.has(c.id)),
-    ].filter((c) => kind !== 'transfer' && c.kind === kind)
-  }, [data.categories, extraCategories, kind])
+  const categories = useMemo(
+    () => data.categories.filter((c) => c.kind === kind),
+    [data.categories, kind],
+  )
+  const descriptions = useMemo(
+    () => (data.descriptions ?? []).filter((d) => d.kind === kind),
+    [data.descriptions, kind],
+  )
   const selected = categories.find((c) => c.id === categoryId)
 
   const account = data.accounts.find((a) => a.id === accountId)
@@ -267,7 +259,7 @@ export function QuickAddForm({
   }
 
   // On a computer, digits typed anywhere outside a text field go to the amount; Enter saves.
-  // While a category is being chosen, its search has the keys.
+  // While the search is open, it has the keys.
   const keysRef = useRef({ save, picking })
   useEffect(() => {
     keysRef.current = { save, picking }
@@ -300,6 +292,20 @@ export function QuickAddForm({
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  const description = (
+    <TextField
+      label={t.quickAdd.what}
+      placeholder={t.quickAdd.whatPlaceholder}
+      value={what}
+      onValueChange={(next) => {
+        setWhat(next)
+        setCameWith(null)
+      }}
+      maxLength={500}
+      autoComplete="off"
+    />
+  )
+
   if (cashAccounts.length === 0) {
     return (
       <div className={styles.form}>
@@ -319,9 +325,11 @@ export function QuickAddForm({
           value={kind}
           onChange={(next) => {
             setKind(next)
-            setPicking(null)
-            if (next !== 'transfer' && selected && selected.kind !== next)
+            setPicking(false)
+            if (next !== 'transfer' && selected && selected.kind !== next) {
               setCategoryId(null)
+              setCameWith(null)
+            }
           }}
           options={[
             { value: 'expense', label: t.quickAdd.expense },
@@ -393,17 +401,25 @@ export function QuickAddForm({
           <CategoryPicker
             kind={kind}
             categories={categories}
+            descriptions={descriptions}
+            today={data.today}
             value={categoryId}
-            onValueChange={setCategoryId}
-            onCreated={(category) => {
-              setExtraCategories((list) => [...list, category])
-              setCategoryId(category.id)
+            cameWith={cameWith}
+            onCategory={(id) => {
+              if (id !== categoryId) setCameWith(null)
+              setCategoryId(id)
+            }}
+            onDescription={(past) => {
+              setWhat(past.what)
+              // With an archived category only the description is filled in.
+              if (past.categoryId) setCategoryId(past.categoryId)
+              setCameWith(past.categoryId && past.what)
             }}
             picking={picking}
             onPickingChange={setPicking}
             amount={amountText}
-            canCreate={!offlinePage}
           />
+          {description}
           <ChoiceChips
             label={t.quickAdd.account}
             options={cashAccounts.map(accountOption)}
@@ -441,14 +457,7 @@ export function QuickAddForm({
         />
       </div>
 
-      <TextField
-        label={t.quickAdd.what}
-        placeholder={t.quickAdd.whatPlaceholder}
-        value={what}
-        onValueChange={setWhat}
-        maxLength={500}
-        autoComplete="off"
-      />
+      {kind === 'transfer' && description}
       <TextField
         label={t.quickAdd.note}
         placeholder={t.quickAdd.notePlaceholder}

@@ -29,7 +29,7 @@ jobs:
       - run: pnpm run --if-present test
       - run: pnpm build
 
-  # End-to-end flows and axe (AC-1, AC-3, AC-4) against a production build with invented data, in
+  # End-to-end flows and axe (AC-1, AC-3) against a production build with invented data, in
   # parts at the same time (MON-86). The image has the browsers and their system packages, so a slow
   # package mirror cannot hold the job up; its version must match @playwright/test in the lockfile.
   e2e-part:

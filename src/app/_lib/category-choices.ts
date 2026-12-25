@@ -1,6 +1,6 @@
 // How categories are offered where one is chosen (ADR 0014). Runs in the browser, on what quick add
 // was given, so it works without a connection too.
-import { searchFor, tidyQuery } from '@/server/money/search.ts'
+import { plainText, searchFor } from '@/server/money/search.ts'
 import { fullCategoryName } from '@/server/money/types.ts'
 
 type Choice = { id: string; name: string; parentId: string | null }
@@ -48,10 +48,6 @@ export function groupCategories<C extends Choice>(all: readonly C[]) {
   }
 }
 
-/** For comparing: lower case, single spaces and no accents. */
-const plain = (text: string) =>
-  tidyQuery(text).normalize('NFD').replace(/\p{M}/gu, '')
-
 /**
  * The categories a typed text finds, whatever its case and accents: names that start with it, then
  * names with it inside, then those whose main category has it. Each part keeps the order given.
@@ -60,10 +56,10 @@ export function findCategories<C extends Choice>(
   all: readonly C[],
   query: string,
 ): C[] {
-  const typed = plain(query)
+  const typed = plainText(query)
   const matches = searchFor(typed)
   const rank = (one: C) => {
-    if (plain(one.name).startsWith(typed)) return 0
+    if (plainText(one.name).startsWith(typed)) return 0
     if (matches([one.name])) return 1
     return matches([one.name, mainOf(all, one)?.name ?? null]) ? 2 : null
   }
@@ -72,7 +68,3 @@ export function findCategories<C extends Choice>(
     ranked.filter((r) => r.rank === n).map((r) => r.one),
   )
 }
-
-/** Whether one is already named like the typed text. */
-export const hasCategory = (all: readonly Choice[], query: string) =>
-  all.some((one) => plain(one.name) === plain(query))

@@ -31,10 +31,11 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 3. Open it again, **Delete transaction**: it disappears; **Undo** brings it back.
 4. Check that Charts (spending by month) moved accordingly.
 
-## AC-4 New category during entry (R-4)
+## Past descriptions in quick add (MON-113)
 
-1. In quick add, tap **Search categories**, type a name that isn't there, tap **New: “…”**, then **Add**: it is selected without leaving the sheet.
-2. Save; the category is listed in Categories.
+1. In quick add, type an amount, tap **What** and type the start of something you bought before: it is listed with its last category and date.
+2. Tap it: the category and **Description** are filled in. Change either; the other stays.
+3. A category that isn't there yet is added in Settings → **Categories**.
 
 ## AC-6 Monthly investment values (R-8)
 

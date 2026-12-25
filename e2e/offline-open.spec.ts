@@ -39,14 +39,14 @@ async function add(page: Page, what: string) {
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
-  // A new category needs the server, so it is not offered here.
   await categoryField(sheet).getByRole('button').first().click()
-  await expect(sheet.getByRole('group', { name: 'Recent' })).toBeVisible()
-  await expect(sheet.getByRole('button', { name: /^New/ })).toHaveCount(0)
+  await expect(
+    sheet.getByRole('group', { name: 'Recent categories' }),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'Back to the transaction' }).click()
   await searchClosed(sheet)
   await chooseCategory(sheet, 'Jídlo')
-  await sheet.getByLabel('What (optional)').fill(what)
+  await sheet.getByLabel('Description (optional)').fill(what)
   await sheet.getByRole('button', { name: /Save expense/ }).click()
   await expect(sheet).toBeHidden()
 }
@@ -80,7 +80,7 @@ test('opens without a connection, takes an entry and sends it when back online',
   ).toHaveCount(1)
 })
 
-test('takes an entry with accounts an older version stored, without icons (MON-100)', async ({
+test('takes an entry with data an older version stored, without icons and descriptions (MON-100, MON-113)', async ({
   page,
   context,
 }) => {
@@ -102,6 +102,7 @@ test('takes an entry with accounts an older version stored, without icons (MON-1
           delete account.color
           delete account.picture
         }
+        delete form.descriptions
         store.put(form, 'form')
       }
       tx.oncomplete = () => resolve()
@@ -225,6 +226,7 @@ test('keeps no page or answer with financial data on the device', async ({
   expect(stored.form).toEqual([
     'accounts',
     'categories',
+    'descriptions',
     'lastAccountId',
     'today',
     'userId',

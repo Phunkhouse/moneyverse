@@ -152,7 +152,6 @@ export function QuickAddProvider({
             data={data}
             edit={session.edit}
             waiting={session.waiting}
-            offlinePage={offlinePage}
             onSaved={({ message, undo: op }) => {
               close()
               notify({

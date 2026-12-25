@@ -1,5 +1,7 @@
-// What quick add pre-fills (W-4): categories in order of recent use, and the account used last.
+// What quick add pre-fills (W-4): categories in order of recent use, past descriptions with
+// their last category, and the account used last.
 import type { Transaction, TransactionInput } from './ledger.ts'
+import { plainText } from './search.ts'
 
 /** Newest first: by day, then by when it was saved. */
 export function newestFirst(a: Transaction, b: Transaction): number {
@@ -29,6 +31,48 @@ export function categoryScores(
       }
     })
   return scores
+}
+
+/** A description used before, to fill in again with its category (MON-113). */
+export type PastDescription = {
+  kind: 'expense' | 'income'
+  what: string
+  /** The category it was last saved with; null once that is archived, so another is chosen. */
+  categoryId: string | null
+  /** The day it was last used. */
+  date: string
+}
+
+/**
+ * The descriptions of past expenses and incomes, each kind on its own, the last used first. Ones
+ * that differ only in case, accents or spaces are one, written as the last time. At most `limit`
+ * of a kind: they go to every signed-in page and are kept on the device.
+ */
+export function pastDescriptions(
+  transactions: readonly Transaction[],
+  activeCategoryIds: ReadonlySet<string>,
+  limit = 300,
+): PastDescription[] {
+  const seen = { expense: new Set<string>(), income: new Set<string>() }
+  const past: PastDescription[] = []
+  for (const tx of transactions.slice().sort(newestFirst)) {
+    if (tx.kind === 'transfer') continue
+    const what = tx.what?.trim()
+    if (!what || seen[tx.kind].size >= limit) continue
+    const key = plainText(what)
+    if (seen[tx.kind].has(key)) continue
+    seen[tx.kind].add(key)
+    past.push({
+      kind: tx.kind,
+      what,
+      categoryId:
+        tx.categoryId && activeCategoryIds.has(tx.categoryId)
+          ? tx.categoryId
+          : null,
+      date: tx.date,
+    })
+  }
+  return past
 }
 
 /** The account of the most recently saved expense or income, for pre-filling the next one. */
