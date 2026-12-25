@@ -89,6 +89,8 @@ DM Sans, weights 400 to 600. In large figures the digits, separators and signs a
 | Section headings, links, chips | 13; headings 600 |
 | Details under a name | 12, 400 |
 
+Choosing something never changes its weight, or its words would get wider and move what is around them (owner, 2026-12-25, MON-118). A fill or a ring shows the choice: pills are 500 and filled; tiles, picture names and calendar days are 400 and filled; the open setting and a list's chosen option have a thin ring in ink. Today stays 600 in the calendar, as it marks the date.
+
 In a large figure the currency and the decimals are 56 % of its size, at least 12 px, in the secondary colour, or in the amount's own when it is red or green; on tinted cards they are a little darker, for 4.5:1. Letter spacing is -0.01em. A screen reader gets the amount in one piece. The kit's `Figure` (or `Money` with `figure`) draws it. Amounts in lists stay in DM Sans, in one size.
 
 ### Shapes and components
