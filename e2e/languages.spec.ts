@@ -352,7 +352,8 @@ test.describe('without a choice', () => {
         (await wordsOn(page, path)).filter(
           (line) =>
             /[ěščřžýáíéóúůďťň]/i.test(line.replace(/Kč|ČNB|Čeština/g, '')) ||
-            /\d,\d{3}/.test(line),
+            // Except the other number format's sample in Settings (MON-112).
+            (/\d,\d{3}/.test(line) && line !== '121,060'),
         ),
         path,
       ).toEqual([])

@@ -39,6 +39,7 @@ import {
   E2E_STATE_ENGLISH,
   E2E_STATE_FIRST,
   E2E_STATE_LANGUAGE,
+  E2E_STATE_NUMBERS,
   E2E_STATE_LIST,
   E2E_STATE_MONTH,
   E2E_STATE_OFFLINE,
@@ -423,6 +424,24 @@ export default async function globalSetup() {
     { method: 'e2e-setup' },
   )
   await writeState(E2E_STATE_LANGUAGE, await signedSession(languageUser.id))
+
+  const numbersUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-numbers@example.test',
+      name: 'Number reader',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await seedNamed(numbersUser.id, {
+    accounts: [
+      ...['Everyday', 'Blue card', 'Rainy day fund', 'Travel', 'Index fund'],
+      'Old account',
+    ],
+    categories: ['Food', 'Dining out', 'Housing', 'Salary'],
+    payment: 'Rent',
+  })
+  await writeState(E2E_STATE_NUMBERS, await signedSession(numbersUser.id))
 
   // One expense yesterday and one today: a month that starts today leaves out the first.
   const monthUser = await internalAdapter.createUser(

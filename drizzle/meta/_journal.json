@@ -148,6 +148,13 @@
       "when": 1798108968658,
       "tag": "0020_custom_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798235017784,
+      "tag": "0021_number_format",
+      "breakpoints": true
     }
   ]
 }

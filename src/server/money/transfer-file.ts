@@ -4,7 +4,12 @@
 // nothing, with fresh ids and every row checked by the same ledger rules as the screens.
 import { and, eq, inArray } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
-import { isLanguage, type Language } from '../language.ts'
+import {
+  isLanguage,
+  isNumberFormat,
+  type Language,
+  type NumberFormat,
+} from '../language.ts'
 import {
   category,
   moneyAccount,
@@ -37,6 +42,7 @@ import {
   setIncludeArchived,
   setLanguage,
   setMonthStart,
+  setNumberFormat,
 } from './ledger.ts'
 import {
   listPictures,
@@ -130,6 +136,8 @@ export type ExportFile = {
   displayCurrency?: Currency
   /** The interface's language, if the user chose one (ADR 0016). */
   language?: Language
+  /** What English writes between thousands, if the user chose it (MON-112). */
+  numberFormat?: NumberFormat
   /** Net worth and its charts count archived accounts too (MON-68). */
   includeArchived?: boolean
   /** Amounts in CZK, each from its month until the budget's next one; 0 ends it (ADR 0021). */
@@ -252,6 +260,7 @@ export async function exportLedger(
     monthStart: settings.monthStart,
     displayCurrency: settings.displayCurrency,
     ...(settings.language && { language: settings.language }),
+    ...(settings.numberFormat && { numberFormat: settings.numberFormat }),
     includeArchived: settings.includeArchived,
     customBudgets: budgets.map(
       ({ name, icon, color, categoryIds, amounts }) => ({
@@ -511,7 +520,13 @@ export function parseExportFile(text: string): ExportFile {
       valueMinor: int(v.valueMinor, `monthValues[${i}].valueMinor`),
     }
   })
-  const { monthStart, displayCurrency, language, includeArchived } = root
+  const {
+    monthStart,
+    displayCurrency,
+    language,
+    numberFormat,
+    includeArchived,
+  } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
   if (
@@ -520,6 +535,8 @@ export function parseExportFile(text: string): ExportFile {
   )
     throw invalid('displayCurrency')
   if (language !== undefined && !isLanguage(language)) throw invalid('language')
+  if (numberFormat !== undefined && !isNumberFormat(numberFormat))
+    throw invalid('numberFormat')
   if (includeArchived !== undefined && typeof includeArchived !== 'boolean')
     throw invalid('includeArchived')
   const budgetCategories = new Set(
@@ -667,6 +684,7 @@ export function parseExportFile(text: string): ExportFile {
       displayCurrency: displayCurrency as Currency,
     }),
     ...(language !== undefined && { language }),
+    ...(numberFormat !== undefined && { numberFormat }),
     ...(includeArchived !== undefined && { includeArchived }),
     ...(budgets !== undefined && { budgets }),
     ...(customBudgets !== undefined && { customBudgets }),
@@ -957,6 +975,8 @@ export async function importLedger(
     if (file.displayCurrency !== undefined)
       await setDisplayCurrency(t, userId, file.displayCurrency)
     if (file.language !== undefined) await setLanguage(t, userId, file.language)
+    if (file.numberFormat !== undefined)
+      await setNumberFormat(t, userId, file.numberFormat)
     if (file.includeArchived !== undefined)
       await setIncludeArchived(t, userId, file.includeArchived)
 

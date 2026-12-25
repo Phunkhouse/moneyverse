@@ -1,10 +1,10 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 import {
-  isLanguage,
+  isVersion,
   LANGUAGE_COOKIE,
   LANGUAGE_HEADER,
-  languageFor,
+  versionOn,
 } from './server/language.ts'
 
 /** Open to everyone: the sign-in and invite pages, and /offline, which holds no data (ADR 0012). */
@@ -13,8 +13,8 @@ const OPEN = /^\/(?:sign-in|invite|offline)(?:\/|$)/
 /**
  * Two jobs. It sends visitors without a session cookie to the sign-in page: an optimistic check
  * that does not validate the session, which every page and action does through `requireUser()`.
- * And it picks the page's language, a part of the route (src/app/[lang]) that the address never
- * shows (ADR 0016).
+ * And it picks the page's version, its language and number format: a part of the route
+ * (src/app/[lang]) that the address never shows (ADR 0016).
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -22,15 +22,15 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/sign-in', request.url))
   if (pathname.startsWith('/api/')) return NextResponse.next()
   const url = request.nextUrl.clone()
-  url.pathname = `/${languageOf(request)}${pathname === '/' ? '' : pathname}`
+  url.pathname = `/${versionOf(request)}${pathname === '/' ? '' : pathname}`
   return NextResponse.rewrite(url)
 }
 
-function languageOf(request: NextRequest) {
-  // The service worker asks for /offline without cookies and names the language itself.
+function versionOf(request: NextRequest) {
+  // The service worker asks for /offline without cookies and names the version itself.
   const named = request.headers.get(LANGUAGE_HEADER)
-  if (isLanguage(named)) return named
-  return languageFor(
+  if (isVersion(named)) return named
+  return versionOn(
     request.cookies.get(LANGUAGE_COOKIE)?.value,
     request.headers.get('accept-language'),
   )

@@ -6,10 +6,41 @@ export type Language = (typeof LANGUAGES)[number]
 /** For everyone who has not chosen one. */
 export const DEFAULT_LANGUAGE: Language = 'en'
 
-/** Keeps the language on a device, for signed-out and offline pages. It holds nothing else. */
+/** What English writes between thousands: "121 060" or "121,060" (MON-112). Czech has its space. */
+export const NUMBER_FORMATS = ['space', 'comma'] as const
+export type NumberFormat = (typeof NUMBER_FORMATS)[number]
+
+export function isNumberFormat(value: unknown): value is NumberFormat {
+  return NUMBER_FORMATS.includes(value as NumberFormat)
+}
+
+/**
+ * Every version pages are prepared in: a language and, in English, how it writes numbers. The
+ * route, the device and the offline page all name one of these.
+ */
+export const VERSIONS = ['en', 'en-comma', 'cs'] as const
+export type Version = (typeof VERSIONS)[number]
+
+export function isVersion(value: unknown): value is Version {
+  return VERSIONS.includes(value as Version)
+}
+
+export const languageOf = (version: Version): Language =>
+  version === 'cs' ? 'cs' : 'en'
+
+/** The version for what the user chose; null is not chosen yet. */
+export function versionFor(
+  language: Language | null,
+  numberFormat: NumberFormat | null,
+): Version {
+  const chosen = language ?? DEFAULT_LANGUAGE
+  return chosen === 'en' && numberFormat === 'comma' ? 'en-comma' : chosen
+}
+
+/** Keeps the version on a device, for signed-out and offline pages. It holds nothing else. */
 export const LANGUAGE_COOKIE = 'mv-lang'
 
-/** How the service worker names the language it stores the offline page in (public/sw.js). */
+/** How the service worker names the version it stores the offline page in (public/sw.js). */
 export const LANGUAGE_HEADER = 'x-mv-lang'
 
 /**
@@ -22,20 +53,20 @@ export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.includes(value as Language)
 }
 
-/** The address as people see it: prepared pages are asked for with the language (src/proxy.ts). */
+/** The address as people see it: prepared pages are asked for with the version (src/proxy.ts). */
 export function withoutLanguage(pathname: string): string {
   const [, first] = pathname.split('/')
-  return isLanguage(first) ? pathname.slice(first.length + 1) || '/' : pathname
+  return isVersion(first) ? pathname.slice(first.length + 1) || '/' : pathname
 }
 
 /**
- * The language to show: what the device remembers, or else what it is set to. A device set to Czech
+ * The version to show: what the device remembers, or else what it is set to. A device set to Czech
  * or Slovak gets Czech, any other English.
  */
-export function languageFor(
+export function versionOn(
   remembered: string | undefined,
   acceptLanguage: string | null,
-): Language {
-  if (isLanguage(remembered)) return remembered
+): Version {
+  if (isVersion(remembered)) return remembered
   return /^\s*(cs|sk)\b/i.test(acceptLanguage ?? '') ? 'cs' : DEFAULT_LANGUAGE
 }

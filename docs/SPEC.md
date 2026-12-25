@@ -30,7 +30,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-18 | Export all data as a file at any time |
 | R-23 | Each account holds CZK, EUR or USD; totals, budgets and charts convert to CZK by default and can be shown in EUR or USD, each month at its own rate (owner, 2026-12-22, MON-60, [ADR 0011](decisions/0011-display-currency.md)) |
 | R-24 | Installable on a phone home screen; layout for phone and desktop |
-| R-25 | English interface, with Czech as a choice in Settings and formats to match (owner, 2026-12-22 and 2026-12-23, MON-61 to MON-63, [ADR 0016](decisions/0016-languages.md)) |
+| R-25 | English interface, with Czech as a choice in Settings and formats to match (owner, 2026-12-22 and 2026-12-23, MON-61 to MON-63, [ADR 0016](decisions/0016-languages.md)); in English also a choice between `121 060` and `121,060` (owner, 2026-12-25, MON-112) |
 
 **Next release: the redesign (decided by the owner, 2026-12-21, MON-18).** It restyles every screen ([decisions](design/README.md#redesign-owner-2026-12-21-mon-18)) and adds the requirements below. IDs from R-26 on are new here, not the discovery's.
 

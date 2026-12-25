@@ -3,7 +3,6 @@ import { CURRENCIES as SERVER_CURRENCIES } from '../server/money/types.ts'
 import {
   CURRENCIES,
   formatsFor,
-  spaceThousands,
   splitAmount,
   todayInPrague,
   type IsoDate,
@@ -54,7 +53,7 @@ describe('splitAmount', () => {
   })
 })
 
-describe('spaceThousands', () => {
+describe('markThousands', () => {
   it.each([
     ['', ''],
     ['0', '0'],
@@ -65,7 +64,7 @@ describe('spaceThousands', () => {
     ['0,1234', '0,1234'],
     ['\u2212123456', '\u2212123 456'],
   ])('writes %j as %j', (text, spaced) =>
-    expect(plain(spaceThousands(text))).toBe(spaced),
+    expect(plain(formatsFor('en').markThousands(text))).toBe(spaced),
   )
 })
 
@@ -264,4 +263,28 @@ describe('counts in words', () => {
     ])
     expect([1, 12].map(en.charts.months)).toEqual(['1 month', '12 months'])
   })
+})
+
+// The choice in Settings (MON-112): only the mark between thousands differs.
+describe('in English with commas', () => {
+  const comma = formatsFor('en-comma')
+
+  it('writes a comma between thousands everywhere, and nothing else differently', () => {
+    expect(plain(comma.formatMoney(123_456_789, 'CZK'))).toBe('1,234,567.89 Kč')
+    expect(comma.formatMoney(-123_600, 'EUR')).toBe('-€1,236.00')
+    expect(comma.formatAmount(140_050)).toBe('1,400.50')
+    expect(comma.formatCount(1_284)).toBe('1,284')
+    expect(comma.formatPercent(12.34)).toBe('1,234%')
+    expect(comma.formatDate('2026-11-26')).toBe('26 November 2026')
+    expect(comma.markThousands('1234567.5')).toBe('1,234,567.5')
+    expect(comma.markThousands('1.2345')).toBe('1.2345')
+  })
+
+  it.each([
+    [comma.formatMoney(123_456_789, 'CZK'), ['1,234,567', '.89']],
+    [comma.formatMoney(123_400, 'CZK'), ['1,234', '']],
+    [comma.formatMoney(2_845_000, 'USD'), ['28,450', '.00']],
+  ])('splits %s at its decimals', (text, [whole, decimals]) =>
+    expect(splitAmount(text)).toMatchObject({ whole, decimals }),
+  )
 })

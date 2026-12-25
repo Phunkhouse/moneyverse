@@ -6,6 +6,7 @@ import {
   type NumberFieldProps,
 } from '@subfloor/react'
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   type FocusEvent,
@@ -13,8 +14,8 @@ import {
   type ReactNode,
 } from 'react'
 import { thousandsIn } from '@/server/money/parse.ts'
-import { spaceThousands } from '../format.ts'
 import { useWords } from '#words'
+import type { Words } from '../words.ts'
 import styles from './TextField.module.scss'
 
 /**
@@ -23,12 +24,24 @@ import styles from './TextField.module.scss'
  */
 export const AMOUNT_LIMIT = 999_999_999_999
 
-/** Writes the spaces between thousands into a field with a number in it. */
-function space(input: HTMLInputElement) {
+/**
+ * Marks the thousands of a number in a field nobody types in. Spaces are written into it. A comma
+ * must not be: Subfloor and the browser's check read it as the decimal mark, so "1,234" would be
+ * 1.234. The field keeps "1234.5", and its box draws "1,234.5" over it (TextField.module.scss).
+ */
+function mark(
+  input: HTMLInputElement,
+  { thousandsMark, markThousands }: Words,
+) {
   const value = parseNumber(input.value)
-  if (value === null || Number.isNaN(value)) return
-  const text = spaceThousands(input.value.replace(/\s/g, ''))
-  if (text !== input.value) input.value = text
+  const plain = input.value.replace(/\s/g, '')
+  const marked =
+    value === null || Number.isNaN(value) ? input.value : markThousands(plain)
+  const box = input.parentElement!
+  if (thousandsMark !== ',') {
+    if (marked !== input.value) input.value = marked
+  } else if (marked !== input.value) box.dataset.shown = marked
+  else delete box.dataset.shown
 }
 
 type Props = Omit<
@@ -71,7 +84,8 @@ export function AmountField({
   onBlur,
   ...rest
 }: Props) {
-  const { t, language, formatAmount } = useWords()
+  const words = useWords()
+  const { t, language, formatAmount } = words
   const input = useRef<HTMLInputElement>(null)
 
   // Subfloor writes no thousands mark where the language's own is not a space, as in English. It
@@ -79,8 +93,26 @@ export function AmountField({
   // `defaultValue`; what is being typed stays as it is.
   useLayoutEffect(() => {
     if (input.current && input.current !== document.activeElement)
-      space(input.current)
+      mark(input.current, words)
   })
+
+  // A reset changes the field without a render or a blur, and only after its event.
+  useEffect(() => {
+    const form = input.current?.form
+    if (!form) return
+    let timer: ReturnType<typeof setTimeout>
+    const onReset = () => {
+      timer = setTimeout(() => {
+        if (input.current && input.current !== document.activeElement)
+          mark(input.current, words)
+      })
+    }
+    form.addEventListener('reset', onReset)
+    return () => {
+      clearTimeout(timer)
+      form.removeEventListener('reset', onReset)
+    }
+  }, [words])
 
   return (
     <SubfloorNumberField
@@ -91,7 +123,7 @@ export function AmountField({
       value={value !== undefined && Number.isNaN(value) ? undefined : value}
       onValueChange={onValueChange}
       onBlur={(event: FocusEvent<HTMLInputElement>) => {
-        space(event.currentTarget)
+        mark(event.currentTarget, words)
         onBlur?.(event)
       }}
       // Subfloor reads every comma as the decimal mark, so commas between thousands go first.

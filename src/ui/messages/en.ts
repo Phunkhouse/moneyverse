@@ -4,19 +4,21 @@
 import { formatsFor } from '../format.ts'
 import type { Messages } from './index.ts'
 
-/** English counting: 1 account, 0 or 2+ accounts. */
-const count = (n: number, one: string, many = `${one}s`) =>
-  `${formatsFor('en').formatCount(n)} ${n === 1 ? one : many}`
-
-const entries = (n: number) => count(n, 'entry', 'entries')
-
 /** 1st, 2nd, 3rd, 4th, 11th, 21st. */
 function ordinal(n: number) {
   const last = n % 100 >= 11 && n % 100 <= 13 ? 0 : n % 10
   return `${n}${['th', 'st', 'nd', 'rd'][last] ?? 'th'}`
 }
 
-export const en: Messages = {
+type Counting = {
+  /** 1 account, 0 or 2+ accounts. */
+  count: (n: number, one: string, many?: string) => string
+  entries: (n: number) => string
+  /** An amount as people may type it. */
+  example: string
+}
+
+const texts = ({ count, entries, example }: Counting): Messages => ({
   app: {
     name: 'moneyverse',
     description: 'Personal finance manager',
@@ -49,6 +51,11 @@ export const en: Messages = {
     look: 'Look',
     language: 'Language',
     languageIntro: 'Dates and numbers change with it.',
+    numberFormat: 'Number format',
+    numberFormats: {
+      space: 'A space between thousands',
+      comma: 'A comma between thousands',
+    },
     languages: { en: 'English', cs: 'Čeština' },
     money: 'Money',
     currency: 'Currency for totals',
@@ -96,7 +103,7 @@ export const en: Messages = {
     notFound: 'This entry no longer exists. Reload the page.',
     failed: 'Saving failed. Try again.',
     nameRequired: 'Enter a name (up to 80 characters).',
-    amountInvalid: 'Enter an amount such as 1\u00a0234.50.',
+    amountInvalid: `Enter an amount such as ${example}.`,
     amountRange: 'Enter an amount from {min} to {max}.',
     countRange: (min, max) => `Enter a whole number from ${min} to ${max}.`,
     dateInvalid: 'Enter a valid date.',
@@ -924,4 +931,19 @@ export const en: Messages = {
     inviteIncomplete:
       'The invitation link is incomplete. Open the whole link you were sent.',
   },
+})
+
+function english(version: 'en' | 'en-comma') {
+  const { formatCount, formatAmount } = formatsFor(version)
+  const count: Counting['count'] = (n, one, many = `${one}s`) =>
+    `${formatCount(n)} ${n === 1 ? one : many}`
+  return texts({
+    count,
+    entries: (n) => count(n, 'entry', 'entries'),
+    example: formatAmount(123_450),
+  })
 }
+
+export const en = english('en')
+/** The same texts with a comma between thousands (MON-112). */
+export const enComma = english('en-comma')

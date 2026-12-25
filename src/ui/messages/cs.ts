@@ -40,6 +40,12 @@ export const cs = {
     look: 'Zobrazení',
     language: 'Jazyk',
     languageIntro: 'Změní se s ním i data a čísla.',
+    // Shown in English only (MON-112): the Czech comma starts the decimals.
+    numberFormat: 'Formát čísel',
+    numberFormats: {
+      space: 'Mezera mezi tisíci',
+      comma: 'Čárka mezi tisíci',
+    },
     // Each in its own language, so people find theirs whatever is shown.
     languages: { en: 'English', cs: 'Čeština' },
     money: 'Peníze',

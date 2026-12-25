@@ -8,7 +8,7 @@ import {
   ProvideQuickAddData,
   QuickAddProvider,
 } from '../_quickadd/QuickAddProvider.tsx'
-import { DEFAULT_LANGUAGE } from '@/server/language.ts'
+import { versionFor } from '@/server/language.ts'
 import { LanguageSync } from '../_language/LanguageSync.tsx'
 import { CurrentNav, NavBar } from './Nav.tsx'
 
@@ -58,7 +58,9 @@ async function QuickAddLoader() {
   }
   return (
     <>
-      <LanguageSync account={settings.language ?? DEFAULT_LANGUAGE} />
+      <LanguageSync
+        account={versionFor(settings.language, settings.numberFormat)}
+      />
       <ProvideQuickAddData data={data} />
     </>
   )

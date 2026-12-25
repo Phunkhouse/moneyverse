@@ -78,6 +78,8 @@ export function inDebtLedger(today: Day): SeedLedger {
   return {
     // Their payday (R-31).
     monthStart: 9,
+    // Tried the comma and went back to a space between thousands (MON-112).
+    numberFormat: 'space',
     accounts: [
       {
         key: 'debt-acc-checking',
@@ -171,6 +173,8 @@ export function edgeLedger(today: Day): SeedLedger {
     displayCurrency: 'USD',
     // Chose English, which others get without choosing (R-25, ADR 0016).
     language: 'en',
+    // A comma between thousands, in amounts up to billions (MON-112).
+    numberFormat: 'comma',
     // Closed last month's reminder, so it is due without a card (R-9, MON-73).
     remindersClosedFor: addMonths(monthOf(today, CALENDAR_MONTH), -1),
     // Counts archived accounts in net worth, a debt among them (MON-68).

@@ -14,6 +14,7 @@ import {
   setDisplayCurrency,
   setIncludeArchived,
   setLanguage,
+  setNumberFormat,
   setMonthStart,
   setMonthValue,
   updateAccount,
@@ -186,6 +187,7 @@ describe('export and re-import (AC-13)', () => {
     await setMonthStart(db, me, 8)
     await setDisplayCurrency(db, me, 'USD')
     await setLanguage(db, me, 'en')
+    await setNumberFormat(db, me, 'comma')
     await setIncludeArchived(db, me, true)
     const file = await exportLedger(db, me, new Date('2026-11-28T10:00:00Z'))
     expect(file).toMatchObject({ format: 'moneyverse-export', version: 1 })
@@ -205,6 +207,7 @@ describe('export and re-import (AC-13)', () => {
       monthStart: 8,
       displayCurrency: 'USD',
       language: 'en',
+      numberFormat: 'comma',
       remindersClosedFor: null,
       includeArchived: true,
     })
@@ -625,6 +628,9 @@ describe('export and re-import (AC-13)', () => {
     expect(() =>
       parseExportFile(broken((f) => (f.includeArchived = 'yes'))),
     ).toThrow('includeArchived')
+    expect(() =>
+      parseExportFile(broken((f) => (f.numberFormat = 'dot'))),
+    ).toThrow('numberFormat')
     expect(() => parseExportFile(broken((f) => (f.language = 'de')))).toThrow(
       'language',
     )
@@ -811,6 +817,7 @@ describe('export and re-import (AC-13)', () => {
     await setMonthStart(db, other, 15)
     await setDisplayCurrency(db, other, 'EUR')
     await setLanguage(db, other, 'en')
+    await setNumberFormat(db, other, 'comma')
     const { monthStart, displayCurrency, includeArchived, ...older } =
       await exportLedger(db, me)
     expect([monthStart, displayCurrency, includeArchived]).toEqual([
@@ -821,11 +828,13 @@ describe('export and re-import (AC-13)', () => {
     await setIncludeArchived(db, other, true)
     // Not chosen, so not in the file: the default may change (ADR 0016).
     expect(older).not.toHaveProperty('language')
+    expect(older).not.toHaveProperty('numberFormat')
     await importLedger(db, other, parseExportFile(JSON.stringify(older)))
     expect(await getSettings(db, other)).toEqual({
       monthStart: 15,
       displayCurrency: 'EUR',
       language: 'en',
+      numberFormat: 'comma',
       remindersClosedFor: null,
       includeArchived: true,
     })

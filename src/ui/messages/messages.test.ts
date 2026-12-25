@@ -96,6 +96,11 @@ describe('the English texts', () => {
       '1 entry',
       '1\u00a0284 entries',
     ])
+    // With commas chosen, the texts follow (MON-112).
+    const comma = messages['en-comma']
+    expect(comma.transactions.count(1284)).toBe('1,284 entries')
+    expect(messages.en.forms.amountInvalid).toContain('1\u00a0234.50')
+    expect(comma.forms.amountInvalid).toContain('1,234.50')
     expect([0, 1, 2].map(budgets.daysToGo)).toEqual([
       'last day of the month',
       '1 day to go',
