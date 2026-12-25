@@ -120,7 +120,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 654 tests and the production build passed. `pnpm e2e`: 308 of 309 in the full run; one offline test on iPhone failed ("Load failed" while opening `/offline`), and its whole part passed when run again. On a busy computer that failure also happens on `main`; with an equal, calm start both passed 40 of 40 (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at every page of Settings from 320 to 1280 px wide, light and dark, in English and Czech, with the seed's people.
+- **Commands:** format:check, lint, typecheck, 654 tests and the production build passed. `pnpm e2e`: 309 of 310 in the full run; the one that failed (`display-currency`, a text matched twice in the test) was corrected and passed 6 of 6 repeats. The offline tests on iPhone can fail on a busy computer, on `main` too (MON-116) (`.claude/` left out of format, lint and tests: another worktree's files are there). Looked at every page of Settings from 320 to 1280 px wide, light and dark, in English and Czech, with the seed's people.
 - **Revision:** branch `feat/settings-list`, from `main` at `b302d37`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

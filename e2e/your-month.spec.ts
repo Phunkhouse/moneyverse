@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   addDays,
   firstDayOf,
@@ -14,6 +14,14 @@ const { formatDayMonth, formatMoney, formatMonthName, formatPeriod } =
   formatsFor('en')
 
 test.use({ storageState: E2E_STATE_MONTH })
+
+/** Holds back every save, so the next choice comes while one is on its way. */
+const slowSaves = (page: Page) =>
+  page.route('**/settings/month', async (route) => {
+    if (route.request().method() === 'POST')
+      await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
 
 test('a month can start on a set day, and every screen follows (R-31)', async ({
   page,
@@ -105,4 +113,36 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   await expect(
     main.getByRole('radio', { name: '4', exact: true }),
   ).toBeChecked()
+})
+
+test('of days chosen quickly, the last one is saved, and Undo goes one step back', async ({
+  page,
+}) => {
+  const main = page.getByRole('main')
+  const day = (name: string) => main.getByRole('radio', { name, exact: true })
+  // Shown, and once more for screen readers.
+  const saved = (name: string) =>
+    page.getByText(`Saved: From the ${name}`).first()
+
+  await page.goto('/settings/month')
+  await day('3').check()
+  await expect(saved('3rd')).toBeVisible()
+  await page.reload()
+  await expect(day('3')).toBeChecked()
+
+  await slowSaves(page)
+  await day('10').check()
+  await day('3').check()
+  await expect(saved('10th')).toBeVisible()
+  await expect(saved('3rd')).toBeVisible()
+  await page.reload()
+  await expect(day('3')).toBeChecked()
+
+  await day('10').check()
+  await day('12').check()
+  await expect(saved('12th')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(day('10')).toBeChecked()
+  await page.reload()
+  await expect(day('10')).toBeChecked()
 })

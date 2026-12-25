@@ -5,6 +5,7 @@ import { CURRENCIES, type Currency } from '@/server/money/types.ts'
 import { PictureChoice } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
+import { useSavedChoice } from '../_shell/useSavedChoice.ts'
 import { setDisplayCurrencyAction } from './actions.ts'
 import { OneTotal } from './OneTotal.tsx'
 import styles from './currency.module.scss'
@@ -17,20 +18,22 @@ export function CurrencySetting({ currency }: { currency: Currency }) {
   const { notify } = useQuickAdd()
   const [shown, setShown] = useOptimistic(currency)
   const [, startTransition] = useTransition()
+  const save = useSavedChoice(currency, setDisplayCurrencyAction)
 
   function choose(next: Currency) {
     if (next === shown) return
     startTransition(async () => {
       setShown(next)
-      const result = await setDisplayCurrencyAction(next)
+      const { result, before, changed } = await save(next)
       if (result.status === 'error') {
         notify({ message: result.message, problem: true })
         return
       }
+      if (!changed) return
       notify({
         message: currencySaved(currencies[next]),
         undo: async () => {
-          const undone = await setDisplayCurrencyAction(currency)
+          const { result: undone } = await save(before)
           return undone.status === 'ok'
             ? { message: t.quickAdd.undone }
             : { message: undone.message, problem: true }

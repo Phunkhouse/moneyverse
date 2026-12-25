@@ -19,6 +19,7 @@ import type { IsoDate } from '@/ui/format.ts'
 import { ChoiceCards, Note, TextTiles } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
+import { useSavedChoice } from '../_shell/useSavedChoice.ts'
 import { setMonthStartAction } from './actions.ts'
 import { MonthBand } from './MonthBand.tsx'
 import { monthStartName } from './name.ts'
@@ -44,29 +45,26 @@ export function MonthSetting({
   /** What is chosen but not on the server yet. */
   const [chosen, setChosen] = useState<MonthStart | null>(null)
   const [, startTransition] = useTransition()
+  const saveInOrder = useSavedChoice(monthStart, setMonthStartAction)
   const byKey = useRef(false)
   const waiting = useRef<{ timer: number; start: MonthStart } | null>(null)
   const shown = chosen ?? monthStart
 
   function save(start: MonthStart) {
     startTransition(async () => {
-      let problem: string | null = null
-      try {
-        if (start !== monthStart) {
-          const result = await setMonthStartAction(start)
-          if (result.status === 'error') problem = result.message
-        }
-      } catch {
-        problem = t.forms.failed
-      }
+      const failed = { status: 'error', message: t.forms.failed } as const
+      const { result, before, changed } = await saveInOrder(start).catch(
+        () => ({ result: failed, before: start, changed: false }),
+      )
       // Unless another day was chosen meanwhile.
       startTransition(() => setChosen((now) => (now === start ? null : now)))
-      if (problem) return notify({ message: problem, problem: true })
-      if (start === monthStart) return
+      if (result.status === 'error')
+        return notify({ message: result.message, problem: true })
+      if (!changed) return
       notify({
         message: t.month.saved(monthStartName(t, start)),
         undo: async () => {
-          const undone = await setMonthStartAction(monthStart)
+          const { result: undone } = await saveInOrder(before)
           return undone.status === 'ok'
             ? { message: t.quickAdd.undone }
             : { message: undone.message, problem: true }
