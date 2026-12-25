@@ -27,7 +27,9 @@ test.describe('before the data arrives', () => {
         page.getByRole('heading', { level: 1, name: title }),
       ).toBeVisible()
       const main = page.getByRole('main')
-      await expect(main.locator('[aria-busy="true"]').first()).toBeVisible()
+      // Settings' list is in the page too, but not in view on a phone.
+      const busy = main.locator('[aria-busy="true"]').filter({ visible: true })
+      await expect(busy.first()).toBeVisible()
       await expect(main.getByText('Loading…')).toHaveCount(1)
       for (const name of headings)
         await expect(main.getByRole('heading', { name })).toBeVisible()

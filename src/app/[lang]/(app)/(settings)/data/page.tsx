@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { getWords } from '@/ui/use-words.server.ts'
-import { ButtonLink, Card } from '@/ui/kit/index.ts'
+import { ButtonLink } from '@/ui/kit/index.ts'
 import { DownloadIcon, UploadIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
-import { Screen } from '../_shell/Screen.tsx'
+import { SettingScreen } from '../_parts/SettingScreen.tsx'
 import styles from './data.module.scss'
 import { ImportForm } from './ImportForm.tsx'
 
@@ -20,13 +20,11 @@ export default function DataPage() {
   const { t } = useWords()
 
   return (
-    <Screen
-      title={t.data.title}
-      subtitle={t.data.subtitle}
-      back={{ href: '/settings', label: t.settings.backTo }}
-    >
+    <SettingScreen title={t.data.title} intro={t.data.subtitle}>
       <div className={styles.cards}>
-        <Card hero icon={<DownloadIcon />} title={t.data.exportTitle}>
+        <section className={styles.card}>
+          <DownloadIcon />
+          <h3>{t.data.exportTitle}</h3>
           <div className={styles.stack}>
             <p className={styles.muted}>{t.data.exportBody}</p>
             <ButtonLink
@@ -38,11 +36,13 @@ export default function DataPage() {
               {t.data.exportButton}
             </ButtonLink>
           </div>
-        </Card>
-        <Card icon={<UploadIcon />} title={t.data.importTitle}>
+        </section>
+        <section className={styles.card}>
+          <UploadIcon />
+          <h3>{t.data.importTitle}</h3>
           <ImportForm />
-        </Card>
+        </section>
       </div>
-    </Screen>
+    </SettingScreen>
   )
 }

@@ -1,0 +1,263 @@
+@use '../../../../../ui/styles/breakpoints' as bp;
+@use '../../../../../ui/kit/spot';
+
+// On a phone the list and a setting are screens of their own; from 760 px they are side by side.
+.columns {
+  @include bp.wide {
+    --side: max(var(--gutter), (100% - var(--content)) / 2);
+
+    display: grid;
+    grid-template-columns: minmax(264px, 3fr) minmax(0, 5fr);
+    align-items: start;
+    column-gap: 20px;
+    padding: var(--sp-2) var(--side) 48px;
+  }
+}
+
+.inside .listOnly {
+  @include bp.narrow {
+    display: none;
+  }
+}
+
+.waiting {
+  grid-column: 1 / -1;
+
+  // The space under it only when it says something.
+  > [aria-live]:not(:empty) {
+    margin-bottom: var(--sp-4);
+  }
+
+  @include bp.narrow {
+    padding: 0 var(--sp-4);
+  }
+}
+
+.list {
+  @include bp.narrow {
+    padding: var(--sp-2) max(var(--sp-4), env(safe-area-inset-right, 0px))
+      var(--sp-6) max(var(--sp-4), env(safe-area-inset-left, 0px));
+  }
+}
+
+.groups {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.group {
+  padding: 14px var(--sp-2) var(--sp-2);
+
+  > header {
+    margin-bottom: var(--sp-1);
+    padding: 0 10px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 58px;
+  padding: var(--sp-2) 10px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--panel);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+
+    @include bp.wide {
+      display: none;
+    }
+  }
+
+  @include bp.wide {
+    &:is([aria-current], [data-first]) {
+      background: var(--panel);
+      font-weight: var(--w-head);
+    }
+  }
+}
+
+.spot {
+  @include spot.spot;
+
+  display: grid;
+  place-items: center;
+
+  svg {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    transform: translate(-3px, 3px);
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+}
+
+.value {
+  max-width: 50%;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.icons {
+  --mark: 26px;
+
+  display: flex;
+
+  > span::before {
+    width: 17px;
+    height: 17px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.account {
+  display: flex;
+  // The button goes under a name whose words do not fit beside it.
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 0;
+
+  p {
+    flex: 1;
+    max-width: calc(100% - 58px);
+    font-size: var(--fs-md);
+    overflow-wrap: break-word;
+
+    span {
+      display: block;
+      font-size: var(--fs-sm);
+      color: var(--ink-2);
+    }
+  }
+
+  > :last-child {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
+.initial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--terra) 58%, var(--bg));
+  font-size: var(--fs-lg);
+  font-weight: var(--w-head);
+}
+
+// At least as high as the list.
+.detail {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.panel {
+  @include bp.wide {
+    min-height: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+}
+
+.besideList {
+  @include bp.narrow {
+    display: none;
+  }
+}
+
+.panel .panelBar {
+  @include bp.wide {
+    align-items: center;
+    padding: 28px var(--sp-6) 0;
+
+    // The way back is the list.
+    > a:first-child {
+      display: none;
+    }
+  }
+}
+
+.panel .panelBar .phoneTitle {
+  @include bp.wide {
+    display: none;
+  }
+}
+
+.panelTitle {
+  font-size: 24px;
+  font-weight: var(--w-name);
+  letter-spacing: -0.02em;
+
+  @include bp.narrow {
+    display: none;
+  }
+}
+
+.panelBody {
+  display: grid;
+  // Never wider than its place, whatever is in it.
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: var(--sp-2) max(var(--sp-4), env(safe-area-inset-right, 0px))
+    var(--sp-6) max(var(--sp-4), env(safe-area-inset-left, 0px));
+
+  @include bp.wide {
+    padding: var(--sp-1) var(--sp-6) 34px;
+  }
+}
+
+// Out of the way while it says nothing, but there, so that a screen reader hears it speak.
+.phoneWaiting {
+  &:not(:has(> [aria-live] > *)) {
+    position: absolute;
+  }
+
+  @include bp.wide {
+    display: none;
+  }
+}
+
+.intro {
+  font-size: var(--fs-md);
+  color: var(--ink-3);
+
+  @include bp.wide {
+    font-size: var(--fs-sm);
+  }
+}

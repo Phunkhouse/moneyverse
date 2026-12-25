@@ -1,0 +1,49 @@
+@use '../../../../../ui/styles/breakpoints' as bp;
+
+.cards {
+  display: grid;
+  // Beside each other where both have room.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr));
+  gap: var(--sp-2);
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--rose) 18%, var(--bg));
+
+  @include bp.wide {
+    padding: var(--sp-5);
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: var(--sp-4);
+  border-radius: 16px;
+  background: var(--surface);
+
+  > svg {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    margin-bottom: var(--sp-1);
+    font-size: var(--fs-md);
+    font-weight: var(--w-head);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.muted {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.start {
+  align-self: flex-start;
+}

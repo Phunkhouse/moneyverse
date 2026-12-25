@@ -38,25 +38,22 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   await page.goto('/')
   await expect(main.getByText(spentWith(1)).first()).toBeVisible()
 
-  await page.goto('/settings')
-  await expect(main.getByText('Calendar month')).toBeVisible()
-
-  await page
-    .getByRole('button', { name: 'Change the start of the month' })
-    .click()
-  const sheet = page.getByRole('dialog', { name: 'Your month' })
-  await sheet.getByRole('radio', { name: 'Starts on a set day' }).check()
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(sheet.getByText('Pick the day your month starts.')).toBeVisible()
-  await sheet.getByRole('radio', { name: String(start), exact: true }).check()
-  await expect(sheet.getByText(period)).toBeVisible()
+  await page.goto('/settings/month')
+  const calendar = main.getByRole('radio', { name: 'Calendar month' })
+  const day = main.getByRole('radio', { name: String(start), exact: true })
+  await expect(calendar).toBeChecked()
+  await day.check()
+  await expect(
+    main.getByRole('img', { name: `${period}, today is` }),
+  ).toBeVisible()
+  await expect(calendar).not.toBeChecked()
+  await expect(page.getByText(/^Saved: From the/)).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(violations).toEqual([])
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(sheet).toBeHidden()
 
+  await page.goto('/settings')
   await expect(
     main.getByText(new RegExp(`^From the ${start}(st|nd|rd|th)$`)),
   ).toBeVisible()
@@ -84,15 +81,28 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   ).toBeVisible()
 
   // Back to the calendar month, and Undo returns the set day.
-  await page.goto('/settings')
-  await page
-    .getByRole('button', { name: 'Change the start of the month' })
-    .click()
-  await sheet.getByRole('radio', { name: 'Calendar month' }).check()
-  await sheet.getByRole('button', { name: 'Save' }).click()
-  await expect(main.getByText('Calendar month')).toBeVisible()
+  await page.goto('/settings/month')
+  await calendar.check()
+  await expect(page.getByText('Saved: Calendar month')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(day).toBeChecked()
+
+  // Arrow keys choose every day they pass, and only the last one is saved.
+  let saves = 0
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.headers()['next-action']) saves++
+  })
+  await expect(page.getByText('Saved: Calendar month')).toBeHidden()
+  await calendar.focus()
+  await page.keyboard.press('Space')
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
   await expect(
-    main.getByText(new RegExp(`^From the ${start}(st|nd|rd|th)$`)),
-  ).toBeVisible()
+    main.getByRole('radio', { name: '4', exact: true }),
+  ).toBeChecked()
+  await expect(page.getByText('Saved: From the 4th')).toBeVisible()
+  expect(saves).toBe(1)
+  await page.reload()
+  await expect(
+    main.getByRole('radio', { name: '4', exact: true }),
+  ).toBeChecked()
 })

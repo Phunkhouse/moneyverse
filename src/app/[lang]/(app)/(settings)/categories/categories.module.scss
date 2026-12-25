@@ -1,15 +1,11 @@
-@use '../../../../ui/styles/sheet';
-@use '../../../../ui/styles/breakpoints' as bp;
+@use '../../../../../ui/styles/sheet';
 
 .columns {
   display: grid;
+  // Beside each other where both have room for their names.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  align-items: start;
   gap: var(--sp-4);
-
-  @include bp.wide {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--sp-5);
-  }
 }
 
 .form {

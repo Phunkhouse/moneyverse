@@ -23,6 +23,10 @@ const SCREENS = [
     '/charts',
     '/categories',
     '/settings',
+    '/settings/appearance',
+    '/settings/language',
+    '/settings/currency',
+    '/settings/month',
     '/data',
     '/accounts/none',
     '/none',
@@ -123,7 +127,7 @@ test.describe('signed out', () => {
       })
       await other.clearCookies({ name: 'mv-lang' })
       const there = await other.newPage()
-      await there.goto(`${E2E_URL}/settings`)
+      await there.goto(`${E2E_URL}/settings/language`)
       await expect(
         there
           .getByRole('radiogroup', { name: 'Jazyk' })
@@ -297,15 +301,15 @@ test.describe('choosing a language', () => {
     page,
     browser,
   }) => {
-    await page.goto('/settings')
+    await page.goto('/settings/language')
     const choice = page.getByRole('radiogroup', { name: 'Language' })
     await expect(choice.getByRole('radio', { name: 'English' })).toBeChecked()
     await choice.getByRole('radio', { name: 'Čeština' }).click()
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Nastavení' }),
+      page.getByRole('heading', { level: 1, name: 'Jazyk' }),
     ).toBeVisible()
     await expect(html(page)).toHaveAttribute('lang', 'cs')
-    await expect(page).toHaveURL(`${E2E_URL}/settings`)
+    await expect(page).toHaveURL(`${E2E_URL}/settings/language`)
 
     // A move inside the app, then another device that remembers nothing.
     await page
@@ -324,13 +328,13 @@ test.describe('choosing a language', () => {
     ).toBeVisible()
     await other.close()
 
-    await page.goto('/settings')
+    await page.goto('/settings/language')
     await page
       .getByRole('radiogroup', { name: 'Jazyk' })
       .getByRole('radio', { name: 'English' })
       .click()
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Settings' }),
+      page.getByRole('heading', { level: 1, name: 'Language' }),
     ).toBeVisible()
   })
 })

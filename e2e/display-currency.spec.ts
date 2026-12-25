@@ -17,7 +17,7 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   const main = page.getByRole('main')
   const choice = (name: string) => main.getByRole('radio', { name })
 
-  await page.goto('/settings')
+  await page.goto('/settings/currency')
   await expect(choice('Koruna')).toBeChecked()
   await choice('Dollar').check()
   await expect(page.getByText('Currency for totals: Dollar')).toBeVisible()
@@ -65,7 +65,7 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   await expect(sheet.getByLabel('Amount a month (CZK)')).toHaveValue(/^2000/)
 
   // Without any rate the totals stay in crowns and Nastavení says so; Undo returns to dollars.
-  await page.goto('/settings')
+  await page.goto('/settings/currency')
   await choice('Euro').check()
   await expect(
     main.getByText(/There is no ČNB exchange rate yet/),

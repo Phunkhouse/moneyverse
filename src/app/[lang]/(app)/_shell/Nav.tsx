@@ -41,7 +41,11 @@ const settings: Item = {
   icon: <GearIcon />,
 }
 
+/** Screens inside Settings whose addresses do not say so. */
+const IN_SETTINGS = ['/categories', '/data']
+
 function isCurrent(pathname: string, href: string) {
+  if (href === settings.href && IN_SETTINGS.includes(pathname)) return true
   return href === '/'
     ? pathname === '/'
     : pathname === href || pathname.startsWith(`${href}/`)

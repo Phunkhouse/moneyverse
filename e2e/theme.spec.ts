@@ -7,7 +7,7 @@ test.use({ colorScheme: 'light' })
 test('a theme chosen in Nastavení holds on every screen and after a reload', async ({
   page,
 }) => {
-  await page.goto('/settings')
+  await page.goto('/settings/appearance')
   const html = page.locator('html')
   const row = page.getByRole('radiogroup', { name: 'Appearance' })
   await expect(row.getByRole('radio', { name: 'System' })).toBeChecked()
@@ -26,7 +26,7 @@ test('a theme chosen in Nastavení holds on every screen and after a reload', as
   })
   await page.goto('/')
   await expect(html).toHaveAttribute('data-theme-at-body', 'dark')
-  await page.goto('/settings')
+  await page.goto('/settings/appearance')
   await expect(html).toHaveAttribute('data-theme-at-body', 'dark')
   await expect(row.getByRole('radio', { name: 'Dark' })).toBeChecked()
 

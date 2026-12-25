@@ -39,6 +39,10 @@ const SCREENS = [
   '/charts',
   '/data',
   '/settings',
+  '/settings/appearance',
+  '/settings/language',
+  '/settings/currency',
+  '/settings/month',
   '/none',
   '/offline',
 ]

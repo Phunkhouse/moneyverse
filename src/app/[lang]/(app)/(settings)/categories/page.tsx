@@ -4,8 +4,8 @@ import { Suspense } from 'react'
 import { categoriesOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { useWords } from '#words'
-import { HeaderAddButton } from '../_shell/HeaderAddButton.tsx'
-import { Screen } from '../_shell/Screen.tsx'
+import { HeaderAddButton } from '../../_shell/HeaderAddButton.tsx'
+import { SettingScreen } from '../_parts/SettingScreen.tsx'
 import { AddCategory, Categories } from './Categories.tsx'
 import { CategoriesSkeleton } from './CategoriesSkeleton.tsx'
 
@@ -18,10 +18,9 @@ export default function CategoriesPage() {
   const { t } = useWords()
 
   return (
-    <Screen
+    <SettingScreen
       title={t.categories.title}
-      subtitle={t.categories.subtitle}
-      back={{ href: '/settings', label: t.settings.backTo }}
+      intro={t.categories.subtitle}
       actions={
         <Suspense fallback={<HeaderAddButton label={t.categories.add} />}>
           <AddCategoryData />
@@ -31,7 +30,7 @@ export default function CategoriesPage() {
       <Suspense fallback={<CategoriesSkeleton />}>
         <CategoriesData />
       </Suspense>
-    </Screen>
+    </SettingScreen>
   )
 }
 

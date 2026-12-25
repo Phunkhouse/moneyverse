@@ -2,7 +2,7 @@
 
 The approved design is the owner's redesign of 2026-12-16, in two parts:
 
-- **[Mockups](mockups/)**, 18 boards: they decide layout and content.
+- **[Mockups](mockups/)**, 19 boards: they decide layout and content.
 - **[Clickable prototype](prototype/moneyverse-prototype.html)**: it decides dark mode, behaviour and whatever the mockups don't show.
 
 Open the files in a browser. They load DM Sans from Google Fonts, so they look right only when online. All numbers are invented sample data, and all copy is English; the app has it in English and Czech ([ADR 0016](../decisions/0016-languages.md)).
@@ -19,7 +19,8 @@ The app rebuilds the design as React components with SCSS Modules ([ADR 0002](..
 | [Účty](mockups/04-accounts.html), [account detail](mockups/05-account-detail.html), [account icon](mockups/12-account-icon.html) | [Účty](mockups/d2-accounts.html) |
 | [Transakce](mockups/06-transactions.html), [quick add](mockups/07-add-transaction.html), [investment values](mockups/08-investment-values.html) | [Transakce](mockups/d3-transactions.html) |
 | [Grafy](mockups/11-charts.html) | |
-| [Budgets](mockups/09-plan-budgets.html), [your month](mockups/13-your-month.html); later: [calendar](mockups/10-plan-calendar.html) | [Budgets](mockups/d4-budgets.html) |
+| [Budgets](mockups/09-plan-budgets.html), later: [calendar](mockups/10-plan-calendar.html) | [Budgets](mockups/d4-budgets.html) |
+| [Settings](mockups/14-settings.html), each setting's page included | [Settings](mockups/d5-settings.html) |
 
 The [logo](mockups/logo.html) has its own board. Screens without a design (sign-in, invite, categories, export, errors) follow the same system (MON-36, see "Screens without a board" below).
 
@@ -149,10 +150,10 @@ None open.
 
 1. **Which source wins:** the mockups, for layout and content. The prototype decides dark mode and whatever the mockups don't show.
 2. **Budgets and the payment calendar** (R-14, R-15, R-16) come after the redesign. Budgets were built on 2026-12-22 (MON-33, [ADR 0009](../decisions/0009-budgets.md)): one sheet set all of them until MON-97 gave each its own, and categories without a budget are listed apart. The calendar was built the same day (MON-34, [ADR 0010](../decisions/0010-recurring-payments.md)), with "Coming up" and a fourth first step on Přehled. Beyond the board it has "Jiná částka" for one month's amount, everything unconfirmed from any month in a card of its own, and a list of the payments to add and edit them.
-3. **"Your month"** (a custom month start) was left out of the redesign, then built on the owner's word of 2026-12-22 (MON-32, [ADR 0008](../decisions/0008-your-month.md)): the calendar month or a set day, without the board's "When salary arrives". Days are chips, budgets are left out of the preview (they did not exist yet), and it opens from Nastavení.
+3. **"Your month"** (a custom month start) was left out of the redesign, then built on the owner's word of 2026-12-22 (MON-32, [ADR 0008](../decisions/0008-your-month.md)): the calendar month or a set day, without the board's "When salary arrives". Days are chips, budgets are left out of the preview (they did not exist yet), and it opens from Nastavení. Since MON-108 it is a page of Settings instead of a sheet: a band over two calendar months shows the running month and today, and a chosen day is saved at once, with Undo.
 4. **New in the redesign:** category icons (R-26), an account icon and colour (R-27), and the change this year per account (R-28). An uploaded or web account icon (R-29) came after R-27 (MON-57, [ADR 0013](../decisions/0013-account-pictures.md)).
 5. **From the backlog into the redesign:** the "Vše" chart range (part of R-13), search (R-6), a value reminder per account (R-9) and offline entry (R-5). Offline entry is built last, after the new screens, and starts with a decision record.
-6. **Settings:** a Nastavení screen with theme, language (MON-62), sign-out and links to Kategorie and data export, opened by a gear in the header on phone and desktop. Built on 2026-12-22 (MON-35), with "Váš měsíc" in it too. The gear ends every screen's top bar, in the place of the theme button, which the boards leave out and a phone has no room for beside it. Kategorie and Data lead back to Nastavení. "Měna součtů" (R-23) joined it the same day (MON-60, [ADR 0011](../decisions/0011-display-currency.md)): a segmented choice of Koruny, Eura and Dolary, saved at once with Undo.
+6. **Settings:** a Nastavení screen with theme, language (MON-62), sign-out and links to Kategorie and data export, opened by a gear in the header on phone and desktop. Built on 2026-12-22 (MON-35), with "Váš měsíc" in it too. The gear ends every screen's top bar, in the place of the theme button, which the boards leave out and a phone has no room for beside it. Kategorie and Data lead back to Nastavení. "Měna součtů" (R-23) joined it the same day (MON-60, [ADR 0011](../decisions/0011-display-currency.md)): a segmented choice of Koruny, Eura and Dolary, saved at once with Undo. **Since 2026-12-25 (MON-108) Settings is a list with details**, variant C of the owner's mockups: Look, Money and Manage, each row with its current value, and signing out under them. From 760 px the chosen setting opens beside the list; on a phone it is a page of its own with the way back. Every setting has a picture. Two things differ from the boards: Categories keeps its full list (spending and income, subcategories, archived ones, editing) instead of plain tiles, and Data keeps the file field and its button.
 7. **Quick add** keeps the optional note and creating a category on the spot (R-1, AC-4), although the mockup leaves them out.
 8. **Grafy** drops the "Zůstatky účtů" card once each account's page has its own balance chart, which then covers AC-8.
 9. **Net worth is split** into the four account groups Účty uses: Každodenní, Spoření, Investice, Penze.

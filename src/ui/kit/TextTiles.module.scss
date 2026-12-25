@@ -1,0 +1,35 @@
+.tiles {
+  // Seven in a row on a phone. The chosen one is filled and has no ring.
+  --sf-radio-tile-size: 44px;
+  --sf-radio-tile-gap: 5px;
+  --sf-radio-tile-ring-gap: 0px;
+  --sf-radio-tile-ring-width: 0px;
+  --sf-radius-radio-tile: 12px;
+
+  font-size: var(--fs-md);
+
+  > legend {
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-head);
+    color: var(--ink);
+  }
+
+  :global(.sf-choice:has(:checked)) {
+    border-color: var(--chosen);
+    background: var(--chosen);
+
+    :global(.sf-choice__label) {
+      color: var(--on-chosen);
+      font-weight: var(--w-head);
+    }
+  }
+
+  :global(.sf-choice:last-child) {
+    width: auto;
+    height: 44px;
+    padding-inline: 14px;
+    aspect-ratio: auto;
+    white-space: nowrap;
+  }
+}
