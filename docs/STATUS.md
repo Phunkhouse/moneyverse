@@ -122,7 +122,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 672 tests, the production build and `pnpm e2e` (314 tests) passed, one iPhone offline test only when repeated (18 repeats passed). (`.claude/` left out of format, lint and tests: another worktree's files are there.) The offline tests on iPhone can fail on a busy computer, on `main` too (MON-116). Looked at the setting, the main screens and amount fields with commas, in light and dark, at 320, 390 and 1280 px.
+- **Commands:** format:check, lint, typecheck, 672 tests, the production build and `pnpm e2e` (314 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) The offline tests on iPhone can fail on a busy computer, on `main` too (MON-116). Looked at the setting, the main screens and amount fields with commas, in light and dark, at 320, 390 and 1280 px.
 - **Revision:** branch `feat/number-format`, from `main` at `a4c03ce`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

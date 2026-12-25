@@ -6,6 +6,7 @@ import {
   type NumberFieldProps,
 } from '@subfloor/react'
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   type FocusEvent,
@@ -94,6 +95,24 @@ export function AmountField({
     if (input.current && input.current !== document.activeElement)
       mark(input.current, words)
   })
+
+  // A reset changes the field without a render or a blur, and only after its event.
+  useEffect(() => {
+    const form = input.current?.form
+    if (!form) return
+    let timer: ReturnType<typeof setTimeout>
+    const onReset = () => {
+      timer = setTimeout(() => {
+        if (input.current && input.current !== document.activeElement)
+          mark(input.current, words)
+      })
+    }
+    form.addEventListener('reset', onReset)
+    return () => {
+      clearTimeout(timer)
+      form.removeEventListener('reset', onReset)
+    }
+  }, [words])
 
   return (
     <SubfloorNumberField

@@ -120,6 +120,11 @@ test('typed amounts show commas and are saved as typed', async ({ page }) => {
     getComputedStyle(el.parentElement!, '::after').fontSize,
   ])
   expect(sizes[1]).toBe(sizes[0])
+  // A form that is reset takes the drawn amount with it.
+  await opening.evaluate((el: HTMLInputElement) => el.form!.reset())
+  await expect(opening).toHaveValue('')
+  await expect.poll(drawn).toBe('none')
+  await sheet.getByLabel('Name').fill('Holiday')
   // Left and entered again without a change, and with a whole thousand: never 1.234.
   await opening.focus()
   expect(await drawn()).toBe('none')
