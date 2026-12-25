@@ -342,15 +342,17 @@ test.describe('choosing a language', () => {
 test.describe('without a choice', () => {
   test.use({ storageState: E2E_STATE_ENGLISH, locale: 'cs-CZ' })
 
-  test('the app is English on a Czech device too, and no screen has Czech on it', async ({
+  test('the app is English on a Czech device too: no Czech on any screen, no comma between thousands', async ({
     page,
   }) => {
     await page.goto('/')
     await expect(html(page)).toHaveAttribute('lang', 'en-GB')
     for (const path of SCREENS)
       expect(
-        (await wordsOn(page, path)).filter((line) =>
-          /[ěščřžýáíéóúůďťň]/i.test(line.replace(/Kč|ČNB|Čeština/g, '')),
+        (await wordsOn(page, path)).filter(
+          (line) =>
+            /[ěščřžýáíéóúůďťň]/i.test(line.replace(/Kč|ČNB|Čeština/g, '')) ||
+            /\d,\d{3}/.test(line),
         ),
         path,
       ).toEqual([])
@@ -380,9 +382,17 @@ test.describe('without a choice', () => {
     await opening.fill('')
     await opening.pressSequentially('1,234,567.50')
     await expect(opening).toHaveValue('1234567.50')
+    // Left, the field shows its thousands as everywhere else.
+    await opening.blur()
+    await expect(opening).toHaveValue('1\u00a0234\u00a0567.5')
     await opening.fill('2,345.50')
     await sheet.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('heading', { name: 'Rainy day' })).toBeVisible()
-    await expect(page.getByRole('main')).toContainText('2,345.50\u00a0Kč')
+    await expect(page.getByRole('main')).toContainText('2 345.50\u00a0Kč')
+
+    await page.getByRole('button', { name: 'Edit account' }).click()
+    await expect(
+      page.getByRole('dialog').getByLabel('Opening balance'),
+    ).toHaveValue('2\u00a0345.5')
   })
 })

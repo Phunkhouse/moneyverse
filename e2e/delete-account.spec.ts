@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { E2E_STATE_DELETING } from './env.ts'
 
-// MON-67 with an invented user. An archived account has 450 Kč spent from it and 2,000 Kč moved to
+// MON-67 with an invented user. An archived account has 450 Kč spent from it and 2 000 Kč moved to
 // one that stays. A retry deletes the next pair, because deleting has no way back.
 test.use({ storageState: E2E_STATE_DELETING })
 
@@ -73,7 +73,7 @@ test('an archived account is deleted with its history', async ({ page }, {
   await page.goto('/accounts')
   await main.getByRole('link', { name: new RegExp(`^${staying}`) }).click()
   await expect(
-    main.getByText('12,000 Kč', { exact: true }).first(),
+    main.getByText('12 000 Kč', { exact: true }).first(),
   ).toBeVisible()
 
   // The transfer can only be deleted, and there is no Undo.
@@ -86,9 +86,9 @@ test('an archived account is deleted with its history', async ({ page }, {
   await accessible(page)
   await transfer.getByRole('button', { name: 'Delete transaction' }).click()
   await expect(transfer).toBeHidden()
-  await expect(page.getByText(/^Deleted 2,000/)).toBeVisible()
+  await expect(page.getByText(/^Deleted 2\s000/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
   await expect(
-    main.getByText('10,000 Kč', { exact: true }).first(),
+    main.getByText('10 000 Kč', { exact: true }).first(),
   ).toBeVisible()
 })

@@ -161,7 +161,7 @@ test('editing and deleting update the list and the balance (AC-3)', async ({
   // The bank account started at 50 000 Kč and now has the 500 Kč expense.
   await page.goto('/accounts')
   await expect(
-    page.getByRole('link', { name: /Běžný účet.*49,500\sKč/ }),
+    page.getByRole('link', { name: /Běžný účet.*49\s500\sKč/ }),
   ).toBeVisible()
 
   await page.goto('/transactions')

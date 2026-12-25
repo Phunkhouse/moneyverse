@@ -58,4 +58,4 @@ Automated tests already cover the same flows with invented data (`pnpm e2e`); th
 1. The app is in English until you choose otherwise. Visit every screen (Overview, Accounts, an account, Transactions, Plan, Charts, Categories, Data, a 404 such as /neexistuje) in light and dark.
 2. Settings → **Language** → Čeština: the page loads again in Czech, and another signed-in device follows when it next opens a page. Visit the screens again, then choose English back.
 3. Signed out, the sign-in page is in the language this device last used; a device that never had one gets Czech if it is set to Czech or Slovak, else English.
-4. Every text is in the chosen language; amounts and dates look like 1,234.50 Kč and 26 November 2026 in English, 1 234,50 Kč and 26. 11. 2026 in Czech.
+4. Every text is in the chosen language; amounts and dates look like 1 234.50 Kč and 26 November 2026 in English, 1 234,50 Kč and 26. 11. 2026 in Czech.

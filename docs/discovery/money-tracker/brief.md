@@ -4,11 +4,11 @@
 - **Format:** 2
 - **Profile:** Standard; budget 4 hours across sessions, used 1.5; checkpoint C
 - **Decision owner:** Owner and primary user (P-1)
-- **Updated:** 2026-12-23 by Claude (session 4)
+- **Updated:** 2026-12-25 by Claude (session 5)
 
 ## Resume here
 
-- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7).
+- **Done:** Sessions 1 and 2 drafted checkpoints A to C and recorded R-23, R-25 and D-4. Session 3: P-1 approved D-1 to D-3 and waived H-2 (D-5, A-10 accepted); handover written (D-6). Session 4: the interface language changed to English with Czech as a choice (D-7). Session 5: a space separates thousands in English too (D-8).
 - **Waiting on:** P-1 to answer Q-1 and Q-3 to Q-10 during the build; none blocks the start.
 - **Next step:** Engineering fills `docs/SPEC.md` and `docs/assumptions.md` from `handover.md`. Changes to problem, scope or criteria come back here first.
 
@@ -37,6 +37,7 @@
 - **SRC-3** Owner's choice of Turso over Neon in the project chat, with Turso's site as read that day (relayed), 2026-11-26
 - **SRC-4** Owner's approval in the Claude Code session: "Approve defaults" to a plan that asked to approve D-1 to D-3 and to waive H-2, 2026-11-26
 - **SRC-5** Owner's requests and answers in the Claude Code session: "Plan switching app to english with secondary czech option (from settings)", 2026-12-22, and approval of the decision record on languages, 2026-12-23
+- **SRC-6** Owner's task MON-111 in the project's Vikunja queue, 2026-12-25: write thousands with a space in English, `121 060`
 
 | ID | Entry | Source | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -171,7 +172,7 @@
 - [ ] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; checked by test (R-18)
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; checked by walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; checked by test (R-23)
-- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; checked by walkthrough (R-25)
+- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1 234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; checked by walkthrough (R-25)
 
 ## Validation plan
 
@@ -205,3 +206,4 @@
 | D-5 | Skip H-2; build without first trying existing trackers. A-10 accepted, unverified | Owner chose to build (SRC-4) | approved | P-1, 2026-11-26 |
 | D-6 | Hand over the approved scope to engineering (`handover.md`) | Gate met after D-1 to D-3 and D-5 | approved | P-1, 2026-11-26 |
 | D-7 | R-25 and AC-16: English interface with Czech as a choice, instead of Czech only; handover regenerated | Owner chose it after using the app (S-10) | approved | P-1, 2026-12-23 (SRC-5) |
+| D-8 | AC-16: a space separates thousands in English, as in Czech, instead of a comma; handover regenerated | Owner chose it after using the app | approved | P-1, 2026-12-25 (SRC-6) |

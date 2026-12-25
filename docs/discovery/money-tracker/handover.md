@@ -1,7 +1,7 @@
 # Handover: Personal money tracker
 
-- **Source:** `brief.md`, Updated 2026-12-23. This file is a snapshot of the approved parts of that brief. If the brief's `Updated` is later, this handover is stale: ask for it to be regenerated before relying on it.
-- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5) and 2026-12-23 (D-7)
+- **Source:** `brief.md`, Updated 2026-12-25. This file is a snapshot of the approved parts of that brief. If the brief's `Updated` is later, this handover is stale: ask for it to be regenerated before relying on it.
+- **Approved by:** Owner and primary user (P-1), 2026-11-26 (D-1, D-2, D-3, D-5), 2026-12-23 (D-7) and 2026-12-25 (D-8)
 - **Direction:** Build the smallest slice of the custom PWA (O-4): fast entry, all accounts, monthly snapshots, core charts, single user. Budgets and recurring payments come next. H-2 (trying existing trackers first) is waived (D-5).
 
 ## Problem and outcome
@@ -67,7 +67,7 @@ A developer who tracks every transaction by hand, and investment values monthly,
 - [ ] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; checked by test (R-18)
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; checked by walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; checked by test (R-23)
-- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1,234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; checked by walkthrough (R-25)
+- [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1 234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; checked by walkthrough (R-25)
 
 ## Requirements and constraints
 
@@ -152,6 +152,7 @@ Hypotheses to test during the build: **H-1** keypad-first entry is fast enough t
 - **D-4** Turso (libSQL) with Drizzle; a plain SQLite file when self-hosted: same schema hosted and self-hosted.
 - **D-5** Skip H-2 and build without first trying existing trackers: the owner's choice; A-10 accepted, unverified.
 - **D-7** English interface with Czech as a choice, instead of Czech only: the owner chose it after using the app.
+- **D-8** A space separates thousands in English, as in Czech, instead of a comma (AC-16): the owner chose it after using the app.
 
 ## For the engineering agent
 

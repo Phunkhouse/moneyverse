@@ -25,7 +25,7 @@ test('an opening balance is checked as typed and saved as shown', async ({
   await expect(opening).toHaveValue('12.5.0')
   expect(
     await opening.evaluate((el: HTMLInputElement) => el.validationMessage),
-  ).toBe('Enter an amount such as 1,234.50.')
+  ).toBe('Enter an amount such as 1\u00a0234.50.')
 
   // Saved with Enter while still typing: the field is left first and rounds to two decimals.
   await opening.fill('25000.505')
@@ -33,7 +33,7 @@ test('an opening balance is checked as typed and saved as shown', async ({
   await expect(sheet).toBeHidden()
   // Saving opens the new account's page.
   await expect(page.getByRole('heading', { name: 'Savings' })).toBeVisible()
-  await expect(page.getByRole('main')).toContainText(/25,000\.51\sKč/)
+  await expect(page.getByRole('main')).toContainText(/25\s000\.51\sKč/)
 })
 
 test('a transfer into another currency saves the amount that arrived', async ({

@@ -94,7 +94,7 @@ describe('the English texts', () => {
     expect([0, 1, 1284].map(transactions.count)).toEqual([
       '0 entries',
       '1 entry',
-      '1,284 entries',
+      '1\u00a0284 entries',
     ])
     expect([0, 1, 2].map(budgets.daysToGo)).toEqual([
       'last day of the month',
