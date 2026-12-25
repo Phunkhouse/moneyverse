@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import sharp from 'sharp'
 import type { Db } from '../src/server/db/client.ts'
-import type { Language } from '../src/server/language.ts'
+import type { Language, NumberFormat } from '../src/server/language.ts'
 import {
   category,
   moneyAccount,
@@ -23,6 +23,7 @@ import {
   setIncludeArchived,
   setLanguage,
   setMonthStart,
+  setNumberFormat,
   setRemindersClosedFor,
   type NewAccount,
   type TransactionInput,
@@ -126,6 +127,8 @@ export type SeedLedger = {
   /** Left out: crowns (R-23). */
   displayCurrency?: Currency
   language?: Language
+  /** Left out: a space between thousands (MON-112). */
+  numberFormat?: NumberFormat
   /** The month whose values reminder was closed (R-9). */
   remindersClosedFor?: Month
   /** Left out: archived accounts are not in net worth (MON-68). */
@@ -233,6 +236,8 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
     await setDisplayCurrency(db, userId, ledger.displayCurrency)
   if (ledger.language !== undefined)
     await setLanguage(db, userId, ledger.language)
+  if (ledger.numberFormat !== undefined)
+    await setNumberFormat(db, userId, ledger.numberFormat)
   if (ledger.remindersClosedFor !== undefined)
     await setRemindersClosedFor(db, userId, ledger.remindersClosedFor)
   if (ledger.includeArchived !== undefined)

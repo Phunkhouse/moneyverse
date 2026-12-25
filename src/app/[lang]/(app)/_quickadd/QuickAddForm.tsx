@@ -22,7 +22,7 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import { spaceThousands, type Currency } from '@/ui/format.ts'
+import type { Currency } from '@/ui/format.ts'
 import {
   AccountMark,
   AmountField,
@@ -105,7 +105,8 @@ export function QuickAddForm({
   offlinePage = false,
   onSaved,
 }: Props) {
-  const { t, formatMoney, currencySymbol, decimalMark } = useWords()
+  const { t, formatMoney, currencySymbol, decimalMark, markThousands } =
+    useWords()
 
   const from = edit ? fieldsOf(edit) : waiting?.payload
   // An entry from before its account became an investment keeps it (MON-69).
@@ -308,7 +309,7 @@ export function QuickAddForm({
     )
   }
 
-  const amountText = `${spaceThousands(amount || '0').replace(',', decimalMark)}\u00a0${currencySymbol(currency)}`
+  const amountText = `${markThousands((amount || '0').replace(',', decimalMark))}\u00a0${currencySymbol(currency)}`
   const yesterday = addDays(data.today, -1)
   return (
     <div className={styles.form}>

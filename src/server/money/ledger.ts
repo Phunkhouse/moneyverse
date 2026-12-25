@@ -14,7 +14,12 @@ import {
 } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
-import { isLanguage, type Language } from '../language.ts'
+import {
+  isLanguage,
+  isNumberFormat,
+  type Language,
+  type NumberFormat,
+} from '../language.ts'
 import {
   accountPicture,
   category,
@@ -879,6 +884,8 @@ export type Settings = {
   displayCurrency: Currency
   /** Null until the user chooses one: the app's default then (ADR 0016). */
   language: Language | null
+  /** What English writes between thousands; null until chosen: a space then (MON-112). */
+  numberFormat: NumberFormat | null
   /** The latest month whose values reminder the user closed (R-9). */
   remindersClosedFor: Month | null
   /** Net worth and its charts count archived accounts too (MON-68). */
@@ -892,6 +899,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       monthStart: userSetting.monthStart,
       displayCurrency: userSetting.displayCurrency,
       language: userSetting.language,
+      numberFormat: userSetting.numberFormat,
       remindersClosedFor: userSetting.remindersClosedFor,
       includeArchived: userSetting.includeArchived,
     })
@@ -902,6 +910,7 @@ export async function getSettings(db: Db, userId: string): Promise<Settings> {
       monthStart: CALENDAR_MONTH,
       displayCurrency: BASE_CURRENCY,
       language: null,
+      numberFormat: null,
       remindersClosedFor: null,
       includeArchived: false,
     }
@@ -976,5 +985,21 @@ export async function setLanguage(db: Db, userId: string, input: Language) {
     .onConflictDoUpdate({
       target: userSetting.userId,
       set: { language: input, updatedAt: new Date() },
+    })
+}
+
+export async function setNumberFormat(
+  db: Db,
+  userId: string,
+  input: NumberFormat,
+) {
+  if (!isNumberFormat(input))
+    throw new MoneyError('INVALID', 'numberFormat is unknown')
+  await db
+    .insert(userSetting)
+    .values({ userId, numberFormat: input })
+    .onConflictDoUpdate({
+      target: userSetting.userId,
+      set: { numberFormat: input, updatedAt: new Date() },
     })
 }

@@ -200,10 +200,10 @@ async function undoSheet(t: Messages, op: SheetUndo) {
  */
 export function ProvideQuickAddData({ data }: { data: QuickAddData }) {
   const { setData } = useQuickAdd()
-  const { language } = useWords()
+  const { version } = useWords()
   useEffect(() => {
     setData(data)
-    void prepareOffline(data, language)
-  }, [data, setData, language])
+    void prepareOffline(data, version)
+  }, [data, setData, version])
   return null
 }

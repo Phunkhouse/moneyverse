@@ -3,7 +3,7 @@ import { DM_Sans } from 'next/font/google'
 import localFont from 'next/font/local'
 
 import { themeScript } from '@subfloor/core'
-import { LANGUAGES, PAGE_LANG } from '@/server/language.ts'
+import { PAGE_LANG, VERSIONS } from '@/server/language.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
 import { THEME_STORAGE_KEY } from '@/ui/theme.ts'
@@ -31,7 +31,7 @@ const geistDigits = localFont({
   adjustFontFallback: false,
 })
 
-export const generateStaticParams = () => LANGUAGES.map((lang) => ({ lang }))
+export const generateStaticParams = () => VERSIONS.map((lang) => ({ lang }))
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords()
@@ -57,11 +57,11 @@ export const viewport: Viewport = {
 }
 
 /**
- * The language is part of the route but never of the address: src/proxy.ts picks it, so pages for
- * each are prepared at build time (ADR 0016).
+ * The version (language and number format) is part of the route but never of the address:
+ * src/proxy.ts picks it, so pages for each are prepared at build time (ADR 0016).
  */
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
-  const { language } = await getWords()
+  const { language, version } = await getWords()
   return (
     <html
       lang={PAGE_LANG[language]}
@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       </head>
       <body>
         <TrackInput />
-        <LanguageProvider language={language}>{children}</LanguageProvider>
+        <LanguageProvider version={version}>{children}</LanguageProvider>
       </body>
     </html>
   )

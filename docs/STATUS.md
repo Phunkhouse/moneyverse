@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `feat/space-thousands`, MON-111): English separates thousands with a space, `1 234.50 Kč`, as Czech does, in amount fields and quick add too ([ADR 0016](decisions/0016-languages.md)). `1,234.50` can still be typed. No migration.
+- In review (branch `feat/number-format`, MON-112): in English, Settings → Language offers a comma between thousands (`121,060`) instead of the space, on every device and offline ([ADR 0016](decisions/0016-languages.md)). **Migration `0021_number_format`** is the owner's to run before merging.
+- **A space between thousands in English** (MON-111, PR #105, merged, deployed, owner looked at it): `1 234.50 Kč`, as Czech does, in amount fields and quick add too ([ADR 0016](decisions/0016-languages.md)). `1,234.50` can still be typed. No migration.
 - **Accounts by day, net worth by week** (MON-114, PR #103, merged, deployed, owner checked on a phone): on Accounts, Everyday and Savings are drawn by day for the last 30 days; every group's line shows its start and the change since. Overview's net worth line has a point per week. No migration.
 - **Balance by day** (MON-110, PR #102, merged, deployed, owner looked at it): Overview's everyday balance is drawn by day for the last 14 days, as a smooth line with today's change; the account tiles' lines too. No migration.
 - **Small fixes** (MON-99, PR #99, merged, deployed): Links to Plan always open the view they name, the header's logo leads to Overview, phones show no subtitles, and buttons, card heads and the net worth arrow are aligned. No migration.
@@ -103,7 +104,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-111; add an expense with a recent category on the iPhone (MON-102).
+1. Back up and migrate production, then review and merge MON-112; add an expense with a recent category on the iPhone (MON-102).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -121,7 +122,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 662 tests, the production build and `pnpm e2e` (311 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) The offline tests on iPhone can fail on a busy computer, on `main` too (MON-116). Read every main screen, chart tooltips, quick add and a budget's form in English with three of the seed's people, at 320, 390 and 1280 px, for a comma between thousands: none.
-- **Revision:** branch `feat/space-thousands`, from `main` at `cfc1e3f`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 672 tests, the production build and `pnpm e2e` (314 tests) passed, one iPhone offline test only when repeated (18 repeats passed). (`.claude/` left out of format, lint and tests: another worktree's files are there.) The offline tests on iPhone can fail on a busy computer, on `main` too (MON-116). Looked at the setting, the main screens and amount fields with commas, in light and dark, at 320, 390 and 1280 px.
+- **Revision:** branch `feat/number-format`, from `main` at `a4c03ce`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

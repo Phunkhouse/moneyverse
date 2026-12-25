@@ -1,22 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import { languageFor, withoutLanguage } from './language.ts'
+import {
+  languageOf,
+  versionFor,
+  versionOn,
+  withoutLanguage,
+} from './language.ts'
 
 describe('the language of a page (ADR 0016)', () => {
   it('is the one the device remembers, whatever the device is set to', () => {
-    expect(languageFor('en', 'cs-CZ,cs;q=0.9')).toBe('en')
-    expect(languageFor('cs', 'en-GB')).toBe('cs')
+    expect(versionOn('en', 'cs-CZ,cs;q=0.9')).toBe('en')
+    expect(versionOn('cs', 'en-GB')).toBe('cs')
+    expect(versionOn('en-comma', 'cs')).toBe('en-comma')
   })
 
   it('follows a Czech or Slovak device, and is English on any other', () => {
-    expect(languageFor(undefined, 'cs-CZ,cs;q=0.9,en;q=0.8')).toBe('cs')
-    expect(languageFor(undefined, 'sk')).toBe('cs')
-    expect(languageFor(undefined, 'de-DE,cs;q=0.5')).toBe('en')
-    expect(languageFor(undefined, null)).toBe('en')
+    expect(versionOn(undefined, 'cs-CZ,cs;q=0.9,en;q=0.8')).toBe('cs')
+    expect(versionOn(undefined, 'sk')).toBe('cs')
+    expect(versionOn(undefined, 'de-DE,cs;q=0.5')).toBe('en')
+    expect(versionOn(undefined, null)).toBe('en')
   })
 
   it('does not take an unknown remembered value', () => {
-    expect(languageFor('de', 'cs')).toBe('cs')
-    expect(languageFor('/../x', null)).toBe('en')
+    expect(versionOn('de', 'cs')).toBe('cs')
+    expect(versionOn('/../x', null)).toBe('en')
+  })
+})
+
+describe('the version for a choice (MON-112)', () => {
+  it.each([
+    [null, null, 'en'],
+    [null, 'comma', 'en-comma'],
+    ['en', 'comma', 'en-comma'],
+    ['en', 'space', 'en'],
+    // Kept for when they return to English: the Czech comma starts the decimals.
+    ['cs', 'comma', 'cs'],
+  ] as const)('for %s and %s is %s', (language, format, version) => {
+    expect(versionFor(language, format)).toBe(version)
+    expect(languageOf(version)).toBe(language ?? 'en')
   })
 })
 
@@ -24,6 +44,7 @@ describe('withoutLanguage', () => {
   it.each([
     ['/cs/accounts/abc', '/accounts/abc'],
     ['/en', '/'],
+    ['/en-comma/plan', '/plan'],
     ['/accounts', '/accounts'],
     ['/', '/'],
     ['/csx/accounts', '/csx/accounts'],

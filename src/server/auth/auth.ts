@@ -5,7 +5,7 @@ import { APIError } from 'better-auth/api'
 import { parseCookies } from 'better-auth/cookies'
 import type { Db } from '../db/client.ts'
 import * as schema from '../db/schema.ts'
-import { LANGUAGE_COOKIE, languageFor } from '../language.ts'
+import { LANGUAGE_COOKIE, languageOf, versionOn } from '../language.ts'
 import { setLanguage } from '../money/ledger.ts'
 import { acceptInvite, findInvite } from './invites.ts'
 
@@ -55,9 +55,11 @@ export function createAuth({
             await setLanguage(
               db,
               created.id,
-              languageFor(
-                cookies.get(LANGUAGE_COOKIE),
-                headers.get('accept-language'),
+              languageOf(
+                versionOn(
+                  cookies.get(LANGUAGE_COOKIE),
+                  headers.get('accept-language'),
+                ),
               ),
               // The account exists by now: without a language it simply starts in English.
             ).catch((error: unknown) => {

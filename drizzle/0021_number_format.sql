@@ -1,0 +1,1 @@
+ALTER TABLE `user_setting` ADD `number_format` text;

@@ -1,6 +1,6 @@
 // Shared formatters (R-25, AC-16, ADR 0016). Every amount and date on screen goes through these;
 // never build such strings by hand. A component gets them from `useWords()`, in its language.
-import type { Language } from '@/server/language.ts'
+import { languageOf, type Language, type Version } from '@/server/language.ts'
 
 export const CURRENCIES = ['CZK', 'EUR', 'USD'] as const
 export type Currency = (typeof CURRENCIES)[number]
@@ -43,16 +43,9 @@ function parseIsoDate(day: IsoDate): Date {
 
 const firstOf = (month: string) => parseIsoDate(`${month}-01` as IsoDate)
 
-/** Between thousands, in both languages: a space that never breaks a line. */
-const GAP = '\u00a0'
-
-/** A number typed or written without them gets its spaces between thousands: "1234.5" → "1 234.5". */
-export function spaceThousands(text: string): string {
-  const [whole] = /^[^.,]*/.exec(text)!
-  return (
-    whole.replace(/\d(?=(?:\d{3})+$)/g, `$&${GAP}`) + text.slice(whole.length)
-  )
-}
+/** Between thousands: a space that never breaks a line, or the comma chosen in English (MON-112). */
+const thousandsMark = (version: Version) =>
+  version === 'en-comma' ? ',' : '\u00a0'
 
 /** A formatted amount's parts, for a large figure; together they are the same text. */
 export function splitAmount(text: string) {
@@ -71,7 +64,9 @@ export function splitAmount(text: string) {
   }
 }
 
-function createFormats(language: Language) {
+function createFormats(version: Version) {
+  const language = languageOf(version)
+  const mark = thousandsMark(version)
   const locale = LOCALES[language]
   const english = language === 'en'
   const upperFirst = (text: string) =>
@@ -80,7 +75,7 @@ function createFormats(language: Language) {
   const numbers = new Map<string, Intl.NumberFormat>()
   /**
    * English has a space between thousands instead of its comma (owner, 2026-12-25, MON-111), a
-   * form no locale has in every browser.
+   * form no locale has in every browser, unless the user chose the comma.
    */
   function formatNumber(
     value: number | `${number}`,
@@ -95,7 +90,7 @@ function createFormats(language: Language) {
     if (!english) return format.format(value)
     return format
       .formatToParts(value)
-      .map((part) => (part.type === 'group' ? GAP : part.value))
+      .map((part) => (part.type === 'group' ? mark : part.value))
       .join('')
   }
 
@@ -143,6 +138,18 @@ function createFormats(language: Language) {
   return {
     /** What starts the decimals, for the keypad. */
     decimalMark: english ? '.' : ',',
+
+    /** What stands between thousands: a space that never breaks a line, or a comma. */
+    thousandsMark: mark,
+
+    /** A number written without them gets its marks between thousands: "1234.5" → "1 234.5". */
+    markThousands(text: string): string {
+      const [whole] = /^[^.,]*/.exec(text)!
+      return (
+        whole.replace(/\d(?=(?:\d{3})+$)/g, `$&${mark}`) +
+        text.slice(whole.length)
+      )
+    },
 
     /** Orders names by the language's alphabet. */
     compareNames: new Intl.Collator(locale).compare,
@@ -259,14 +266,14 @@ function createFormats(language: Language) {
 
 export type Formats = ReturnType<typeof createFormats>
 
-const made = new Map<Language, Formats>()
+const made = new Map<Version, Formats>()
 
-/** The formatters of a language; made once each. */
-export function formatsFor(language: Language): Formats {
-  let formats = made.get(language)
+/** The formatters of a language and number format; made once each. */
+export function formatsFor(version: Version): Formats {
+  let formats = made.get(version)
   if (!formats) {
-    formats = createFormats(language)
-    made.set(language, formats)
+    formats = createFormats(version)
+    made.set(version, formats)
   }
   return formats
 }

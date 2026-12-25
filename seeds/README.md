@@ -27,7 +27,7 @@ With `pnpm dev` running, sign in at <http://localhost:3000/sign-in/demo>, also l
 | Jana Čerstvá | `usr-no-entries` | One account opened today, no transactions or categories. |
 | Petr Začátečník | `usr-first-days` | One account opened five days ago, averages without history, totals in euros, Czech chosen. |
 | Dana Dlužná | `usr-in-debt` | Negative net worth, no values reminder, a month that starts on payday, the 9th. |
-| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars, English chosen. |
+| Okrajové Případy | `usr-edge` | Long names and texts, very small and large amounts, future dates, totals in dollars, English chosen, a comma between thousands. |
 
 ## Inventory
 
@@ -90,6 +90,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | A picture from a website (R-29); the form opens on "Website" | `acc-crypto` | Klára → Accounts → Bitcoin → pencil | present |
 | A month that starts on a set day (R-31) | `debt-acc-checking` | Dana → Overview, the month's days under spending, and Settings → Your month | present |
 | Czech chosen, so the page switches after signing in, and English chosen (R-25) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → any screen; amounts and dates | present |
+| A comma between thousands in English, and a space chosen again (MON-112) | `edge-acc-large`, `debt-acc-checking` | Okrajové and Dana → any screen, amount fields, and Settings → Language | present |
 | Totals shown in euros and in dollars (R-23) | `first-acc-checking`, `edge-acc-large` | Petr and Okrajové → Overview, Charts, and Settings → Currency for totals | present |
 | Value reminders (R-9): monthly and due, every 3 months and overdue, twice a year and once a year not due yet, never | `acc-fund`, `edge-acc-never-valued`, `acc-pension`, `acc-crypto`, `debt-acc-crypto` | Klára, Okrajové and Dana → Accounts, the account and Investment values | present |
 | Values reminder closed until the next month's values are due (MON-73): the value stays missing, without a card | `edge-acc-never-valued` | Okrajové → Overview, Accounts and the account | present |

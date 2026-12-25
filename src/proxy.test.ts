@@ -54,6 +54,9 @@ describe('proxy', () => {
       '/en/accounts?a=1',
     )
     expect(servedFrom(`${SESSION}; mv-lang=cs`)).toBe('/cs')
+    expect(servedFrom(`${SESSION}; mv-lang=en-comma`, '/plan')).toBe(
+      '/en-comma/plan',
+    )
     expect(servedFrom('mv-lang=en', '/sign-in')).toBe('/en/sign-in')
   })
 

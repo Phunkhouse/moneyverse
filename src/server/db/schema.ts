@@ -16,7 +16,7 @@ import {
   uniqueIndex,
   type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
-import { LANGUAGES } from '../language.ts'
+import { LANGUAGES, NUMBER_FORMATS } from '../language.ts'
 import {
   CURRENCIES,
   COLORS,
@@ -510,7 +510,7 @@ export const recurringMonth = sqliteTable(
 // Settings that follow the user to every device; without a row, the defaults apply. `monthStart` is
 // the day their month starts on: 1 is the calendar month, 31 the last day (R-31, ADR 0008).
 // `displayCurrency` is what totals are shown in (R-23, ADR 0011). `language` is empty until the user
-// chooses one (R-25, ADR 0016).
+// chooses one (R-25, ADR 0016), and so is `numberFormat`, which only English uses (MON-112).
 export const userSetting = sqliteTable(
   'user_setting',
   {
@@ -522,6 +522,7 @@ export const userSetting = sqliteTable(
       .notNull()
       .default('CZK'),
     language: text('language', { enum: LANGUAGES }),
+    numberFormat: text('number_format', { enum: NUMBER_FORMATS }),
     /** The month whose values reminder was closed (R-9); a later month's shows again. */
     remindersClosedFor: text('reminders_closed_for'),
     /** Net worth and its charts count archived accounts too (MON-68). */

@@ -9,6 +9,41 @@
   @include field.control;
 }
 
+// The amount with commas between thousands, drawn over a field that is not being typed in and
+// keeps the number without them (AmountField's `mark`). Not in forced colours, which draw the
+// field's own text again.
+@media not (forced-colors: active) {
+  .field [data-shown]:not(:focus-within) {
+    position: relative;
+
+    &::after {
+      content: attr(data-shown);
+      content: attr(data-shown) / '';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-inline: calc(var(--sf-field-padding) + 1px);
+      // Subfloor never sets a field's text smaller, so iOS does not zoom in.
+      font-size: max(16px, var(--sf-field-font-size));
+      pointer-events: none;
+    }
+
+    > .control {
+      -webkit-text-fill-color: transparent;
+    }
+
+    &:has(> :disabled)::after {
+      opacity: 0.45;
+    }
+  }
+
+  .inline [data-shown]::after {
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 // AmountField in a list: words at the left, the amount at the right, an error under both.
 .inline {
   grid-template-columns: minmax(0, 1fr) 132px;
