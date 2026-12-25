@@ -57,7 +57,7 @@ import {
 import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
 import { addDays } from '@/server/money/calendar.ts'
 import { TREND_DAYS } from '@/server/money/everyday.ts'
-import { BalanceDays } from '../../(app)/_overview/BalanceDays.tsx'
+import { BalanceLine } from '../../(app)/_days/BalanceLine.tsx'
 import { ThemeSwitch } from '../../(app)/_shell/ThemeSwitch.tsx'
 import styles from './KitGallery.module.scss'
 
@@ -717,7 +717,7 @@ export function KitGallery() {
           {balances.map(({ title, crowns }) => (
             <div key={title} className={styles.balance}>
               <h3>{title}</h3>
-              <BalanceDays
+              <BalanceLine
                 days={crowns.map((c, i) => ({
                   day: addDays('2026-12-25', i + 1 - crowns.length),
                   minor: c * 100,

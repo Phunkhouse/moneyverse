@@ -1,3 +1,4 @@
+import type { DayBalance } from '@/server/money/by-day.ts'
 import {
   ACCOUNT_GROUP,
   type AccountType,
@@ -10,6 +11,8 @@ type Item = {
   balance: { czk: number | null }
   months: { month: Month; minor: number; czk: number | null }[]
 }
+
+type MonthTotal = { month: Month; minor: number }
 
 /** Without a month, the current one. */
 type Show = (czkMinor: number, month?: Month) => number
@@ -42,11 +45,11 @@ export function accountGroups<T extends Item>(
 }
 
 /** Month-end totals, oldest first, from the first month every foreign balance has a rate. */
-function trendOf(items: Item[], show: Show): number[] {
+function trendOf(items: Item[], show: Show): MonthTotal[] {
   const months = [
     ...new Set(items.flatMap((i) => i.months.map((m) => m.month))),
   ].sort()
-  let trend: number[] = []
+  let trend: MonthTotal[] = []
   for (const month of months) {
     const entries = items.flatMap((i) =>
       i.months.filter((m) => m.month === month),
@@ -54,12 +57,21 @@ function trendOf(items: Item[], show: Show): number[] {
     // Leaving one account out would draw a jump that never happened.
     if (entries.some((e) => e.czk === null && e.minor !== 0)) trend = []
     else
-      trend.push(
-        show(
+      trend.push({
+        month,
+        minor: show(
           entries.reduce((sum, e) => sum + (e.czk ?? 0), 0),
           month,
         ),
-      )
+      })
   }
   return trend
 }
+
+/** Months for the line that also draws days: each stands on its first day, with its change. */
+export const monthsAsDays = (trend: MonthTotal[]): DayBalance[] =>
+  trend.map(({ month, minor }, i) => ({
+    day: `${month}-01`,
+    minor,
+    change: i === 0 ? null : minor - trend[i - 1].minor,
+  }))

@@ -15,6 +15,7 @@ const item = (
     czk: value,
   })),
 })
+const minors = (trend: { minor: number }[]) => trend.map((m) => m.minor)
 const byKey = (items: ReturnType<typeof item>[]) =>
   Object.fromEntries(accountGroups(items).map((g) => [g.key, g]))
 
@@ -41,9 +42,9 @@ describe('accountGroups', () => {
     expect(savings).toMatchObject({
       share: 0.5,
       total: 200,
-      trend: [120, 200],
       archived: 1,
     })
+    expect(minors(savings.trend)).toEqual([120, 200])
     expect(savings.items).toHaveLength(1)
   })
 
@@ -56,7 +57,10 @@ describe('accountGroups', () => {
       item('checking', 3, { months: [1, 2, 3] }),
       item('checking', 30, { months: [null, 20, 30] }),
     ])
-    expect(everyday.trend).toEqual([22, 33])
+    expect(everyday.trend).toEqual([
+      { month: '2026-02', minor: 22 },
+      { month: '2026-03', minor: 33 },
+    ])
   })
 
   it('shows totals and each month of the trend converted, shares unchanged', () => {
@@ -64,6 +68,7 @@ describe('accountGroups', () => {
       [item('checking', 300, { months: [100, 200] }), item('savings', 100)],
       (czk, month) => (month === '2026-01' ? czk / 10 : czk / 100),
     )
-    expect(everyday).toMatchObject({ total: 3, share: 0.75, trend: [10, 2] })
+    expect(everyday).toMatchObject({ total: 3, share: 0.75 })
+    expect(minors(everyday.trend)).toEqual([10, 2])
   })
 })

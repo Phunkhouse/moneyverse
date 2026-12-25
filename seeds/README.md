@@ -68,6 +68,8 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | The everyday balance (ADR 0020): savings that count, a current account that does not, a card's debt and an account in euros | `acc-savings`, `acc-cash`, `acc-card`, `acc-eur` | Klára → Overview | present |
 | The everyday balance in billions and with a long name; and below zero | `edge-acc-large`, `edge-acc-long-name`; `debt-acc-checking` | Okrajové and Dana → Overview | present |
 | The balance by day (MON-110): 14 days with a change today; starting inside the 14 days; opened today; a drop larger than the rest | `acc-cash`, `acc-card`; `first-acc-checking`; `fresh-acc-checking`; `edge-acc-large` | Klára; Petr; Jana; Okrajové → Overview | present |
+| The groups on Accounts by day (MON-114): a payday and transfers to savings in the last 30 days; starting inside them; opened today; investments and a pension by month | `acc-cash`, `acc-savings`, `acc-fund`, `acc-pension`; `first-acc-checking`; `fresh-acc-checking` | Klára; Petr; Jana → Accounts | present |
+| Net worth by week on Overview (MON-114): a year of it; paydays below zero; less than a week, without a line | `acc-cash`, `acc-pension`; `debt-acc-checking`; `first-acc-checking` | Klára; Dana; Petr → Overview | present |
 | Overdrawn current account | `debt-acc-checking` | Dana → Accounts | present |
 | Investment worth nothing (a stored zero) | `debt-acc-crypto` | Dana → Accounts → Kryptopeněženka | present |
 | Account name of 80 characters | `edge-acc-long-name` | Okrajové → Accounts | present |

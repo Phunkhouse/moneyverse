@@ -366,6 +366,8 @@ export const cs = {
     started: (day: string) => `Začátek ${day}`,
     byDay: (start: string, day: string, now: string) =>
       `${day} to bylo ${start}, dnes ${now}.`,
+    byMonth: (start: string, month: string, now: string) =>
+      `${month}: ${start}, dnes ${now}.`,
     thisMonth: 'tento měsíc',
     missingRate:
       'Některé účty v EUR nebo USD v součtech chybí, protože k nim není kurz ČNB.',

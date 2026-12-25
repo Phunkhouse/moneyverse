@@ -93,77 +93,16 @@ $beside: 1100px;
 }
 
 .totalTrend {
+  --above: 14px;
+  --plot: 64px;
+  --ground: var(--balance);
+  --strong: var(--on-balance);
+  --quiet: var(--on-balance-2);
   margin-top: auto;
-}
-
-// The space above belongs to it, so that a mouse need not be on the line itself.
-.days {
-  padding-top: 14px;
-
-  svg {
-    height: 64px;
-  }
 
   @media (min-width: $beside) {
-    padding-top: 18px;
-
-    svg {
-      height: 88px;
-    }
-  }
-}
-
-.plot {
-  position: relative;
-  min-height: 64px;
-
-  @media (min-width: $beside) {
-    min-height: 88px;
-  }
-}
-
-.dot {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--balance);
-  border-radius: 50%;
-  background: currentcolor;
-  translate: -50% -50%;
-}
-
-.guide {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: currentcolor;
-  opacity: 0.5;
-}
-
-.start {
-  position: absolute;
-  margin-right: var(--sp-3);
-  font-size: var(--fs-sm);
-  color: var(--on-balance-2);
-  white-space: nowrap;
-  translate: 0 -50%;
-}
-
-.under {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  // On the very first day there is nothing to say here, and the card is as high.
-  min-height: 1lh;
-  margin-top: var(--sp-2);
-  font-size: var(--fs-sm);
-  color: var(--on-balance-2);
-  white-space: nowrap;
-
-  b {
-    font-weight: var(--w-head);
-    color: var(--on-balance);
+    --above: 18px;
+    --plot: 88px;
   }
 }
 

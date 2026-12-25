@@ -1,0 +1,59 @@
+// Where it stands sets `--above`, `--plot` (its height), `--ground`, `--strong` and `--quiet` (its texts).
+// The space above belongs to it, so that a mouse need not be on the line itself.
+.days {
+  padding-top: var(--above);
+
+  svg {
+    height: var(--plot);
+  }
+}
+
+.plot {
+  position: relative;
+  min-height: var(--plot);
+}
+
+.dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ground);
+  border-radius: 50%;
+  background: currentcolor;
+  translate: -50% -50%;
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: currentcolor;
+  opacity: 0.5;
+}
+
+.start {
+  position: absolute;
+  margin-right: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--quiet);
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  // On the very first day there is nothing to say here, and the card is as high.
+  min-height: 1lh;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--quiet);
+  white-space: nowrap;
+
+  b {
+    font-weight: var(--w-head);
+    color: var(--strong);
+  }
+}

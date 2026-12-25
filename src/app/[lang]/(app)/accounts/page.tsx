@@ -2,17 +2,17 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import {
   accountsOverview,
+  groupDaysOverview,
   monthValuesData,
   recurringOverview,
   picturesOf,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
+import { GROUP_DAYS, type DayBalance } from '@/server/money/by-day.ts'
 import { countedAccounts } from '@/server/money/reports.ts'
 import { nextValueMonth } from '@/server/money/reminders.ts'
 import type { Currency, ValueReminder } from '@/server/money/types.ts'
 import { Donut } from '@/ui/charts/Donut.tsx'
-import { Sparkline } from '@/ui/charts/Sparkline.tsx'
-
 import {
   AccountMark,
   Banner,
@@ -32,6 +32,7 @@ import { useWords } from '#words'
 import type { Words } from '@/ui/words.ts'
 import { getWords } from '@/ui/use-words.server.ts'
 import { IncludeArchived } from '../_archived/IncludeArchived.tsx'
+import { BalanceLine } from '../_days/BalanceLine.tsx'
 import { monthlyArrivals } from '../_recurring/next-up.ts'
 import { Screen } from '../_shell/Screen.tsx'
 import { orderedAccount } from '../_order/account.ts'
@@ -42,7 +43,7 @@ import valueStyles from '../_values/values.module.scss'
 import styles from './accounts.module.scss'
 import { AccountsSkeleton } from './AccountSkeletons.tsx'
 import { AddAccount } from './AddAccount.tsx'
-import { accountGroups } from './groups.ts'
+import { accountGroups, monthsAsDays } from './groups.ts'
 import { accountTotals } from './totals.ts'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,10 +119,12 @@ async function Accounts() {
     { items, today, month, monthEnd, display, includeArchived },
     values,
     recurring,
+    byDay,
   ] = await Promise.all([
     accountsOverview(user.id),
     monthValuesData(user.id),
     recurringOverview(user.id),
+    groupDaysOverview(user.id),
   ])
   if (items.length === 0) {
     return (
@@ -166,6 +169,7 @@ async function Accounts() {
             <GroupCard
               key={group.key}
               group={group}
+              days={byDay[group.key]}
               currency={currency}
               month={month}
               arriving={arriving}
@@ -287,17 +291,21 @@ function Dot({ tint }: { tint: Group['tint'] }) {
 
 function GroupCard({
   group,
+  days,
   currency,
   month,
   arriving,
 }: {
   group: Group
+  /** Where its accounts have a balance for each day; the others go by month. */
+  days?: DayBalance[]
   currency: Currency
   month: string
   arriving: Map<string, number>
 }) {
   const words = useWords()
   const { t } = words
+  const months = monthsAsDays(group.trend)
 
   return (
     <Card tint={group.tint} className={styles.group}>
@@ -319,7 +327,26 @@ function GroupCard({
         </p>
       )}
       <div className={styles.trend}>
-        <Sparkline values={group.trend} tint={group.tint} />
+        {days
+          ? days.length > 0 && (
+              <BalanceLine
+                days={days}
+                count={GROUP_DAYS}
+                currency={currency}
+                tint={group.tint}
+                whole
+              />
+            )
+          : months.length > 1 && (
+              <BalanceLine
+                days={months}
+                count={months.length}
+                currency={currency}
+                tint={group.tint}
+                byMonth
+                whole
+              />
+            )}
       </div>
       <RowList tinted>
         {group.items.map((item) => (

@@ -26,7 +26,9 @@ import {
   type BudgetUse,
 } from '@/server/money/budgets.ts'
 import { byGroup } from '@/server/money/account-order.ts'
-import { everydayBalance, trendFrom } from '@/server/money/everyday.ts'
+import { firstOfDays, GROUP_DAYS, groupsByDay } from '@/server/money/by-day.ts'
+import { netWorthByWeek } from '@/server/money/by-week.ts'
+import { everydayBalance, TREND_DAYS } from '@/server/money/everyday.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
 import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
 import {
@@ -218,11 +220,35 @@ export async function everydayOverview(userId: string) {
   const [{ items, today, month, display }, transactions, book] =
     await Promise.all([
       accountsOverview(userId),
-      listTransactions(getDb(), userId, trendFrom(todayInPrague())),
+      listTransactions(
+        getDb(),
+        userId,
+        firstOfDays(todayInPrague(), TREND_DAYS),
+      ),
       rateBook(),
     ])
   return everydayBalance(
     byGroup(items, (i) => i.account.type),
+    transactions,
+    { today, month },
+    book,
+    display,
+  )
+}
+
+/** Účty's everyday and savings groups by day, each as large as its total there. */
+export async function groupDaysOverview(userId: string) {
+  const [
+    { items, today, month, display, includeArchived },
+    transactions,
+    book,
+  ] = await Promise.all([
+    accountsOverview(userId),
+    listTransactions(getDb(), userId, firstOfDays(todayInPrague(), GROUP_DAYS)),
+    rateBook(),
+  ])
+  return groupsByDay(
+    countedAccounts(items, includeArchived),
     transactions,
     { today, month },
     book,
@@ -985,6 +1011,8 @@ export type InsightsData = {
   archived: { any: boolean; included: boolean }
   /** The index of the first month with an account net worth counts. */
   netWorthFrom: number
+  /** Net worth every seventh day up to today, at most a year back. */
+  netWorthWeeks: number[]
   /** One per month. */
   netWorth: {
     month: string
@@ -1184,6 +1212,13 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       included: includeArchived,
     },
     netWorthFrom,
+    netWorthWeeks: netWorthByWeek(
+      counted,
+      transactions,
+      { today, monthStart },
+      book,
+      display,
+    ),
     netWorth,
     flows: flows.map(({ month, spent, income, missingRate }) => ({
       month,

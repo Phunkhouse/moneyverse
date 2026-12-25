@@ -3,7 +3,8 @@ import type { Db } from '../db/client.ts'
 import { exchangeRate, exchangeRateDay } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import { displayIn } from './display.ts'
-import { everydayBalance, TREND_DAYS, trendFrom } from './everyday.ts'
+import { firstOfDays } from './by-day.ts'
+import { everydayBalance, TREND_DAYS } from './everyday.ts'
 import {
   createAccount,
   createCategory,
@@ -74,7 +75,7 @@ async function balance(shown: Currency = 'CZK') {
   const book = await loadRateBook(db)
   return everydayBalance(
     series,
-    await listTransactions(db, me, trendFrom(TODAY)),
+    await listTransactions(db, me, firstOfDays(TODAY, TREND_DAYS)),
     { today: TODAY, month: '2026-11' },
     book,
     displayIn(shown, book, TODAY, CALENDAR_MONTH),

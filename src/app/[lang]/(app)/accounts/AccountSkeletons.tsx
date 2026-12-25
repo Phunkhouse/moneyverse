@@ -33,7 +33,9 @@ export function AccountsSkeleton() {
           <Card key={index} className={styles.group}>
             <SkeletonLine width={96} />
             <SkeletonLine className={styles.groupTotal} width={136} />
-            <SkeletonBox height={44} className={styles.trend} />
+            <div className={styles.trend}>
+              <SkeletonBox height={94} />
+            </div>
             <SkeletonRows count={rows} lead meta trail />
           </Card>
         ))}
