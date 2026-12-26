@@ -24,8 +24,12 @@
       display: flex;
       align-items: center;
       padding-inline: calc(var(--sf-field-padding) + 1px);
-      // Subfloor never sets a field's text smaller, so iOS does not zoom in.
+      // As Subfloor draws the field's own text: 16px, so iOS does not zoom in, with smaller letters.
       font-size: max(16px, var(--sf-field-font-size));
+      font-size-adjust: calc(
+        var(--sf-field-font-aspect) *
+          min(1, tan(atan2(var(--sf-field-font-size), 16px)))
+      );
       pointer-events: none;
     }
 

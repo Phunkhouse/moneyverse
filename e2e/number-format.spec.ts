@@ -115,10 +115,11 @@ test('typed amounts show commas and are saved as typed', async ({ page }) => {
   await opening.blur()
   expect(await drawn()).toContain('1,234,567.5')
   // As large as the field's own text, which the drawn one stands in for.
-  const sizes = await opening.evaluate((el) => [
-    getComputedStyle(el).fontSize,
-    getComputedStyle(el.parentElement!, '::after').fontSize,
-  ])
+  const sizes = await opening.evaluate((el) =>
+    [getComputedStyle(el), getComputedStyle(el.parentElement!, '::after')].map(
+      (style) => `${style.fontSize} ${style.fontSizeAdjust}`,
+    ),
+  )
   expect(sizes[1]).toBe(sizes[0])
   // A form that is reset takes the drawn amount with it.
   await opening.evaluate((el: HTMLInputElement) => el.form!.reset())
