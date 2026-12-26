@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `fix/field-heights`, MON-127): date fields, and amounts beside them, are 44 px high like the other fields. No migration.
+- In review (branch `fix/hydration-quick-add`, MON-107): a part of the page that arrives after quick add's data is taken over as the server drew it, so "Add payment" in Plan no longer can stay disabled and lists are not drawn twice. No migration.
+- **Field heights** (MON-127, PR #113, merged): date fields, and amounts beside them, are 44 px high like the other fields. No migration.
 - **New accounts in forms** (MON-105, PR #112, merged, deployed): a new account can be chosen in quick add and in a recurring payment at once, without a reload; quick add also forgets a deleted account's descriptions at once. No migration.
 - **Text size in fields** (MON-121, PR #111, merged, deployed): fields draw their text at the kit's 15 px, and the transaction form's date at the chips' 13 px, while their font size stays 16 px so iOS does not zoom in (`--sf-field-font-aspect` in `globals.scss`). No migration.
 - **Same height for "What"** (MON-120, PR #110, merged, deployed): it is as high as the fields around it, empty or filled in. No migration.
@@ -111,7 +112,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-127.
+1. Review and merge MON-107.
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -129,7 +130,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` passed but for one of 337 tests (four more skipped in WebKit): `number-format.spec.ts:151` failed on a page that was reloading, as it does now and then (2 of 8 repeats of its file), and passed in the other repeats. Looked at the new account form in Safari on the iPhone 17 simulator. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `fix/field-heights`, from `main` at `e9469b2`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` (339 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
+- **Revision:** branch `fix/hydration-quick-add`, from `main` at `735a7f4`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
