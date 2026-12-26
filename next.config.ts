@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { BASE_CSP } from './src/server/csp.ts'
 import { IMPORT_MAX_BYTES } from './src/server/money/limits.ts'
 
 const securityHeaders = [
@@ -15,12 +16,15 @@ const securityHeaders = [
     value:
       'camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)',
   },
-  // Directives that do not affect Next's scripts. A script-src policy with nonces is a follow-up.
-  {
-    key: 'Content-Security-Policy',
-    value:
-      "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-  },
+]
+
+// What src/proxy.ts leaves alone (its matcher), so it gives these no Content-Security-Policy. Not
+// every path: a second policy beside a page's own could replace it (ADR 0022).
+const besideTheProxy = [
+  '/api/:path(auth/.*|cron/.*|entries)',
+  '/_next/:path*',
+  '/icons/:path*',
+  '/:file(icon\\.svg|apple-icon\\.png|favicon\\.ico|sw\\.js|manifest\\.webmanifest)',
 ]
 
 // Names the service worker's files (public/sw.js), so every build brings its own.
@@ -66,7 +70,13 @@ const nextConfig: NextConfig = {
     ]
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      ...besideTheProxy.map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: BASE_CSP }],
+      })),
+    ]
   },
 }
 

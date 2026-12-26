@@ -34,7 +34,7 @@ Done once by the owner; kept here for a rebuild or a move. Steps 2, 3, 5 and 7 w
 
 4. **Migrate:** `pnpm db:migrate:prod`. In any terminal where the Turso CLI is logged in, it asks the CLI for the database URL and a token valid for one day (the CLI's shortest), so step 3's variables are not needed for this step; if both are set in the terminal, it uses them instead. It prints `Migrating PRODUCTION database: moneyverse-….turso.io` and ends with `✓ N migrations applied; all … tables present.` (Since 2026-11-28. Before that, plain `pnpm db:migrate` silently migrated the local file when the variables were missing: on the first deploy, and again for PRs #5 and #6, which broke every screen after PR #7.)
 5. **Vercel:** import `Phunkhouse/moneyverse` (framework Next.js). Settings → Environment Variables, **Production** only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (copy each with `echo "$NAME"`, then clear the terminal). Settings → Domains: add the domain and create the CNAME record Vercel shows at the domain's DNS provider (with Cloudflare: DNS only, not proxied). Redeploy after setting the variables.
-6. **Check:** the site redirects to `/sign-in` and responses carry the security headers from `next.config.ts`.
+6. **Check:** the site redirects to `/sign-in` and responses carry the security headers from `next.config.ts`, and `content-security-policy` with a nonce ([ADR 0022](decisions/0022-content-security-policy.md)).
 7. **Invite yourself** in the same terminal, open the link on the device that should hold the passkey, create it, and check you land signed in:
 
    ```sh

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * What the service worker (public/sw.js) shows when the app cannot be loaded. Static and open to
+ * What the service worker (public/sw.js) shows when the app cannot be loaded. Open to
  * everyone: it holds no user's data, which it reads from the device (ADR 0012).
  */
 export default function OfflinePage() {

@@ -82,6 +82,28 @@ describe('proxy', () => {
   it('leaves API routes where they are', () => {
     expect(servedFrom(SESSION, '/api/website-icon')).toBeUndefined()
   })
+
+  it('gives every page a policy with a nonce of its own, which the page learns too', () => {
+    const open = () =>
+      proxy(request(SESSION, '/accounts', { 'x-nonce': 'mine' }))
+    const [first, second] = [open(), open()].map(({ headers }) => ({
+      sent: headers.get('content-security-policy'),
+      read: headers.get('x-middleware-request-content-security-policy'),
+      nonce: headers.get('x-middleware-request-x-nonce'),
+    }))
+    expect(first!.sent).toContain(`'nonce-${first!.nonce}'`)
+    expect(first!.read).toBe(first!.sent)
+    expect(first!.nonce).not.toBe('mine')
+    expect(first!.nonce).not.toBe(second!.nonce)
+  })
+
+  it('gives an API route the policy without scripts', () => {
+    const csp = proxy(request(SESSION, '/api/export')).headers.get(
+      'content-security-policy',
+    )
+    expect(csp).toContain("frame-ancestors 'none'")
+    expect(csp).not.toContain('nonce')
+  })
 })
 
 describe('proxy matcher', () => {

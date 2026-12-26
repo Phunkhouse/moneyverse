@@ -1,5 +1,6 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
+import { BASE_CSP, newNonce, NONCE_HEADER, pageCsp } from './server/csp.ts'
 import {
   isVersion,
   LANGUAGE_COOKIE,
@@ -11,19 +12,33 @@ import {
 const OPEN = /^\/(?:sign-in|invite|offline)(?:\/|$)/
 
 /**
- * Two jobs. It sends visitors without a session cookie to the sign-in page: an optimistic check
+ * Three jobs. It sends visitors without a session cookie to the sign-in page: an optimistic check
  * that does not validate the session, which every page and action does through `requireUser()`.
  * And it picks the page's version, its language and number format: a part of the route
- * (src/app/[lang]) that the address never shows (ADR 0016).
+ * (src/app/[lang]) that the address never shows (ADR 0016). And it gives every page its
+ * Content-Security-Policy with a nonce of its own (ADR 0022); next.config.ts covers the rest.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (!OPEN.test(pathname) && !getSessionCookie(request))
     return NextResponse.redirect(new URL('/sign-in', request.url))
-  if (pathname.startsWith('/api/')) return NextResponse.next()
+  if (pathname.startsWith('/api/'))
+    return withCsp(NextResponse.next(), BASE_CSP)
   const url = request.nextUrl.clone()
   url.pathname = `/${versionOf(request)}${pathname === '/' ? '' : pathname}`
-  return NextResponse.rewrite(url)
+
+  const nonce = newNonce()
+  const csp = pageCsp(nonce, process.env.NODE_ENV === 'development')
+  // Next puts the nonce it finds in the request's policy on its own scripts and styles.
+  const headers = new Headers(request.headers)
+  headers.set('Content-Security-Policy', csp)
+  headers.set(NONCE_HEADER, nonce)
+  return withCsp(NextResponse.rewrite(url, { request: { headers } }), csp)
+}
+
+function withCsp(response: NextResponse, csp: string) {
+  response.headers.set('Content-Security-Policy', csp)
+  return response
 }
 
 function versionOf(request: NextRequest) {
