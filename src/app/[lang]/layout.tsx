@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans } from 'next/font/google'
 import localFont from 'next/font/local'
+import { headers } from 'next/headers'
 
 import { themeScript } from '@subfloor/core'
+import { NONCE_HEADER } from '@/server/csp.ts'
 import { PAGE_LANG, VERSIONS } from '@/server/language.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
@@ -31,6 +33,12 @@ const geistDigits = localFont({
   adjustFontFallback: false,
 })
 
+/**
+ * Every page is made for its request: one prepared at build time could not carry the request's nonce,
+ * and its scripts would not run (ADR 0022). Next asks for this line where a layout waits for a request.
+ */
+export const instant = false
+
 export const generateStaticParams = () => VERSIONS.map((lang) => ({ lang }))
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,10 +66,11 @@ export const viewport: Viewport = {
 
 /**
  * The version (language and number format) is part of the route but never of the address:
- * src/proxy.ts picks it, so pages for each are prepared at build time (ADR 0016).
+ * src/proxy.ts picks it (ADR 0016).
  */
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   const { language, version } = await getWords()
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
   return (
     <html
       lang={PAGE_LANG[language]}
@@ -71,6 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       <head>
         {/* Subfloor's: applies the saved theme before the first paint (ADR 0007). */}
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: themeScript(THEME_STORAGE_KEY) }}
         />
       </head>

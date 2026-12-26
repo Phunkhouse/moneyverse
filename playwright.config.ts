@@ -55,6 +55,7 @@ export default defineConfig({
         'old-addresses.spec.ts',
         'field-text.spec.ts',
         'narrow-charts.spec.ts',
+        'csp.spec.ts',
       ],
       use: { ...devices['iPhone 13'], storageState: E2E_STATE_IPHONE },
     },
