@@ -1,4 +1,6 @@
 .frame {
+  // The tooltip measures its room by it.
+  container-type: inline-size;
   position: relative;
   border-radius: var(--r-sm);
 
@@ -42,10 +44,11 @@
 .tip {
   position: absolute;
   top: 0;
+  left: calc(var(--at) * 100%);
   z-index: 5;
   width: max-content;
   min-width: 160px;
-  max-width: min(280px, 80vw);
+  max-width: min(280px, 100cqi);
   padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
@@ -53,7 +56,8 @@
   color: var(--ink);
   font-size: var(--fs-sm);
   --line-height: 1.35;
-  transform: translateX(12px);
+  // Beside the pointed month, but never past the chart's edge. A percentage is its own width.
+  transform: translateX(min(12px, (1 - var(--at)) * 100cqi - 100%));
   pointer-events: none;
 
   b {
@@ -64,7 +68,7 @@
 }
 
 .tipLeft {
-  transform: translateX(calc(-100% - 12px));
+  transform: translateX(max(-100% - 12px, var(--at) * -100cqi));
 }
 
 .tipRow {
