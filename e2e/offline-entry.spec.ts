@@ -264,6 +264,40 @@ test('signing out waits for the page, so the warning is never missed (MON-88)', 
   ).toContainText('1 entry')
 })
 
+test('the notice does not move the page under a press (MON-92)', async ({
+  page,
+}) => {
+  await page.route('**/api/entries', (route) => route.abort())
+  await open(page)
+  await add(page, unique('Lampa'))
+  await expect(toast(page, 'Saved on this phone')).toBeVisible()
+
+  // The notice comes once sending has failed: here while the button is held.
+  let fail = () => {}
+  const sending = new Promise<void>((resolve) => (fail = resolve))
+  await page.unroute('**/api/entries')
+  await page.route('**/api/entries', async (route) => {
+    await sending
+    await route.abort()
+  })
+  const asked = page.waitForRequest('**/api/entries')
+  await page.goto('/settings')
+  await asked
+  const signOut = page.getByRole('button', { name: 'Sign out' })
+  await expect(signOut).toBeEnabled()
+  await signOut.hover()
+  await page.mouse.down()
+  const failed = page.waitForEvent('requestfailed')
+  fail()
+  await failed
+  await page.waitForTimeout(300)
+  await page.mouse.up()
+  const warning = page.getByRole('dialog', { name: 'Delete unsent entries?' })
+  await expect(warning).toContainText('1 entry')
+  await warning.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText(/Waiting to be sent: 1 entry/)).toBeVisible()
+})
+
 test('asks before signing out when the device cannot be read (MON-88)', async ({
   page,
 }) => {
