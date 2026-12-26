@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, type BrowserContext, type Page } from '@playwright/test'
 import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
+import { test } from './on-disk.ts'
 
 // R-5, ADR 0012: the app opens without a connection, with quick add and the waiting entries.
 test.use({ storageState: E2E_STATE_OFFLINE, serviceWorkers: 'allow' })
