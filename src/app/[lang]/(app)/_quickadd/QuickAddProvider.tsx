@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
   type ReactNode,
 } from 'react'
@@ -25,7 +26,7 @@ import { afterUndo, type Notice, type Shown } from './notice.ts'
 import { QuickAddForm, type SheetUndo } from './QuickAddForm.tsx'
 
 type Context = {
-  /** Null until the user's accounts and categories have loaded. */
+  /** Null until the user's accounts and categories have loaded, and in the server's HTML. */
   data: QuickAddData | null
   setData: (data: QuickAddData) => void
   /** Opens the sheet for a new transaction, or to edit `edit`. */
@@ -41,10 +42,22 @@ type Context = {
 
 const QuickAddContext = createContext<Context | null>(null)
 
+const never = () => () => {}
+
+/**
+ * While React takes over a part of the page that the server drew, `data` is null, as it was there:
+ * the part can arrive after the data. Otherwise React draws a list again, and a button drawn
+ * disabled stays so (MON-107).
+ */
 export function useQuickAdd(): Context {
   const context = useContext(QuickAddContext)
   if (!context) throw new Error('useQuickAdd outside QuickAddProvider')
-  return context
+  const takenOver = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  )
+  return takenOver ? context : { ...context, data: null }
 }
 
 /**
