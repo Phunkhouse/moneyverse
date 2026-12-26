@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { categoryField } from './entry.ts'
 import { E2E_STATE_DELETING } from './env.ts'
 
 // MON-67 with an invented user. An archived account has 450 Kč spent from it and 2 000 Kč moved to
@@ -64,6 +65,20 @@ test('an archived account is deleted with its history', async ({ page }, {
   await expect(page).toHaveURL(/\/accounts$/)
   await expect(main.getByText(staying)).toBeVisible()
   await expect(main.getByText(going)).toHaveCount(0)
+
+  // Quick add no longer finds what was bought from it, without a page load (MON-105).
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Add transaction' })
+    .click()
+  const entry = page.getByRole('dialog', { name: 'New transaction' })
+  const what = categoryField(entry)
+  await what.getByRole('button').first().click()
+  await what.getByRole('searchbox').fill(`Nákup ${attempt}`)
+  await expect(what.getByText(/^Nothing found/).first()).toBeVisible()
+  await expect(
+    what.getByRole('button', { name: new RegExp(`^Nákup ${attempt}`) }),
+  ).toHaveCount(0)
 
   // Its spending is gone; the transfer stays with the other account, whose balance is the same.
   await page.goto('/transactions')

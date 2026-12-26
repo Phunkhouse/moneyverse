@@ -18,7 +18,6 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
     await sheet.getByRole('button', { name: 'Save' }).click()
     // Saving opens the new account's own page.
     await expect(page).toHaveURL(/\/accounts\/.+/)
-    await page.goto('/')
   }
 
   await page.goto('/')
@@ -29,6 +28,14 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await steps.getByRole('link', { name: /Add your accounts/ }).click()
   await expect(page).toHaveURL('/accounts')
   await addAccount('První účet', 'Current')
+  // The very first account can take an entry at once, without a page load (MON-105).
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: 'Add transaction' })
+    .click()
+  const entry = page.getByRole('dialog', { name: 'New transaction' })
+  await expect(entry.getByRole('radio', { name: 'První účet' })).toBeVisible()
+  await page.goto('/')
 
   await expect(steps).toContainText('1 of 4 done')
   await expect(
@@ -43,6 +50,7 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await steps.getByRole('link', { name: /Add investments/ }).click()
   await expect(page).toHaveURL('/accounts')
   await addAccount('První portfolio', 'Brokerage')
+  await page.goto('/')
 
   await expect(steps).toContainText('2 of 4 done')
   await steps.getByRole('link', { name: /Set budgets/ }).click()
