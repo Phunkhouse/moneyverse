@@ -11,10 +11,18 @@ for (const width of [320, 390])
     test('a tooltip stays on the screen for every month', async ({ page }) => {
       await page.goto('/charts')
       for (const range of ['6 months', '12 months']) {
-        await page
-          .getByRole('radiogroup', { name: 'Period', exact: true })
-          .getByRole('radio', { name: range })
-          .check({ force: true })
+        // A choice made before the page reacts to clicks is set back, so it is made again.
+        await expect(async () => {
+          await page
+            .getByRole('radiogroup', { name: 'Period', exact: true })
+            .getByRole('radio', { name: range })
+            .check({ force: true, timeout: 1000 })
+          await expect(
+            page
+              .getByRole('group', { name: 'Spending per month' })
+              .locator('tbody tr'),
+          ).toHaveCount(parseInt(range), { timeout: 1000 })
+        }).toPass()
         for (const name of ['Spending per month', 'Income and spending']) {
           const chart = page.getByRole('group', { name })
           const months = chart.locator('tbody tr')
