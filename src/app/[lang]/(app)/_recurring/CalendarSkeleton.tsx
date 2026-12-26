@@ -17,9 +17,9 @@ export function CalendarSkeleton() {
     <div className={styles.page} aria-hidden="true">
       <div>
         <div className={styles.month}>
-          <SkeletonBox shape="round" width={44} height={44} />
+          <SkeletonBox shape="round" width={32} height={32} />
           <SkeletonLine width={120} />
-          <SkeletonBox shape="round" width={44} height={44} />
+          <SkeletonBox shape="round" width={32} height={32} />
         </div>
         <div className={styles.grid}>
           {Array.from({ length: WEEK }, (_, day) => (
@@ -58,7 +58,7 @@ export function CalendarSkeleton() {
         </Card>
         <Card
           title={<SkeletonLine width={136} />}
-          action={<SkeletonButton width={150} />}
+          action={<SkeletonButton pill width={126} />}
         >
           <SkeletonRows count={5} lead meta={2} trail />
         </Card>

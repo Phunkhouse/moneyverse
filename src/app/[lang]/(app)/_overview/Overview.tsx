@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import {
   accountsWithBalances,
   budgetsOverview,
@@ -42,7 +41,6 @@ import { Occurrences } from '../_recurring/Occurrences.tsx'
 import { ValuesReminder } from '../_values/ValuesReminder.tsx'
 import { orderedAccount } from '../_order/account.ts'
 import { ChangeOrder } from '../_order/ChangeOrder.tsx'
-import orderStyles from '../_order/order.module.scss'
 import { Everyday } from './Everyday.tsx'
 import { NetWorthStrip } from './NetWorthStrip.tsx'
 import styles from './overview.module.scss'
@@ -126,7 +124,8 @@ export async function Overview() {
           <Card
             icon={<PlanIcon />}
             title={t.recurring.upcoming}
-            action={<Link href="/plan?view=calendar">{t.plan.calendar}</Link>}
+            href="/plan?view=calendar"
+            leadsTo={t.plan.calendar}
           >
             <Occurrences items={upcoming} today={recurring.today} brief />
           </Card>
@@ -151,23 +150,22 @@ function Accounts({
       className={styles.plain}
       icon={<AccountsIcon />}
       title={t.accounts.title}
+      href="/accounts"
+      count={items.length}
       action={
-        <span className={orderStyles.action}>
-          {items.length > 1 && (
-            <ChangeOrder
-              list="overview"
-              sections={[
-                {
-                  title: t.accounts.title,
-                  accounts: [...shown, ...rest].map((i) => orderedAccount(i)),
-                },
-              ]}
-              shown={PREVIEW_COUNT}
-              arranged={arranged}
-            />
-          )}
-          <Link href="/accounts">{t.overview.allAccounts(items.length)}</Link>
-        </span>
+        items.length > 1 && (
+          <ChangeOrder
+            list="overview"
+            sections={[
+              {
+                title: t.accounts.title,
+                accounts: [...shown, ...rest].map((i) => orderedAccount(i)),
+              },
+            ]}
+            shown={PREVIEW_COUNT}
+            arranged={arranged}
+          />
+        )
       }
     >
       <RowList tinted>
@@ -218,17 +216,16 @@ function BudgetSpending({
     <Card
       hero
       icon={<TagIcon />}
-      title={
-        <>
-          {t.charts.spentIn(formatMonthName(data.month))}
-          {period && (
-            <span className={styles.period} aria-hidden="true">
-              {period}
-            </span>
-          )}
-        </>
+      title={t.charts.spentIn(formatMonthName(data.month))}
+      href="/plan"
+      leadsTo={t.budgets.open}
+      aside={
+        period && (
+          <span className={styles.period} aria-hidden="true">
+            {period}
+          </span>
+        )
       }
-      action={<Link href="/plan">{t.budgets.open}</Link>}
     >
       <SpendingBlocks
         spent={shown.spent}
@@ -267,7 +264,8 @@ function Spending({
       hero
       icon={<TagIcon />}
       title={t.charts.spentIn(month)}
-      action={<Link href="/charts">{t.charts.seeCharts}</Link>}
+      href="/charts"
+      leadsTo={t.charts.seeCharts}
     >
       {period && <p className={styles.muted}>{period}</p>}
       <div className={styles.spent}>

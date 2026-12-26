@@ -3,3 +3,12 @@
 .iconButton {
   @include button.icon-look;
 }
+
+.soft {
+  @include button.soft;
+  width: 32px;
+
+  &::after {
+    inset: calc(50% - var(--sf-touch-target) / 2);
+  }
+}

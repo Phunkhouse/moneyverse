@@ -108,13 +108,19 @@ section.plain {
 }
 
 .period {
-  margin-left: var(--sp-2);
-  font-weight: var(--w-text);
+  font-size: var(--fs-sm);
   color: var(--ink-2);
 
   @include bp.narrow {
     display: none;
   }
+}
+
+// A card's linked title, still loading.
+.linkedShape {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .muted {

@@ -20,7 +20,7 @@ export function BudgetsSkeleton() {
       </Card>
       <Card
         title={<SkeletonLine width={80} />}
-        action={<SkeletonButton width={138} />}
+        action={<SkeletonButton pill width={114} />}
       >
         <ul className={styles.list}>
           {[96, 80, 112, 72, 64, 104].map((width, i) => (

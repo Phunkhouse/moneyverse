@@ -15,7 +15,7 @@ import {
   AccountMark,
   Tag,
 } from '@/ui/kit/index.ts'
-import { ClockIcon } from '@/ui/kit/icons.tsx'
+import { ClockIcon, EditIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import type { Words } from '@/ui/words.ts'
 import {
@@ -29,7 +29,7 @@ import styles from './values.module.scss'
 type Props = {
   data: MonthValuesData
   label?: string
-  variant?: 'primary' | 'ghost'
+  variant?: 'primary' | 'pill'
   /** Which month the sheet opens on; last month by default (its values are due first). */
   month?: string
 }
@@ -38,7 +38,7 @@ type Props = {
 export function MonthValuesButton({
   data,
   label,
-  variant = 'ghost',
+  variant = 'pill',
   month,
 }: Props) {
   const { t } = useWords()
@@ -48,6 +48,7 @@ export function MonthValuesButton({
   return (
     <>
       <Button variant={variant} onClick={() => setOpen(true)}>
+        {variant === 'pill' && <EditIcon />}
         {label ?? t.values.enter}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title={t.values.title}>

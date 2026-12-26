@@ -97,7 +97,12 @@ test.describe('links into Plan', () => {
         .getByRole('link', { name, exact: true })
     const follow = async (name: 'Calendar' | 'Budgets') => {
       await tab('Overview').click()
-      await main.getByRole('link', { name, exact: true }).click()
+      // A card's title is the link, and says where it leads (MON-129).
+      await main
+        .getByRole('link', {
+          name: name === 'Calendar' ? /Calendar$/ : /Budgets$/,
+        })
+        .click()
       await expect(page).toHaveURL(
         name === 'Calendar' ? '/plan?view=calendar' : '/plan',
       )

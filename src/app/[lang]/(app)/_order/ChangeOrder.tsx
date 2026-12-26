@@ -8,7 +8,6 @@ import {
   AccountMark,
   Banner,
   Button,
-  IconButton,
   Note,
   OrderList,
   Sheet,
@@ -39,20 +38,12 @@ export function ChangeOrder(props: Props) {
   const { t } = useWords()
 
   const [open, setOpen] = useState(false)
-  const button =
-    props.list === 'overview' ? (
-      <IconButton label={t.order.change} onClick={() => setOpen(true)}>
-        <OrderIcon />
-      </IconButton>
-    ) : (
-      <Button variant="ghost" onClick={() => setOpen(true)}>
-        <OrderIcon />
-        <span>{t.order.change}</span>
-      </Button>
-    )
   return (
     <>
-      {button}
+      <Button variant="pill" onClick={() => setOpen(true)}>
+        <OrderIcon />
+        {t.order.change}
+      </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title={t.order.title}>
         <OrderForm {...props} onDone={() => setOpen(false)} />
       </Sheet>

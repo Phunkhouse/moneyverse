@@ -5,8 +5,11 @@ import type { ComponentPropsWithRef, ReactNode } from 'react'
 import styles from './Button.module.scss'
 
 type Props = Omit<ComponentPropsWithRef<'button'>, 'aria-busy'> & {
-  /** `primary` (one per screen or panel), `ghost` (Subfloor's secondary) or `danger`. */
-  variant?: 'primary' | 'ghost' | 'danger'
+  /**
+   * `primary` (one per screen or panel), `ghost` (Subfloor's secondary), `danger`, or `pill`: small
+   * and soft, an icon and words, for a card's head.
+   */
+  variant?: 'primary' | 'ghost' | 'danger' | 'pill'
   /** The width of its container. */
   block?: boolean
   /** Work in progress: a spinner, presses blocked, focus kept. */
@@ -19,9 +22,10 @@ const VARIANT = {
   primary: 'primary',
   ghost: 'secondary',
   danger: 'danger',
+  pill: 'secondary',
 } as const
 
-/** An action, on Subfloor's Button (ADR 0007). Buttons have no sizes; a link is ButtonLink. */
+/** An action, on Subfloor's Button (ADR 0007). A link is ButtonLink. */
 export function Button({
   variant = 'primary',
   block = false,
@@ -32,7 +36,12 @@ export function Button({
     <SubfloorButton
       {...rest}
       variant={VARIANT[variant]}
-      className={[styles.button, block && styles.block, className]
+      className={[
+        styles.button,
+        variant === 'pill' && styles.pill,
+        block && styles.block,
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
     />

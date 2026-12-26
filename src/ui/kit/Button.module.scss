@@ -4,6 +4,10 @@
   @include button.look;
 }
 
+.pill {
+  @include button.pill;
+}
+
 .block {
   @include button.block;
 }

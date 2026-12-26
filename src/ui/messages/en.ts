@@ -369,7 +369,6 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     missingRate:
       'Some EUR or USD accounts aren’t in these totals, because their ČNB rate is missing.',
     chartSoon: 'Your chart starts filling in next month.',
-    allAccounts: (n) => `All ${n}`,
     noEntries:
       'No transactions yet. Tap + to add your first one. It takes about five seconds.',
     setup: {

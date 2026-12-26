@@ -3,10 +3,10 @@ import { SpendingBlocksSkeleton } from '@/ui/charts/SpendingBlocksSkeleton.tsx'
 import {
   Card,
   SkeletonBox,
+  SkeletonButton,
   SkeletonLine,
   SkeletonRows,
 } from '@/ui/kit/index.ts'
-import orderStyles from '../_order/order.module.scss'
 import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
 import everyday from './everyday.module.scss'
 import styles from './overview.module.scss'
@@ -51,12 +51,7 @@ export function OverviewSkeleton() {
           <Card
             className={styles.plain}
             title={<SkeletonLine width={80} />}
-            action={
-              <span className={orderStyles.action}>
-                <SkeletonBox shape="round" width={44} height={44} />
-                <SkeletonLine width={32} />
-              </span>
-            }
+            action={<SkeletonButton pill width={123} />}
           >
             <SkeletonRows
               count={PREVIEW_COUNT}
@@ -68,23 +63,25 @@ export function OverviewSkeleton() {
           </Card>
         </div>
         <div className={`${styles.two} ${styles.spending}`}>
-          <Card
-            hero
-            title={<SkeletonLine width={144} />}
-            action={<SkeletonLine width={56} />}
-          >
+          <Card hero title={<LinkedTitle width={144} />}>
             <SpendingBlocksSkeleton />
           </Card>
         </div>
         <div className={styles.all}>
-          <Card
-            title={<SkeletonLine width={88} />}
-            action={<SkeletonLine width={56} />}
-          >
+          <Card title={<LinkedTitle width={88} />}>
             <SkeletonRows count={3} lead meta={1} trail />
           </Card>
         </div>
       </div>
     </ScreenSkeleton>
+  )
+}
+
+/** A title that will be a link, whose head is as high as one with a pill (Card). */
+function LinkedTitle({ width }: { width: number }) {
+  return (
+    <span className={styles.linkedShape}>
+      <SkeletonLine width={width} />
+    </span>
   )
 }

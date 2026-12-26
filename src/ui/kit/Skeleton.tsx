@@ -44,8 +44,17 @@ export function SkeletonBox({
 }
 
 /** A button still loading, `width` pixels wide. */
-export function SkeletonButton({ width }: { width: number }) {
-  return <SkeletonBox shape="button" width={width} />
+export function SkeletonButton({
+  width,
+  pill = false,
+}: {
+  width: number
+  /** As a card's `pill` Button. */
+  pill?: boolean
+}) {
+  return (
+    <SkeletonBox shape="button" width={width} height={pill ? 32 : undefined} />
+  )
 }
 
 /** List rows still loading, in the kit Row's own layout. Put it inside a Skeleton. */

@@ -77,6 +77,7 @@ export function NetWorth({ data }: { data: WorthData }) {
       title={t.charts.netWorth}
       action={
         <Segmented
+          compact
           label={words.show}
           value={show}
           onChange={(next) => {
