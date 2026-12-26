@@ -15,6 +15,8 @@
   --panel: #2a241f;
   --surface: #241f1b;
   --surface-2: #2f2923;
+  --pill: #3f372f;
+  --pill-on-panel: #3f372f;
   --line: #3a332c;
   --ink: #f3ece3;
   --ink-2: #c2b5a6;
@@ -56,6 +58,9 @@
   --panel: #efe4d6;
   --surface: #fbf8f3;
   --surface-2: #efe4d6;
+  // The soft pill of a card's action, and the same on a panel (MON-129)
+  --pill: #efe4d6;
+  --pill-on-panel: #fbf8f3;
   --line: #e3d9cc;
   --ink: #2a2420;
   --ink-2: #6f655c;

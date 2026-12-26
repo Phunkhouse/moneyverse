@@ -69,7 +69,7 @@ export function Budgets({ data }: { data: BudgetsData }) {
           icon={<TagIcon />}
           title={t.budgets.open}
           action={
-            <Button variant="ghost" onClick={() => show({})}>
+            <Button variant="pill" onClick={() => show({})}>
               {add}
             </Button>
           }

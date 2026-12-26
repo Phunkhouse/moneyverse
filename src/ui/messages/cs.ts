@@ -379,7 +379,6 @@ export const cs = {
     missingRate:
       'Některé účty v EUR nebo USD v součtech chybí, protože k nim není kurz ČNB.',
     chartSoon: 'Graf se začne plnit příští měsíc.',
-    allAccounts: (n: number) => `Všechny (${n})`,
     noEntries:
       'Zatím žádné transakce. První přidáte tlačítkem +, zabere to asi pět vteřin.',
     setup: {

@@ -237,10 +237,5 @@ section.group {
 
 .reorder {
   display: flex;
-  justify-content: center;
-
-  // Subfloor sets no space beside an icon of our own.
-  button svg {
-    margin-inline-end: var(--sp-2);
-  }
+  justify-content: flex-end;
 }

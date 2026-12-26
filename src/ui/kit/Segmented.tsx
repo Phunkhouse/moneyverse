@@ -19,17 +19,23 @@ type Props<T extends string> = {
   disabled?: boolean
   /** Equal columns that wrap, for more than five choices. */
   wrap?: boolean
+  /** 32px high, for a card's head. */
+  compact?: boolean
 }
 
 /**
  * A short row of choices on Subfloor's Segmented (ADR 0007): native radio buttons, so arrow keys
  * move the choice, and a row that scrolls rather than overflow a narrow screen.
  */
-export function Segmented<T extends string>({ onChange, ...rest }: Props<T>) {
+export function Segmented<T extends string>({
+  onChange,
+  compact = false,
+  ...rest
+}: Props<T>) {
   return (
     <SubfloorSegmented<T>
       {...rest}
-      className={styles.group}
+      className={`${styles.group} ${compact ? styles.compact : ''}`}
       onValueChange={onChange}
     />
   )

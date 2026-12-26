@@ -49,6 +49,38 @@
   }
 }
 
+// 32px high, without an edge, for what can be done in a card's head (MON-129). `::after` keeps the
+// touch target; Subfloor's own `::before` keeps its width.
+@mixin soft {
+  --sf-button-bg: var(--pill);
+  --sf-button-border-color: transparent;
+
+  position: relative;
+  min-height: 32px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    // From inside the edge, which is 1px.
+    inset: calc(50% - var(--sf-touch-target) / 2) -1px;
+  }
+}
+
+@mixin pill {
+  @include soft;
+  --sf-button-weight: var(--w-name);
+  --sf-button-gap: 6px;
+
+  // With the 1px edge, 10 before the icon and 13 after the words.
+  padding: 0 12px 0 9px;
+  font-size: var(--fs-sm);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 @mixin block {
   width: 100%;
 }

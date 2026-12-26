@@ -15,7 +15,7 @@ export function InsightsSkeleton() {
       <Card
         className={styles.plain}
         title={<SkeletonLine width={96} />}
-        action={<SkeletonBox shape="button" width={192} height={52} />}
+        action={<SkeletonBox shape="button" width={180} height={32} />}
       >
         <div className={styles.netFigure}>
           <SkeletonLine width={210} />

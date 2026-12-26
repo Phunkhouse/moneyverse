@@ -49,7 +49,7 @@ import {
   TextField,
   ThemeMenu,
 } from '@/ui/kit/index.ts'
-import { ClockIcon, ListIcon, PlanIcon } from '@/ui/kit/icons.tsx'
+import { ClockIcon, ListIcon, PlanIcon, PlusIcon } from '@/ui/kit/icons.tsx'
 import { addDays } from '@/server/money/calendar.ts'
 import { TREND_DAYS } from '@/server/money/everyday.ts'
 import { BalanceLine } from '../../(app)/_days/BalanceLine.tsx'
@@ -337,6 +337,9 @@ export function KitGallery() {
               </IconButton>
               <IconButton label="Historie">
                 <ClockIcon />
+              </IconButton>
+              <IconButton soft label="Malé a měkké">
+                <ListIcon />
               </IconButton>
               <IconButton label="Nedostupné" disabled>
                 <ListIcon />
@@ -714,8 +717,31 @@ export function KitGallery() {
               </span>
             </div>
           </Card>
-          <Card title="Karta s akcí" action={<a href="#">Vše</a>}>
-            <p>Obsah karty. Odkaz vpravo nahoře vede na podrobnosti.</p>
+          <Card
+            title="Karta, která někam vede"
+            href="#"
+            count={10}
+            icon={<ListIcon />}
+            action={
+              <Button variant="pill">
+                <PlusIcon />
+                Přidat
+              </Button>
+            }
+          >
+            <p>Nadpis je odkaz, vpravo jsou jen akce.</p>
+          </Card>
+          <Card
+            hero
+            title="Akce na panelu"
+            action={
+              <Button variant="pill">
+                <PlusIcon />
+                Přidat
+              </Button>
+            }
+          >
+            <p>Na panelu má tlačítko světlejší podklad.</p>
           </Card>
           {(['ochre', 'sage', 'slate', 'plum', 'terra'] as const).map(
             (tint) => (

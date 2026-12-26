@@ -128,6 +128,7 @@ export function Calendar({ data }: { data: RecurringData }) {
       <section className={styles.calendar}>
         <div className={styles.month}>
           <IconButton
+            soft
             label={t.recurring.previous}
             disabled={index <= 0}
             onClick={() => go(index - 1)}
@@ -136,6 +137,7 @@ export function Calendar({ data }: { data: RecurringData }) {
           </IconButton>
           <h2 aria-live="polite">{formatMonthLong(month)}</h2>
           <IconButton
+            soft
             label={t.recurring.next}
             disabled={index >= months.length - 1}
             onClick={() => go(index + 1)}
@@ -241,7 +243,7 @@ export function Calendar({ data }: { data: RecurringData }) {
           title={t.recurring.all}
           action={
             <Button
-              variant="ghost"
+              variant="pill"
               onClick={() => open()}
               disabled={!quickAdd || noAccounts}
             >

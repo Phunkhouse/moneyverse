@@ -24,3 +24,38 @@
     color: var(--on-chosen);
   }
 }
+
+// 32px to see, but the full touch target to press: the row cuts off what reaches out of it, so each
+// choice stays 44px high, with transparent edges above and below its fill.
+.compact {
+  --edge: calc((var(--sf-touch-target) - 32px) / 2);
+  --sf-segmented-gap: 0px;
+
+  position: relative;
+  isolation: isolate;
+  margin-block: calc(-1 * var(--edge));
+  background: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--edge) 0;
+    border-radius: var(--r-pill);
+    background: var(--sf-segmented-bg);
+  }
+
+  :global(.sf-segmented__item) {
+    padding-block: 0;
+    border-width: var(--edge) 0;
+    border-radius: 16px / calc(var(--sf-touch-target) / 2);
+    background-clip: padding-box;
+  }
+
+  // The radio button covers its choice with those edges, not only its fill.
+  :global(.sf-segmented__input) {
+    inset: calc(-1 * var(--edge)) 0;
+    width: 100%;
+    height: calc(100% + 2 * var(--edge));
+  }
+}

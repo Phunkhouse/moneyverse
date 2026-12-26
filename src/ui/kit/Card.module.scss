@@ -7,14 +7,23 @@
 
 .head {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
   gap: var(--sp-2);
   margin-bottom: var(--sp-4);
 
-  // A button is taller than the title: they share their middle. Words and links share a baseline.
-  &:has(> .action :is(:global(.sf-button), :global(.sf-skeleton__box))) {
+  // Words share a baseline. A pill or a switch is taller than the title: they share their middle. A
+  // linked title gets the same height, so it stands level with one that has a pill in the next card.
+  &:has(> h2 > .link),
+  &:has(
+    > .action
+      :is(
+        :global(.sf-button),
+        :global(.sf-segmented),
+        :global(.sf-skeleton__box)
+      )
+  ) {
     align-items: center;
+    min-height: 32px;
   }
 
   // Not a sheet's title: one opened from the card's action is inside it.
@@ -38,7 +47,50 @@
   }
 }
 
+// A title that leads to its page. The whole height of a touch target can be pressed.
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--sf-touch-target) / 2) -3px;
+  }
+
+  > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+
+    // The chevron.
+    &:last-child {
+      width: 15px;
+      height: 15px;
+      margin-left: -3px;
+      stroke-width: 2;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}
+
+.count {
+  font-weight: var(--w-text);
+  color: var(--ink-2);
+}
+
 .action {
+  margin-left: auto;
   font-size: var(--fs-sm);
   font-weight: var(--w-name);
 }
@@ -48,6 +100,7 @@
   padding: var(--sp-5);
   border: 0;
   background: var(--panel);
+  --pill: var(--pill-on-panel);
 }
 
 // A card in one of the named colours, mixed into the page.

@@ -16,20 +16,3 @@
   gap: var(--sp-2);
   @include sheet.foot;
 }
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-
-  // The full touch target, without making the card's header taller.
-  > button,
-  > :global(.sf-skeleton__box) {
-    margin-block: -12px;
-  }
-
-  // On the card title's line.
-  > a {
-    align-self: baseline;
-  }
-}

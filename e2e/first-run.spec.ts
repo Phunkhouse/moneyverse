@@ -82,6 +82,6 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await page.goto('/')
   await expect(page.getByRole('link', { name: /^Net worth/ })).toBeVisible()
   await expect(steps).toHaveCount(0)
-  await page.getByRole('link', { name: 'All 2' }).click()
+  await page.getByRole('link', { name: /^Accounts 2$/ }).click()
   await expect(page).toHaveURL('/accounts')
 })

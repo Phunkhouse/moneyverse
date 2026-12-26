@@ -50,7 +50,7 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   await page.goto('/')
   // Overview draws a block per budget, and says to a screen reader what is over (MON-106).
   const spending = main.locator('section').filter({
-    has: page.getByRole('heading', { name: /spending$/ }),
+    has: page.getByRole('heading', { name: /spending/ }),
   })
   const blocks = spending.getByRole('listitem')
   await expect(
@@ -65,7 +65,7 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   await expectAccessible(page)
 
   // A budget for Jídlo, started from it, brings the total back under; the other is still over.
-  await main.getByRole('link', { name: 'Budgets' }).click()
+  await main.getByRole('link', { name: /Budgets$/ }).click()
   await main.getByRole('button', { name: /^Jídlo/ }).click()
   await expect(name).toHaveValue('Jídlo')
   await expect(amount).toBeFocused()

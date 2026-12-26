@@ -48,7 +48,7 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   await expect(confirm).toBeVisible()
 
   // Another amount, this month only; the payment keeps its own.
-  await main.getByRole('link', { name: 'Calendar' }).click()
+  await main.getByRole('link', { name: /^Coming up/ }).click()
   await main.getByRole('button', { name: /^Different amount Telefon/ }).click()
   const other = page.getByRole('dialog', { name: 'Confirm payment' })
   await other.getByLabel('Amount').fill('612.50')
