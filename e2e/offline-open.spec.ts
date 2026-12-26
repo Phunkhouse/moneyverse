@@ -1,6 +1,6 @@
 import { expectAccessible } from './axe.ts'
 import { expect, type BrowserContext, type Page } from '@playwright/test'
-import { categoryField, chooseCategory, searchClosed } from './entry.ts'
+import { openCategorySearch, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
 import { test } from './on-disk.ts'
 
@@ -40,7 +40,7 @@ async function add(page: Page, what: string) {
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '129')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
-  await categoryField(sheet).getByRole('button').first().click()
+  await openCategorySearch(sheet)
   await expect(
     sheet.getByRole('group', { name: 'Recent categories' }),
   ).toBeVisible()

@@ -1,4 +1,5 @@
 import { expect, type Locator } from '@playwright/test'
+import { settled } from './axe.ts'
 
 /**
  * The entry's category: the button that opens its search, and the search while it is open. It is
@@ -7,10 +8,21 @@ import { expect, type Locator } from '@playwright/test'
 export const categoryField = (sheet: Locator) =>
   sheet.getByRole('group', { name: /^(What|Category)$/ })
 
-/** Chooses one of the recent categories, in two taps (MON-102). */
-export async function chooseCategory(sheet: Locator, name: string) {
+/**
+ * Opens the entry's search and waits until its sheet stands still on a phone. On a busy machine the
+ * slide starts late: a tap could then aim at a result that has not moved yet and miss it.
+ */
+export async function openCategorySearch(sheet: Locator) {
   const field = categoryField(sheet)
   await field.getByRole('button').first().click()
+  await expect(field.getByRole('searchbox')).toBeVisible()
+  await settled(sheet.page())
+  return field
+}
+
+/** Chooses one of the recent categories, in two taps (MON-102). */
+export async function chooseCategory(sheet: Locator, name: string) {
+  const field = await openCategorySearch(sheet)
   await field
     .getByRole('group', { name: 'Recent categories' })
     .getByRole('button', { name, exact: true })
