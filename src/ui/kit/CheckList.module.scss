@@ -1,3 +1,5 @@
+@use '../styles/lines';
+
 .group {
   :global(.sf-choice-group__label) {
     margin-bottom: 5px;
@@ -28,6 +30,7 @@
     // Under the name, past the icon.
     padding-left: calc(38px + var(--sp-3));
     font-size: var(--fs-sm);
+    @include lines.whole;
     color: var(--ink-3);
   }
 }
