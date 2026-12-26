@@ -5,7 +5,6 @@ import {
   type NumberFieldProps,
 } from '@subfloor/react'
 import { useWords } from '#words'
-import { withoutPattern } from './numberInput.ts'
 import styles from './TextField.module.scss'
 
 type Props = Omit<
@@ -18,7 +17,6 @@ type Props = Omit<
   | 'decimals'
   | 'invalidMessage'
   | 'rangeMessage'
-  | 'ref'
 > & {
   min: number
   max: number
@@ -33,7 +31,6 @@ export function CountField({ min, max, ...rest }: Props) {
   return (
     <SubfloorNumberField
       {...rest}
-      ref={withoutPattern}
       locale={language}
       decimals={0}
       min={min}

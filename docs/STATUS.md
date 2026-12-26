@@ -90,8 +90,9 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `fix/net-worth-change`, MON-115): Overview's net worth percentage leaves out what accounts added this month opened with, a debt too, as Charts already does. The line and the amount are unchanged. The same PR steadies the number format test that sometimes failed on a reload (MON-128). No migration.
-- **No verification codes in amount fields** (MON-109, PR #117, merged, deployed): the kit takes off the `pattern` that made Safari take number fields for code fields. The owner's try on the iPhone is open; the fix in Subfloor is SUB-133. No migration.
+- In review (branch `chore/subfloor-1.0.1`): **Subfloor 1.0.1**, which replaces our fix for verification codes in amount fields, and steady **offline tests on WebKit** (MON-116). Their browser kept its storage in memory, which WebKit empties about ten seconds after the app's last window closes; now it is on disk, as on an iPhone (`e2e/on-disk.ts`). The app was not affected. No migration.
+- **Net worth's percentage** (MON-115, PR #118, merged, deployed): it leaves out what accounts added this month opened with, a debt too, as Charts already does. The number format test no longer fails on a reload (MON-128). No migration.
+- **No verification codes in amount fields** (MON-109, PR #117, merged, deployed): the kit takes off the `pattern` that made Safari take number fields for code fields. The owner's try on the iPhone is open; Subfloor 1.0.1 has the fix (SUB-133). No migration.
 - **Loading shapes** (MON-98, PR #116, merged, deployed): every loading shape is rounded by one rule in the kit and follows its screen's present layout; Plan's Budgets and Calendar each have their own ([design](design/README.md)). No migration.
 - **Late parts of a page** (MON-107, PR #114, merged, deployed): a part that arrives after quick add's data is taken over as the server drew it, so "Add payment" in Plan no longer can stay disabled and lists are not drawn twice. No migration.
 - **Field heights** (MON-127, PR #113, merged): date fields, and amounts beside them, are 44 px high like the other fields. No migration.
@@ -115,7 +116,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-115. Open an amount field on the iPhone that offered the code (MON-109).
+1. Review and merge the Subfloor upgrade with MON-116. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -134,6 +135,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:** format:check, lint, typecheck, 707 tests, the production build and `pnpm e2e` (346 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `fix/net-worth-change`, from `main` at `4c76300`, with this commit's changes.
+- **Revision:** branch `chore/subfloor-1.0.1`, from `main` at `ea72c17`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
