@@ -1,11 +1,15 @@
 // Every text line is a whole number of pixels high, or Chromium can draw words beside an icon up to
 // a pixel off (Subfloor's consumer-rules.md). `--line-height` holds the wanted height as a number;
-// each element rounds it for its own text size. The result stays a number too: CSS cannot divide
-// lengths everywhere yet, and the tangent of their angle is their ratio.
+// each element rounds it for its own text size.
 //
-// globals.scss gives this to every element, so a module only sets `--line-height`, never
-// `line-height`. Include it where a rule outside the reset layer, or Subfloor's, sets the height.
-$whole: tan(atan2(round(calc(var(--line-height) * 1em), 1px), 1em));
+// The result is a length. Subfloor asks for a number, which CSS only gives as the tangent of an
+// angle: that comes out up to 1/64 px short in Chromium, 18.98 instead of 19, and the words stand a
+// pixel too high. A length is safe here because no element inherits it: globals.scss gives this rule
+// to every element, and Subfloor's parts read `1lh`, which is the same either way.
+//
+// So a module only sets `--line-height`, never `line-height`. Include it where a rule outside the
+// reset layer, or Subfloor's, sets the height.
+$whole: round(calc(var(--line-height) * 1em), 1px);
 
 @mixin whole {
   line-height: $whole;
