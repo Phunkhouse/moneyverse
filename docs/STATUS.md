@@ -84,13 +84,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Account badges** (MON-85, PR #90, merged): an account's picture is a round badge over the account's coloured spot, instead of a white tile. No migration.
 - **Navigation of icons** (MON-87, PR #91, merged, owner checked on a phone): icons only, with Transactions in it: a floating dock on phones, a pill in the header from 760 px. No migration.
 - **Custom repeats** (MON-96, PR #95, merged, owner checked on a phone): a payment can repeat every X months or years ([ADR 0010](decisions/0010-recurring-payments.md)). Production has its migration `0019_custom_repeat` (owner, 2026-12-24).
-- **Custom budgets** (MON-97, PR #96, merged, owner checked on a phone): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). Production has its migration `0020_custom_budgets` (owner, 2026-12-24). MON-104 drops the old table.
+- **Custom budgets** (MON-97, PR #96, merged, owner checked on a phone): budgets with their own name, icon, colour and any categories ([ADR 0021](decisions/0021-custom-budgets.md)). Production has its migration `0020_custom_budgets` (owner, 2026-12-24). MON-104 dropped the old table.
 - **Account icons in pickers** (MON-100, PR #97, merged): accounts show their icon or picture where one is chosen, in the transaction form and in Transactions' filter, which now stands in line with the search. No migration.
 - **Monthly budget as a chart** (MON-101, PR #98, merged, owner checked on a phone): the money left runs down to the month's end, on Plan and, once over, on Overview. No migration.
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- **The old budget table is gone** (MON-104, PR #124, merged). Migration `0022_drop_budget`; whether it ran in production is not recorded here yet. The app does not change.
+- In review (branch `fix/turso-logged-out`): **a clear stop when the Turso CLI is logged out** (MON-130), in the backup, the production migration and the restore drill. The app does not change, and there is no migration. The browser tests now wait until quick add's category search stands still before they tap in it (`openCategorySearch`).
+- **The old budget table is gone** (MON-104, PR #124, merged, deployed). Production has its migration `0022_drop_budget` (owner, 2026-12-26).
 - **One pattern for card heads** (MON-129, PR #123, merged, deployed, owner checked on a phone). Where a card leads to a page, its title is the link; the corner has only actions, as soft pills. Overview, Accounts, Plan, Charts and an account's page; `e2e/card-heads.spec.ts` holds the pattern. No migration.
 - **One accessibility check for the browser tests** (MON-95, PR #122, merged). `expectAccessible` in `e2e/axe.ts` waits for fades to end and then runs axe; ESLint refuses axe in a spec. The app is unchanged.
 - **A press on Sign out is not lost** (MON-92, PR #121, merged, deployed). The notice about waiting entries moved the page when it appeared, sometimes under the finger; now it waits until the press is over, on every screen (`useSteady` in `_quickadd/press.ts`). No migration.
@@ -116,13 +117,13 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
-- In review (branch `fix/card-head-icons`): **words level with their icons**. Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
+- **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. MON-104: confirm that migration `0022_drop_budget` ran in production. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
+1. Review and merge MON-130. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -140,7 +141,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 707 tests, the production build and `pnpm e2e` (360 passed, 4 skipped) passed.
-- **Revision:** branch `fix/card-head-icons`, from `main` at `1260087`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 712 tests, the production build and `pnpm e2e` (360 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
+- **Revision:** branch `fix/turso-logged-out`, with `main` at `a5c399d` merged in, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox.

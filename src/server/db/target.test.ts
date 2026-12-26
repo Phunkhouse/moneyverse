@@ -87,7 +87,7 @@ describe('productionTarget', () => {
   it('stops when the CLI fails or answers something unexpected', () => {
     expect(() =>
       productionTarget({}, () => {
-        throw new Error('not logged in')
+        throw new Error('Run `turso auth login`.')
       }),
     ).toThrow('turso auth login')
     expect(() => productionTarget({}, () => 'file:.data/dev.db')).toThrow(

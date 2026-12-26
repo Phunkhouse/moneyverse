@@ -1,6 +1,6 @@
 import { expectAccessible } from './axe.ts'
 import { expect, test, type Page } from '@playwright/test'
-import { categoryField, searchClosed } from './entry.ts'
+import { openCategorySearch, searchClosed } from './entry.ts'
 import { E2E_STATE_SUBCATEGORIES } from './env.ts'
 
 // Categories one level deep (R-32, ADR 0014), on a ledger of their own from global-setup.ts.
@@ -107,8 +107,7 @@ test('an entry goes to a subcategory, found under its main one', async ({
   await open.click()
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   await sheet.getByRole('button', { name: '7', exact: true }).click()
-  const field = categoryField(sheet)
-  await field.getByRole('button').click()
+  const field = await openCategorySearch(sheet)
   await field.getByRole('button', { name: 'All categories' }).click()
   await expect(
     field

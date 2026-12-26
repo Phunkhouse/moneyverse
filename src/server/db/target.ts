@@ -93,10 +93,10 @@ export function productionTarget(
       '--expiration',
       '1d',
     ])
-  } catch {
+  } catch (error) {
     throw new Error(
-      'The Turso CLI could not provide the database URL and a token. Check `turso auth login`, ' +
-        'or set DATABASE_URL and DATABASE_AUTH_TOKEN in this terminal (docs/runbook.md).',
+      `Nothing was migrated. ${(error as Error).message}\n` +
+        '  You can also set DATABASE_URL and DATABASE_AUTH_TOKEN in this terminal (docs/runbook.md).',
     )
   }
   if (!cliUrl.startsWith('libsql://') || !cliToken || /\s/.test(cliToken)) {

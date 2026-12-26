@@ -7,12 +7,12 @@
 // sessions, challenges and rate-limit counters are left out; everyone signs in again after a restore. Writes to
 // $MONEYVERSE_BACKUP_DIR, or ~/Documents/moneyverse-backups, never inside this repository (it is
 // public) and never through GitHub. Prints the file, its size and row counts only. Owner only.
-import { execFileSync } from 'node:child_process'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { checkDump, stripTransientRows } from '../src/server/db/backup.ts'
 import { PRODUCTION_DATABASE } from '../src/server/db/target.ts'
+import { runTurso } from '../src/server/db/turso-cli.ts'
 
 const repository = path.resolve(import.meta.dirname, '..')
 const directory = path.resolve(
@@ -29,22 +29,12 @@ if (!relative.startsWith('..') && !path.isAbsolute(relative)) {
 
 let dump: string
 try {
-  const raw = execFileSync(
-    'turso',
-    ['db', 'shell', PRODUCTION_DATABASE, '.dump'],
-    {
-      encoding: 'utf8',
-      maxBuffer: 512 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  )
   // Sessions, challenges and rate limits stay out of the file (see TRANSIENT_TABLES).
-  dump = stripTransientRows(raw)
-} catch (error) {
-  console.error(
-    '✗ The Turso CLI could not dump the database. Check `turso auth login`.',
-    (error as { stderr?: string }).stderr?.trim() ?? '',
+  dump = stripTransientRows(
+    runTurso(['db', 'shell', PRODUCTION_DATABASE, '.dump']),
   )
+} catch (error) {
+  console.error(`✗ Nothing was backed up. ${(error as Error).message}`)
   process.exit(2)
 }
 

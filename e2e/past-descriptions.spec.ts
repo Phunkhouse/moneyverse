@@ -1,6 +1,6 @@
 import { expectAccessible } from './axe.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { categoryField, chooseCategory, searchClosed } from './entry.ts'
+import { chooseCategory, openCategorySearch, searchClosed } from './entry.ts'
 import { E2E_STATE_DESCRIPTIONS } from './env.ts'
 
 // MON-113: quick add's search finds past descriptions, which bring their last category. The tests
@@ -17,8 +17,7 @@ async function openSearch(page: Page) {
   const sheet = page.getByRole('dialog', { name: 'New transaction' })
   for (const digit of '12')
     await sheet.getByRole('button', { name: digit, exact: true }).click()
-  const field = categoryField(sheet)
-  await field.getByRole('button').first().click()
+  const field = await openCategorySearch(sheet)
   const search = field.getByRole('searchbox', {
     name: 'Search descriptions and categories',
   })
@@ -226,8 +225,7 @@ test.describe('without a connection', () => {
     ).toBeVisible()
     await offline.getByRole('button', { name: 'Add transaction' }).click()
     const sheet = offline.getByRole('dialog', { name: 'New transaction' })
-    const field = categoryField(sheet)
-    await field.getByRole('button').click()
+    const field = await openCategorySearch(sheet)
     await field.getByRole('searchbox').fill('kava')
     await field.getByRole('button', { name: /^Káva s Janou/ }).click()
     await searchClosed(sheet)

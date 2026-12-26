@@ -6,7 +6,6 @@
 //                            valid for one day (docs/runbook.md). Owner only.
 //
 // Prints the database host and table names, never the token.
-import { execFileSync } from 'node:child_process'
 import { sql } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { createDb } from '../src/server/db/client.ts'
@@ -16,6 +15,7 @@ import {
   productionTarget,
   type MigrationMode,
 } from '../src/server/db/target.ts'
+import { runTurso } from '../src/server/db/turso-cli.ts'
 
 const mode: MigrationMode = process.argv.includes('--production')
   ? 'production'
@@ -25,10 +25,7 @@ let target: { url: string; authToken: string | undefined }
 try {
   if (mode === 'production') {
     const resolved = productionTarget(process.env, (args) =>
-      execFileSync('turso', args, {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }).trim(),
+      runTurso(args).trim(),
     )
     if (resolved.source === 'turso-cli') {
       console.log(

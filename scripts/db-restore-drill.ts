@@ -5,13 +5,13 @@
 //   pnpm db:restore-drill <path/to/moneyverse-….sql>
 //
 // Uses the logged-in Turso CLI. Prints row counts only. Owner only.
-import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { sql } from 'drizzle-orm'
 import { checkDump, countDifferences } from '../src/server/db/backup.ts'
 import { createDb } from '../src/server/db/client.ts'
 import { EXPECTED_TABLES } from '../src/server/db/target.ts'
+import { runTurso } from '../src/server/db/turso-cli.ts'
 
 const DRILL_DATABASE = 'moneyverse-restore-drill'
 const file = process.argv[2]
@@ -20,13 +20,15 @@ if (!file) {
   process.exit(2)
 }
 
-const turso = (args: string[], input?: string) =>
-  execFileSync('turso', args, {
-    encoding: 'utf8',
-    input,
-    maxBuffer: 512 * 1024 * 1024,
-    stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
-  }).trim()
+const turso = (args: string[], input?: string) => runTurso(args, input).trim()
+
+// Before anything else, so a logged-out CLI stops the drill at once.
+try {
+  turso(['auth', 'whoami'])
+} catch (error) {
+  console.error(`✗ ${(error as Error).message}`)
+  process.exit(2)
+}
 
 const dump = await readFile(file, 'utf8')
 const repository = path.resolve(import.meta.dirname, '..')
@@ -42,7 +44,7 @@ try {
 } catch (error) {
   console.error(
     `✗ Could not create ${DRILL_DATABASE}:`,
-    (error as { stderr?: string }).stderr?.trim(),
+    (error as Error).message,
   )
   process.exit(2)
 }
@@ -81,10 +83,7 @@ try {
   }
 } catch (error) {
   failed = true
-  console.error(
-    '✗ The drill failed:',
-    (error as { stderr?: string }).stderr?.trim() || (error as Error).message,
-  )
+  console.error('✗ The drill failed:', (error as Error).message)
 } finally {
   turso(['db', 'destroy', DRILL_DATABASE, '--yes'])
   console.log(`Destroyed ${DRILL_DATABASE}.`)
