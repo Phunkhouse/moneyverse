@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { E2E_STATE_PICTURES } from './env.ts'
 
 // The new account's type is a select (Subfloor's): the opening field follows the chosen type.
@@ -52,6 +52,39 @@ test('a day chosen in the calendar fills the date field', async ({ page }) => {
     new RegExp(`^0?${number}/`),
   )
 })
+
+// MON-127: the browser's own date field, hidden under the drawn one, must not make it taller.
+for (const width of [390, 1280])
+  test(`the fields of the form are equally high at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/accounts')
+    await page.getByRole('button', { name: 'Add account' }).click()
+    const sheet = page.getByRole('dialog', { name: 'New account' })
+    const name = sheet.getByLabel('Name')
+    const opening = sheet.getByLabel('Opening balance')
+    const day = sheet.getByRole('textbox', { name: 'As of' })
+    // Rounded: at the end of a dialog's opening, 44 px can still be 43.99999.
+    const height = async (part: Locator) =>
+      Math.round(((await part.boundingBox())?.height ?? 0) * 100) / 100
+    const heights = async () => ({
+      name: await height(name),
+      type: await height(sheet.getByLabel('Type')),
+      opening: await height(opening),
+      day: await height(day),
+    })
+    const even = { name: 44, type: 44, opening: 44, day: 44 }
+
+    // The day starts as today, the amount empty; then the other way round.
+    await expect(day).not.toHaveValue('')
+    expect(await heights()).toEqual(even)
+    await name.fill('Rezerva')
+    await opening.fill('1234.5')
+    await day.fill('')
+    await name.focus()
+    expect(await heights()).toEqual(even)
+  })
 
 // MON-105: the forms' accounts are in the app's shell, which stays when the page changes.
 test.describe('right after an account is created', () => {
