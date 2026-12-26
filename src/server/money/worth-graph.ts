@@ -1,14 +1,21 @@
-// Net worth and every account in it by day, for the graph on Grafy (MON-119).
+// Net worth and every account in it by day, for the graph on Grafy (MON-119), and by month, for the
+// change on Přehled (MON-115).
 import { balanceOn } from './by-week.ts'
-import { addDays, daysBetween, monthsBefore } from './calendar.ts'
+import { addDays, daysBetween, monthOf, monthsBefore } from './calendar.ts'
 import type { Display } from './display.ts'
 import type { Transaction } from './ledger.ts'
 import type { RateBook } from './rates.ts'
-import { convertToCzk, type AccountSeries } from './reports.ts'
+import {
+  computeNetWorth,
+  convertToCzk,
+  type AccountSeries,
+  type WorthMonth,
+} from './reports.ts'
 import {
   ACCOUNT_GROUP,
   type AccountGroup,
   type Day,
+  type Month,
   type MonthStart,
 } from './types.ts'
 
@@ -66,6 +73,50 @@ export function firstWorthDay(
       (first, day) => (first === null || day < first ? day : first),
       null,
     )
+}
+
+/**
+ * What each account opened with, a debt as a negative amount, on the day it starts to count: one
+ * that opens later this month already counts today. Without a rate that day it is left out.
+ */
+function openings(
+  counted: AccountSeries[],
+  today: Day,
+  book: RateBook,
+  display: Display,
+): { day: Day; minor: number }[] {
+  return counted.flatMap(({ account, months }) => {
+    // One that opens in a later month has no months yet.
+    if (months.length === 0) return []
+    const day = account.openedOn < today ? account.openedOn : today
+    const { czk } = convertToCzk(
+      book,
+      account.openingBalanceMinor,
+      account.currency,
+      day,
+    )
+    return czk ? [{ day, minor: display.onDay(czk, day) }] : []
+  })
+}
+
+/** Net worth at each month's end, or today, with what the accounts opened that month brought. */
+export function worthByMonth(
+  counted: AccountSeries[],
+  months: Month[],
+  { today, monthStart }: { today: Day; monthStart: MonthStart },
+  book: RateBook,
+  display: Display,
+): (WorthMonth & { month: Month; estimated: boolean })[] {
+  const opened = openings(counted, today, book, display)
+  return computeNetWorth(counted, months).map((m) => ({
+    month: m.month,
+    total: display.inMonth(m.totalCzk, m.month),
+    added: opened
+      .filter(({ day }) => monthOf(day, monthStart) === m.month)
+      .reduce((sum, { minor }) => sum + minor, 0),
+    estimated: m.estimated || display.estimatedIn(m.month),
+    missingRate: m.missingRate,
+  }))
 }
 
 /**
@@ -136,17 +187,9 @@ export function worthGraph(
       id: account.id,
       values: byDay.map((d) => d.values[i]),
     })),
-    added: accounts
-      .filter(({ opened }) => opened > start && opened <= end)
-      .flatMap(({ account, opened }) => {
-        const { czk } = convertToCzk(
-          book,
-          account.openingBalanceMinor,
-          account.currency,
-          opened,
-        )
-        return czk ? [{ day: opened, minor: display.onDay(czk, opened) }] : []
-      }),
+    added: openings(counted, today, book, display).filter(
+      ({ day }) => day > start && day <= end,
+    ),
     estimated,
     missingRate,
   }

@@ -30,6 +30,7 @@ import { firstOfDays, GROUP_DAYS, groupsByDay } from '@/server/money/by-day.ts'
 import { netWorthByWeek } from '@/server/money/by-week.ts'
 import {
   firstWorthDay,
+  worthByMonth,
   worthGraph,
   worthPeriods,
   type WorthGraph,
@@ -60,7 +61,6 @@ import {
   changeThisYear,
   computeMonthEndBalances,
   computeMonthlyFlows,
-  computeNetWorth,
   countedAccounts,
   computeSpending,
   mainCategoryOf,
@@ -1027,12 +1027,7 @@ export type InsightsData = {
   /** Net worth every seventh day up to today, at most a year back. */
   netWorthWeeks: number[]
   /** One per month. */
-  netWorth: {
-    month: string
-    total: number
-    estimated: boolean
-    missingRate: boolean
-  }[]
+  netWorth: ReturnType<typeof worthByMonth>
   /** One per month. */
   flows: {
     month: string
@@ -1218,14 +1213,13 @@ export async function insightsData(userId: string): Promise<InsightsData> {
     .map((one) => monthOf(one.account.openedOn, monthStart))
     .reduce((first, m) => (m < first ? m : first), current)
   const netWorthFrom = Math.max(months.indexOf(since), 0)
-  const netWorth = computeNetWorth(counted, months).map((m) => {
-    return {
-      month: m.month,
-      total: display.inMonth(m.totalCzk, m.month),
-      estimated: m.estimated || display.estimatedIn(m.month),
-      missingRate: m.missingRate,
-    }
-  })
+  const netWorth = worthByMonth(
+    counted,
+    months,
+    { today, monthStart },
+    book,
+    display,
+  )
   const mainOf = mainCategoryOf(categories)
   const shownIn = (month: string, sums: Record<string, number>) =>
     Object.fromEntries(

@@ -219,14 +219,23 @@ export function computeNetWorth(
   })
 }
 
+/** Net worth at the end of a month, in the currency shown. */
+export type WorthMonth = {
+  total: number
+  /** What the accounts opened that month opened with: not a gain or a loss. */
+  added: number
+  missingRate: boolean
+}
+
 /**
  * How net worth changed over the last `span` months, or since the first one when there are fewer:
- * this month against the end of the month `months` earlier. Null when a percentage would mislead
- * (nothing or a debt at the start, a debt now, tenfold growth) or a rate is missing at either end.
+ * this month against the end of the month `months` earlier, without what accounts opened since then
+ * opened with (MON-115). Null when a percentage would mislead (nothing or a debt at the start, a
+ * debt now, tenfold growth) or a rate is missing at either end.
  * In the currency shown, so in EUR or USD the change of the rate is part of it (ADR 0011).
  */
 export function netWorthChange(
-  history: { total: number; missingRate: boolean }[],
+  history: WorthMonth[],
   span = Infinity,
 ): { months: number; tenths: number } | null {
   const months = Math.min(span, history.length - 1)
@@ -234,9 +243,11 @@ export function netWorthChange(
   const now = history.at(-1)!
   const start = history.at(-1 - months)!
   if (now.missingRate || start.missingRate) return null
-  if (start.total <= 0 || now.total < 0) return null
+  const added = history.slice(-months).reduce((sum, m) => sum + m.added, 0)
+  const total = now.total - added
+  if (start.total <= 0 || now.total < 0 || total < 0) return null
   const tenths = divideRounded(
-    BigInt(now.total - start.total) * 1000n,
+    BigInt(total - start.total) * 1000n,
     BigInt(start.total),
   )
   return tenths < MAX_CHANGE ? { months, tenths: toSafeNumber(tenths) } : null

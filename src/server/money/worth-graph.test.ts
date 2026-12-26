@@ -18,9 +18,15 @@ import {
   computeNetWorth,
   countedAccounts,
   monthEndBalances,
+  netWorthChange,
 } from './reports.ts'
 import { CALENDAR_MONTH, type Currency } from './types.ts'
-import { pointDays, worthGraph, worthPeriods } from './worth-graph.ts'
+import {
+  pointDays,
+  worthByMonth,
+  worthGraph,
+  worthPeriods,
+} from './worth-graph.ts'
 
 // Invented data only.
 let db: Db
@@ -197,6 +203,91 @@ describe('worthGraph', () => {
 
   it('is nothing without an account', async () => {
     expect((await graph('2026-11-01')).graph).toBeNull()
+  })
+})
+
+describe('worthByMonth', () => {
+  async function change({
+    shown = 'CZK',
+    archived = false,
+  }: { shown?: Currency; archived?: boolean } = {}) {
+    const book = await loadRateBook(db)
+    const history = worthByMonth(
+      countedAccounts(
+        await monthEndBalances(db, me, {
+          from: '2026-10',
+          to: '2026-11',
+          today: TODAY,
+          monthStart: CALENDAR_MONTH,
+        }),
+        archived,
+      ),
+      ['2026-10', '2026-11'],
+      { today: TODAY, monthStart: CALENDAR_MONTH },
+      book,
+      displayIn(shown, book, TODAY, CALENDAR_MONTH),
+    )
+    return {
+      added: history.map((m) => m.added),
+      tenths: netWorthChange(history, 1)?.tenths,
+    }
+  }
+  const spend = async (accountId: string, amountMinor: number) => {
+    const { id } = await createCategory(db, me, {
+      kind: 'expense',
+      name: `Jídlo ${amountMinor}`,
+    })
+    await createTransaction(db, me, crypto.randomUUID(), {
+      kind: 'expense',
+      date: '2026-11-19',
+      accountId,
+      amountMinor,
+      categoryId: id,
+    })
+  }
+
+  it('counts only what happened to a new account after its opening', async () => {
+    await account('checking', 100_000, '2026-10-01')
+    const saved = await account('savings', 50_000, '2026-11-18')
+    expect(await change()).toEqual({ added: [100_000, 50_000], tenths: 0 })
+    await spend(saved.id, 2_000)
+    expect((await change()).tenths).toBe(-20)
+  })
+
+  it('does not take a debt that was there before for a loss', async () => {
+    await account('checking', 100_000, '2026-10-01')
+    const card = await account('credit_card', -30_000, '2026-11-18')
+    expect(await change()).toEqual({ added: [100_000, -30_000], tenths: 0 })
+    await spend(card.id, 1_000)
+    expect((await change()).tenths).toBe(-10)
+  })
+
+  it('takes a new account in another currency at its opening day’s rate', async () => {
+    await rate('2026-10-31', 25_000)
+    await rate('2026-11-18', 25_000)
+    await rate(TODAY, 26_000)
+    await account('checking', 100_000, '2026-10-01')
+    await account('savings', 1_000, '2026-11-18', 'EUR')
+    // €10 opened as 250 Kč and is 260 Kč today: only those 10 Kč are a change.
+    expect(await change()).toEqual({ added: [100_000, 25_000], tenths: 10 })
+    expect((await change({ shown: 'EUR' })).added[1]).toBe(1_000)
+  })
+
+  it('leaves out a new account that is archived, unless archived ones count', async () => {
+    await account('checking', 100_000, '2026-10-01')
+    const old = await account('savings', 50_000, '2026-11-18')
+    await updateAccount(db, me, old.id, { archived: true })
+    expect(await change()).toEqual({ added: [100_000, 0], tenths: 0 })
+    expect(await change({ archived: true })).toEqual({
+      added: [100_000, 50_000],
+      tenths: 0,
+    })
+  })
+
+  it('counts an account that opens later this month from today', async () => {
+    await account('checking', 100_000, '2026-10-01')
+    await account('savings', 5_000, '2026-11-25')
+    expect(await change()).toEqual({ added: [100_000, 5_000], tenths: 0 })
   })
 })
 
