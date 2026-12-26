@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test } from '@playwright/test'
 import { E2E_STATE_ARCHIVED } from './env.ts'
 
@@ -45,10 +45,7 @@ test('an archived account leaves net worth until the switch includes it', async 
   await everywhere('50 000 Kč', '62 000 Kč')
 
   await expect(include).not.toBeChecked()
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
   await Promise.all([saved(), include.click()])
   await expect(
     main.getByText('62 000 Kč', { exact: true }).first(),

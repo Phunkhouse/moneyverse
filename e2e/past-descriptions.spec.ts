@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_DESCRIPTIONS } from './env.ts'
@@ -51,10 +51,7 @@ for (const { device, width, height } of [
 
       await search.fill('TOY')
       await expect(rows).toHaveCount(1)
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      expect(violations).toEqual([])
+      await expectAccessible(page)
       await rows.first().click()
       await searchClosed(sheet)
       await expect(description).toHaveValue('toy shop')

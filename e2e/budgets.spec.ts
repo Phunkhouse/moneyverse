@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible } from './axe.ts'
+import { expect, test } from '@playwright/test'
 import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_BUDGETS } from './env.ts'
 
@@ -8,13 +8,6 @@ const { formatMoney } = formatsFor('en')
 test.use({ storageState: E2E_STATE_BUDGETS })
 
 const czk = (crowns: number) => formatMoney(crowns * 100, 'CZK')
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
-}
 
 test('budgets are set, show what is over, and can be undone (R-14, AC-10)', async ({
   page,

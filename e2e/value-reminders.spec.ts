@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test } from '@playwright/test'
 import { addMonths, todayInPrague } from '../src/server/money/calendar.ts'
 import { E2E_STATE_REMINDERS } from './env.ts'
@@ -34,21 +34,7 @@ test('only accounts that are due are in the reminder and among the fields', asyn
     ),
   ).toBeVisible()
   await expect(sheet.getByText('No reminder')).toBeVisible()
-  // Contrast is measured on the settled sheet; endless animations never end (`a11y.spec.ts`).
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   // One can be entered anyway: it moves among the fields, with the focus in its own.
   await sheet

@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Page } from '@playwright/test'
 import { eq } from 'drizzle-orm'
 import { createDb } from '../src/server/db/client.ts'
@@ -71,10 +71,7 @@ test('a comma is chosen for every screen and device, and a space again', async (
     choice(page).getByRole('radio', { name: /^121.060/ }),
   ).toHaveCount(2)
   await expect(choice(page).getByRole('radio').first()).toBeChecked()
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
   await choice(page).getByRole('radio', { name: '121,060' }).click()
   // The page loads again: its own sample has changed.
   await expect(page.getByText('26 November · 1,234.50')).toBeVisible()

@@ -1,28 +1,10 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Page } from '@playwright/test'
 import { categoryField, searchClosed } from './entry.ts'
 import { E2E_STATE_SUBCATEGORIES } from './env.ts'
 
 // Categories one level deep (R-32, ADR 0014), on a ledger of their own from global-setup.ts.
 test.use({ storageState: E2E_STATE_SUBCATEGORIES })
-
-const noViolations = async (page: Page) => {
-  // As in a11y.spec.ts: without what scrolling drives, or a hidden spinner that never ends.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
-}
 
 /** The list item of a main category, with its subcategories. */
 const group = (page: Page, main: string) =>
@@ -68,7 +50,7 @@ test('a category is added under a main one, moved, and made a main one', async (
   await group(page, 'Dárky').getByRole('button', { name: 'Dárky' }).click()
   await expect(edit.getByText('It has subcategories')).toBeVisible()
   await expect(edit.getByLabel('Belongs under')).toHaveCount(0)
-  await noViolations(page)
+  await expectAccessible(page)
   await page.keyboard.press('Escape')
   await expect(edit).toBeHidden()
 
@@ -138,7 +120,7 @@ test('an entry goes to a subcategory, found under its main one', async ({
       .getByRole('group', { name: 'Doprava' })
       .getByRole('button', { name: 'Ostatní' }),
   ).toBeVisible()
-  await noViolations(page)
+  await expectAccessible(page)
 
   // The main one's name finds it too.
   await page.getByRole('searchbox').fill('doprava')
@@ -199,7 +181,7 @@ test('a subcategory takes its main category’s colour, or has its own', async (
   await add.getByLabel('Belongs under').selectOption(main)
   await expect(same).toBeChecked()
   await expect(add.getByRole('radio', { name: 'Teal' })).toBeChecked()
-  await noViolations(page)
+  await expectAccessible(page)
   await add.getByRole('button', { name: 'Save' }).click()
   await expect(add.getByLabel('Name')).toBeFocused()
   await expect(same).toBeChecked()

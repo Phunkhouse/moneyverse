@@ -1,36 +1,8 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible } from './axe.ts'
+import { expect, test } from '@playwright/test'
 import { E2E_STATE_CZECH, E2E_URL } from './env.ts'
 
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
-
-// Opening animations have ended. Scroll-driven ones, such as the fades at the ends of a
-// segmented row (Subfloor), follow scrolling and never end, and so does the spinner every
-// Subfloor button keeps hidden for when it is busy: both are left out.
-const settled = () =>
-  document
-    .getAnimations()
-    .every(
-      (a) =>
-        a.timeline !== document.timeline ||
-        a.effect?.getTiming().iterations === Infinity ||
-        a.playState !== 'running',
-    )
-
-async function expectNoViolations(page: Page) {
-  // A button's colours fade in on a busy computer long enough to be measured halfway.
-  await page.waitForFunction(settled)
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    // The Next.js development indicator is not part of the app; production builds have none.
-    .exclude('nextjs-portal')
-    .analyze()
-  const summary = results.violations.map(
-    (v) =>
-      `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-  )
-  expect(summary).toEqual([])
-}
 
 const screens = [
   '/',
@@ -66,7 +38,7 @@ function signedOutTests() {
       test(`${path} has no axe violations`, async ({ page }) => {
         await page.goto(path)
         await expect(page.getByText(shows)).toBeVisible()
-        await expectNoViolations(page)
+        await expectAccessible(page)
       })
     }
   })
@@ -81,15 +53,14 @@ function sheetTests() {
       page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
     ).toBeVisible()
     await page.waitForLoadState('networkidle')
-    await expectNoViolations(page)
+    await expectAccessible(page)
   })
 
   test('the monthly values sheet has no axe violations', async ({ page }) => {
     await page.goto('/accounts')
     await page.getByRole('button', { name: /^Enter/ }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    await page.waitForFunction(settled)
-    await expectNoViolations(page)
+    await expectAccessible(page)
   })
 
   test('the quick add sheet has no axe violations', async ({ page }) => {
@@ -100,9 +71,7 @@ function sheetTests() {
     await expect(add).not.toHaveAttribute('aria-disabled', 'true')
     await add.click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    // Contrast is measured on the settled sheet, not halfway through its opening animation.
-    await page.waitForFunction(settled)
-    await expectNoViolations(page)
+    await expectAccessible(page)
   })
 }
 
@@ -114,7 +83,7 @@ for (const width of [375, 1280]) {
       test(`${path} has no axe violations`, async ({ page }) => {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
-        await expectNoViolations(page)
+        await expectAccessible(page)
       })
     }
 
@@ -130,7 +99,7 @@ test.describe('dark theme', () => {
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
-      await expectNoViolations(page)
+      await expectAccessible(page)
     })
   }
 
@@ -153,7 +122,7 @@ test.describe('in Czech', () => {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       await expect(page.locator('html')).toHaveAttribute('lang', 'cs')
-      await expectNoViolations(page)
+      await expectAccessible(page)
     })
 
   test('the quick add sheet has no axe violations', async ({ page }) => {
@@ -164,8 +133,7 @@ test.describe('in Czech', () => {
     await expect(add).not.toHaveAttribute('aria-disabled', 'true')
     await add.click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    await page.waitForFunction(settled)
-    await expectNoViolations(page)
+    await expectAccessible(page)
   })
 })
 

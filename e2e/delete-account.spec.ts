@@ -1,29 +1,11 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible } from './axe.ts'
+import { expect, test } from '@playwright/test'
 import { categoryField } from './entry.ts'
 import { E2E_STATE_DELETING } from './env.ts'
 
 // MON-67 with an invented user. An archived account has 450 Kč spent from it and 2 000 Kč moved to
 // one that stays. A retry deletes the next pair, because deleting has no way back.
 test.use({ storageState: E2E_STATE_DELETING })
-
-const accessible = async (page: Page) => {
-  // Contrast is measured on the settled sheet; endless animations never end (`a11y.spec.ts`).
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
-}
 
 test('an archived account is deleted with its history', async ({ page }, {
   retry,
@@ -51,7 +33,7 @@ test('an archived account is deleted with its history', async ({ page }, {
   const question = page.getByRole('dialog', { name: 'Delete account?' })
   await expect(question.getByText(/with 1 transaction\./)).toBeVisible()
   await expect(question.getByText(/^1 transfer .* stays there/)).toBeVisible()
-  await accessible(page)
+  await expectAccessible(page)
   const name = question.getByLabel(`Type “${going}” to confirm`)
   const confirm = question.getByRole('button', { name: 'Delete account' })
   await name.fill('Zrušený')
@@ -98,7 +80,7 @@ test('an archived account is deleted with its history', async ({ page }, {
   const transfer = page.getByRole('dialog', { name: 'Transfer' })
   await expect(transfer.getByText('Deleted account')).toBeVisible()
   await expect(transfer.getByRole('textbox')).toHaveCount(0)
-  await accessible(page)
+  await expectAccessible(page)
   await transfer.getByRole('button', { name: 'Delete transaction' }).click()
   await expect(transfer).toBeHidden()
   await expect(page.getByText(/^Deleted 2\s000/).first()).toBeVisible()

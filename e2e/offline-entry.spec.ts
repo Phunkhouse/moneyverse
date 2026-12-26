@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Page } from '@playwright/test'
 import { chooseCategory } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
@@ -334,16 +334,5 @@ test('the notice and the waiting list have no accessibility problems', async ({
   await add(page, unique('Sešit'))
   await page.getByRole('button', { name: 'Show' }).click()
   await expect(waitingList(page)).toBeVisible()
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.playState !== 'running' ||
-          !(a.timeline instanceof DocumentTimeline) ||
-          a.effect?.getComputedTiming().endTime === Infinity,
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page, { bestPractices: true })
 })
