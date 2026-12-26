@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Governance
 
-- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `1.0.0`, moving component by component) and `seed-data` (accepted 2026-12-21) (checked against the pack's `1c3b787` on 2026-12-21: same content as `379276d`, so the MVP profile is current). The profile section below sets how much process this project uses.
+- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `1.0.1`, moving component by component) and `seed-data` (accepted 2026-12-21) (checked against the pack's `1c3b787` on 2026-12-21: same content as `379276d`, so the MVP profile is current). The profile section below sets how much process this project uses.
 - Offers since setup: `subfloor-ui` accepted by the owner on 2026-12-19 (MON-4), `seed-data` on 2026-12-21. `self-hosted-runner` does not apply, because the repository is public.
 - Risk triggers that apply: stores personal data, handles money, has sign-in, is publicly reachable (the app runs on a subdomain behind a login), and has real users from the owner's first real entry (backups with a tested restore must exist before that). Overrides: none.
 - Only the owner changes the profile or an override.

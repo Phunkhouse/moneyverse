@@ -96,3 +96,5 @@ Subfloor's dialog (up to `0.33.2`) keeps the page behind it still, so on a phone
 **Done with the upgrade to `0.34.0`** (2026-12-23, MON-90): our code is gone, and Subfloor's dialog makes the room. The other new rules since `0.30.1` were checked against the screens. The last one, text lines a whole number of pixels high, is met since MON-91 (2026-12-23): every element rounds its line height for its own text size (`src/ui/styles/_lines.scss`), so styles set `--line-height`, never `line-height`, and `e2e/whole-pixels.spec.ts` checks the screens and sheets.
 
 **Upgraded to `1.0.0`** (2026-12-23): nothing public was removed or renamed since `0.34.0`. Its dialog starts at the top each time it opens, so `ChangeOrder` no longer makes a new one to get that; `e2e/account-order.spec.ts` checks it.
+
+**Upgraded to `1.0.1`** (2026-12-26): its number field takes off the `pattern` that made Safari offer saved verification codes, so the kit no longer does (MON-109); `e2e/amounts.spec.ts` checks it. That is the only change.
