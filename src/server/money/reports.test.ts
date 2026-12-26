@@ -180,7 +180,7 @@ describe('archived accounts in net worth (MON-68)', () => {
 
 describe('net worth change (R-13)', () => {
   const history = (...totals: number[]) =>
-    totals.map((total) => ({ total, missingRate: false }))
+    totals.map((total) => ({ total, added: 0, missingRate: false }))
 
   it('compares with the month that many months ago, or the first one', () => {
     expect(netWorthChange(history(50, 100, 110, 125), 2)).toEqual({
@@ -195,6 +195,21 @@ describe('net worth change (R-13)', () => {
       months: 2,
       tenths: 1000,
     })
+  })
+
+  it('leaves out what accounts opened since then opened with (MON-115)', () => {
+    const added =
+      (...minor: number[]) =>
+      (m: object, i: number) =>
+        ({ ...m, added: minor[i] }) as Parameters<typeof netWorthChange>[0][0]
+    // 100 at the start, 80 from new accounts since; the start's own opening is in its total.
+    const grown = history(100, 150, 190).map(added(100, 50, 30))
+    expect(netWorthChange(grown, 2)).toEqual({ months: 2, tenths: 100 })
+    expect(netWorthChange(grown, 1)).toEqual({ months: 1, tenths: 67 })
+    // A debt that was there before is not a loss.
+    expect(netWorthChange(history(100, 70).map(added(0, -30)))?.tenths).toBe(0)
+    // More was lost than there was at the start.
+    expect(netWorthChange(history(100, 40).map(added(0, 60)))).toBeNull()
   })
 
   it('stays silent where a percentage would mislead', () => {

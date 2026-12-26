@@ -1,11 +1,24 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { E2E_STATE_NUMBERS, E2E_URL } from './env.ts'
+import { eq } from 'drizzle-orm'
+import { createDb } from '../src/server/db/client.ts'
+import { user, userSetting } from '../src/server/db/schema.ts'
+import { E2E_ENV, E2E_STATE_NUMBERS, E2E_URL } from './env.ts'
 
 // MON-112, ADR 0016: in English people choose what stands between thousands. The tests share one
 // invented user, who starts without a choice.
 test.use({ storageState: E2E_STATE_NUMBERS, serviceWorkers: 'allow' })
 test.describe.configure({ mode: 'serial' })
+
+// A retry runs the whole file again, with the choice its tests had made (MON-128).
+test.beforeAll(async () => {
+  const db = createDb(E2E_ENV.DATABASE_URL)
+  const [{ id }] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.email, 'e2e-numbers@example.test'))
+  await db.delete(userSetting).where(eq(userSetting.userId, id))
+})
 
 const SCREENS = [
   ...['/', '/accounts', '/transactions', '/plan', '/plan?view=calendar'],
@@ -150,13 +163,9 @@ test('typed amounts show commas and are saved as typed', async ({ page }) => {
 
 test('commas are there without a connection too', async ({ page, context }) => {
   // The device learns the choice, then stores the offline page with it.
-  await page.goto('/transactions')
-  await expect
-    .poll(
-      async () =>
-        (await context.cookies()).find((c) => c.name === 'mv-lang')?.value,
-    )
-    .toBe('en-comma')
+  // The page loads again in between, so its commas are waited for, not the cookie (MON-128).
+  await page.goto('/accounts')
+  await expect(page.getByRole('main')).toContainText('20,000\u00a0Kč')
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready
     while (

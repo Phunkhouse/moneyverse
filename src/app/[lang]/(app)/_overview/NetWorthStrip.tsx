@@ -16,7 +16,8 @@ export function NetWorthStrip({
 }: {
   now: InsightsData['netWorth'][number]
   currency: InsightsData['currency']
-  /** Since the end of last month, in tenths of a percent; null when it would mislead. */
+  /** Since the end of last month, in tenths of a percent, without what accounts opened since then
+   * opened with; null when it would mislead. */
   change: number | null
   /** Net worth by week, today last. */
   weeks: number[]
