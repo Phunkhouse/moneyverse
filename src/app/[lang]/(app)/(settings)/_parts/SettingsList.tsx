@@ -1,7 +1,13 @@
 import { Suspense, type ReactNode } from 'react'
 import { categoriesOf, settingsOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { Card, Skeleton, SkeletonLine, SpotIcon } from '@/ui/kit/index.ts'
+import {
+  Card,
+  Skeleton,
+  SkeletonBox,
+  SkeletonLine,
+  SpotIcon,
+} from '@/ui/kit/index.ts'
 import { getWords } from '@/ui/use-words.server.ts'
 import { useWords } from '#words'
 import { SignOutButton } from '../../_shell/SignOutButton.tsx'
@@ -64,7 +70,20 @@ export function SettingsList() {
             tint="plum"
             title={t.categories.title}
             value={
-              <Suspense fallback={null}>
+              <Suspense
+                fallback={
+                  <Skeleton announce={false} className={styles.iconShapes}>
+                    {[0, 1, 2].map((icon) => (
+                      <SkeletonBox
+                        key={icon}
+                        shape="round"
+                        width={17}
+                        height={17}
+                      />
+                    ))}
+                  </Skeleton>
+                }
+              >
                 <SomeCategories />
               </Suspense>
             }
@@ -80,8 +99,12 @@ export function SettingsList() {
       <section aria-label={t.settings.account} className={styles.account}>
         <Suspense
           fallback={
-            <Skeleton announce={false}>
-              <SkeletonLine width={120} />
+            <Skeleton announce={false} className={styles.accountShape}>
+              <SkeletonBox shape="round" width={44} height={44} />
+              <div>
+                <SkeletonLine width={112} />
+                <SkeletonLine width={64} />
+              </div>
             </Skeleton>
           }
         >

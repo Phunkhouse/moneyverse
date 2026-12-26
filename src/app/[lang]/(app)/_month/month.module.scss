@@ -99,3 +99,24 @@
     flex: 1 1 0;
   }
 }
+
+// ---- Still loading ----
+
+.bandShape {
+  height: 131px;
+
+  @include bp.wide {
+    height: 155px;
+  }
+}
+
+.dayShapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 17px;
+}
+
+.calendarShape {
+  margin-top: 8px;
+}

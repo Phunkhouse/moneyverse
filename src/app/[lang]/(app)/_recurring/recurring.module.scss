@@ -84,6 +84,11 @@
   }
 }
 
+.dayShape {
+  display: grid;
+  place-items: center;
+}
+
 .past {
   color: var(--ink-2);
 }

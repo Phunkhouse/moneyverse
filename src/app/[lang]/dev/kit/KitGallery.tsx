@@ -41,6 +41,7 @@ import {
   Select,
   Sheet,
   Skeleton,
+  SkeletonBox,
   SkeletonRows,
   SpotIcon,
   Switch,
@@ -593,7 +594,23 @@ export function KitGallery() {
         </Card>
         <Card title="Načítání">
           <Skeleton>
-            <SkeletonRows count={2} lead meta trail />
+            <SkeletonRows count={2} lead meta={1} trail />
+          </Skeleton>
+        </Card>
+        <Card title="Načítání: tvary a jejich rohy">
+          <Skeleton announce={false} className={styles.grid}>
+            {(
+              ['card', 'tile', 'field', 'chart', 'button', 'round'] as const
+            ).map((shape) => (
+              <div key={shape}>
+                {shape}
+                <SkeletonBox
+                  shape={shape}
+                  height={64}
+                  width={shape === 'round' ? 64 : undefined}
+                />
+              </div>
+            ))}
           </Skeleton>
         </Card>
       </section>

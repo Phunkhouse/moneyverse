@@ -8,14 +8,16 @@ import {
   ButtonLink,
   Card,
   EmptyState,
+  Skeleton,
   SkeletonBox,
-  SkeletonRows,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import { Budgets } from '../_budgets/Budgets.tsx'
+import { BudgetsSkeleton } from '../_budgets/BudgetsSkeleton.tsx'
 import { Calendar } from '../_recurring/Calendar.tsx'
+import { CalendarSkeleton } from '../_recurring/CalendarSkeleton.tsx'
 import { Screen } from '../_shell/Screen.tsx'
-import { ScreenSkeleton } from '../_shell/ScreenSkeleton.tsx'
+import styles from './plan.module.scss'
 import { PlanViews } from './PlanViews.tsx'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,32 +31,52 @@ export default function PlanPage() {
 
   return (
     <Screen title={t.plan.title} subtitle={t.plan.subtitle}>
+      {/* Which view it is, the page itself does not know: only the address of a request says it. */}
       <Suspense
         fallback={
-          <ScreenSkeleton>
-            <SkeletonBox height={340} />
-            <SkeletonRows count={6} lead meta trail />
-          </ScreenSkeleton>
+          <Skeleton className={styles.views}>
+            <SkeletonBox shape="button" width={178} height={52} />
+            <BudgetsSkeleton />
+          </Skeleton>
         }
       >
-        <PlanData />
+        <PlanViews
+          budgets={
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <BudgetsSkeleton />
+                </Skeleton>
+              }
+            >
+              <BudgetsData />
+            </Suspense>
+          }
+          calendar={
+            <Suspense
+              fallback={
+                <Skeleton>
+                  <CalendarSkeleton />
+                </Skeleton>
+              }
+            >
+              <CalendarData />
+            </Suspense>
+          }
+        />
       </Suspense>
     </Screen>
   )
 }
 
-async function PlanData() {
+async function BudgetsData() {
   const user = await requireUser()
-  const [budgets, recurring] = await Promise.all([
-    budgetsOverview(user.id),
-    recurringOverview(user.id),
-  ])
-  return (
-    <PlanViews
-      budgets={<BudgetsView data={budgets} />}
-      calendar={<Calendar data={recurring} />}
-    />
-  )
+  return <BudgetsView data={await budgetsOverview(user.id)} />
+}
+
+async function CalendarData() {
+  const user = await requireUser()
+  return <Calendar data={await recurringOverview(user.id)} />
 }
 
 function BudgetsView({

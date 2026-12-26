@@ -270,6 +270,28 @@ section.plain {
   margin-top: var(--sp-2);
 }
 
-.skeletonChart {
-  border-radius: 18px;
+// ---- Still loading ----
+
+// In the first of the two lines a phone keeps for it.
+.changeShape {
+  max-width: 440px;
+}
+
+.worthShape {
+  height: 216px;
+
+  @include bp.wide {
+    height: 296px;
+  }
+}
+
+.chipShapes {
+  display: flex;
+  gap: var(--sp-2);
+  overflow: hidden;
+}
+
+.noteShape {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
 }

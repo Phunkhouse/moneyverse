@@ -13,7 +13,7 @@
   margin-bottom: var(--sp-4);
 
   // A button is taller than the title: they share their middle. Words and links share a baseline.
-  &:has(> .action :global(.sf-button)) {
+  &:has(> .action :is(:global(.sf-button), :global(.sf-skeleton__box))) {
     align-items: center;
   }
 

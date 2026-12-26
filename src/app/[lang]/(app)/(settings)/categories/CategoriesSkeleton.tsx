@@ -11,12 +11,12 @@ export function CategoriesSkeleton() {
     <div className={styles.columns}>
       <Card tint={KIND_TINT.expense} title={t.categories.expense}>
         <Skeleton>
-          <SkeletonRows count={4} lead />
+          <SkeletonRows count={8} lead raised />
         </Skeleton>
       </Card>
       <Card tint={KIND_TINT.income} title={t.categories.income}>
         <Skeleton announce={false}>
-          <SkeletonRows count={2} lead />
+          <SkeletonRows count={3} lead raised />
         </Skeleton>
       </Card>
     </div>
