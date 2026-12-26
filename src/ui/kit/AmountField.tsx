@@ -16,6 +16,7 @@ import {
 import { thousandsIn } from '@/server/money/parse.ts'
 import { useWords } from '#words'
 import type { Words } from '../words.ts'
+import { withoutPattern } from './numberInput.ts'
 import styles from './TextField.module.scss'
 
 /**
@@ -87,6 +88,8 @@ export function AmountField({
   const words = useWords()
   const { t, language, formatAmount } = words
   const input = useRef<HTMLInputElement>(null)
+
+  useLayoutEffect(() => withoutPattern(input.current), [])
 
   // Subfloor writes no thousands mark where the language's own is not a space, as in English. It
   // writes when `value` changes and when the field is left, and a form that is reset goes back to

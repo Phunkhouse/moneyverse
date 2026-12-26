@@ -89,3 +89,37 @@ test('a transfer into another currency saves the amount that arrived', async ({
   await expect(row).toContainText(/100\sKč/)
   await expect(row).not.toContainText(/[+\-−]\s?100\sKč/)
 })
+
+test('Safari does not take a number field for a verification code', async ({
+  page,
+}) => {
+  // Safari's own rule (iOS 27): a pattern that accepts "1234" but no letter means a code, whatever
+  // `autocomplete` says, and the keyboard then offers a saved one (MON-109).
+  const codeLike = () =>
+    page.locator('input[pattern]').evaluateAll((inputs) =>
+      inputs
+        .map((input) => input as HTMLInputElement)
+        .filter(({ pattern }) => {
+          const whole = new RegExp(`^(?:${pattern})$`, 'v')
+          return whole.test('1234') && !whole.test('a')
+        })
+        .map((input) => input.labels?.[0]?.textContent),
+    )
+
+  await page.goto('/plan?view=calendar')
+  await page
+    .getByRole('button', { name: 'Add payment' })
+    .filter({ visible: true })
+    .click()
+  const sheet = page.getByRole('dialog', { name: 'New recurring payment' })
+  const amount = sheet.getByLabel('Amount (CZK)')
+  await expect(amount).toHaveAttribute('inputmode', 'decimal')
+  await sheet.getByLabel('Repeats').selectOption('Custom…')
+  await expect(sheet.getByLabel('Repeat every')).toBeVisible()
+  expect(await codeLike()).toEqual([])
+
+  // The field still checks what is typed.
+  await amount.fill('12.5.0')
+  await amount.blur()
+  await expect(amount).toHaveAttribute('aria-invalid', 'true')
+})
