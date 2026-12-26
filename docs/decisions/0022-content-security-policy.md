@@ -1,7 +1,7 @@
 # 0022. A Content-Security-Policy with a nonce for every page
 
 Date: 2026-12-26  
-Status: proposed
+Status: accepted
 
 ## Context
 
