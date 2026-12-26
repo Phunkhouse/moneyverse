@@ -24,7 +24,7 @@ import {
   Row,
   RowList,
   Skeleton,
-  SkeletonButton,
+  SkeletonBox,
   SkeletonLine,
 } from '@/ui/kit/index.ts'
 import { AccountsIcon } from '@/ui/kit/icons.tsx'
@@ -72,7 +72,7 @@ export default function AccountsPage() {
         <Suspense
           fallback={
             <Skeleton announce={false}>
-              <SkeletonButton width={44} />
+              <SkeletonBox shape="button" className={styles.addShape} />
             </Skeleton>
           }
         >

@@ -89,10 +89,11 @@ test('a payment can be added when the calendar arrives late', async ({
   const add = page
     .getByRole('main')
     .getByRole('button', { name: 'Add payment' })
-    .first()
-  await expect(add).toHaveCount(0)
-
+  // Only the server's drawing is late here, not its data, so React may draw the calendar before it
+  // comes. The late one must then neither add a second calendar nor leave a dead button.
   release()
+  await page.waitForLoadState('load')
+  await expect(add).toHaveCount(1)
   await add.click({ timeout: 5000 })
   await expect(page.getByRole('dialog')).toBeVisible()
   expect(errors).toEqual([])

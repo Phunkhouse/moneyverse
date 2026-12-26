@@ -68,6 +68,16 @@
   }
 }
 
+.chipShapes {
+  display: flex;
+  gap: var(--sp-2);
+  overflow: hidden;
+
+  @include bp.wide {
+    flex: 1 0 100%;
+  }
+}
+
 .found {
   font-size: var(--fs-sm);
   color: var(--ink-2);

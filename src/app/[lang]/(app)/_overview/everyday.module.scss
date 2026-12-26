@@ -315,48 +315,28 @@ $beside: 1100px;
   }
 }
 
-// ---- Still loading: as large as three accounts and net worth ----
-
-.loading {
-  display: grid;
-  gap: 10px;
-
-  @include bp.wide {
-    gap: 14px;
-  }
-}
+// ---- Still loading: as large as with three accounts ----
 
 .totalShape {
   height: 236px;
-  border-radius: var(--r-card);
 
   @include bp.wide {
     height: 270px;
   }
 
   @media (min-width: $beside) {
-    height: 314px;
+    height: 100%;
   }
 }
 
 .tileShape {
   height: 110px;
-  border-radius: 18px;
 
   @include bp.wide {
     height: 210px;
   }
 
   @media (min-width: $beside) {
-    height: 314px;
-  }
-}
-
-.stripShape {
-  height: 75px;
-  border-radius: 18px;
-
-  @include bp.wide {
-    height: 90px;
+    height: 100%;
   }
 }

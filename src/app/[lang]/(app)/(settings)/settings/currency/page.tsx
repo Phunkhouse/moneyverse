@@ -4,8 +4,9 @@ import { displayOf, settingsOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { useWords } from '#words'
 import { getWords } from '@/ui/use-words.server.ts'
-import { Note, Skeleton, SkeletonBox } from '@/ui/kit/index.ts'
+import { Note } from '@/ui/kit/index.ts'
 import { CurrencySetting } from '../../../_currency/CurrencySetting.tsx'
+import { CurrencySkeleton } from '../../../_currency/CurrencySkeleton.tsx'
 import { SettingScreen } from '../../_parts/SettingScreen.tsx'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,13 +18,7 @@ export default function CurrencyPage() {
   const { t } = useWords()
   return (
     <SettingScreen title={t.settings.currency} intro={t.settings.currencyIntro}>
-      <Suspense
-        fallback={
-          <Skeleton>
-            <SkeletonBox height={176} />
-          </Skeleton>
-        }
-      >
+      <Suspense fallback={<CurrencySkeleton />}>
         <CurrencyChoice />
       </Suspense>
     </SettingScreen>

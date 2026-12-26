@@ -166,4 +166,9 @@ $wide: 620px;
   .near {
     visibility: visible;
   }
+
+  // Still loading: it would lie on the chart's shape.
+  .figureShape {
+    display: none;
+  }
 }

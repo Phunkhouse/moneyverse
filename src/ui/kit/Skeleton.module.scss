@@ -1,8 +1,25 @@
-// The shapes take the corners of what they stand for (Button, SpotIcon).
+// The one place for the shapes' corners: each has those of what it stands for.
+.line,
 .button {
   --sf-radius-skeleton: var(--r-pill);
 }
 
-.icon {
+.round {
   --sf-radius-skeleton: 50%;
+}
+
+.card {
+  --sf-radius-skeleton: var(--r-card);
+}
+
+.tile {
+  --sf-radius-skeleton: 18px;
+}
+
+.field {
+  --sf-radius-skeleton: var(--r-control);
+}
+
+.chart {
+  --sf-radius-skeleton: 12px;
 }

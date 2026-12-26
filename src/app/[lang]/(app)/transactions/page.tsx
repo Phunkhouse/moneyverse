@@ -11,6 +11,8 @@ import {
   Money,
   Note,
   Skeleton,
+  SkeletonBox,
+  SkeletonButton,
   SkeletonLine,
 } from '@/ui/kit/index.ts'
 import { ListIcon } from '@/ui/kit/icons.tsx'
@@ -60,8 +62,18 @@ export default function TransactionsPage() {
                 </Card>
               ))}
             </div>
+            <div className={styles.filters}>
+              <SkeletonBox shape="field" className={styles.search} />
+              <div className={styles.chipShapes}>
+                {[124, 140, 128, 112].map((width) => (
+                  <SkeletonButton key={width} width={width} />
+                ))}
+              </div>
+            </div>
+            {/* In the place of how many were found. */}
+            <p />
             <div className={styles.panel}>
-              <TransactionListSkeleton days={[2, 3, 2]} />
+              <TransactionListSkeleton days={[3, 2, 1, 4]} />
             </div>
           </ScreenSkeleton>
         }

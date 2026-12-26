@@ -13,6 +13,10 @@
   min-height: var(--plot);
 }
 
+.plotShape {
+  height: var(--plot);
+}
+
 .dot {
   position: absolute;
   width: 14px;

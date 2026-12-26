@@ -81,7 +81,7 @@ export default function AccountPage({
         <Suspense
           fallback={
             <Skeleton announce={false}>
-              <SkeletonBox width={44} height={44} className={styles.round} />
+              <SkeletonBox shape="round" width={44} height={44} />
             </Skeleton>
           }
         >

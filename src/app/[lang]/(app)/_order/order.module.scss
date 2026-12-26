@@ -23,7 +23,8 @@
   gap: var(--sp-2);
 
   // The full touch target, without making the card's header taller.
-  > button {
+  > button,
+  > :global(.sf-skeleton__box) {
     margin-block: -12px;
   }
 

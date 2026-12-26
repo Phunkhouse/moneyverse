@@ -79,3 +79,30 @@
     color: var(--on-chosen);
   }
 }
+
+// ---- Still loading ----
+
+.shapes {
+  display: grid;
+  gap: 33px;
+}
+
+.pictureShape {
+  height: 160px;
+
+  @include bp.wide {
+    height: 176px;
+  }
+}
+
+.coinShapes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  > div {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+}

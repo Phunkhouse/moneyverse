@@ -1,14 +1,13 @@
 import {
   Skeleton as SubfloorSkeleton,
-  SkeletonBox,
-  SkeletonLine,
+  SkeletonBox as SubfloorBox,
+  SkeletonLine as SubfloorLine,
 } from '@subfloor/react'
 import type { ComponentProps } from 'react'
 import { useWords } from '#words'
+import type { Tint } from './Card.tsx'
 import { Row, RowList } from './Row.tsx'
 import styles from './Skeleton.module.scss'
-
-export { SkeletonBox, SkeletonLine }
 
 /**
  * Content still loading: grey shapes laid out as the content will be, read out once as
@@ -21,41 +20,80 @@ export function Skeleton(props: ComponentProps<typeof SubfloorSkeleton>) {
   return <SubfloorSkeleton label={t.common.loading} {...props} />
 }
 
+const classes = (...names: (string | undefined)[]) =>
+  names.filter(Boolean).join(' ')
+
+/** A line of text still loading: a pill as high as the text around it. */
+export function SkeletonLine({
+  className,
+  ...rest
+}: ComponentProps<typeof SubfloorLine>) {
+  return <SubfloorLine className={classes(styles.line, className)} {...rest} />
+}
+
+/** What a box stands for, which decides its corners. */
+type Shape = 'card' | 'tile' | 'field' | 'chart' | 'button' | 'round'
+
+/** Anything but text still loading. Its corners are set here only, never on a screen. */
+export function SkeletonBox({
+  shape = 'card',
+  className,
+  ...rest
+}: Omit<ComponentProps<typeof SubfloorBox>, 'shape'> & { shape?: Shape }) {
+  return <SubfloorBox className={classes(styles[shape], className)} {...rest} />
+}
+
 /** A button still loading, `width` pixels wide. */
 export function SkeletonButton({ width }: { width: number }) {
-  return <SkeletonBox width={width} className={styles.button} />
+  return <SkeletonBox shape="button" width={width} />
 }
 
 /** List rows still loading, in the kit Row's own layout. Put it inside a Skeleton. */
 export function SkeletonRows({
   count,
   lead = false,
-  meta = false,
+  meta = 0,
   trail = false,
+  trailSub = false,
+  raised = false,
+  tint,
 }: {
   count: number
   /** With an icon, as categories, transactions and accounts have. */
   lead?: boolean
-  /** With a second line of text. */
-  meta?: boolean
+  /** How many smaller lines are under the title. */
+  meta?: 0 | 1 | 2
   /** With an amount at the end. */
   trail?: boolean
+  /** With a smaller line under the amount. */
+  trailSub?: boolean
+  /** On grounds of their own, as Row has them. */
+  raised?: boolean
+  tint?: Tint
 }) {
   return (
     // The shapes are hidden from screen readers; so is the list around them.
     <div aria-hidden="true">
-      <RowList>
+      <RowList tinted={raised || tint !== undefined}>
         {Array.from({ length: count }, (_, index) => (
           <li key={index}>
             <Row
+              raised={raised}
+              tint={tint}
               lead={
-                lead && (
-                  <SkeletonBox width={38} height={38} className={styles.icon} />
-                )
+                lead && <SkeletonBox shape="round" width={38} height={38} />
               }
               title={<SkeletonLine width={index % 2 ? '45%' : '60%'} />}
-              meta={meta && <SkeletonLine width="35%" />}
+              meta={
+                meta > 0 && (
+                  <>
+                    <SkeletonLine width="35%" />
+                    {meta > 1 && <SkeletonLine width="50%" />}
+                  </>
+                )
+              }
               trail={trail && <SkeletonLine width={72} />}
+              trailSub={trailSub && <SkeletonLine width={56} />}
             />
           </li>
         ))}
