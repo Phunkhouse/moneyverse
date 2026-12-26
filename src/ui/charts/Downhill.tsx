@@ -43,9 +43,6 @@ export function Downhill({
   })
   const left = `${(today.x * 100).toFixed(2)}%`
   const top = `${(today.y * 100).toFixed(2)}%`
-  // A date gives way to "Today": on a narrow card sooner.
-  const hides = (distance: number) =>
-    distance < 0.105 ? styles.touches : distance < 0.19 ? styles.near : ''
   return (
     <div className={`${styles.downhill} ${styles[tone]}`} aria-hidden="true">
       <div className={`${styles.body} ${corner ? styles.corner : ''}`}>
@@ -88,17 +85,10 @@ export function Downhill({
           <i className={styles.dot} style={{ left, top }} />
         </div>
       </div>
-      <p className={styles.ends}>
-        <span className={hides(today.x)}>{labels.first}</span>
-        <b
-          style={{
-            left,
-            translate: today.x < 0.05 ? '0' : today.x > 0.95 ? '-100%' : '-50%',
-          }}
-        >
-          {labels.today}
-        </b>
-        <span className={hides(1 - today.x)}>{labels.last}</span>
+      <p className={styles.ends} style={{ '--at': today.x } as CSSProperties}>
+        <span>{labels.first}</span>
+        <b>{labels.today}</b>
+        <span>{labels.last}</span>
       </p>
     </div>
   )

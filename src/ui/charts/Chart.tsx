@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -116,7 +117,7 @@ function Frame({
   const tableId = useId()
   const format = (v: number | null) =>
     v === null ? '—' : formatMoney(v, common.currency)
-  const left = active === null ? 0 : (xs[active] / width) * 100
+  const at = active === null ? 0 : xs[active] / width
   return (
     <div
       ref={frameRef}
@@ -131,8 +132,8 @@ function Frame({
       {children}
       {active !== null && (
         <div
-          className={`${styles.tip} ${left > 60 ? styles.tipLeft : ''}`}
-          style={{ left: `${left}%` }}
+          className={`${styles.tip} ${at > 0.6 ? styles.tipLeft : ''}`}
+          style={{ '--at': at } as CSSProperties}
           role="status"
         >
           <b>{common.tipLabels[active]}</b>

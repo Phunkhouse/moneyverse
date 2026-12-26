@@ -4,6 +4,9 @@
 // also in Downhill.tsx.
 $wide: 620px;
 
+// The widest date ("30 Sept"), half of "Today" and a gap, for the size of the dates.
+$dates: 6.2em;
+
 .downhill {
   container-type: inline-size;
 }
@@ -129,16 +132,31 @@ $wide: 620px;
   --line-height: 1.5;
   color: var(--ink-2);
 
+  // Under its day, but never past the chart's edge. A percentage is its own width.
   b {
     position: absolute;
+    left: calc(var(--at) * 100%);
     font-weight: var(--w-head);
     color: var(--accent);
+    translate: clamp(
+      var(--at) * -100cqi,
+      -50%,
+      (1 - var(--at)) * 100cqi - 100%
+    );
   }
-}
 
-.touches,
-.near {
-  visibility: hidden;
+  // A date gives way to "Today": it closes when the room up to that day is less than the date,
+  // half of "Today" and a gap.
+  span {
+    --room: var(--at) * 100cqi;
+    overflow: hidden;
+    max-width: clamp(0px, (var(--room) - #{$dates}) * 999, 100%);
+    white-space: nowrap;
+  }
+
+  span:last-child {
+    --room: (1 - var(--at)) * 100cqi;
+  }
 }
 
 @container (min-width: #{$wide}) {
@@ -161,10 +179,6 @@ $wide: 620px;
     .plot {
       margin-top: 0;
     }
-  }
-
-  .near {
-    visibility: visible;
   }
 
   // Still loading: it would lie on the chart's shape.
