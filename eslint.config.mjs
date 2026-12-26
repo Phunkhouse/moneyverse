@@ -36,4 +36,17 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Contrast is only right once nothing fades any more, which the helper waits for.
+    files: ['e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          name: '@axe-core/playwright',
+          message: 'Use expectAccessible from e2e/axe.ts.',
+        },
+      ],
+    },
+  },
 ])

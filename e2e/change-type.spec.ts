@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test } from '@playwright/test'
 import { E2E_STATE_TYPES } from './env.ts'
 
@@ -23,10 +23,7 @@ test('changing a type asks before the balance changes, and can be changed back',
   const question = sheet.getByRole('alert')
   await expect(question).toContainText('from 12 000 Kč to 10 000 Kč')
   await expect(type).toHaveValue('savings')
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   // Another choice takes the question away; cancelling saves nothing.
   await type.selectOption({ label: 'Crypto' })

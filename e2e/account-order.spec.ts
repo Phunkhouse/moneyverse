@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { E2E_STATE_ORDER } from './env.ts'
 
@@ -43,24 +43,6 @@ async function save(page: Page) {
   await expect(sheetOf(page)).toBeHidden()
 }
 
-async function accessible(page: Page) {
-  // Contrast is measured on the settled sheet; endless animations never end (`a11y.spec.ts`).
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
-}
-
 test('accounts are ordered within their group with the keyboard, on every device', async ({
   page,
   browser,
@@ -71,7 +53,7 @@ test('accounts are ordered within their group with the keyboard, on every device
 
   const sheet = await open(page, '/accounts')
   const list = sheet.getByRole('list', { name: 'Everyday' })
-  await accessible(page)
+  await expectAccessible(page)
   // A group of one has nothing to order.
   await expect(sheet.getByRole('list', { name: 'Pension' })).toHaveCount(0)
   await expect(
@@ -155,7 +137,7 @@ test('Overview has its own order, by dragging, until it is automatic again', asy
   await expect(automatic).toHaveCount(0)
   const list = sheet.getByRole('list', { name: 'Accounts' })
   await expect(list.getByText('Not shown on Overview')).toBeVisible()
-  await accessible(page)
+  await expectAccessible(page)
   const before = await namesIn(list)
   expect(before).toHaveLength(8)
 

@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, type BrowserContext, type Page } from '@playwright/test'
 import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 import { E2E_STATE_OFFLINE } from './env.ts'
@@ -274,6 +274,5 @@ test('the offline page has no accessibility problems', async ({
   await add(offline, unique('Mapa'))
   await offline.getByRole('button', { name: 'Close' }).click()
   await expect(offline.getByRole('status')).toHaveCount(0)
-  const { violations } = await new AxeBuilder({ page: offline }).analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(offline, { bestPractices: true })
 })

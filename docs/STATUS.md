@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `fix/sign-out-press`): **a press on Sign out is not lost** (MON-92). The notice about waiting entries moved the page when it appeared, sometimes under the finger; now it waits until the press is over, on every screen (`useSteady` in `_quickadd/press.ts`). No migration.
+- In review (branch `test/shared-contrast`): **one accessibility check for the browser tests** (MON-95). `expectAccessible` in `e2e/axe.ts` waits for fades to end and then runs axe; ESLint refuses axe in a spec. The app is unchanged.
+- **A press on Sign out is not lost** (MON-92, PR #121, merged, deployed). The notice about waiting entries moved the page when it appeared, sometimes under the finger; now it waits until the press is over, on every screen (`useSteady` in `_quickadd/press.ts`). No migration.
 - **Charts on narrow phones** (MON-117, PR #120, merged, deployed). A tooltip stays inside its chart, and the budget chart's dates give way to "Today" by the room there is, not by a share of the width. `e2e/narrow-charts.spec.ts` checks both in Chromium and WebKit. No migration.
 - **Subfloor 1.0.1** (PR #119, merged, deployed), which replaces our fix for verification codes in amount fields, and steady **offline tests on WebKit** (MON-116). Their browser kept its storage in memory, which WebKit empties about ten seconds after the app's last window closes; now it is on disk, as on an iPhone (`e2e/on-disk.ts`). The app was not affected. No migration.
 - **Net worth's percentage** (MON-115, PR #118, merged, deployed): it leaves out what accounts added this month opened with, a debt too, as Charts already does. The number format test no longer fails on a reload (MON-128). No migration.
@@ -118,7 +119,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-92. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
+1. Review and merge MON-95. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -137,6 +138,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:** format:check, lint, typecheck, 707 tests, the production build and `pnpm e2e` (356 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `fix/sign-out-press`, from `main` at `6639431`, with this commit's changes.
+- **Revision:** branch `test/shared-contrast`, from `main` at `c590719`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.

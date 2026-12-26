@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Page } from '@playwright/test'
 import {
   addDays,
@@ -56,10 +56,7 @@ test('a month can start on a set day, and every screen follows (R-31)', async ({
   ).toBeVisible()
   await expect(calendar).not.toBeChecked()
   await expect(page.getByText(/^Saved: From the/).first()).toBeVisible()
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   await page.goto('/settings')
   await expect(

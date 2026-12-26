@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible, settled } from './axe.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { E2E_STATE, E2E_STATE_PICTURES } from './env.ts'
@@ -48,25 +48,6 @@ async function create(page: Page, name: string) {
   await expect(sheet.locator('img[src^="data:"]')).toBeVisible()
   await save(sheet)
   await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
-}
-// The sheet's opening has ended; endless and scroll-driven animations never do (a11y.spec.ts).
-async function settled(page: Page) {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-}
-async function noViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
 }
 const pictureIn = (page: Page, name: string) =>
   page.getByRole('link', { name }).locator('img')
@@ -311,8 +292,7 @@ test('an address that must not be opened gets the same words as any other failur
     maxRedirects: 0,
   })
   expect(signedOut.ok()).toBe(false)
-  await settled(page)
-  await noViolations(page)
+  await expectAccessible(page)
 })
 
 test('says so when a file is no picture, and has no accessibility problems', async ({
@@ -326,8 +306,7 @@ test('says so when a file is no picture, and has no accessibility problems', asy
     buffer: Buffer.from('ahoj'),
   })
   await expect(sheet.getByText(INVALID)).toBeVisible()
-  await settled(page)
-  await noViolations(page)
+  await expectAccessible(page)
 
   // The next one is fine, and the message goes away.
   await file(sheet).setInputFiles(await photo())

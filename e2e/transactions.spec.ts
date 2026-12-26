@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Locator } from '@playwright/test'
 import { E2E_STATE_LIST } from './env.ts'
 
@@ -73,10 +73,7 @@ test('search finds by name, category and note, and adds up what it found (R-6)',
   await search.fill('nic takového')
   await expect(result).toHaveText('Nothing found.')
   await expect(main.getByRole('table')).toHaveCount(0)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   await main.getByRole('button', { name: 'Clear search' }).click()
   await expect(search).toHaveValue('')

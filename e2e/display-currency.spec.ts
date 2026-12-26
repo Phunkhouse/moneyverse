@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test } from '@playwright/test'
 import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_DISPLAY } from './env.ts'
@@ -24,10 +24,7 @@ test('totals, budgets and charts follow the chosen currency (R-23)', async ({
   const saved = (name: string) =>
     page.getByText(`Currency for totals: ${name}`).first()
   await expect(saved('Dollar')).toBeVisible()
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   // 9 000 Kč at today's 25 Kč, against 10 000 Kč at last month's 20 Kč.
   await page.goto('/')

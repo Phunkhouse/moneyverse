@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible } from './axe.ts'
+import { expect, test } from '@playwright/test'
 import { formatsFor } from '../src/ui/format.ts'
 import { E2E_STATE_RECURRING } from './env.ts'
 
@@ -8,25 +8,6 @@ const { formatMoney } = formatsFor('en')
 test.use({ storageState: E2E_STATE_RECURRING })
 
 const czk = (minor: number) => formatMoney(minor, 'CZK')
-
-async function expectAccessible(page: Page) {
-  // A message still fading in would be measured at half its contrast. Scroll-driven and
-  // endless animations never end (see `a11y.spec.ts`).
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.timeline !== document.timeline ||
-          a.effect?.getTiming().iterations === Infinity ||
-          a.playState !== 'running',
-      ),
-  )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
-}
 
 test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-16, R-30, AC-11)', async ({
   page,

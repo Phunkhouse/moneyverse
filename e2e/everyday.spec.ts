@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectAccessible } from './axe.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { chooseCategory } from './entry.ts'
 import { E2E_STATE_EVERYDAY } from './env.ts'
@@ -41,10 +41,7 @@ test('a savings account counts in the everyday balance once chosen', async ({
     /Rezerva\s*121\s060/,
     /Karta\s*-51\s800/,
   ])
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   // It stays in its own group, and net worth is the same either way.
   const strip = page.getByRole('link', { name: /^Net worth/ })
@@ -186,10 +183,7 @@ test('in dark, the balance and what is chosen stand on brown, not on the light i
   await page.goto('/')
   expect(await ground(total)).toBe('rgb(69, 58, 48)')
   expect(await ground(add)).toBe('rgb(90, 76, 63)')
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(violations).toEqual([])
+  await expectAccessible(page)
 
   await page.emulateMedia({ colorScheme: 'light' })
   expect(await ground(total)).toBe('rgb(42, 36, 32)')
