@@ -120,7 +120,6 @@ export const EXPECTED_TABLES = [
   'category',
   'money_transaction',
   'month_value',
-  'budget',
   'custom_budget',
   'custom_budget_category',
   'custom_budget_amount',

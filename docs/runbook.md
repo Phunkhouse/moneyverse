@@ -60,7 +60,7 @@ Check a deploy by opening the site and signing in.
 
 ## Roll back
 
-In Vercel, promote the previous production deployment (Deployments → ⋯ → Promote to Production). Unverified. A rollback does not undo a database migration: migrations must stay compatible with the previous release, or the rollback needs a new migration.
+In Vercel, promote the previous production deployment (Deployments → ⋯ → Promote to Production). Unverified. A rollback does not undo a database migration: migrations must stay compatible with the previous release, or the rollback needs a new migration. Do not promote a deployment from before PR #96 (custom budgets): it reads the table `budget`, which migration `0022` dropped, so it also needs a backup from before that.
 
 The service worker below survives a rollback: a phone keeps the offline page it last stored until a page from a deployment with `public/sw.js` replaces it.
 

@@ -155,6 +155,13 @@
       "when": 1798235017784,
       "tag": "0021_number_format",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1798305562102,
+      "tag": "0022_drop_budget",
+      "breakpoints": true
     }
   ]
 }
