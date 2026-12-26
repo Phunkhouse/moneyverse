@@ -20,6 +20,7 @@
   :global(.sf-field__hint),
   :global(.sf-field__error) {
     font-size: var(--fs-sm);
+    @include lines.whole;
   }
 
   :global(.sf-field__hint) {

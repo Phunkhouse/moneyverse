@@ -117,6 +117,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
+- **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 
 ## Next step
 
@@ -141,6 +142,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 ## Last verified
 
 - **Commands:** format:check, lint, typecheck, 712 tests, the production build and `pnpm e2e` (360 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `fix/turso-logged-out`, from `main` at `1260087`, with this commit's changes.
+- **Revision:** branch `fix/turso-logged-out`, with `main` at `a5c399d` merged in, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone.
+- **Not run:** a real phone, Firefox.

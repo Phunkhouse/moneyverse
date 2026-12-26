@@ -140,6 +140,8 @@
   --fs-3xl: 56px;
   // Set this, not `line-height`: every element rounds it to whole pixels (ui/styles/_lines.scss).
   --line-height: 1.45;
+  // Subfloor's own, as a length for the same reason: its number falls short of whole pixels.
+  --sf-line-height-whole: round(1lh, 1px);
   --w-figure: 500;
   --w-text: 400;
   --w-name: 500;
@@ -291,6 +293,11 @@ body {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+// Subfloor's note rounds its lines itself, a hair short of whole pixels (_lines.scss).
+.sf-note {
+  @include lines.whole;
 }
 
 // The kit's Toast is Subfloor's snackbar, added to <body>, so it is styled here through its

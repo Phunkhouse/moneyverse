@@ -11,6 +11,17 @@ const notWhole = (page: Page) =>
     // Radio buttons and checkboxes hold no words.
     const fields = 'input:not([type=radio], [type=checkbox]), select, textarea'
     const found = new Set<string>()
+    /** The height a line of this text really gets: its style says 19px for 18.98 too. */
+    const drawn = (e: Element) => {
+      const line = document.createElement('i')
+      line.style.cssText =
+        'all: unset; display: block; position: absolute; font: inherit'
+      line.textContent = 'x'
+      e.append(line)
+      const height = parseFloat(getComputedStyle(line).height)
+      line.remove()
+      return height
+    }
     for (const e of document.body.querySelectorAll('*')) {
       const hasText = [...e.childNodes].some(
         (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
@@ -20,10 +31,11 @@ const notWhole = (page: Page) =>
       if (e.closest('svg, script, style, noscript')) continue
       if (!e.getClientRects().length) continue
       const { fontSize, lineHeight } = getComputedStyle(e)
-      const height = parseFloat(lineHeight)
-      if (Math.abs(height - Math.round(height)) < 0.02) continue
+      const height = e.matches(fields) ? parseFloat(lineHeight) : drawn(e)
+      // Chromium lays out in 64ths of a pixel, and one of them short moves the words up.
+      if (Math.abs(height - Math.round(height)) < 0.01) continue
       found.add(
-        `${e.tagName.toLowerCase()}.${e.getAttribute('class')}: ${fontSize} / ${lineHeight}`,
+        `${e.tagName.toLowerCase()}.${e.getAttribute('class')}: ${fontSize} / ${height}px`,
       )
     }
     return [...found]
