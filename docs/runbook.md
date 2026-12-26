@@ -112,6 +112,7 @@ pnpm db:backup
 ```
 
 - It dumps the production database with `turso db shell moneyverse .dump` and leaves out live sessions, WebAuthn challenges and rate-limit counters (`TRANSIENT_TABLES` in `src/server/db/backup.ts`). The file holds no sign-in tokens, but it holds all financial data.
+- With the CLI logged out it saves nothing and says to run `turso auth login`; so do `pnpm db:migrate:prod` and `pnpm db:restore-drill` (MON-130).
 - It saves `moneyverse-YYYY-MM-DDTHH-MM.sql` (readable by you only) to `$MONEYVERSE_BACKUP_DIR` or `~/Documents/moneyverse-backups`, and refuses a folder inside the repository.
 - It then **restores the file into a throwaway local database** and checks that every table exists and the migrations match the code. Only a file that passes counts as a backup; it prints row counts, never contents.
 - **When:** weekly while the app is in use, and before every `pnpm db:migrate:prod`. Always on `main` (see [Deploy](#deploy)).
