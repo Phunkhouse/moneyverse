@@ -63,7 +63,7 @@ export function createAuth({
               ),
               // The account exists by now: without a language it simply starts in English.
             ).catch((error: unknown) => {
-              // Only the database's reason: the query's own message names the user's id.
+              // The database's reason says more than the query.
               const reason = error instanceof Error ? error.cause : undefined
               console.error(
                 'Language of a new account not saved:',

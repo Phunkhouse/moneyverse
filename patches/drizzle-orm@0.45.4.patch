@@ -1,0 +1,36 @@
+diff --git a/errors.cjs b/errors.cjs
+index b593f0da263a7ad7904f44e89f1c0992c39c4aad..aa74a8a383c6fe27684c8fe1f8412f421a638cd1 100644
+--- a/errors.cjs
++++ b/errors.cjs
+@@ -34,10 +34,10 @@ class DrizzleError extends Error {
+ }
+ class DrizzleQueryError extends Error {
+   constructor(query, params, cause) {
+-    super(`Failed query: ${query}
+-params: ${params}`);
++    // Moneyverse: without the values, which would end up in logs (entries, session tokens).
++    super(`Failed query: ${query}`);
+     this.query = query;
+-    this.params = params;
++    this.params = [];
+     this.cause = cause;
+     Error.captureStackTrace(this, DrizzleQueryError);
+     if (cause) this.cause = cause;
+diff --git a/errors.js b/errors.js
+index 6db8b6365e30f239bf2738504937ed81733e82dd..2e80de40321ce045d5ef99fa4c0f9bbab4bd571d 100644
+--- a/errors.js
++++ b/errors.js
+@@ -9,10 +9,10 @@ class DrizzleError extends Error {
+ }
+ class DrizzleQueryError extends Error {
+   constructor(query, params, cause) {
+-    super(`Failed query: ${query}
+-params: ${params}`);
++    // Moneyverse: without the values, which would end up in logs (entries, session tokens).
++    super(`Failed query: ${query}`);
+     this.query = query;
+-    this.params = params;
++    this.params = [];
+     this.cause = cause;
+     Error.captureStackTrace(this, DrizzleQueryError);
+     if (cause) this.cause = cause;
