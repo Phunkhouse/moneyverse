@@ -9,7 +9,7 @@ The owner wants a budget per spending category with progress and overspending (R
 
 ## Decision
 
-- **A new table `budget`** (migration `0006_budget`): category, the month it counts from (`YYYY-MM`) and an amount in CZK minor units. An amount counts until the category's next row. 0 ends the budget, so earlier months keep theirs. The database refuses income categories and another user's categories.
+- **A new table `budget`** (migration `0006_budget`, dropped by `0022_drop_budget`): category, the month it counts from (`YYYY-MM`) and an amount in CZK minor units. An amount counts until the category's next row. 0 ends the budget, so earlier months keep theirs. The database refuses income categories and another user's categories.
 - **The month is the user's own** (ADR 0008). Rows keep the month's name, so changing its start regroups the spending and leaves the budgets.
 - **Spending is in CZK at each day's rate** (ADR 0003, AC-15), from the same sums as Grafy. Amounts without any rate are left out, with a note.
 - **The total covers categories with a budget.** Other spending is shown beside it, never inside. An archived category's budget stops counting; its spending goes to the others.

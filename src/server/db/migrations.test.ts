@@ -190,20 +190,24 @@ describe('0020_custom_budgets converts the budgets per category', () => {
   }
 
   it('lowers a main one by its parts, month by month', async () => {
-    const old = await db.all(sql`select * from budget`)
     await migrate(db, { migrationsFolder: 'drizzle' })
     await expectConverted()
-    // Kept, so the version before can run again.
-    expect(await db.all(sql`select * from budget`)).toEqual(old)
+    // 0022 drops the old table, and nothing else with it.
+    expect(
+      await db.all(
+        sql`select name from sqlite_master where tbl_name = 'budget'`,
+      ),
+    ).toEqual([])
   })
 
   it('does the same where foreign keys stay on', async () => {
     await runWithForeignKeys(db, '0020_custom_budgets')
     await expectConverted()
+    await runWithForeignKeys(db, '0022_drop_budget')
+    await expectConverted()
   })
 
   it('agrees with what an older export file is converted by', async () => {
-    await migrate(db, { migrationsFolder: 'drizzle' })
     const rows = await db.all<{
       categoryId: string
       validFrom: string
@@ -211,6 +215,7 @@ describe('0020_custom_budgets converts the budgets per category', () => {
     }>(
       sql`select category_id as categoryId, valid_from as validFrom, amount_minor as amountMinor from budget where user_id = 'u'`,
     )
+    await migrate(db, { migrationsFolder: 'drizzle' })
     const categories = (await listCategories(db, 'u')).map((c) => ({
       ...c,
       color: c.ownColor,

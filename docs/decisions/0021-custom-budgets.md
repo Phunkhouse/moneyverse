@@ -32,7 +32,7 @@ This replaces "a budget per category" in ADR 0009 and the section "Budgets" in A
 - `custom_budget`: name, icon and colour.
 - `custom_budget_category`: the category is the key, so the database itself refuses a second budget for it. Its keys also refuse an income category and another user's category or budget.
 - `custom_budget_amount`: an amount in CZK minor units from a month on, until the next one; 0 ends it, as before.
-- The old table `budget` stays unused, so the previous version can run again after a rollback. It would not know changes made since. A later migration drops it.
+- The old table `budget` stayed unused at first, so that the version before could run again after a rollback. Migration `0022` drops it (MON-104, 2026-12-26). Going back to a version from before `0020` now needs a backup from before `0022`.
 
 **Converting today's budgets**, in the migration and when an older file is imported, by the same rule
 

@@ -59,8 +59,6 @@ describe('development seed', { timeout: 30_000 }, () => {
       for (const table of Object.values(schema)) {
         if (!(table instanceof SQLiteTable)) continue
         const { name, columns } = getTableConfig(table)
-        // Not used since ADR 0021, only kept for a rollback.
-        if (name === 'budget') continue
         for (const column of columns) {
           if (!column.enumValues?.length) continue
           const rows = await db.all<{ value: string }>(

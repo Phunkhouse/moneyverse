@@ -328,36 +328,6 @@ export const monthValue = sqliteTable(
   ],
 )
 
-// Until ADR 0021: a budget per category. Not read any more, only kept so that the version before it can
-// run after a rollback.
-export const budget = sqliteTable(
-  'budget',
-  {
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    categoryId: text('category_id').notNull(),
-    // Always 'expense': the composite key then refuses an income category.
-    categoryKind: text('category_kind', { enum: ['expense'] })
-      .notNull()
-      .default('expense'),
-    validFrom: text('valid_from').notNull(),
-    amountMinor: integer('amount_minor').notNull(),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.categoryId, table.validFrom] }),
-    foreignKey({
-      columns: [table.categoryId, table.userId, table.categoryKind],
-      foreignColumns: [category.id, category.userId, category.kind],
-    }).onDelete('cascade'),
-    index('budget_user_idx').on(table.userId),
-    check('budget_kind', sql`${table.categoryKind} = 'expense'`),
-    check('budget_amount', sql`${table.amountMinor} >= 0`),
-  ],
-)
-
 // What some categories may cost together in a month, in CZK (R-14, ADR 0021), with a look of its own.
 export const customBudget = sqliteTable(
   'custom_budget',
