@@ -127,7 +127,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` (332 tests) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at the forms at 390 px (WebKit) and 1280 px in light and 320 px in dark, with invented data, and in Safari on the iPhone 17 simulator, where tapping a field does not zoom.
+- **Commands:** format:check, lint, typecheck, 701 tests, the production build and `pnpm e2e` (331 tests, one more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.) Looked at the forms at 390 px (WebKit) and 1280 px in light and 320 px in dark, with invented data, and in Safari on the iPhone 17 simulator, where tapping a field does not zoom.
 - **Revision:** branch `fix/date-row-text-size`, from `main` at `fe3cccc`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone.
