@@ -167,6 +167,8 @@ async function createAccount_(
   } catch (error) {
     return await formError(error)
   }
+  // The new page alone would leave the shell as it was, without this account in quick add (MON-105).
+  refresh()
   redirect(`/accounts/${id}`)
 }
 
@@ -263,5 +265,7 @@ export async function deleteAccountAction(
   } catch (error) {
     return withValues(await formError(error), formData)
   }
+  // Quick add forgets the descriptions used only with this account.
+  refresh()
   redirect('/accounts')
 }

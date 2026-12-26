@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { E2E_STATE_PICTURES } from './env.ts'
 
 // The new account's type is a select (Subfloor's): the opening field follows the chosen type.
 // Nothing is saved, so the other tests' ledger stays as it is.
@@ -50,4 +51,40 @@ test('a day chosen in the calendar fills the date field', async ({ page }) => {
   await expect(sheet.getByRole('textbox', { name: 'As of' })).toHaveValue(
     new RegExp(`^0?${number}/`),
   )
+})
+
+// MON-105: the forms' accounts are in the app's shell, which stays when the page changes.
+test.describe('right after an account is created', () => {
+  // This one saves, so not with the user whose ledger the other tests count.
+  test.use({ storageState: E2E_STATE_PICTURES })
+
+  test('it is offered for a transaction and a recurring payment', async ({
+    page,
+  }) => {
+    const name = `Čerstvý ${crypto.randomUUID().slice(0, 8)}`
+    await page.goto('/accounts')
+    await page.getByRole('button', { name: 'Add account' }).click()
+    const sheet = page.getByRole('dialog', { name: 'New account' })
+    await sheet.getByLabel('Name').fill(name)
+    await sheet.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL(/\/accounts\/.+/)
+
+    // Never a page load from here on: it would hide the bug.
+    const nav = page.getByRole('navigation')
+    await nav.getByRole('button', { name: 'Add transaction' }).click()
+    const entry = page.getByRole('dialog', { name: 'New transaction' })
+    await entry.getByRole('radio', { name, exact: true }).check()
+    await entry.getByRole('button', { name: 'Close' }).click()
+    await expect(entry).toBeHidden()
+
+    await nav.getByRole('link', { name: 'Plan' }).click()
+    await page
+      .getByRole('main')
+      .getByRole('radio', { name: 'Calendar' })
+      .check()
+    await page.getByRole('button', { name: 'Add payment' }).first().click()
+    await expect(
+      page.getByRole('dialog').getByRole('option', { name }),
+    ).toHaveCount(1)
+  })
 })
