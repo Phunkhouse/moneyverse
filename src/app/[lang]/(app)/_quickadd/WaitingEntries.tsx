@@ -21,6 +21,7 @@ import {
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
+import { useSteady } from './press.ts'
 import { useQuickAdd } from './QuickAddProvider.tsx'
 import styles from './quickadd.module.scss'
 
@@ -31,10 +32,8 @@ import styles from './quickadd.module.scss'
 export function WaitingEntries() {
   const { t } = useWords()
 
-  const { entries, trouble } = useSyncExternalStore(
-    subscribe,
-    getState,
-    getServerState,
+  const { entries, trouble } = useSteady(
+    useSyncExternalStore(subscribe, getState, getServerState),
   )
   const { dismiss } = useQuickAdd()
   const [listed, setListed] = useState(false)
