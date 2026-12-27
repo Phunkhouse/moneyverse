@@ -46,6 +46,7 @@ test('no screen needs anything the policy refuses', async ({ page }) => {
     '/settings/currency',
     '/settings/language',
     '/settings/month',
+    '/settings/devices',
     '/categories',
     '/data',
     '/sign-in',

@@ -1,0 +1,64 @@
+.sections {
+  display: grid;
+  gap: var(--sp-6);
+
+  > section {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  h3 {
+    font-size: var(--fs-md);
+    font-weight: var(--w-head);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    // The button goes under words that leave it no room.
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-3);
+    min-height: 64px;
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--line);
+
+    p {
+      min-width: 0;
+      font-size: var(--fs-md);
+      overflow-wrap: break-word;
+
+      span {
+        display: block;
+        font-size: var(--fs-sm);
+        color: var(--ink-2);
+      }
+    }
+  }
+}
+
+.start {
+  justify-self: start;
+}
+
+.shape {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

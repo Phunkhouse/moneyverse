@@ -6,9 +6,11 @@ import type {
   Currency,
 } from '../src/server/money/types.ts'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { eq } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
 import { createAuth } from '../src/server/auth/auth.ts'
 import { signedSessionValue } from '../src/server/auth/dev-sign-in.ts'
+import { createInvite } from '../src/server/auth/invites.ts'
 import { createDb } from '../src/server/db/client.ts'
 import {
   createAccount,
@@ -21,7 +23,12 @@ import {
 } from '../src/server/money/ledger.ts'
 import { createRecurring } from '../src/server/money/recurring.ts'
 import { saveBudget } from '../src/server/money/budgets.ts'
-import { exchangeRate, exchangeRateDay } from '../src/server/db/schema.ts'
+import {
+  exchangeRate,
+  exchangeRateDay,
+  passkey,
+  session,
+} from '../src/server/db/schema.ts'
 import {
   addDays,
   addMonths,
@@ -34,7 +41,10 @@ import {
   E2E_STATE_BUDGETS,
   E2E_STATE_CORRECTING,
   E2E_STATE_CURRENCY,
+  E2E_INVITE_FILE,
   E2E_STATE_CZECH,
+  E2E_STATE_DEVICES,
+  E2E_STATE_LOST,
   E2E_STATE_DESCRIPTIONS,
   E2E_STATE_DISPLAY,
   E2E_STATE_EMPTY,
@@ -103,6 +113,59 @@ export default async function globalSetup() {
     })
     if (!check) throw new Error('e2e session cookie is not accepted')
     return value
+  }
+
+  // Signed in on this device, on a lost phone and somewhere unknown, with two passkeys (MON-136).
+  const devicesUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-devices@example.test',
+      name: 'Uživatel se ztraceným telefonem',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await signedSession(devicesUser.id)
+  const lost = await signedSession(devicesUser.id)
+  await writeState(E2E_STATE_LOST, lost)
+  await db
+    .update(session)
+    .set({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+    })
+    .where(eq(session.token, decodeURIComponent(lost).split('.')[0]))
+  await writeState(E2E_STATE_DEVICES, await signedSession(devicesUser.id))
+  await addPasskey(devicesUser.id, 'lost', '2026-01-05')
+  await addPasskey(devicesUser.id, 'kept', '2026-02-10')
+
+  // Accepts an invite for another passkey in the browser, and removes that passkey again.
+  const passkeyUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-passkey@example.test',
+      name: 'Uživatel s dalším klíčem',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await addPasskey(passkeyUser.id, 'first', '2026-01-05')
+  const { token } = await createInvite(internalAdapter, {
+    email: passkeyUser.email,
+    name: passkeyUser.name,
+    existingUserId: passkeyUser.id,
+  })
+  await writeFile(E2E_INVITE_FILE, token)
+
+  async function addPasskey(userId: string, key: string, day: string) {
+    await db.insert(passkey).values({
+      id: crypto.randomUUID(),
+      userId,
+      publicKey: 'invented',
+      credentialID: `${userId}-${key}`,
+      counter: 0,
+      deviceType: 'multiDevice',
+      backedUp: true,
+      createdAt: new Date(`${day}T12:00:00Z`),
+    })
   }
 
   // The same invented ledger twice: each Playwright project changes its own (playwright.config.ts).

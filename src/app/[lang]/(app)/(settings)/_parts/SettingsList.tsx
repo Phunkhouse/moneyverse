@@ -94,6 +94,12 @@ export function SettingsList() {
             tint="rose"
             title={t.data.title}
           />
+          <SettingsLink
+            href="/settings/devices"
+            icon="devices"
+            tint="teal"
+            title={t.devices.title}
+          />
         </Group>
       </nav>
       <section aria-label={t.settings.account} className={styles.account}>

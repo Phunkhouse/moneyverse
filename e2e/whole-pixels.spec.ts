@@ -55,6 +55,7 @@ const SCREENS = [
   '/settings/language',
   '/settings/currency',
   '/settings/month',
+  '/settings/devices',
   '/none',
   '/offline',
 ]
