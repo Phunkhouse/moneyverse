@@ -260,6 +260,16 @@ export function edgeLedger(today: Day): SeedLedger {
         openedOn: start,
         archived: true,
       },
+      // Its entry can still be corrected, in euros (MON-133).
+      {
+        key: 'edge-acc-archived-eur',
+        name: 'Zrušený účet v eurech',
+        type: 'checking',
+        currency: 'EUR',
+        openingBalanceMinor: 12_00,
+        openedOn: start,
+        archived: true,
+      },
       // Deleted: only its transfer with an account that stays is left (MON-67).
       {
         key: 'edge-acc-deleted',
@@ -307,6 +317,14 @@ export function edgeLedger(today: Day): SeedLedger {
         'edge-acc-long-name',
         'edge-cat-same-name',
         1,
+      ),
+      expense(
+        'edge-tx-archived-eur',
+        addDays(today, -5),
+        'edge-acc-archived-eur',
+        'edge-cat-same-name',
+        12_00,
+        { what: 'Zmrzlina u moře' },
       ),
       transfer(
         'edge-tx-deleted-account',

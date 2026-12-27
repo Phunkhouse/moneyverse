@@ -9,7 +9,10 @@ import { writeForm } from './store.ts'
  */
 export async function prepareOffline(data: QuickAddData, version: Version) {
   try {
-    await writeForm(data)
+    // Only what a new entry needs: saved ones are corrected with a connection.
+    const form = { ...data }
+    delete form.archived
+    await writeForm(form)
     // Not in development, where the page's files change all the time.
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator)
       await navigator.serviceWorker.register(
