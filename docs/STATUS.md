@@ -90,7 +90,8 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `feat/signed-in-devices`): **Settings signs out other devices and removes passkeys** (MON-136, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md)), never the last passkey; the runbook has the owner's steps for a lost device. `src/server/auth/devices.test.ts`, `e2e/devices.spec.ts` with a virtual passkey. No migration.
+- In review (branch `fix/passkey-user-verification`): **a passkey counts only when the device checked who holds it** (MON-138, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md)), at registration and sign-in; `e2e/devices.spec.ts`. No migration. Before the merge, the owner checks that the passkeys in use ask for a fingerprint, face or PIN.
+- **Settings signs out other devices and removes passkeys** (MON-136, PR #134, merged, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md)), never the last passkey; the runbook has the owner's steps for a lost device. `src/server/auth/devices.test.ts`, `e2e/devices.spec.ts` with a virtual passkey. No migration.
 - **An import keeps the order of entries within a day, and ten years of data fit** (MON-135, PR #133, merged). The export file is smaller, the import takes up to 4.4 MB (Vercel's limit is 4.5 MB) and says so before sending, and it writes 1,000 rows a statement. Simulated with 30 ms a statement, ten years take 2.6 s of Turso's 5 s, before 7.2 s; not measured on Turso. No migration.
 - **Impossible years are refused and missed exchange rates are fetched** (MON-134, PR #132, merged). The server and every date field take days from 1970 to 2099. The daily run asks ČNB for the latest seven days without a rate, not only those after the newest one, so a long outage fills itself in. `e2e/impossible-dates.spec.ts`. No migration.
 - **Old entries of archived accounts and categories can be corrected** (MON-133, PR #131, merged), in their own currency; the edit sheet offers an entry what it already uses and nothing else archived. `e2e/correct-archived.spec.ts`. No migration.
@@ -132,7 +133,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 **Owner:**
 
-1. Review and merge MON-136, then the checks in MON-140. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
+1. Check the passkeys in use, then review and merge MON-138, then the checks in MON-140. From 2026-12-27 16:23 on, `minimumReleaseAgeExclude` can go from `pnpm-workspace.yaml`. Open an amount field on the iPhone that offered the code (MON-109).
 2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -150,7 +151,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 734 tests, the production build and `pnpm e2e` (387 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `feat/signed-in-devices`, from `main` at `668618e`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 734 tests, the production build and `pnpm e2e` (388 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
+- **Revision:** branch `fix/passkey-user-verification`, from `main` at `eaf805f`, with this commit's changes.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox, Vercel.

@@ -100,7 +100,9 @@ export function createAuth({
         origin: origin.origin,
         authenticatorSelection: {
           residentKey: 'required',
-          userVerification: 'preferred',
+          // The passkey is the only factor, so the device has to check who holds it. The plugin checks
+          // the answer on the server only when this is 'required'.
+          userVerification: 'required',
         },
         registration: {
           requireSession: false,

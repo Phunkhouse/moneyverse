@@ -15,6 +15,7 @@ R-17 requires login, and nobody may sign up without an invite (AC-12). The data 
 - **A new device or a lost passkey** gets a new invite for the existing user (`--existing`); there is no other recovery path.
 - **Sessions** are Better Auth database sessions in an HTTP-only cookie: 30 days, refreshed daily. Every page and server action checks the session against the database (`requireUser()` in `src/app/_lib/session.ts`); the proxy only redirects visitors without a cookie.
 - **Devices and passkeys** (added 2026-12-27, MON-136): Settings lists where the user is signed in and their passkeys, signs out other devices and removes passkeys, except the last one, which would lock the user out (`src/server/auth/devices.ts`). An ended session stops at its next request. Any signed-in device can do this, so someone holding an unlocked one could sign the owner out first; the runbook has the owner's way back in.
+- **The device checks who holds it** (added 2026-12-27, MON-138): registration and sign-in require user verification (a fingerprint, face, PIN or the device's password), and the server refuses an answer without it, because the passkey is the only factor. A security key without a PIN cannot be used.
 - **Rate limits** are stored in the database: 30 requests a minute per address and path, 10 for passkey endpoints. The client address comes from `x-forwarded-for`, which Vercel sets.
 - The relying party is the host name of `BETTER_AUTH_URL`, so passkeys are bound to one domain.
 

@@ -60,6 +60,8 @@ export const E2E_STATE_DEVICES = `${PREFIX}-state-devices.json`
 export const E2E_STATE_LOST = `${PREFIX}-state-lost.json`
 /** The token of an invite for a user who already has a passkey. */
 export const E2E_INVITE_FILE = `${PREFIX}-invite.txt`
+/** The same for another user, whose passkey does not always verify them (MON-138). */
+export const E2E_INVITE_UNVERIFIED_FILE = `${PREFIX}-invite-unverified.txt`
 /** A user of their own for changing how numbers are written, with something on every screen. */
 export const E2E_STATE_NUMBERS = `${PREFIX}-state-numbers.json`
 export const E2E_ENV = {
