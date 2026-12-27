@@ -42,6 +42,7 @@ import {
   E2E_STATE_CORRECTING,
   E2E_STATE_CURRENCY,
   E2E_INVITE_FILE,
+  E2E_INVITE_UNVERIFIED_FILE,
   E2E_STATE_CZECH,
   E2E_STATE_DEVICES,
   E2E_STATE_LOST,
@@ -138,22 +139,28 @@ export default async function globalSetup() {
   await addPasskey(devicesUser.id, 'lost', '2026-01-05')
   await addPasskey(devicesUser.id, 'kept', '2026-02-10')
 
-  // Accepts an invite for another passkey in the browser, and removes that passkey again.
-  const passkeyUser = await internalAdapter.createUser(
-    {
-      email: 'e2e-passkey@example.test',
-      name: 'Uživatel s dalším klíčem',
-      emailVerified: false,
-    },
-    { method: 'e2e-setup' },
-  )
-  await addPasskey(passkeyUser.id, 'first', '2026-01-05')
-  const { token } = await createInvite(internalAdapter, {
-    email: passkeyUser.email,
-    name: passkeyUser.name,
-    existingUserId: passkeyUser.id,
-  })
-  await writeFile(E2E_INVITE_FILE, token)
+  // Accept an invite for another passkey in the browser: one removes that passkey again, the other
+  // has a device that does not always check who holds it (MON-138).
+  for (const [name, file] of [
+    ['passkey', E2E_INVITE_FILE],
+    ['unverified', E2E_INVITE_UNVERIFIED_FILE],
+  ] as const) {
+    const invited = await internalAdapter.createUser(
+      {
+        email: `e2e-${name}@example.test`,
+        name: 'Uživatel s dalším klíčem',
+        emailVerified: false,
+      },
+      { method: 'e2e-setup' },
+    )
+    await addPasskey(invited.id, 'first', '2026-01-05')
+    const { token } = await createInvite(internalAdapter, {
+      email: invited.email,
+      name: invited.name,
+      existingUserId: invited.id,
+    })
+    await writeFile(file, token)
+  }
 
   async function addPasskey(userId: string, key: string, day: string) {
     await db.insert(passkey).values({

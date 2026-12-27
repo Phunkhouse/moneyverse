@@ -85,6 +85,7 @@ self.addEventListener('activate', (event) => {
 - New user: `pnpm invite:create --email <email> --name <name>`.
 - New device or lost passkey: `pnpm invite:create --email <email> --existing`.
 - Links are single use and valid for 24 hours. The script prints the link once; send it over a private channel. Against production, only the owner runs it, with the variables set as in step 3 of the first deploy. A second passkey for the same account: `--existing`.
+- The device has to check who holds it: a fingerprint, face, PIN or its password. Someone whose passkey does not (a security key without a PIN) sets a PIN on the key, or gets an `--existing` invite and makes a passkey on another device.
 
 ## A lost or stolen device
 
