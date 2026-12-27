@@ -73,6 +73,13 @@ describe('undoing a deletion', () => {
     expect(afterAnswer(back, gone.version, ok)).toBe(back)
     expect(messageOf(back)).toMatchObject({ action: 'save', revised: true })
   })
+
+  it('still has the server keep a change made after it', () => {
+    // The sheet was opened before the first try, so its copy does not know of it.
+    const back = restored(entry())
+    const next = changed(back, { ...payload, amount: '150' }, look)
+    expect(messageOf(next)).toMatchObject({ revised: true })
+  })
 })
 
 describe("the server's answer", () => {

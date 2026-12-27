@@ -182,6 +182,77 @@ describe('archived accounts and categories', () => {
       updateTransaction(db, me, txId, { ...input, accountId: old.id }),
     ).rejects.toThrow('archived')
   })
+
+  it('take an entry back when a deletion or an edit is undone (R-3)', async () => {
+    const [from, to, open] = [
+      await checking(),
+      await checking(),
+      await checking(),
+    ]
+    const [old, food] = await Promise.all(
+      ['Staré', 'Jídlo'].map((name) =>
+        createCategory(db, me, { kind: 'expense', name }),
+      ),
+    )
+    const common = { date: '2026-11-26', accountId: from.id, amountMinor: 100 }
+    const inputs = [
+      { ...common, kind: 'expense' as const, categoryId: old.id },
+      { ...common, kind: 'transfer' as const, toAccountId: to.id },
+    ]
+    const ids = [id(), id()]
+    for (const [i, input] of inputs.entries())
+      await createTransaction(db, me, ids[i], input)
+    for (const { id: gone } of [from, to])
+      await updateAccount(db, me, gone, { archived: true })
+    await archiveCategory(old.id)
+
+    const now = { ...common, accountId: open.id, categoryId: food.id }
+    for (const [i, input] of inputs.entries()) {
+      const before = await deleteTransaction(db, me, ids[i])
+      const back = await createTransaction(db, me, ids[i], input, {
+        undo: true,
+      })
+      expect(back).toMatchObject({ ...input, id: before.id })
+
+      await updateTransaction(db, me, ids[i], { ...now, kind: 'expense' })
+      await expect(updateTransaction(db, me, ids[i], input)).rejects.toThrow(
+        'archived',
+      )
+      expect(
+        await updateTransaction(db, me, ids[i], input, { undo: true }),
+      ).toMatchObject(input)
+    }
+  })
+
+  it("still refuse another user's when undoing", async () => {
+    const [mine, theirs] = [await checking(), await checking(other)]
+    const [myFood, theirFood] = await Promise.all(
+      [me, other].map((user) =>
+        createCategory(db, user, { kind: 'expense', name: 'Jídlo' }),
+      ),
+    )
+    const input = {
+      kind: 'expense' as const,
+      date: '2026-11-26',
+      accountId: mine.id,
+      amountMinor: 100,
+      categoryId: myFood.id,
+    }
+    const saved = id()
+    await createTransaction(db, me, saved, input)
+    for (const wrong of [
+      { ...input, accountId: theirs.id },
+      { ...input, categoryId: theirFood.id },
+    ]) {
+      const undo = { undo: true }
+      await expect(
+        createTransaction(db, me, id(), wrong, undo),
+      ).rejects.toThrow('not found')
+      await expect(
+        updateTransaction(db, me, saved, wrong, undo),
+      ).rejects.toThrow('not found')
+    }
+  })
 })
 
 describe('transactions', () => {
