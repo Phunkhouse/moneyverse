@@ -80,6 +80,7 @@ The repository is public (owner's choice, 2026-11-26). Everything committed, eve
 
 - Only invented data in seeds, fixtures, tests, screenshots and Playwright reports. Never the owner's real transactions, balances or account names, not even to reproduce a bug: describe its shape and add an invented example.
 - Never put database dumps, exports or backups in Actions artifacts, caches or logs.
+- Workflows name every action by its full commit, with the version in a comment; Dependabot proposes updates monthly (`.github/dependabot.yml`).
 - Keep GitHub secret scanning with push protection and Dependabot alerts on.
 
 ## Seed data
