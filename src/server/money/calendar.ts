@@ -1,5 +1,7 @@
 import {
+  EARLIEST_DAY,
   LAST_DAY,
+  LATEST_DAY,
   MoneyError,
   type Day,
   type Month,
@@ -9,10 +11,11 @@ import {
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 const MONTH = /^(\d{4})-(\d{2})$/
 
+/** A real calendar day within the range the app accepts. */
 export function isDay(value: unknown): value is Day {
   if (typeof value !== 'string') return false
   const m = DAY.exec(value)
-  if (!m) return false
+  if (!m || value < EARLIEST_DAY || value > LATEST_DAY) return false
   const date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
   return date.toISOString().slice(0, 10) === value
 }

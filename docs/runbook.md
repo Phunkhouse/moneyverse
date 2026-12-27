@@ -55,7 +55,7 @@ Check a deploy by opening the site and signing in.
 
 ## Exchange rates
 
-- **Daily:** Vercel Cron calls `/api/cron/rates` once a day at 15:00 UTC (Hobby runs it somewhere in that hour; `vercel.json`). It needs `CRON_SECRET` in Vercel's Production environment variables; without it the route answers 503 and conversions after the last checked day are marked estimated. Check a run in the Vercel project's Cron Jobs or logs.
+- **Daily:** Vercel Cron calls `/api/cron/rates` once a day at 15:00 UTC (Hobby runs it somewhere in that hour; `vercel.json`). It needs `CRON_SECRET` in Vercel's Production environment variables; without it the route answers 503 and conversions after the last checked day are marked estimated. Check a run in the Vercel project's Cron Jobs or logs. A run fetches at most the latest seven days without a rate, so after a longer outage the following runs fill the rest; for a gap of weeks, the backfill below is quicker.
 - **History:** `pnpm rates:backfill --year 2025 --year 2026` loads whole years from ČNB. Safe to repeat. Against production, the owner runs it with `DATABASE_URL` and `DATABASE_AUTH_TOKEN` set as in step 3 of the first deploy. Verified locally 2026-11-27 (sync of the current week against the live ČNB API); the backfill against ČNB itself is unverified.
 
 ## Roll back

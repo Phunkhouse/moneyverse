@@ -171,9 +171,11 @@ async function storeDay(db: Db, day: Day, validFor: Day) {
 }
 
 /**
- * Fetches the lists for the days not yet covered, up to `today`, and records which list applies
- * to each day. Today counts as covered only once its own list exists: before publication (or on
- * a holiday) ČNB returns an older list, and today stays estimated until the next run.
+ * Fetches the lists for the days not yet covered, from the first recorded one up to `today`, and
+ * records which list applies to each day. The latest `maxDays` of them go first, so after a long
+ * outage today has its rate at once and the next runs fill the rest (MON-134). Today counts as
+ * covered only once its own list exists: before publication (or on a holiday) ČNB returns an older
+ * list, and today stays estimated until the next run.
  * Run daily by the cron route; at most `maxDays` requests per run.
  */
 export async function syncRates(
@@ -181,13 +183,8 @@ export async function syncRates(
   today: Day,
   { fetch = fetchJson, maxDays = 7 } = {},
 ): Promise<{ days: Day[] }> {
-  const [{ last }] = await db
-    .select({ last: max(exchangeRateDay.day) })
-    .from(exchangeRateDay)
-  let day = last ? addDays(last, 1) : addDays(today, -(maxDays - 1))
-  if (day < addDays(today, -(maxDays - 1))) day = addDays(today, -(maxDays - 1))
   const covered: Day[] = []
-  for (; day <= today; day = addDays(day, 1)) {
+  for (const day of await uncoveredDays(db, today, maxDays)) {
     const rates = parseCnbRates(
       await fetch(`${CNB_API}/daily?date=${day}&lang=EN`),
     )
@@ -202,6 +199,24 @@ export async function syncRates(
     }
   }
   return { days: covered }
+}
+
+/** The latest `count` days without a recorded list, oldest first. */
+async function uncoveredDays(db: Db, today: Day, count: number) {
+  const recorded = await db
+    .select({ day: exchangeRateDay.day })
+    .from(exchangeRateDay)
+  const known = new Set(recorded.map((r) => r.day))
+  // Nothing recorded yet: only the latest days, as older years come from the backfill.
+  const first = [...known].sort().at(0) ?? addDays(today, -(count - 1))
+  const days: Day[] = []
+  for (
+    let day = today;
+    day >= first && days.length < count;
+    day = addDays(day, -1)
+  )
+    if (!known.has(day)) days.unshift(day)
+  return days
 }
 
 function commonValidFor(rates: StoredRate[]): Day {

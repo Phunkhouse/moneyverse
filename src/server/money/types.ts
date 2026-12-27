@@ -26,6 +26,13 @@ export type MonthStart = number
 export const CALENDAR_MONTH: MonthStart = 1
 export const LAST_DAY: MonthStart = 31
 
+/**
+ * The days the app accepts. Net worth is computed for every month since the first one, so a mistyped
+ * year, such as 1026, would slow the main screens down (MON-134).
+ */
+export const EARLIEST_DAY = '1970-01-01'
+export const LATEST_DAY = '2099-12-31'
+
 /** The groups Účty shows and net worth is split into (owner, MON-18), in the order listed. */
 export const ACCOUNT_GROUPS = [
   'everyday',

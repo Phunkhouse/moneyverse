@@ -98,7 +98,7 @@ export const cs = {
     amountRange: 'Zadejte částku od {min} do {max}.',
     countRange: (min: number, max: number) =>
       `Zadejte celé číslo od ${min} do ${max}.`,
-    dateInvalid: 'Zadejte platné datum.',
+    dateInvalid: 'Zadejte platné datum v letech 1970 až 2099.',
     debtPositive: 'Dluh zadejte jako kladné číslo.',
   },
   quickAdd: {
