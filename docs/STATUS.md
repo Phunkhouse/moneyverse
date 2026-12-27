@@ -147,5 +147,6 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Commands:** format:check, lint, typecheck, 720 tests, the production build and `pnpm e2e` (368 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
 - **Against a database over HTTP** (a local `sqld`, as in production, invented data): 18 page requests wrote no error, and forced failures of a save, a page and the session check logged no value.
 - **Revision:** branch `fix/log-privacy`, from `main` at `740003d`, with this commit's changes.
+- **Since then:** `e2e/axe.ts` waits for a page's title, which can come in 300 ms late after a save or Undo (also on `main`) and failed one CI run. Checked with the specs that use it; the whole suite for it runs in CI.
 - **Working tree:** this branch's changes only.
 - **Not run:** a real phone, Firefox, Vercel.
