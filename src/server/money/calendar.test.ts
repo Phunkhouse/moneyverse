@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   addMonths,
+  assertDay,
   daysBetween,
   firstDayOf,
+  isDay,
   isMonthStart,
   lastDayOf,
   monthOf,
@@ -14,6 +16,14 @@ const period = (month: string, start: number) => [
   firstDayOf(month, start),
   lastDayOf(month, start),
 ]
+
+describe('the days the app accepts (MON-134)', () => {
+  it('are from 1970 to 2099, so a mistyped year is refused', () => {
+    expect(['1970-01-01', '2026-02-28', '2099-12-31'].every(isDay)).toBe(true)
+    for (const day of ['0226-01-01', '1026-01-01', '1969-12-31', '2100-01-01'])
+      expect(() => assertDay(day, 'date')).toThrow('date must be')
+  })
+})
 
 describe('a user’s month (R-31, ADR 0008)', () => {
   it('is the calendar month by default', () => {

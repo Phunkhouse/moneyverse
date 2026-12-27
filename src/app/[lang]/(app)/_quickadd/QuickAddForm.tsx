@@ -22,6 +22,7 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
+import { isDay } from '@/server/money/calendar.ts'
 import { todayInPrague, type Currency } from '@/ui/format.ts'
 import {
   AccountMark,
@@ -168,11 +169,14 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const crossCurrency =
     kind === 'transfer' && !!toAccount && toAccount.currency !== currency
   const minor = textToMinor(amount)
+  // Said here, as an entry saved without a connection would be refused only later (MON-134).
+  const wrongDay = date !== '' && !isDay(date)
   const valid =
     minor > 0 &&
     !!account &&
     // Empty while the date field is cleared: nothing is saved until a day is chosen again.
     date !== '' &&
+    !wrongDay &&
     (kind === 'transfer'
       ? !!toAccount &&
         toAccount.id !== account.id &&
@@ -464,6 +468,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
           value={date}
           max={today}
           onValueChange={setDate}
+          error={wrongDay ? t.forms.dateInvalid : undefined}
         />
       </div>
 

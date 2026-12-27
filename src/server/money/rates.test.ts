@@ -183,6 +183,34 @@ describe('storing rates', () => {
     })
   })
 
+  it('fetches every day missed in a long outage, seven a run, today’s first', async () => {
+    const requested: string[] = []
+    const fetch = async (url: string) => {
+      const day = new URL(url).searchParams.get('date')!
+      requested.push(day)
+      return list(day, 24.4, 22.4)
+    }
+    await syncRates(db, '2026-03-02', { fetch, maxDays: 1 })
+    // Nothing ran from 3 to 14 March.
+    requested.length = 0
+    await syncRates(db, '2026-03-15', { fetch })
+    expect(requested).toHaveLength(7)
+    expect(requested.at(-1)).toBe('2026-03-15')
+    await syncRates(db, '2026-03-16', { fetch })
+    expect(requested).toHaveLength(14)
+    const covered = (await db.select().from(exchangeRateDay)).map((d) => d.day)
+    expect(covered.sort()).toEqual(
+      Array.from(
+        { length: 15 },
+        (_, i) => `2026-03-${String(i + 2).padStart(2, '0')}`,
+      ),
+    )
+    // With no gap left, only the new day is asked for.
+    requested.length = 0
+    await syncRates(db, '2026-03-17', { fetch })
+    expect(requested).toEqual(['2026-03-17'])
+  })
+
   it('refuses a list dated after the day asked for', async () => {
     const fetch = async () => list('2026-12-01', 24.4, 22.4)
     await expect(

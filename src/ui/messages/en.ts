@@ -106,7 +106,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     amountInvalid: `Enter an amount such as ${example}.`,
     amountRange: 'Enter an amount from {min} to {max}.',
     countRange: (min, max) => `Enter a whole number from ${min} to ${max}.`,
-    dateInvalid: 'Enter a valid date.',
+    dateInvalid: 'Enter a valid date from 1970 to 2099.',
     debtPositive: 'Enter the debt as a positive number.',
   },
   quickAdd: {
