@@ -20,3 +20,9 @@ overrides:
   # drizzle-kit pulls esbuild 0.18 through the deprecated @esbuild-kit loader; versions up to
   # 0.24.2 let any website send requests to the dev server (GHSA-67mh-4wv8-2f99). Dev-only.
   '@esbuild-kit/core-utils>esbuild': ^0.25.0
+
+# Drizzle puts a failed query's values into its error, and errors are logged. The patch leaves them
+# out (src/server/db/client.test.ts). An upgrade of drizzle-orm stops the install until the patch is
+# made again: `pnpm patch drizzle-orm`.
+patchedDependencies:
+  drizzle-orm@0.45.4: patches/drizzle-orm@0.45.4.patch

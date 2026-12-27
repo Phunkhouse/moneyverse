@@ -29,6 +29,9 @@ export async function expectAccessible(
   { bestPractices = false } = {},
 ) {
   await settled(page)
+  // After an action refreshes the page, its title can come in up to 300 ms after the rest: React
+  // holds back what arrives late. A page that never gets one still fails here.
+  await expect(page).toHaveTitle(/\S/)
   // The Next.js development indicator is not part of the app; production builds have none.
   const axe = new AxeBuilder({ page }).exclude('nextjs-portal')
   if (!bestPractices) axe.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

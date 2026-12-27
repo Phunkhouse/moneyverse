@@ -1,6 +1,7 @@
 import 'server-only'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { getAuth } from './auth.ts'
 
 export type CurrentUser = { id: string; name: string; email: string }
@@ -11,8 +12,10 @@ export type CurrentUser = { id: string; name: string; email: string }
  * Call it inside a <Suspense> boundary (Cache Components).
  */
 export async function requireUser(): Promise<CurrentUser> {
-  // Read the request first: it makes the caller dynamic, so prerendering stops here and never
-  // reaches the auth instance, which needs runtime secrets.
+  // Prerendering stops here and never reaches the auth instance, which needs runtime secrets. So
+  // does the render Next.js makes after each page for prefetching: it has the request's headers, but
+  // cancels the session check, which Better Auth would log as an error on every page.
+  await connection()
   const requestHeaders = await headers()
   const session = await getAuth().api.getSession({ headers: requestHeaders })
   if (!session) redirect('/sign-in')
