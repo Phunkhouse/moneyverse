@@ -108,7 +108,10 @@ export async function deleteTransactionAction(id: string): Promise<SaveResult> {
   }
 }
 
-/** Reverses a save, edit or delete. Everything goes through the same ledger checks again. */
+/**
+ * Reverses a save, edit or delete. Everything goes through the same ledger checks again, except that
+ * what was archived since the entry was made is allowed (MON-132).
+ */
 export async function undoAction(
   op: UndoOp,
 ): Promise<{ status: 'ok' } | { status: 'error'; message: string }> {
@@ -119,8 +122,8 @@ export async function undoAction(
   try {
     if (op.type === 'delete') await deleteTransaction(db, user.id, op.id)
     else if (op.type === 'restore')
-      await updateTransaction(db, user.id, op.id, op.input)
-    else await createTransaction(db, user.id, op.id, op.input)
+      await updateTransaction(db, user.id, op.id, op.input, { undo: true })
+    else await createTransaction(db, user.id, op.id, op.input, { undo: true })
     refresh()
     return { status: 'ok' }
   } catch (error) {

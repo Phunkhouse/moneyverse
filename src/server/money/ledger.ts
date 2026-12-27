@@ -546,19 +546,20 @@ export type TransactionInput =
 /**
  * Validates input against the user's own accounts and categories; returns the row to store.
  * Archived accounts and categories take no new entries; `keep` lists the ones an edited
- * transaction already uses, which stay allowed so old entries can still be corrected.
+ * transaction already uses, which stay allowed so old entries can still be corrected. With 'all',
+ * for Undo, any of the user's own are allowed.
  */
 export async function validateEntry(
   db: Db,
   userId: string,
   input: TransactionInput,
-  keep: ReadonlySet<string> = new Set(),
+  keep: ReadonlySet<string> | 'all' = new Set(),
 ) {
   const usable = <T extends { id: string; archived: boolean }>(
     row: T,
     field: string,
   ) => {
-    if (row.archived && !keep.has(row.id)) {
+    if (row.archived && keep !== 'all' && !keep.has(row.id)) {
       throw new MoneyError('INVALID', `${field} is archived`)
     }
     return row
@@ -653,16 +654,18 @@ const SAME_FIELDS = [
 /**
  * Saves a transaction under the id the client chose. Saving the same id and content again
  * returns the stored row instead of a second one, so a double tap or a retry is harmless.
- * The same id with different content is a conflict.
+ * The same id with different content is a conflict. `undo` brings back a deleted one, which may
+ * use an account or category that is archived.
  */
 export async function createTransaction(
   db: Db,
   userId: string,
   id: string,
   input: TransactionInput,
+  { undo = false } = {},
 ): Promise<Transaction> {
   const txId = assertId(id, 'id')
-  const row = await validateEntry(db, userId, input)
+  const row = await validateEntry(db, userId, input, undo ? 'all' : undefined)
   const [inserted] = await db
     .insert(moneyTransaction)
     .values({ id: txId, userId, ...row })
@@ -684,11 +687,16 @@ export async function createTransaction(
   return existing
 }
 
+/**
+ * Changes a transaction. `undo` puts back what it was before a change, which may use an account or
+ * category that is archived.
+ */
 export async function updateTransaction(
   db: Db,
   userId: string,
   id: string,
   input: TransactionInput,
+  { undo = false } = {},
 ): Promise<Transaction> {
   const txId = assertId(id, 'id')
   const [existing] = await db
@@ -707,7 +715,7 @@ export async function updateTransaction(
       (value): value is string => value !== null,
     ),
   )
-  const row = await validateEntry(db, userId, input, keep)
+  const row = await validateEntry(db, userId, input, undo ? 'all' : keep)
   const [updated] = await db
     .update(moneyTransaction)
     .set(row)

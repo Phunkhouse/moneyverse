@@ -81,7 +81,7 @@ export function changed(
     payload,
     look,
     version: entry.version + 1,
-    revised: entry.tried,
+    revised: entry.revised || entry.tried,
     problem: null,
   }
 }
