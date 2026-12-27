@@ -14,6 +14,7 @@ R-17 requires login, and nobody may sign up without an invite (AC-12). The data 
 - **Accepting** uses Better Auth's passkey-first registration: the invite is checked when the registration options are requested, and consumed when the passkey is verified. Consuming the invite, creating the user, storing the passkey and starting the session happen in one transaction (`createSession: true` is required), so a failed step leaves the invite unused.
 - **A new device or a lost passkey** gets a new invite for the existing user (`--existing`); there is no other recovery path.
 - **Sessions** are Better Auth database sessions in an HTTP-only cookie: 30 days, refreshed daily. Every page and server action checks the session against the database (`requireUser()` in `src/app/_lib/session.ts`); the proxy only redirects visitors without a cookie.
+- **Devices and passkeys** (added 2026-12-27, MON-136): Settings lists where the user is signed in and their passkeys, signs out other devices and removes passkeys, except the last one, which would lock the user out (`src/server/auth/devices.ts`). An ended session stops at its next request. Any signed-in device can do this, so someone holding an unlocked one could sign the owner out first; the runbook has the owner's way back in.
 - **Rate limits** are stored in the database: 30 requests a minute per address and path, 10 for passkey endpoints. The client address comes from `x-forwarded-for`, which Vercel sets.
 - The relying party is the host name of `BETTER_AUTH_URL`, so passkeys are bound to one domain.
 
@@ -29,5 +30,5 @@ R-17 requires login, and nobody may sign up without an invite (AC-12). The data 
 - No passwords to leak or reset. A user without any working passkey needs the operator to issue a new invite.
 - Moving to another domain invalidates every passkey (they are bound to the host name); users then need new invites. Choose the production subdomain before real use.
 - Self-hosting (R-21) needs a reverse proxy that sets `x-forwarded-for`, or rate limits share one bucket.
-- The full WebAuthn ceremony is not covered by automated tests yet: unit and integration tests cover invites, refused sign-up, sessions and rate limits. A Playwright test with a virtual authenticator should be added with the first end-to-end tests.
+- `e2e/devices.spec.ts` goes through the full WebAuthn ceremony with Chromium's virtual authenticator (since MON-136): an invite for another passkey, signing in with it, and being refused after its removal. Unit and integration tests cover invites, refused sign-up, sessions and rate limits.
 - Revisit if Better Auth's passkey-first registration changes, or when friends join (R-20): an invite screen in the app may replace the script.

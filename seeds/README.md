@@ -109,3 +109,5 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | A month skipped (R-30), a payment that ended, and one on the 31st | `rec-gym`, `rec-magazine`, `rec-month-end` | Klára → Plan → Calendar, last month and next February | present |
 | A payment that waits with an archived category | `rec-daycare` | Klára → Plan → Calendar | present |
 | A recurring payment with a name of 80 characters | `edge-rec-long-name` | Okrajové → Plan → Calendar | present |
+| Signed-in devices and passkeys (MON-136): this device, a phone, an unknown one; a passkey with a name and one without | `ses-phone`, `ses-unknown`, `pk-named`, `pk-unnamed` | Klára → Settings, Devices and passkeys | present |
+| Signed in on one device only, without a passkey | none | the others → Settings, Devices and passkeys | present |

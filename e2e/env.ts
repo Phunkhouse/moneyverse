@@ -55,6 +55,11 @@ export const E2E_STATE_CZECH = `${PREFIX}-state-czech.json`
 export const E2E_STATE_LANGUAGE = `${PREFIX}-state-language.json`
 /** A user of their own with past descriptions, for quick add's search. */
 export const E2E_STATE_DESCRIPTIONS = `${PREFIX}-state-descriptions.json`
+/** The same user on two devices, one of them lost, with two passkeys (MON-136). */
+export const E2E_STATE_DEVICES = `${PREFIX}-state-devices.json`
+export const E2E_STATE_LOST = `${PREFIX}-state-lost.json`
+/** The token of an invite for a user who already has a passkey. */
+export const E2E_INVITE_FILE = `${PREFIX}-invite.txt`
 /** A user of their own for changing how numbers are written, with something on every screen. */
 export const E2E_STATE_NUMBERS = `${PREFIX}-state-numbers.json`
 export const E2E_ENV = {

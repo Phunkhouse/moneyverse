@@ -17,6 +17,7 @@ const screens = [
   '/settings/language',
   '/settings/currency',
   '/settings/month',
+  '/settings/devices',
   // Someone else's or a deleted account: the "not found" screen inside the app.
   '/accounts/neexistuje',
   // An address the app does not have.

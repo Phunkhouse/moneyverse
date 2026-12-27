@@ -86,6 +86,19 @@ self.addEventListener('activate', (event) => {
 - New device or lost passkey: `pnpm invite:create --email <email> --existing`.
 - Links are single use and valid for 24 hours. The script prints the link once; send it over a private channel. Against production, only the owner runs it, with the variables set as in step 3 of the first deploy. A second passkey for the same account: `--existing`.
 
+## A lost or stolen device
+
+With another device that is signed in: Settings, Devices and passkeys. Sign the lost device out, then remove its passkey. Both are needed: an ended session can be started again with the passkey, and a removed passkey does not end a session. If a password manager shares the passkey, also remove the device in that manager.
+
+Without one, the owner does it in the database (a terminal with the Turso CLI logged in; put the user's email in place of `<email>`):
+
+1. End every session: `turso db shell moneyverse "delete from session where user_id = (select id from user where email = '<email>')"`.
+2. See the passkeys: `turso db shell moneyverse "select id, name, aaguid, datetime(created_at / 1000, 'unixepoch') as added from passkey where user_id = (select id from user where email = '<email>')"`.
+3. Remove the lost one: `turso db shell moneyverse "delete from passkey where id = '<id>'"`. If you cannot tell which it is, remove them all.
+4. Give the user a new way in: `pnpm invite:create --email <email> --existing`.
+
+The next request from the lost device then goes to sign-in. Its browser may still hold account and category names, past descriptions and unsent entries, stored for offline entry ([ADR 0012](decisions/0012-offline-entry.md)); only signing out on the device itself, or erasing it (Find My iPhone, for example), clears them. The steps in the app are tested (`e2e/devices.spec.ts`); the four commands are **unverified** against Turso.
+
 ## Secrets
 
 Names only; never values. None is ever committed or printed in CI.

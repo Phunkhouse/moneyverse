@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import styles from './settings.module.scss'
 
 export type SettingIconName =
-  'moon' | 'speech' | 'cash' | 'calendar' | 'label' | 'file'
+  'moon' | 'speech' | 'cash' | 'calendar' | 'label' | 'file' | 'devices'
 
 const ICONS: Record<SettingIconName, ReactNode> = {
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
@@ -21,6 +21,12 @@ const ICONS: Record<SettingIconName, ReactNode> = {
   ),
   label: <path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.1" />,
   file: <path d="M6 3h8l4 4v14H6zM14 3v4h4" />,
+  devices: (
+    <>
+      <path d="M12 17H3V5h16v3" />
+      <rect x="15" y="11" width="6" height="10" rx="1.5" />
+    </>
+  ),
 }
 
 /** A setting's icon over its spot, as categories have; these cannot be chosen for one. */

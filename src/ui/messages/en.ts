@@ -70,6 +70,39 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     account: 'Sign-in',
     signedIn: 'Signed in',
   },
+  devices: {
+    title: 'Devices and passkeys',
+    intro:
+      'Where you’re signed in, and the passkeys that sign you in. If you lose a device, sign it out and remove its passkey.',
+    signedIn: 'Signed-in devices',
+    thisDevice: 'This device',
+    unknown: 'Unknown device',
+    lastUsed: (day) => `Last used ${day}`,
+    signOut: 'Sign out',
+    signOutOne: (name) => `Sign out: ${name}`,
+    signOutOthers: 'Sign out all others',
+    signedOut: (name) => `Signed out: ${name}`,
+    othersSignedOut: 'All other devices are signed out.',
+    keptNames:
+      'A device you sign out here may still hold the names of accounts and categories, past descriptions and unsent entries, stored for use without a connection.',
+    passkeys: 'Passkeys',
+    passkey: 'Passkey',
+    added: (day) => `Added ${day}`,
+    remove: 'Remove',
+    removeOne: (name, detail) => `Remove: ${name}${detail && `, ${detail}`}`,
+    passkeysHint:
+      'A passkey can be on several devices when a password manager shares it.',
+    onlyPasskeyHint:
+      'You can’t remove your only passkey, as you couldn’t sign in again. An invitation for a new device adds another.',
+    removeTitle: 'Remove this passkey?',
+    removeBody:
+      'Nobody will be able to sign in with it. This can’t be undone. Sign out devices that are signed in separately.',
+    removeConfirm: 'Remove passkey',
+    removed: 'The passkey is removed.',
+    lastPasskey:
+      'The passkey wasn’t removed: it’s the only one, or it’s already gone.',
+    failed: 'That didn’t work. Check your connection and try again.',
+  },
   dateField: {
     open: 'Pick a date',
     close: 'Close',

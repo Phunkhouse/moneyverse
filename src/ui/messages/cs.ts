@@ -60,6 +60,39 @@ export const cs = {
     account: 'Přihlášení',
     signedIn: 'Přihlášeno',
   },
+  devices: {
+    title: 'Zařízení a klíče',
+    intro:
+      'Kde jste přihlášeni a které přístupové klíče vás přihlásí. Když zařízení ztratíte, odhlaste ho a odeberte jeho klíč.',
+    signedIn: 'Přihlášená zařízení',
+    thisDevice: 'Toto zařízení',
+    unknown: 'Neznámé zařízení',
+    lastUsed: (day: string) => `Naposledy použito ${day}`,
+    signOut: 'Odhlásit',
+    signOutOne: (name: string) => `Odhlásit: ${name}`,
+    signOutOthers: 'Odhlásit všechna ostatní',
+    signedOut: (name: string) => `Zařízení je odhlášené: ${name}`,
+    othersSignedOut: 'Všechna ostatní zařízení jsou odhlášená.',
+    keptNames:
+      'V odhlášeném zařízení můžou zůstat názvy účtů a kategorií, dřívější popisy a neodeslané záznamy uložené pro použití bez připojení.',
+    passkeys: 'Přístupové klíče',
+    passkey: 'Přístupový klíč',
+    added: (day: string) => `Přidáno ${day}`,
+    remove: 'Odebrat',
+    removeOne: (name: string, detail: string) =>
+      `Odebrat: ${name}${detail && `, ${detail}`}`,
+    passkeysHint:
+      'Klíč může být ve více zařízeních, když ho sdílí správce hesel.',
+    onlyPasskeyHint:
+      'Jediný klíč odebrat nejde, už byste se nepřihlásili. Další přidáte pozvánkou pro nové zařízení.',
+    removeTitle: 'Odebrat přístupový klíč?',
+    removeBody:
+      'Tímto klíčem se už nikdo nepřihlásí. Nejde to vrátit. Zařízení, která jsou přihlášená, odhlaste zvlášť.',
+    removeConfirm: 'Odebrat klíč',
+    removed: 'Přístupový klíč je odebraný.',
+    lastPasskey: 'Klíč se neodebral: je jediný, nebo už tu není.',
+    failed: 'Nepovedlo se to. Zkontrolujte připojení a zkuste to znovu.',
+  },
   // Subfloor's DateField (its own words, in Czech).
   dateField: {
     open: 'Vybrat datum',

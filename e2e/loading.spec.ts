@@ -8,6 +8,7 @@ const screens = [
   { path: '/plan', title: 'Plan', headings: [] },
   { path: '/settings/currency', title: 'Currency for totals', headings: [] },
   { path: '/settings/month', title: 'Your month', headings: [] },
+  { path: '/settings/devices', title: 'Devices and passkeys', headings: [] },
   { path: '/accounts', title: 'Accounts', headings: [] },
   // The skeleton shows before the account is looked up, so any id will do.
   { path: '/accounts/nacitani', title: 'Account', headings: [] },
