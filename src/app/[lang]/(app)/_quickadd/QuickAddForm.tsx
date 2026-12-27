@@ -22,7 +22,7 @@ import {
   saveChanged,
   saveNew,
 } from '@/app/_outbox/outbox.ts'
-import type { Currency } from '@/ui/format.ts'
+import { todayInPrague, type Currency } from '@/ui/format.ts'
 import {
   AccountMark,
   AmountField,
@@ -110,6 +110,8 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
     cashAccounts[0]?.id ??
     ''
 
+  // From the device, as the sheet opens: the data can be from before midnight (MON-131).
+  const [today] = useState(() => todayInPrague())
   const [id] = useState(() => edit?.id ?? waiting?.id ?? crypto.randomUUID())
   const [kind, setKind] = useState<Kind>(from?.kind ?? 'expense')
   const [amount, setAmount] = useState(from?.amount ?? '')
@@ -127,7 +129,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const [toAmount, setToAmount] = useState<number | null>(
     from?.toAmount ? Number(from.toAmount) : null,
   )
-  const [date, setDate] = useState(from?.date ?? data.today)
+  const [date, setDate] = useState(from?.date ?? today)
   const [what, setWhat] = useState(from?.what ?? '')
   const [note, setNote] = useState(from?.note ?? '')
   const [picking, setPicking] = useState(false)
@@ -316,7 +318,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   }
 
   const amountText = `${markThousands((amount || '0').replace(',', decimalMark))}\u00a0${currencySymbol(currency)}`
-  const yesterday = addDays(data.today, -1)
+  const yesterday = addDays(today, -1)
   return (
     <div className={styles.form}>
       <div className={styles.kind}>
@@ -402,7 +404,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
             kind={kind}
             categories={categories}
             descriptions={descriptions}
-            today={data.today}
+            today={today}
             value={categoryId}
             cameWith={cameWith}
             onCategory={(id) => {
@@ -437,22 +439,16 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
             { value: 'yesterday', label: t.quickAdd.yesterday },
           ]}
           value={
-            date === data.today
-              ? 'today'
-              : date === yesterday
-                ? 'yesterday'
-                : ''
+            date === today ? 'today' : date === yesterday ? 'yesterday' : ''
           }
-          onValueChange={(day) =>
-            setDate(day === 'today' ? data.today : yesterday)
-          }
+          onValueChange={(day) => setDate(day === 'today' ? today : yesterday)}
         />
         <DateField
           label={t.quickAdd.pickDate}
           hideLabel
           className={styles.date}
           value={date}
-          max={data.today}
+          max={today}
           onValueChange={setDate}
         />
       </div>

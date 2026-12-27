@@ -14,6 +14,7 @@ import {
   Select,
   TextField,
 } from '@/ui/kit/index.ts'
+import { todayInPrague } from '@/ui/format.ts'
 import { useWords } from '#words'
 import { endRecurringAction, saveRecurringAction } from './actions.ts'
 import styles from './recurring.module.scss'
@@ -75,7 +76,8 @@ export function RecurringForm({
   const everyMonths = custom
     ? Math.round(count ?? 0) * (unit === 'years' ? 12 : 1)
     : named
-  const [date, setDate] = useState(edit?.nextOn ?? data.today)
+  // From the device: the data can be from before midnight (MON-131).
+  const [date, setDate] = useState(() => edit?.nextOn ?? todayInPrague())
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
