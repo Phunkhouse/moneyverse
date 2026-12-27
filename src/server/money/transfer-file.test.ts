@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Db } from '../db/client.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
@@ -31,9 +31,12 @@ import {
   skipRecurring,
 } from './recurring.ts'
 import { monthEndBalances } from './reports.ts'
+import { IMPORT_MAX_BYTES } from './limits.ts'
 import { CALENDAR_MONTH } from './types.ts'
+import { lastUsedAccountId, newestFirst } from './usage.ts'
 import {
   exportLedger,
+  exportText,
   importLedger,
   LedgerNotEmptyError,
   parseExportFile,
@@ -460,6 +463,54 @@ describe('export and re-import (AC-13)', () => {
     expect(await listAccounts(db, third)).toEqual([])
   })
 
+  it('keeps the order of entries within a day, and the last used account (MON-135)', async () => {
+    const [a, b] = await Promise.all(
+      ['A', 'B'].map((name) =>
+        createAccount(db, me, {
+          name,
+          type: 'checking',
+          currency: 'CZK',
+          openedOn: '2026-01-01',
+        }),
+      ),
+    )
+    const food = await createCategory(db, me, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    for (const [what, account] of [
+      ['první', a],
+      ['druhý', a],
+      ['třetí', b],
+    ] as const) {
+      await createTransaction(db, me, crypto.randomUUID(), {
+        kind: 'expense',
+        date: '2026-10-03',
+        accountId: account.id,
+        amountMinor: 1_000,
+        categoryId: food.id,
+        what,
+      })
+      // Saved at different times, as people do.
+      await new Promise((resolve) => setTimeout(resolve, 2))
+    }
+    await importLedger(
+      db,
+      other,
+      parseExportFile(exportText(await exportLedger(db, me))),
+    )
+    const imported = await listTransactions(db, other)
+    expect(imported.sort(newestFirst).map((t) => t.what)).toEqual([
+      'třetí',
+      'druhý',
+      'první',
+    ])
+    const last = lastUsedAccountId(imported)
+    expect(
+      (await listAccounts(db, other)).find((x) => x.id === last)?.name,
+    ).toBe('B')
+  })
+
   it('refuses to import into a ledger that already has data', async () => {
     await seed(me)
     const file = await exportLedger(db, me)
@@ -517,7 +568,7 @@ describe('export and re-import (AC-13)', () => {
     await expect(importLedger(db, other, file)).rejects.toThrow('one amount')
   })
 
-  it('imports ten years of entries in batches, quickly', async () => {
+  it('imports ten years of entries in one file, with few statements', async () => {
     const bank = await createAccount(db, me, {
       name: 'Běžný účet',
       type: 'checking',
@@ -532,7 +583,7 @@ describe('export and re-import (AC-13)', () => {
     const file: ExportFile = {
       ...(await exportLedger(db, me)),
       transactions: Array.from({ length: 15_000 }, (_, i) => ({
-        id: `t${i}`,
+        id: crypto.randomUUID(),
         kind: 'expense' as const,
         date: `20${16 + Math.floor(i / 1500)}-0${1 + (i % 9)}-1${i % 9}`,
         accountId: bank.id,
@@ -540,21 +591,37 @@ describe('export and re-import (AC-13)', () => {
         categoryId: food.id,
         toAccountId: null,
         toAmountMinor: null,
-        what: null,
+        what: `Nákup číslo ${i}`,
         note: null,
       })),
     }
+    // Vercel refuses a larger request before the app sees it (MON-135).
+    const text = exportText(file)
+    expect(Buffer.byteLength(text)).toBeLessThan(IMPORT_MAX_BYTES)
+    // Each statement is a round trip to Turso, which ends a transaction after five seconds.
+    let statements = 0
+    const open = db.$client.transaction.bind(db.$client)
+    vi.spyOn(db.$client, 'transaction').mockImplementation(async () => {
+      const tx = await open('write')
+      const execute = tx.execute.bind(tx)
+      tx.execute = (statement) => {
+        statements++
+        return execute(statement)
+      }
+      return tx
+    })
     const started = performance.now()
-    const summary = await importLedger(
-      db,
-      other,
-      parseExportFile(JSON.stringify(file)),
-    )
+    const summary = await importLedger(db, other, parseExportFile(text))
     const seconds = (performance.now() - started) / 1000
     console.log(`Imported 15 000 transactions in ${seconds.toFixed(2)} s`)
     expect(summary.transactions).toBe(15_000)
     expect(await listTransactions(db, other)).toHaveLength(15_000)
-    // About 150 insert statements instead of some 60 000 queries; a generous bound for slow CI.
+    console.log(
+      `File of ${Buffer.byteLength(text)} bytes, ${statements} statements`,
+    )
+    expect(statements).toBeGreaterThan(5)
+    expect(statements).toBeLessThan(40)
+    // A generous bound for slow CI.
     expect(seconds).toBeLessThan(20)
   }, 60_000)
 

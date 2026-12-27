@@ -69,6 +69,25 @@ test('refuses a file that is not a moneyverse export', async ({
   await empty.close()
 })
 
+test('says that a file is too large without sending it', async ({
+  browser,
+}, testInfo) => {
+  const path = testInfo.outputPath('large.json')
+  await writeFile(path, ' '.repeat(4_400_001))
+  const empty = await browser.newContext({ storageState: E2E_STATE_EMPTY })
+  const page = await empty.newPage()
+  await page.goto('/data')
+  const sent: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') sent.push(request.url())
+  })
+  await page.getByLabel('JSON file').setInputFiles(path)
+  await page.getByRole('button', { name: 'Upload data' }).click()
+  await expect(page.getByText('The file is larger than 4.4 MB.')).toBeVisible()
+  expect(sent).toEqual([])
+  await empty.close()
+})
+
 test('the download needs a valid session', async ({ playwright }) => {
   const anonymous = await playwright.request.newContext({
     baseURL: test.info().project.use.baseURL,
