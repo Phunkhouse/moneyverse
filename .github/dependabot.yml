@@ -1,0 +1,16 @@
+# The workflows name each action by its full commit, which nobody can move, unlike a tag. This keeps
+# them from going stale: at most one pull request a month, for the owner to review like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A release that turns out to be bad is usually noticed within days.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: chore
