@@ -75,5 +75,5 @@ One pull request each; the migration comes with the first. Each is tested agains
 - The app decodes files from outside, so security updates of `sharp` matter more; Dependabot reports them.
 - The site sees one visit from the hosting provider, with no link to the user.
 - A browser may keep copies of shown pictures after signing out, until its cache is cleared.
-- Exports grow by up to about 45 kB an account, far below the 5 MB import limit.
+- Exports grow by up to about 45 kB an account, far below the import limit (4.4 MB since MON-135).
 - Revisit if pictures are wanted elsewhere, such as for categories, or when shared ledgers arrive (R-20).

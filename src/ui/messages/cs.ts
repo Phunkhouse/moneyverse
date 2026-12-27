@@ -334,7 +334,7 @@ export const cs = {
     fileLabel: 'Soubor JSON',
     importButton: 'Nahrát data',
     noFile: 'Vyberte soubor.',
-    tooLarge: 'Soubor je větší než 5 MB.',
+    tooLarge: 'Soubor je větší než 4,4\u00a0MB.',
     invalidFile:
       'Tohle není platný soubor z moneyverse, nebo je poškozený. Nic se neuložilo.',
     notEmpty:

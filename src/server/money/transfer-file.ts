@@ -300,6 +300,19 @@ export async function exportLedger(
   }
 }
 
+/**
+ * The file as text. Ten years of entries must fit through one request (limits.ts), so there is no
+ * indentation, and an entry leaves out what it does not have; reading takes both forms.
+ */
+export function exportText(file: ExportFile): string {
+  return JSON.stringify({
+    ...file,
+    transactions: file.transactions.map((t) =>
+      Object.fromEntries(Object.entries(t).filter(([, v]) => v !== null)),
+    ),
+  })
+}
+
 // ---- Reading a file ----
 
 const invalid = (what: string) =>
@@ -710,7 +723,7 @@ export class LedgerNotEmptyError extends MoneyError {
 }
 
 /** Rows per insert statement: few round trips to Turso, well under SQLite's parameter limit. */
-const BATCH = 100
+const BATCH = 1000
 
 async function insertInBatches<T>(
   rows: T[],
@@ -830,6 +843,9 @@ export async function importLedger(
       }
     }
 
+    // The file lists entries from the oldest, and those of one day are ordered by when they were saved
+    // (usage.ts), so each gets its own time, all before now.
+    const firstSaved = Date.now() - file.transactions.length
     const transactionRows = file.transactions.map((x, i) => {
       const where = `transactions[${i}]`
       const bad = (what: string) =>
@@ -845,6 +861,7 @@ export async function importLedger(
         amountMinor: x.amountMinor,
         what: optionalText(x.what, `${where}.what`),
         note: optionalText(x.note, `${where}.note`),
+        createdAt: new Date(firstSaved + i),
       }
       if (x.kind === 'transfer') {
         if (x.categoryId !== null) throw bad('a transfer has no category')

@@ -329,7 +329,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     fileLabel: 'JSON file',
     importButton: 'Upload data',
     noFile: 'Choose a file.',
-    tooLarge: 'The file is larger than 5 MB.',
+    tooLarge: 'The file is larger than 4.4 MB.',
     invalidFile:
       'This isn’t a valid moneyverse file, or it is damaged. Nothing was saved.',
     notEmpty:
