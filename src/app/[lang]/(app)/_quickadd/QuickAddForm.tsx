@@ -101,8 +101,15 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
     useWords()
 
   const from = edit ? fieldsOf(edit) : waiting?.payload
+  // A saved entry keeps what was archived since; nothing else is offered it (ADR 0005).
+  const accounts = [
+    ...data.accounts,
+    ...(data.archived?.accounts ?? []).filter(
+      (a) => a.id === edit?.accountId || a.id === edit?.toAccountId,
+    ),
+  ]
   // An entry from before its account became an investment keeps it (MON-69).
-  const cashAccounts = data.accounts.filter(
+  const cashAccounts = accounts.filter(
     (a) => !a.valueTracked || a.id === from?.accountId,
   )
   const defaultAccount =
@@ -121,8 +128,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const [accountId, setAccountId] = useState(from?.accountId ?? defaultAccount)
   const [toAccountId, setToAccountId] = useState(
     from?.toAccountId ??
-      data.accounts.find((a) => a.id !== (from?.accountId ?? defaultAccount))
-        ?.id ??
+      accounts.find((a) => a.id !== (from?.accountId ?? defaultAccount))?.id ??
       '',
   )
   // The number shown in the field; the server gets it as text and parses it into minor units.
@@ -139,8 +145,14 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const [pending, startTransition] = useTransition()
 
   const categories = useMemo(
-    () => data.categories.filter((c) => c.kind === kind),
-    [data.categories, kind],
+    () =>
+      [
+        ...data.categories,
+        ...(data.archived?.categories ?? []).filter(
+          (c) => c.id === edit?.categoryId,
+        ),
+      ].filter((c) => c.kind === kind),
+    [data.categories, data.archived, edit?.categoryId, kind],
   )
   const descriptions = useMemo(
     () => (data.descriptions ?? []).filter((d) => d.kind === kind),
@@ -148,9 +160,11 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   )
   const selected = categories.find((c) => c.id === categoryId)
 
-  const account = data.accounts.find((a) => a.id === accountId)
-  const toAccount = data.accounts.find((a) => a.id === toAccountId)
-  const currency: Currency = account?.currency ?? 'CZK'
+  const account = accounts.find((a) => a.id === accountId)
+  const toAccount = accounts.find((a) => a.id === toAccountId)
+  // Without its account, such as a waiting entry's archived one, the entry's own: never another.
+  const currency: Currency =
+    account?.currency ?? edit?.currency ?? waiting?.look.currency ?? 'CZK'
   const crossCurrency =
     kind === 'transfer' && !!toAccount && toAccount.currency !== currency
   const minor = textToMinor(amount)
@@ -377,7 +391,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
           <div className={styles.field}>
             <ChoiceChips
               label={t.quickAdd.toAccount}
-              options={data.accounts.map(accountOption)}
+              options={accounts.map(accountOption)}
               value={toAccountId}
               onValueChange={setToAccountId}
             />

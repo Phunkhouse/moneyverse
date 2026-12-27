@@ -271,30 +271,39 @@ export { todayInPrague }
 
 // ---- Quick add and the transaction list ----
 
+type AccountChoice = {
+  id: string
+  name: string
+  currency: 'CZK' | 'EUR' | 'USD'
+  valueTracked: boolean
+  icon: IconName
+  color: ColorName
+  /** The hash of its own picture, if it has one (R-29). */
+  picture: string | null
+}
+
+type CategoryChoice = {
+  id: string
+  kind: 'expense' | 'income'
+  name: string
+  icon: IconName
+  color: ColorName
+  /** The main category of a subcategory (ADR 0014). */
+  parentId: string | null
+}
+
 export type QuickAddData = {
   /** Whose data this is; entries waiting on the device are kept per user. */
   userId: string
   today: string
-  accounts: {
-    id: string
-    name: string
-    currency: 'CZK' | 'EUR' | 'USD'
-    valueTracked: boolean
-    icon: IconName
-    color: ColorName
-    /** The hash of its own picture, if it has one (R-29). */
-    picture: string | null
-  }[]
+  accounts: AccountChoice[]
   /** Active categories, most used and recent first. */
-  categories: {
-    id: string
-    kind: 'expense' | 'income'
-    name: string
-    icon: IconName
-    color: ColorName
-    /** The main category of a subcategory (ADR 0014). */
-    parentId: string | null
-  }[]
+  categories: CategoryChoice[]
+  /**
+   * Only for correcting an entry that already uses one (ADR 0005, MON-133). Not kept on the device
+   * (ADR 0012), so missing without a connection.
+   */
+  archived?: { accounts: AccountChoice[]; categories: CategoryChoice[] }
   /** Missing on a device whose data an older version of the app stored (MON-113). */
   descriptions?: PastDescription[]
   lastAccountId: string | null
@@ -309,40 +318,51 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
     listTransactions(db, userId),
   ])
   const scores = categoryScores(transactions)
+  const accountChoice = (a: (typeof accounts)[number]): AccountChoice => ({
+    id: a.id,
+    name: a.name,
+    currency: a.currency,
+    valueTracked: VALUE_TRACKED.has(a.type),
+    icon: a.icon,
+    color: a.color,
+    picture: a.picture,
+  })
+  const categoryChoice = (c: (typeof categories)[number]): CategoryChoice => ({
+    id: c.id,
+    kind: c.kind,
+    name: c.name,
+    icon: c.icon,
+    color: c.color,
+    parentId: c.parentId,
+  })
+  const active = categories.filter((c) => !c.archived)
+  const activeIds = new Set(active.map((c) => c.id))
   return {
     userId,
     today: todayInPrague(),
     accounts: byGroup(
       accounts.filter((a) => !a.archived),
       (a) => a.type,
-    ).map((a) => ({
-      id: a.id,
-      name: a.name,
-      currency: a.currency,
-      valueTracked: VALUE_TRACKED.has(a.type),
-      icon: a.icon,
-      color: a.color,
-      picture: a.picture,
-    })),
-    categories: categories
-      .filter((c) => !c.archived)
+    ).map(accountChoice),
+    categories: active
       .sort(
         (a, b) =>
           (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
           compareNames(a.name, b.name),
       )
-      .map(({ id, kind, name, icon, color, parentId }) => ({
-        id,
-        kind,
-        name,
-        icon,
-        color,
-        parentId,
-      })),
-    descriptions: pastDescriptions(
-      transactions,
-      new Set(categories.filter((c) => !c.archived).map((c) => c.id)),
-    ),
+      .map(categoryChoice),
+    archived: {
+      accounts: accounts.filter((a) => a.archived).map(accountChoice),
+      categories: categories
+        .filter((c) => c.archived)
+        .map((c) =>
+          // An archived main category is not offered itself, so its name comes along.
+          c.parentId && !activeIds.has(c.parentId)
+            ? { ...categoryChoice(c), name: c.fullName, parentId: null }
+            : categoryChoice(c),
+        ),
+    },
+    descriptions: pastDescriptions(transactions, activeIds),
     lastAccountId: lastUsedAccountId(transactions),
   }
 }

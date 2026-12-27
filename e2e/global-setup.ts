@@ -32,6 +32,7 @@ import {
   E2E_ENV,
   E2E_STATE,
   E2E_STATE_BUDGETS,
+  E2E_STATE_CORRECTING,
   E2E_STATE_CURRENCY,
   E2E_STATE_CZECH,
   E2E_STATE_DESCRIPTIONS,
@@ -263,6 +264,82 @@ export default async function globalSetup() {
     categoryId: spentOn.id,
   })
   await writeState(E2E_STATE_ARCHIVED, await signedSession(archivedUser.id))
+
+  // Entries whose account or category was archived later, to be corrected (MON-133).
+  const correctingUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-correcting@example.test',
+      name: 'Uživatel s opravami',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  const [current, oldEuros] = await Promise.all(
+    (
+      [
+        ['Běžný účet', 'CZK'],
+        ['Stará eura', 'EUR'],
+      ] as const
+    ).map(([name, currency]) =>
+      createAccount(db, correctingUser.id, {
+        name,
+        type: 'checking',
+        currency,
+        openingBalanceMinor: 100_000,
+        openedOn: '2026-01-01',
+      }),
+    ),
+  )
+  const [eating, oldHobby, oldCar] = await Promise.all(
+    ['Jídlo', 'Keramika', 'Auto'].map((name) =>
+      createCategory(db, correctingUser.id, { kind: 'expense', name }),
+    ),
+  )
+  const oldFuel = await createCategory(db, correctingUser.id, {
+    kind: 'expense',
+    name: 'Benzín',
+    parentId: oldCar.id,
+  })
+  for (const input of [
+    {
+      kind: 'expense',
+      accountId: oldEuros.id,
+      amountMinor: 1_200,
+      categoryId: eating.id,
+      what: 'Gelato',
+    },
+    {
+      kind: 'expense',
+      accountId: current.id,
+      amountMinor: 35_000,
+      categoryId: oldHobby.id,
+      what: 'Hlína',
+    },
+    {
+      kind: 'expense',
+      accountId: current.id,
+      amountMinor: 80_000,
+      categoryId: oldFuel.id,
+      what: 'Natural',
+    },
+    {
+      kind: 'transfer',
+      accountId: oldEuros.id,
+      amountMinor: 5_000,
+      toAccountId: current.id,
+      toAmountMinor: 125_000,
+      what: 'Zbytek eur',
+    },
+  ] as const)
+    await createTransaction(db, correctingUser.id, crypto.randomUUID(), {
+      ...input,
+      date: todayInPrague(),
+    })
+  await updateAccount(db, correctingUser.id, oldEuros.id, { archived: true })
+  // With the car goes its subcategory.
+  for (const { id } of [oldHobby, oldCar])
+    await updateCategory(db, correctingUser.id, id, { archived: true })
+  await writeState(E2E_STATE_CORRECTING, await signedSession(correctingUser.id))
 
   // The design board's everyday accounts (MON-78). Whether the savings count, the test decides.
   const everydayUser = await internalAdapter.createUser(
