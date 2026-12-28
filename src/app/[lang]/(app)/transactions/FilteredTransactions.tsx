@@ -291,7 +291,10 @@ function useFound({ newest, search, accountId, atLeast, attempt }: Question) {
             // With every entry here, all their days need totals.
             newest.more ? atLeast : newest.count,
           )
-          if (current) setAnswer({ ...question, found })
+          if (!current) return
+          setAnswer({ ...question, found })
+          // The same question may have failed before.
+          setFailure(null)
         } catch {
           // Offline, for example: the list still filters what it has, without totals.
           if (current) setFailure(question)

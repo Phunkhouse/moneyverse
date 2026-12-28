@@ -102,6 +102,13 @@ test.describe('an unchanged long list', () => {
     await older.click()
     await expect(entries).toHaveCount(204)
     await expect(problem).toHaveCount(0)
+
+    // The search that failed, asked again after another one, leaves no old message behind.
+    await search.fill('oběd')
+    await expect(result).toContainText('80 entries')
+    await search.fill('nejstarsi')
+    await expect(result).toContainText('1 entry')
+    await expect(problem).toHaveCount(0)
   })
 })
 

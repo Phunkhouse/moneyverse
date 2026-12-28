@@ -261,7 +261,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     showOlder: 'Show older',
     loadingOlder: 'Loading…',
     onlyNewest:
-      'No connection to the server, so older transactions may be missing here.',
+      'The server isn’t responding, so older transactions may be missing here.',
     columns: {
       date: 'Date',
       name: 'Name',
