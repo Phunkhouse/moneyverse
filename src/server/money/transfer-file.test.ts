@@ -30,7 +30,7 @@ import {
   setRecurringEnded,
   skipRecurring,
 } from './recurring.ts'
-import { monthEndBalances } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import { IMPORT_MAX_BYTES } from './limits.ts'
 import { CALENDAR_MONTH } from './types.ts'
 import { lastUsedAccountId, newestFirst } from './usage.ts'

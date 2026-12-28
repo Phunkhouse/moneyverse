@@ -3,7 +3,16 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Only Next.js has these two; the stand-ins let tests import src/app/_lib (MON-146).
+      'server-only': fileURLToPath(
+        new URL('./src/server/test/server-only.ts', import.meta.url),
+      ),
+      'next/root-params': fileURLToPath(
+        new URL('./src/server/test/root-params.ts', import.meta.url),
+      ),
+    },
   },
   test: {
     environment: 'node',

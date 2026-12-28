@@ -13,7 +13,8 @@ import {
   type NewAccount,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import { computeNetWorth, monthEndBalances } from './reports.ts'
+import { computeNetWorth } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import { CALENDAR_MONTH, type Currency } from './types.ts'
 
 // Invented data only.

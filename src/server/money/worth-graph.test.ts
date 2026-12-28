@@ -14,12 +14,8 @@ import {
   type NewAccount,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import {
-  computeNetWorth,
-  countedAccounts,
-  monthEndBalances,
-  netWorthChange,
-} from './reports.ts'
+import { computeNetWorth, countedAccounts, netWorthChange } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import { CALENDAR_MONTH, type Currency } from './types.ts'
 import {
   pointDays,

@@ -13,7 +13,7 @@ import {
   updateTransaction,
 } from './ledger.ts'
 import { createRecurring, setRecurringEnded } from './recurring.ts'
-import { monthEndBalances } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import { exportLedger, importLedger, parseExportFile } from './transfer-file.ts'
 import { CALENDAR_MONTH, type AccountType } from './types.ts'
 
