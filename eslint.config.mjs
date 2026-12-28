@@ -8,7 +8,7 @@ export default defineConfig([
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
   {
     // src/server is framework-free: business rules, database and auth. The operator scripts
-    // import it under plain Node, and the app reaches it only through src/app/_lib.
+    // import it under plain Node. What browser code may take from it: src/app/browser-code.test.ts.
     files: ['src/server/**'],
     rules: {
       'no-restricted-imports': [

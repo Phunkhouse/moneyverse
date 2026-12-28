@@ -102,10 +102,7 @@ test('another account can use the same picture, and give it up for an icon', asy
   const sheet = await openNew(page)
   await sheet.getByLabel('Name').fill(second)
   await own(sheet)
-  await sheet
-    .getByRole('button', { name: new RegExp('^Picture of') })
-    .first()
-    .click()
+  await sheet.getByRole('radio', { name: `Picture of ${first}` }).click()
   await save(sheet)
   await expect(page).toHaveURL(/\/accounts\/[0-9a-f-]{36}$/)
   const address = page.url()

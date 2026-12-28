@@ -1,5 +1,6 @@
 'use client'
 
+import { RadioGroup } from '@subfloor/react'
 import { useState } from 'react'
 import type { ColorName } from '@/server/money/types.ts'
 import { FileField, PictureBadge, pictureUrl } from '@/ui/kit/index.ts'
@@ -62,26 +63,30 @@ export function PicturePicker({
         onPick={pick}
       />
       {others.length > 0 && (
-        <div className={styles.others}>
-          {others.map(({ accountId, name, hash }) => {
-            const src = pictureUrl(accountId, hash)
-            return (
-              <button
-                key={accountId}
-                type="button"
-                aria-label={t.accounts.fields.pictureOf(name)}
-                aria-pressed={value?.src === src}
-                onClick={() => {
-                  setUnreadable(false)
-                  onChange({ field: `copy:${accountId}`, src })
-                }}
-              >
-                <PictureBadge src={src} tint={color} />
-              </button>
-            )
-          })}
-          <span>{t.accounts.fields.otherPictures}</span>
-        </div>
+        <RadioGroup
+          look="tiles"
+          label={t.accounts.fields.otherPictures}
+          value={
+            others.find((o) => pictureUrl(o.accountId, o.hash) === value?.src)
+              ?.accountId ?? ''
+          }
+          onValueChange={(accountId) => {
+            const { hash } = others.find((o) => o.accountId === accountId)!
+            setUnreadable(false)
+            onChange({
+              field: `copy:${accountId}`,
+              src: pictureUrl(accountId, hash),
+            })
+          }}
+          options={others.map(({ accountId, name, hash }) => ({
+            value: accountId,
+            label: t.accounts.fields.pictureOf(name),
+            media: (
+              <PictureBadge src={pictureUrl(accountId, hash)} tint={color} />
+            ),
+          }))}
+          className={styles.others}
+        />
       )}
     </div>
   )

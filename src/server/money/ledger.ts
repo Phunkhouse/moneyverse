@@ -403,8 +403,7 @@ export async function createCategory(
   try {
     if (parentId === null) return await insert(db, null)
     // Checked and written together, so the main category cannot change in between.
-    return await db.transaction(async (tx) => {
-      const t = tx as unknown as Db
+    return await db.transaction(async (t) => {
       return insert(t, await assertMain(t, userId, kind, parentId))
     })
   } catch (error) {
@@ -450,8 +449,7 @@ export async function updateCategory(
   const id = assertId(categoryId, 'categoryId')
   const own = and(eq(category.id, id), eq(category.userId, userId))
   try {
-    return await db.transaction(async (tx) => {
-      const t = tx as unknown as Db
+    return await db.transaction(async (t) => {
       const [existing] = await t.select().from(category).where(own)
       if (!existing) throw new MoneyError('NOT_FOUND', 'Category not found')
       const { parentId } = changes

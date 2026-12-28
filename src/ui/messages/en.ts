@@ -124,7 +124,6 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     archive: 'Archive',
     unarchive: 'Restore',
     archived: 'Archived',
-    edit: 'Edit',
   },
   money: {
     estimated:
@@ -451,7 +450,6 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     netWorth: 'Net worth',
     assets: 'Assets',
     debts: 'Debts',
-    approx: (value) => `≈ ${value}`,
     groups: {
       everyday: 'Everyday',
       savings: 'Savings',
@@ -490,7 +488,6 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
       openedOn: 'As of',
       currencyFixed: (currency) =>
         `In ${currency}. The currency can’t be changed.`,
-      icon: 'Icon',
       iconFrom: 'Account icon',
       iconSet: 'Icon set',
       iconWebsite: 'Website',

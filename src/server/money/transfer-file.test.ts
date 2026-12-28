@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Db } from '../db/client.ts'
+import type { Database } from '../db/client.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
   createAccount,
@@ -45,7 +45,7 @@ import {
 } from './transfer-file.ts'
 
 // Invented data only (public repository).
-let db: Db
+let db: Database
 let cleanup: () => Promise<void>
 let me: string
 let other: string

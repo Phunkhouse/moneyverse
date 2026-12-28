@@ -29,7 +29,6 @@ import {
   type AccountLook,
   type AccountType,
 } from '@/server/money/types.ts'
-import type { Db } from '@/server/db/client.ts'
 
 import { actionWords } from '@/app/_lib/action-words.ts'
 import { getDb } from '@/app/_lib/db.ts'
@@ -154,8 +153,7 @@ async function createAccount_(
   try {
     const picture = await readPicture(user.id, formData)
     if (isState(picture)) return picture
-    id = await getDb().transaction(async (tx) => {
-      const db = tx as unknown as Db
+    id = await getDb().transaction(async (db) => {
       const account = await createAccount(db, user.id, {
         ...fields,
         type,
@@ -195,8 +193,7 @@ async function updateAccount_(
     const picture = await readPicture(user.id, formData)
     if (isState(picture)) return picture
     const monthStart = await monthStartOf(user.id)
-    const result = await getDb().transaction(async (tx) => {
-      const db = tx as unknown as Db
+    const result = await getDb().transaction(async (db) => {
       const changed = await changeAccount(
         db,
         user.id,

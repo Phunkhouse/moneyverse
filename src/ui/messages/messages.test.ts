@@ -34,7 +34,7 @@ const SAME = [
   /^app\.name$/,
   /^settings\.languages\./,
   /^data\.title$/,
-  /^accounts\.(approx|lessThan)\(/,
+  /^accounts\.lessThan\(/,
   /^icons\.euro$/,
   /^accounts\.types\.private_debt$/,
   /^values\.last\(/,

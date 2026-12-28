@@ -158,8 +158,7 @@ export async function saveBudget(
   const amountMinor = assertAmount(input.amountMinor)
   if (amountMinor === 0)
     throw new MoneyError('INVALID', 'A budget needs an amount')
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  return db.transaction(async (t) => {
     const budgets = await listBudgets(t, userId)
     const old = budgets.find((b) => b.id === id) ?? null
     const chosen = await chosenCategories(t, userId, input.categoryIds, old)
@@ -220,8 +219,7 @@ export async function deleteBudget(
   budgetId: string,
 ): Promise<BudgetsBefore> {
   const id = assertId(budgetId, 'id')
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  return db.transaction(async (t) => {
     const budget = (await listBudgets(t, userId)).find((b) => b.id === id)
     if (!budget) throw new MoneyError('NOT_FOUND', 'Budget not found')
     await removeBudgets(t, userId, [id])
@@ -238,8 +236,7 @@ export async function restoreBudgets(
   userId: string,
   before: BudgetsBefore,
 ) {
-  await db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  await db.transaction(async (t) => {
     const spending = new Set(
       (await listCategories(t, userId))
         .filter((c) => c.kind === 'expense')

@@ -204,35 +204,20 @@ section.group {
   }
 }
 
-// Pictures of the user's other accounts, to use again.
+// Pictures of the user's other accounts, to use again: round tiles, as the colours are.
 .others {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1);
-  // The pictures, not their touch targets, line up with the fields.
-  margin-left: -5px;
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
+  --sf-radio-tile-size: 48px;
+  --sf-radius-radio-tile: 50%;
+  --sf-radio-tile-gap: var(--sp-1);
+  --sf-radio-tile-bg: transparent;
+  --sf-radio-tile-ring-color: var(--ink);
+  --sf-radio-card-border-color: transparent;
 
-  button {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: 50%;
-    background: none;
-    cursor: pointer;
-
-    &[aria-pressed='true'] {
-      border-color: var(--ink);
-    }
-  }
-
-  span:last-child {
-    margin-left: var(--sp-2);
+  > legend {
+    margin-bottom: var(--sp-2);
+    font-size: var(--fs-sm);
+    font-weight: var(--w-text);
+    color: var(--ink-2);
   }
 }
 
