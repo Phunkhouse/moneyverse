@@ -172,7 +172,8 @@ section.group {
 
 .muted {
   font-size: var(--fs-sm);
-  color: var(--ink-3);
+  // Stronger on a group's coloured card.
+  color: var(--figure-quiet, var(--ink-3));
 }
 
 // What arrives every month wraps on a phone rather than lose its words.

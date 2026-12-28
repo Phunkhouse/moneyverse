@@ -53,6 +53,9 @@ test('an archived account leaves net worth until the switch includes it', async 
   await everywhere('62 000 Kč')
   await page.goto('/accounts')
   await expect(include).toBeChecked()
+  // On its group's coloured card (MON-149).
+  await expect(main.getByText('Including 1 archived account')).toBeVisible()
+  await expectAccessible(page)
 
   await Promise.all([saved(), include.click()])
   await expect(include).not.toBeChecked()

@@ -135,13 +135,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **The logo ripples while the app opens** (PR #142, merged): when the server takes longer than half a second, the service worker shows `/opening.html`, a stored page with the moving logo, until the page has come ([ADR 0012](decisions/0012-offline-entry.md)). It works from the second opening on, once the worker is in place. `e2e/offline-open.spec.ts`, `src/app/_outbox/sw.test.ts`. No migration.
 - **Launch image on iPhones** (PR #141, merged): the logo instead of an empty screen until the first page comes. It hides the wait, probably Vercel waking the server (one sample: first answer 1.1 s, then about 0.12 s), and does not shorten it. An app already added has to be added again. `e2e/launch-image.spec.ts`. No migration.
 - **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
-- In review (branch `feat/hide-numbers`): **a switch in Settings hides numbers** (MON-145, [ADR 0023](decisions/0023-hiding-numbers.md)): every amount and percentage is `•••`, on this device only, also offline; names and the shapes of charts stay. `e2e/hide-numbers.spec.ts`. No migration.
+- **A switch in Settings hides numbers** (MON-145, PR #144, merged, [ADR 0023](decisions/0023-hiding-numbers.md)): every amount and percentage is `•••`, on this device only, also offline; names and the shapes of charts stay. `e2e/hide-numbers.spec.ts`. No migration.
+- In review (branch `fix/web-quality`): **three small flaws from the web quality audit** (MON-149). Notes on coloured cards are strong enough to read in the light theme (WCAG AA); Settings fits a 320 px phone, its cards now with the mockup's side padding, which the card's own used to override; Language, Devices and passkeys, and Data skip no heading level on a phone. `e2e/a11y.spec.ts`. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-145, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
+1. Review and merge MON-149, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
 2. The launch image and the rippling logo are deployed: open the app once with a connection, then add the app to the iPhone's home screen again and look at the icon in light and dark, and at the logo while the app opens after a long pause; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -159,7 +160,5 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 780 tests, the production build and `pnpm e2e` (403 passed, five skipped, two failed) passed but for one test on two screen sizes: it took the new switch for one of a setting's options. Corrected in the test; `selected-weight` and `hide-numbers` passed after that.
-- **Revision:** branch `feat/hide-numbers`, from `main` at `96834fd`, with this commit's changes.
-- **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, Vercel.
+- **Commands:** format:check, lint, typecheck, 780 tests, the production build and `pnpm e2e` (413 passed, five skipped) all passed.
+- **Revision:** branch `fix/web-quality`, from `main` at `04fa51e`, with this commit's changes.

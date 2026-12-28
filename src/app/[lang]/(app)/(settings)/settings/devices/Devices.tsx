@@ -55,7 +55,7 @@ export function Devices({ devices, passkeys }: Props) {
     <div className={styles.sections}>
       {said && <Banner tone={said.tone}>{said.text}</Banner>}
       <section>
-        <h3>{t.devices.signedIn}</h3>
+        <h2>{t.devices.signedIn}</h2>
         <ul>
           {devices.map((device) => (
             <li key={device.id}>
@@ -98,7 +98,7 @@ export function Devices({ devices, passkeys }: Props) {
         <Note>{t.devices.keptNames}</Note>
       </section>
       <section>
-        <h3>{t.devices.passkeys}</h3>
+        <h2>{t.devices.passkeys}</h2>
         <ul>
           {passkeys.map((passkey) => (
             <li key={passkey.id}>

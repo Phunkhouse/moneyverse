@@ -1,6 +1,6 @@
 import { expectAccessible } from './axe.ts'
 import { expect, test } from '@playwright/test'
-import { E2E_STATE_CZECH, E2E_URL } from './env.ts'
+import { E2E_STATE_CZECH, E2E_STATE_DESCRIPTIONS, E2E_URL } from './env.ts'
 
 // Automated accessibility checks (axe, WCAG 2.1 A and AA) on every screen, phone and desktop.
 
@@ -137,6 +137,50 @@ test.describe('in Czech', () => {
     await expectAccessible(page)
   })
 })
+
+// MON-149: on a phone the page's title is the only heading above a setting's parts.
+for (const width of [390, 1280]) {
+  test.describe(`headings at ${width} px`, () => {
+    test.use({ viewport: { width, height: 844 } })
+
+    for (const path of ['/settings/language', '/settings/devices', '/data'])
+      test(`${path} skips no heading level`, async ({ page }) => {
+        await page.goto(path)
+        await page.waitForLoadState('networkidle')
+        await expectAccessible(page, { bestPractices: true })
+      })
+  })
+}
+
+// MON-149: the row with the categories' icons once made the page wider than the screen.
+for (const [lang, categories] of [
+  ['en', 'Categories'],
+  ['cs', 'Kategorie'],
+] as const) {
+  test.describe(`the narrowest phone (${lang})`, () => {
+    // A user with three categories and no language chosen.
+    test.use({
+      storageState: E2E_STATE_DESCRIPTIONS,
+      viewport: { width: 320, height: 700 },
+    })
+
+    test('Settings does not scroll sideways', async ({ page, context }) => {
+      await context.addCookies([{ name: 'mv-lang', value: lang, url: E2E_URL }])
+      await page.goto('/settings')
+      const row = page.getByRole('link', { name: categories, exact: true })
+      // Its own icon, three categories' and the chevron.
+      await expect(row.locator('svg')).toHaveCount(5)
+      await page.waitForLoadState('networkidle')
+      const widths = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth - window.innerWidth,
+        cut: [...document.querySelectorAll('nav li, nav li > a')].filter(
+          (e) => e.checkVisibility() && e.scrollWidth > e.clientWidth,
+        ).length,
+      }))
+      expect(widths).toEqual({ page: 0, cut: 0 })
+    })
+  })
+}
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 } })
