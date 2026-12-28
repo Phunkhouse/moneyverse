@@ -48,8 +48,10 @@ What it builds on:
 
 ### The service worker
 
-- Written by hand, small, at `/sw.js`. It answers only when a page cannot be loaded: then it serves `/offline`, a stored page with quick add and the waiting list, and that page's scripts, styles and fonts. A page that gets no answer for 10 seconds counts as one that cannot be loaded.
-- It **never stores a page or an answer with a user's data**. `/offline` holds none; it reads the names from the device. Both addresses are open without signing in.
+- Written by hand, small, at `/sw.js`. It has two jobs, the second since 2026-12-28. When a page cannot be loaded, it serves `/offline`, a stored page with quick add and the waiting list, and that page's scripts, styles and fonts. A page that gets no answer for 10 seconds counts as one that cannot be loaded.
+- **While the app opens** (owner, 2026-12-28, "Ripple"): if no window of the app is open and the server has not answered within half a second, it serves `/opening.html`, the logo with a rippling circle, in the place where iOS shows the still launch image. The page asked for goes on loading; when it has come, the worker says so and the logo's page loads the address again to get it. So the server is asked once, a quick answer is shown as before, and `/offline` still comes after 10 seconds. The page that has come waits in the worker's memory for at most five seconds and is never stored.
+- The logo's page must not load the address before the worker answers: WebKit stops drawing a page that is being left, and the circle stood still (iOS 27 simulator).
+- It **never stores a page or an answer with a user's data**. `/offline` holds none; it reads the names from the device. `/opening.html` has only the logo. All three addresses are open without signing in.
 - Every deployment brings a new version, which replaces the old files **once every window of the app is closed** (changed on 2026-12-23, MON-77; it used to take over at once). While a version takes over, the browser holds back every page, and the 10-second limit does not apply yet: if the browser's storage hung just then, pages never loaded, and without a hang Chromium often lost about a second and WebKit now and then dropped the page. Taking over is also cut off after one second. Until the app is closed, the offline page stays that of the last version. To switch it off, a version that removes itself is deployed; the runbook gets the steps.
 
 ### Order of work

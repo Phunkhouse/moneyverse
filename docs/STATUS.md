@@ -131,15 +131,16 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
-- **Launch image on iPhones** (branch `feat/launch-image`, in review): the logo instead of an empty screen until the first page comes. It hides the wait, probably Vercel waking the server (one sample: first answer 1.1 s, then about 0.12 s), and does not shorten it. An app already added has to be added again. `e2e/launch-image.spec.ts`. No migration.
+- **The logo ripples while the app opens** (branch `feat/opening-ripple`, in review): when the server takes longer than half a second, the service worker shows `/opening.html`, a stored page with the moving logo, until the page has come ([ADR 0012](decisions/0012-offline-entry.md)). It works from the second opening on, once the worker is in place. `e2e/offline-open.spec.ts`, `src/app/_outbox/sw.test.ts`. No migration.
+- **Launch image on iPhones** (PR #141, merged): the logo instead of an empty screen until the first page comes. It hides the wait, probably Vercel waking the server (one sample: first answer 1.1 s, then about 0.12 s), and does not shorten it. An app already added has to be added again. `e2e/launch-image.spec.ts`. No migration.
 - **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the launch image's pull request, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
-2. Once the launch image is deployed, add the app to the iPhone's home screen again and look at the icon in light and dark, and at the logo while the app opens after a long pause; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
+1. Review and merge the rippling logo's pull request, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
+2. The launch image is deployed: open the app once with a connection, then add the app to the iPhone's home screen again and look at the icon in light and dark, and at the logo while the app opens after a long pause; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -156,7 +157,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 764 tests, the production build and `pnpm e2e` (394 passed, four skipped) passed. In the iOS 27 simulator (iPhone 17), with every page held back for 6 s, the logo stood until the page came.
-- **Revision:** branch `feat/launch-image`, from `main` at `073b470`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck and 772 tests, the production build and `pnpm e2e` (397 passed, five skipped) passed. In the iOS 27 simulator (iPhone 17), with every page held back for 5 s, the still logo gave way to the rippling one in the same place, and that to the page, without a flash; the server was asked once.
+- **Revision:** branch `feat/opening-ripple`, from `main` at `d49dd40`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, other iPhone sizes, Firefox, Vercel.
+- **Not run:** a real phone, other iPhone sizes, the dark theme's hand-over, Firefox, Vercel.

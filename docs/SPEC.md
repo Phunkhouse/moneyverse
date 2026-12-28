@@ -111,7 +111,7 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 | Sign-in | Better Auth with passkeys, invite-only; invites from `pnpm invite:create` | decided, [ADR 0004](decisions/0004-invite-only-passkey-sign-in.md) |
 | UI | Own component kit with SCSS Modules; own SVG charts | decided, [ADR 0002](decisions/0002-custom-ui-kit.md) |
 | Language | English and Czech: one typed list of texts per language plus `Intl` formatters; no i18n library ([ADR 0016](decisions/0016-languages.md)) | decided by the owner, 2026-12-23; was Czech only |
-| PWA | Web manifest and icons, and a small service worker (`public/sw.js`) that only shows `/offline` when a page cannot be loaded (R-5) | decided by the owner, 2026-11-26 and 2026-12-22, [ADR 0012](decisions/0012-offline-entry.md) |
+| PWA | Web manifest and icons, and a small service worker (`public/sw.js`) that shows `/offline` when a page cannot be loaded (R-5) and the moving logo while a slow server is awaited | decided by the owner, 2026-11-26 and 2026-12-22, [ADR 0012](decisions/0012-offline-entry.md) |
 | Exchange rates | ČNB JSON API, fetched daily by Vercel Cron, stored per day | decided, [ADR 0005](decisions/0005-ledger-data-model.md) |
 | Tests | Vitest, with database tests on a migrated libSQL file each; Playwright with axe from the quick-add flow on | Both in use; Playwright and axe since PR #7 (`pnpm e2e`, CI job `e2e`) |
 | Checks | `pnpm verify` locally; the `check` job in CI on every PR | decided, see `AGENTS.md` |
