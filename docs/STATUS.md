@@ -75,7 +75,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Deleting an archived account** (MON-67, PR #80, owner checked on a phone): with its history ([ADR 0018](decisions/0018-deleting-an-account.md)). Production has its migration `0015_delete_account` (owner, 2026-12-23).
 - **Accounts in the user's own order** (MON-72, PR #81, owner checked on a phone): one on Účty and one on Přehled, by dragging or arrows. Production has its migration `0016_account_order` (owner, 2026-12-23).
 - **Subfloor `0.34.0`** (MON-90, PR #82, owner checked on a phone), without our own keyboard code.
-- **More icons and colours** (MON-70, PR #83, owner checked on a phone): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms.
+- **More icons and colours** (MON-70, PR #83, owner checked on a phone): 64 icons for accounts and categories, 12 colours, a search for icons, and Save always in view in their forms. A bus joined them on 2026-12-27 (65).
 - **Category colours** (MON-74, PR #84, owner checked on a phone): a colour for each category, or its main category's ([ADR 0019](decisions/0019-category-colours.md)). Production has its migration `0017_category_color` (owner, 2026-12-23).
 - **Offline worker** (MON-77, PR #85, deployed): a new version takes over only once the app is closed, so it cannot hold back pages ([ADR 0012](decisions/0012-offline-entry.md)).
 - **Whole-pixel text lines** (MON-91, PR #86, deployed): on every screen and sheet ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)).

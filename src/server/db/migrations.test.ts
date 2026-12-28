@@ -92,6 +92,8 @@ describe('0019_custom_repeat rebuilds the recurring payments', () => {
 })
 
 describe('0020_custom_budgets converts the budgets per category', () => {
+  // The bus came after the migration, which therefore does not know its colour.
+  const iconsThen = ICONS.filter((icon) => icon !== 'bus')
   let dir: string
   let db: Db
 
@@ -142,7 +144,7 @@ describe('0020_custom_budgets converts the budgets per category', () => {
       category('theirs', { user: 'v' }),
       budget('theirs', '2026-06', 80, 'v'),
       // Every icon's own colour.
-      ...ICONS.flatMap((icon) => [
+      ...iconsThen.flatMap((icon) => [
         category(`icon-${icon}`, { icon }),
         budget(`icon-${icon}`, '2026-06', 1),
       ]),
@@ -183,7 +185,7 @@ describe('0020_custom_budgets converts the budgets per category', () => {
     expect(months('smoking')).toEqual({ '2026-06': 90, '2026-08': 0 })
     for (const id of ['fun', 'nothing', 'old-part', 'kids', 'theirs'])
       expect(mine.has(id)).toBe(false)
-    for (const icon of ICONS)
+    for (const icon of iconsThen)
       expect(mine.get(`icon-${icon}`)?.color).toBe(ICON_COLORS[icon])
     expect([...(await converted('v')).keys()]).toEqual(['theirs'])
     expect(await db.all(sql`pragma foreign_key_check`)).toEqual([])

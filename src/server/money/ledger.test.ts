@@ -1122,10 +1122,15 @@ describe('category colours (ADR 0019)', () => {
 
   it('keeps today’s colour of every existing category in the migration', async () => {
     const main = await add('Hlavní', 'home')
-    for (const icon of ICONS) await add(icon, icon, main.id)
+    // The bus came after the migration, which therefore does not know its colour.
+    const colorsThen = Object.fromEntries(
+      Object.entries(ICON_COLORS).filter(([icon]) => icon !== 'bus'),
+    )
+    for (const icon of ICONS)
+      if (icon in colorsThen) await add(icon, icon, main.id)
     const file = await readFile('drizzle/0017_category_color.sql', 'utf8')
     await db.run(sql.raw(file.split('--> statement-breakpoint')[1]))
-    expect(await shown()).toEqual({ Hlavní: 'terra', ...ICON_COLORS })
+    expect(await shown()).toEqual({ Hlavní: 'terra', ...colorsThen })
     const stored = (await listCategories(db, me)).find((c) => c.id === main.id)
     expect(stored!.ownColor).toBeNull()
   })

@@ -126,7 +126,7 @@ export const ICON_GROUPS = {
     'plant',
     'paw',
   ],
-  travel: ['car', 'fuel', 'train', 'bike', 'plane', 'suitcase', 'globe'],
+  travel: ['car', 'fuel', 'train', 'bus', 'bike', 'plane', 'suitcase', 'globe'],
   health: [
     'heart',
     'medical',
@@ -225,6 +225,7 @@ export const ICON_COLORS: Record<IconName, ColorName> = {
   car: 'slate',
   fuel: 'olive',
   train: 'slate',
+  bus: 'teal',
   bike: 'sage',
   plane: 'sky',
   suitcase: 'terra',

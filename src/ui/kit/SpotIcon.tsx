@@ -160,6 +160,13 @@ const ICONS: Record<SpotIconName, ReactNode> = {
       <path d="M6 10h12M9 20l1.5-4M15 20l-1.5-4" />
     </>
   ),
+  bus: (
+    <>
+      <path d="M5 17H4a1 1 0 0 1-1-1V7.5A2.5 2.5 0 0 1 5.5 5h12a2.5 2.5 0 0 1 2.4 1.9l1.1 4.6V16a1 1 0 0 1-1 1h-1M9 17h6M3 11h18M9 5v6M15 5v6" />
+      <circle cx="7" cy="17" r="2" />
+      <circle cx="17" cy="17" r="2" />
+    </>
+  ),
   bike: (
     <>
       <circle cx="6" cy="16" r="3.8" />
