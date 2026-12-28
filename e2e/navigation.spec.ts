@@ -125,6 +125,40 @@ test.describe('links into Plan', () => {
     await page.reload()
     await expect(view('Budgets')).toBeChecked()
   })
+
+  test('Plan follows its address when left at once after a choice (MON-143)', async ({
+    page,
+  }) => {
+    const view = (name: string) =>
+      page.getByRole('main').getByRole('radio', { name })
+    const tab = (name: string) =>
+      page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name, exact: true })
+    await page.goto('/plan')
+    await expect(view('Budgets')).toBeChecked()
+
+    // Both taps before the page has drawn the first one's address: quicker than Playwright can tap.
+    const overview = await tab('Overview').elementHandle()
+    await view('Calendar').evaluate((calendar, link) => {
+      ;(calendar as HTMLElement).click()
+      ;(link as HTMLElement).click()
+    }, overview)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Overview' }),
+    ).toBeVisible()
+    await tab('Plan').click()
+    await expect(page).toHaveURL('/plan')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan')
+    await expect(view('Budgets')).toBeChecked()
+
+    // A choice still shows, and stays after a reload.
+    await view('Calendar').check()
+    await expect(page).toHaveURL('/plan?view=calendar')
+    await expect(view('Calendar')).toBeChecked()
+    await page.reload()
+    await expect(view('Calendar')).toBeChecked()
+  })
 })
 
 for (const width of [375, 1280])
