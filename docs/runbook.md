@@ -51,7 +51,9 @@ Merging to `main` deploys to production automatically. If the PR adds a file in 
 1. `git switch main && git pull`, then `pnpm db:backup`. The backup must be made from `main`: its check compares the file with the code's migrations, and the PR's branch already has one more than production.
 2. `git switch <the PR's branch>`, then `pnpm db:migrate:prod`. Check that it ends with all tables present.
 
-Check a deploy by opening the site and signing in.
+**Production has every migration up to `0022_drop_budget`** (owner, 2026-12-26). Update this line after each `pnpm db:migrate:prod`.
+
+Check a deploy by opening the site and signing in. An iPhone keeps the icon and launch image from when the app was added to its home screen, so after a change to them remove the app and add it again.
 
 ## Exchange rates
 
@@ -155,6 +157,8 @@ pnpm db:backup
 9. Optional alert: create a free check at healthchecks.io (schedule cron `30 2 * * *`, time zone UTC, grace 1 hour, email to you) and add its ping URL as `HEALTHCHECK_URL=…` to the same file. Without it, a failed or missed run is only in the Pi's journal.
 10. Install the timer: `COPYFILE_DISABLE=1 tar --no-xattrs -cf - -C ops/pi moneyverse-backup.service moneyverse-backup.timer | ssh <pi> 'sudo tar -xf - -C /etc/systemd/system --no-same-owner && sudo systemctl daemon-reload && sudo systemctl enable --now moneyverse-backup.timer'`
 11. First run now, instead of waiting for 02:30: `ssh <pi> 'sudo systemctl start moneyverse-backup.service; journalctl -u moneyverse-backup -n 20 --no-pager'` must end with `Stored R2 moneyverse-….sql.enc`. Then check that file as below. `ssh <pi> systemctl list-timers moneyverse-backup.timer` shows the next run.
+
+**Checked by the owner:** the first file (2026-12-19) passed `pnpm backup:decrypt` with its restore check, and the first scheduled run (2026-12-20, 02:30 UTC) stored its file.
 
 A run missed while the Pi was off starts when it is back (`Persistent=true`). A failure exits non-zero, shows in `journalctl -u moneyverse-backup` and, with step 9, emails you.
 
