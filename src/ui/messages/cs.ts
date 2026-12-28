@@ -252,6 +252,9 @@ export const cs = {
     nothingFound: 'Nic jsme nenašli.',
     tryAnotherWord: 'Zkuste jiné slovo.',
     tryAllAccounts: 'Zkuste jiné slovo, nebo vyberte všechny účty.',
+    showOlder: 'Zobrazit starší',
+    loadingOlder: 'Načítání…',
+    onlyNewest: 'Server neodpovídá, takže tu mohou starší transakce chybět.',
     columns: {
       date: 'Datum',
       name: 'Název',

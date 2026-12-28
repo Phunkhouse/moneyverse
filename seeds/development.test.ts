@@ -1,5 +1,6 @@
 // The development seed shows every state (AGENTS.md, "Seed data"): a new enum value, a rejected row
 // or a scenario missing from the inventory fails here.
+import { LIST_STEP } from '../src/server/money/entries.ts'
 import { readFile } from 'node:fs/promises'
 import { sql } from 'drizzle-orm'
 import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core'
@@ -211,6 +212,18 @@ describe('development seed', { timeout: 30_000 }, () => {
       expect(waiting.map((o) => o.recurringId)).toEqual(
         expect.arrayContaining([uid('rec-phone'), uid('rec-hosting')]),
       )
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it('has a list longer than Transactions shows at first, and shorter ones', async () => {
+    const { db, cleanup } = await seeded(new Date('2026-12-21T10:00:00Z'))
+    try {
+      const count = async (userId: string) =>
+        (await listTransactions(db, userId)).length
+      expect(await count('usr-full')).toBeGreaterThan(2 * LIST_STEP)
+      expect(await count('usr-edge')).toBeLessThan(LIST_STEP)
     } finally {
       await cleanup()
     }

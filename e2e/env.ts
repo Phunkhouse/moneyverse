@@ -18,6 +18,10 @@ export const E2E_STATE_CURRENCY = `${PREFIX}-state-currency.json`
 export const E2E_STATE_FIRST = `${PREFIX}-state-first.json`
 /** A user whose few transactions no test changes, for the sums on Transakce. */
 export const E2E_STATE_LIST = `${PREFIX}-state-list.json`
+/** 80 days with three entries each and one far older, which no test changes (MON-142). */
+export const E2E_STATE_LONG = `${PREFIX}-state-long.json`
+/** The same long list, for changing it. */
+export const E2E_STATE_LONG_CHANGING = `${PREFIX}-state-long-changing.json`
 /** A user of their own for changing the day their month starts on. */
 export const E2E_STATE_MONTH = `${PREFIX}-state-month.json`
 /** A user of their own for setting budgets. */

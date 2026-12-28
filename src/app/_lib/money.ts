@@ -38,7 +38,13 @@ import {
 } from '@/server/money/worth-graph.ts'
 import { everydayBalance, TREND_DAYS } from '@/server/money/everyday.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
-import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
+import {
+  dayTotals,
+  LIST_STEP,
+  monthInNumbers,
+  newestDays,
+  type DayTotal,
+} from '@/server/money/entries.ts'
 import {
   countByAccount,
   getSettings,
@@ -67,7 +73,6 @@ import {
   sumByMain,
   flowTotals,
   convertToCzk,
-  monthEndBalances,
   type CategorySpending,
 } from '@/server/money/reports.ts'
 import {
@@ -88,7 +93,46 @@ import {
 } from '@/server/money/types.ts'
 import { getDb } from './db.ts'
 
+// ---- Lists read once per request (MON-141) ----
+//
+// Every part of a page asks for these, and React's cache() answers all of them with one query. It
+// lasts for one render: nothing is shared between requests or users, and the render after a save
+// reads anew. A server action runs outside a render, where cache() keeps nothing, so code that writes
+// and then reads again is safe. Callers share the same lists: never sort or change one in place.
+
 const rateBook = cache(() => loadRateBook(getDb()))
+
+const accountsOf = cache((userId: string) => listAccounts(getDb(), userId))
+
+export const categoriesOf = cache((userId: string) =>
+  listCategories(getDb(), userId),
+)
+
+const transactionsOf = cache((userId: string) =>
+  listTransactions(getDb(), userId),
+)
+
+const monthValuesOf = cache((userId: string) =>
+  listMonthValues(getDb(), userId),
+)
+
+/** The user's transactions from a day on. */
+const transactionsFrom = async (userId: string, from: Day) =>
+  (await transactionsOf(userId)).filter((tx) => tx.date >= from)
+
+/** Every account's balance at the end of each month in the range. */
+async function balancesOf(
+  userId: string,
+  range: Parameters<typeof computeMonthEndBalances>[4],
+) {
+  const [accounts, transactions, values, book] = await Promise.all([
+    accountsOf(userId),
+    transactionsOf(userId),
+    monthValuesOf(userId),
+    rateBook(),
+  ])
+  return computeMonthEndBalances(accounts, transactions, values, book, range)
+}
 
 /** The user's settings, read once per request. */
 export const settingsOf = cache((userId: string) =>
@@ -141,7 +185,7 @@ export async function accountsWithBalances(userId: string) {
     displayOf(userId),
   ])
   const month = monthOf(today, monthStart)
-  const series = await monthEndBalances(getDb(), userId, {
+  const series = await balancesOf(userId, {
     from: month,
     to: month,
     today,
@@ -187,7 +231,7 @@ export const accountsOverview = cache(async (userId: string) => {
   const current = monthOf(today, monthStart)
   const yearAgo = addMonths(current, -11)
   const lastDecember = `${Number(current.slice(0, 4)) - 1}-12`
-  const series = await monthEndBalances(getDb(), userId, {
+  const series = await balancesOf(userId, {
     from: lastDecember < yearAgo ? lastDecember : yearAgo,
     to: current,
     today,
@@ -227,11 +271,7 @@ export async function everydayOverview(userId: string) {
   const [{ items, today, month, display }, transactions, book] =
     await Promise.all([
       accountsOverview(userId),
-      listTransactions(
-        getDb(),
-        userId,
-        firstOfDays(todayInPrague(), TREND_DAYS),
-      ),
+      transactionsFrom(userId, firstOfDays(todayInPrague(), TREND_DAYS)),
       rateBook(),
     ])
   return everydayBalance(
@@ -251,7 +291,7 @@ export async function groupDaysOverview(userId: string) {
     book,
   ] = await Promise.all([
     accountsOverview(userId),
-    listTransactions(getDb(), userId, firstOfDays(todayInPrague(), GROUP_DAYS)),
+    transactionsFrom(userId, firstOfDays(todayInPrague(), GROUP_DAYS)),
     rateBook(),
   ])
   return groupsByDay(
@@ -262,10 +302,6 @@ export async function groupDaysOverview(userId: string) {
     display,
   )
 }
-
-export const categoriesOf = cache((userId: string) =>
-  listCategories(getDb(), userId),
-)
 
 export { todayInPrague }
 
@@ -311,11 +347,10 @@ export type QuickAddData = {
 
 export async function quickAddData(userId: string): Promise<QuickAddData> {
   const { compareNames } = await getWords()
-  const db = getDb()
   const [accounts, categories, transactions] = await Promise.all([
-    listAccounts(db, userId),
-    listCategories(db, userId),
-    listTransactions(db, userId),
+    accountsOf(userId),
+    categoriesOf(userId),
+    transactionsOf(userId),
   ])
   const scores = categoryScores(transactions)
   const accountChoice = (a: (typeof accounts)[number]): AccountChoice => ({
@@ -404,10 +439,10 @@ export async function transactionItems(
   const db = getDb()
   const [accounts, deleted, categories, transactions, book, display] =
     await Promise.all([
-      listAccounts(db, userId),
+      accountsOf(userId),
       listDeletedAccounts(db, userId),
-      listCategories(db, userId),
-      listTransactions(db, userId),
+      categoriesOf(userId),
+      transactionsOf(userId),
       rateBook(),
       displayOf(userId),
     ])
@@ -457,15 +492,41 @@ export async function transactionItems(
     })
 }
 
+/** The newest part of a list, in whole days, with what is true of all of it (MON-142). */
+export type ListPart = {
+  items: TransactionItem[]
+  /** Of the days in this part. */
+  totals: Record<string, DayTotal>
+  /** How many entries there are, with the older ones that are not in this part. */
+  count: number
+  more: boolean
+}
+
+export function listPart(
+  items: TransactionItem[],
+  atLeast: number,
+  accountId: string | undefined,
+  display: Display,
+): ListPart {
+  const newest = newestDays(items, atLeast)
+  return {
+    items: newest,
+    totals: dayTotals(newest, accountId, display),
+    count: items.length,
+    more: newest.length < items.length,
+  }
+}
+
 /**
- * Transakce: every entry with the day totals for all accounts and for each filter, and the month
- * in numbers. All sums are made here, so a filter only chooses among them.
+ * Transakce: the newest entries with the day totals for all accounts and for each filter, and the
+ * month in numbers. All sums are made here, so a filter only chooses among them. Older entries, and
+ * what a search or a filter finds among them, come from `findTransactionsAction`.
  */
 export const transactionsOverview = cache(async (userId: string) => {
   const { compareNames } = await getWords()
   const [items, accounts, monthStart, display] = await Promise.all([
     transactionItems(userId),
-    listAccounts(getDb(), userId),
+    accountsOf(userId),
     monthStartOf(userId),
     displayOf(userId),
   ])
@@ -483,10 +544,10 @@ export const transactionsOverview = cache(async (userId: string) => {
     use(item.toAccountId, item.toAccountName)
   }
   const month = monthInNumbers(items, monthOf(today, monthStart), monthStart)
+  const newest = listPart(items, LIST_STEP, undefined, display)
   return {
     today,
-    items,
-    totals: dayTotals(items, undefined, display),
+    newest,
     /** Accounts with entries, the most used first. */
     accounts: [...used.values()]
       .sort((a, b) => b.entries - a.entries || compareNames(a.name, b.name))
@@ -494,7 +555,8 @@ export const transactionsOverview = cache(async (userId: string) => {
         const look = looks.get(id)
         if (!look) return []
         const { icon, color, picture } = look
-        const totals = dayTotals(items, id, display)
+        // Of the newest entries only; the days are whole, so these are the days' real totals.
+        const totals = dayTotals(newest.items, id, display)
         return [{ id, name, icon, color, picture, totals }]
       }),
     month: {
@@ -558,15 +620,14 @@ export async function monthValuesData(
   const { monthStart, remindersClosedFor } = await settingsOf(userId)
   const current = monthOf(today, monthStart)
   const previous = addMonths(current, -1)
-  const db = getDb()
   const [series, stored] = await Promise.all([
-    monthEndBalances(db, userId, {
+    balancesOf(userId, {
       from: previous,
       to: current,
       today,
       monthStart,
     }),
-    listMonthValues(db, userId),
+    monthValuesOf(userId),
   ])
   const storedValue = (accountId: string, month: string) =>
     stored.find((v) => v.accountId === accountId && v.month === month)
@@ -639,10 +700,7 @@ export function picturesOf(
  */
 export const accountDetail = cache(async (userId: string, id: string) => {
   const [{ items, today, month, display, includeArchived }, values] =
-    await Promise.all([
-      accountsOverview(userId),
-      listMonthValues(getDb(), userId),
-    ])
+    await Promise.all([accountsOverview(userId), monthValuesOf(userId)])
   const item = items.find((i) => i.account.id === id)
   if (!item) return null
   const entered = values.filter((v) => v.accountId === id).map((v) => v.month)
@@ -731,9 +789,9 @@ export const budgetsOverview = cache(
       monthStart,
       display,
     ] = await Promise.all([
-      listAccounts(db, userId),
-      listCategories(db, userId),
-      listTransactions(db, userId),
+      accountsOf(userId),
+      categoriesOf(userId),
+      transactionsOf(userId),
       rateBook(),
       listBudgets(db, userId),
       monthStartOf(userId),
@@ -906,10 +964,10 @@ export const recurringOverview = cache(
       decisions,
       display,
     ] = await Promise.all([
-      listAccounts(db, userId),
+      accountsOf(userId),
       listDeletedAccounts(db, userId),
-      listCategories(db, userId),
-      listTransactions(db, userId),
+      categoriesOf(userId),
+      transactionsOf(userId),
       rateBook(),
       listRecurring(db, userId),
       listRecurringMonths(db, userId),
@@ -1100,7 +1158,6 @@ export type CategoryCompared = {
 
 /** Everything net worth is worked out from, once a request. */
 const worthSource = cache(async (userId: string) => {
-  const db = getDb()
   const today = todayInPrague()
   const [
     accounts,
@@ -1110,9 +1167,9 @@ const worthSource = cache(async (userId: string) => {
     { monthStart, includeArchived },
     display,
   ] = await Promise.all([
-    listAccounts(db, userId),
-    listTransactions(db, userId),
-    listMonthValues(db, userId),
+    accountsOf(userId),
+    transactionsOf(userId),
+    monthValuesOf(userId),
     rateBook(),
     settingsOf(userId),
     displayOf(userId),
