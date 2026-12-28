@@ -5,7 +5,7 @@ import { headers } from 'next/headers'
 
 import { themeScript } from '@subfloor/core'
 import { NONCE_HEADER } from '@/server/csp.ts'
-import { PAGE_LANG, VERSIONS } from '@/server/language.ts'
+import { PAGE_LANG, PAGE_VERSIONS } from '@/server/language.ts'
 import { LAUNCH_IMAGES } from '@/ui/brand/launch.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
@@ -40,7 +40,8 @@ const geistDigits = localFont({
  */
 export const instant = false
 
-export const generateStaticParams = () => VERSIONS.map((lang) => ({ lang }))
+export const generateStaticParams = () =>
+  PAGE_VERSIONS.map((lang) => ({ lang }))
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords()
@@ -73,11 +74,11 @@ export const viewport: Viewport = {
 }
 
 /**
- * The version (language and number format) is part of the route but never of the address:
+ * The version (language, number format and whether numbers show) is part of the route but never of the address:
  * src/proxy.ts picks it (ADR 0016).
  */
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
-  const { language, version } = await getWords()
+  const { language, page } = await getWords()
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
   return (
     <html
@@ -94,7 +95,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       </head>
       <body>
         <TrackInput />
-        <LanguageProvider version={version}>{children}</LanguageProvider>
+        <LanguageProvider page={page}>{children}</LanguageProvider>
       </body>
     </html>
   )

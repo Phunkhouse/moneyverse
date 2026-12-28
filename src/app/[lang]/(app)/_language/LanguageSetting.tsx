@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useOptimistic, useTransition } from 'react'
+import { useId } from 'react'
 import {
   LANGUAGES,
   languageOf,
@@ -12,47 +12,9 @@ import {
 import { formatsFor, type IsoDate } from '@/ui/format.ts'
 import { ChoiceCards } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
-import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
 import { setLanguageAction, setNumberFormatAction } from './actions.ts'
 import styles from './language.module.scss'
-
-/**
- * A choice for the account on every device, saved at once. An open page keeps its version, so it
- * then loads again (ADR 0016).
- */
-function useReloadingChoice<V extends string>(
-  current: V,
-  save: (
-    value: V,
-  ) => Promise<{ status: 'ok' } | { status: 'error'; message: string }>,
-) {
-  const { t } = useWords()
-  const { notify } = useQuickAdd()
-  const [value, setShown] = useOptimistic(current)
-  const [disabled, startTransition] = useTransition()
-
-  function onValueChange(next: V) {
-    if (next === value) return
-    startTransition(async () => {
-      setShown(next)
-      try {
-        const result = await save(next)
-        if (result.status === 'error') {
-          notify({ message: result.message, problem: true })
-          return
-        }
-      } catch {
-        notify({ message: t.forms.failed, problem: true })
-        return
-      }
-      location.reload()
-      // Keeps the choice shown and locked until the page is gone.
-      await new Promise(() => {})
-    })
-  }
-
-  return { value, onValueChange, disabled }
-}
+import { useReloadingChoice } from './useReloadingChoice.ts'
 
 /** English or Czech (R-25). */
 export function LanguageSetting() {

@@ -85,7 +85,7 @@ export function AmountField({
   ...rest
 }: Props) {
   const words = useWords()
-  const { t, language, formatAmount } = words
+  const { t, language, exact } = words
   const input = useRef<HTMLInputElement>(null)
 
   // Subfloor writes no thousands mark where the language's own is not a space, as in English. It
@@ -147,8 +147,8 @@ export function AmountField({
       max={max}
       invalidMessage={t.forms.amountInvalid}
       rangeMessage={t.forms.amountRange
-        .replace('{min}', formatAmount(Math.round(min * 100)))
-        .replace('{max}', formatAmount(Math.round(max * 100)))}
+        .replace('{min}', exact.formatAmount(Math.round(min * 100)))
+        .replace('{max}', exact.formatAmount(Math.round(max * 100)))}
       fieldClassName={[styles.field, inline && styles.inline, className]
         .filter(Boolean)
         .join(' ')}

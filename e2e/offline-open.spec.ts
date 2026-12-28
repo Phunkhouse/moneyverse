@@ -81,6 +81,26 @@ test('opens without a connection, takes an entry and sends it when back online',
   ).toHaveCount(1)
 })
 
+test('hides numbers without a connection too, although the page was stored before (MON-145)', async ({
+  page,
+  context,
+}) => {
+  await visit(page)
+  await context.addCookies([
+    { name: 'mv-hide', value: '1', url: new URL(page.url()).origin },
+  ])
+  const offline = await openOffline(page, context)
+  const what = unique('Skryté')
+  await add(offline, what)
+  const entry = offline.getByRole('button', { name: what })
+  await expect(entry).toContainText('•••')
+  await expect(entry).not.toContainText('129')
+
+  await context.clearCookies({ name: 'mv-hide' })
+  const again = await openOffline(offline, context)
+  await expect(again.getByRole('button', { name: what })).toContainText('129')
+})
+
 test('takes an entry with data an older version stored, without icons and descriptions (MON-100, MON-113)', async ({
   page,
   context,

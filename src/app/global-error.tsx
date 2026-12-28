@@ -31,7 +31,7 @@ export default function GlobalError(props: {
     <html lang={PAGE_LANG[languageOf(version)]} suppressHydrationWarning>
       <body>
         <title>{wordsFor(version).t.error.title}</title>
-        <LanguageProvider version={version}>
+        <LanguageProvider page={version}>
           <ErrorView {...props} />
         </LanguageProvider>
       </body>

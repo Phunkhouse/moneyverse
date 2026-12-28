@@ -25,6 +25,35 @@ export function isVersion(value: unknown): value is Version {
   return VERSIONS.includes(value as Version)
 }
 
+/**
+ * What a page is made in: a version, or the same with every amount and percentage as dots, for
+ * showing the app to someone (MON-145). A part of the route, as versions are.
+ */
+export type PageVersion = Version | `${Version}-hidden`
+
+export const PAGE_VERSIONS: readonly PageVersion[] = VERSIONS.flatMap(
+  (version) => [version, `${version}-hidden` as const],
+)
+
+export function isPageVersion(value: unknown): value is PageVersion {
+  return PAGE_VERSIONS.includes(value as PageVersion)
+}
+
+export const pageVersion = (version: Version, hidden: boolean): PageVersion =>
+  hidden ? `${version}-hidden` : version
+
+export function partsOf(page: PageVersion): {
+  version: Version
+  hidden: boolean
+} {
+  const version = page.replace(/-hidden$/, '') as Version
+  return { version, hidden: version !== page }
+}
+
+/** Set on a device that hides numbers, to `HIDDEN`. Scripts can read it, for the offline page. */
+export const HIDE_COOKIE = 'mv-hide'
+export const HIDDEN = '1'
+
 export const languageOf = (version: Version): Language =>
   version === 'cs' ? 'cs' : 'en'
 
@@ -56,7 +85,9 @@ export function isLanguage(value: unknown): value is Language {
 /** The address as people see it: prepared pages are asked for with the version (src/proxy.ts). */
 export function withoutLanguage(pathname: string): string {
   const [, first] = pathname.split('/')
-  return isVersion(first) ? pathname.slice(first.length + 1) || '/' : pathname
+  return isPageVersion(first)
+    ? pathname.slice(first.length + 1) || '/'
+    : pathname
 }
 
 /**

@@ -2,11 +2,21 @@ import type { ReactNode } from 'react'
 import styles from './settings.module.scss'
 
 export type SettingIconName =
-  'moon' | 'speech' | 'cash' | 'calendar' | 'label' | 'file' | 'devices'
+  | 'moon'
+  | 'speech'
+  | 'hidden'
+  | 'cash'
+  | 'calendar'
+  | 'label'
+  | 'file'
+  | 'devices'
 
 const ICONS: Record<SettingIconName, ReactNode> = {
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   speech: <path d="M4 5h16v11H11l-4 4v-4H4zM8 9.5h8M8 12.5h5" />,
+  hidden: (
+    <path d="M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.5M6.5 7.7A14.5 14.5 0 0 0 2.5 12c1 2 4.5 6 9.5 6a9.5 9.5 0 0 0 4.7-1.3M10 10a2.9 2.9 0 0 0 4 4M4 4l16 16" />
+  ),
   cash: (
     <>
       <rect x="3" y="6" width="18" height="12" rx="2" />

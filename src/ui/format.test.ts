@@ -288,3 +288,48 @@ describe('in English with commas', () => {
     expect(splitAmount(text)).toMatchObject({ whole, decimals }),
   )
 })
+
+// Shown to someone without the amounts (MON-145).
+describe('with numbers hidden', () => {
+  const en = formatsFor('en-hidden')
+  const cs = formatsFor('cs-hidden')
+
+  it('writes the same dots for any amount and share, with its sign and currency', () => {
+    expect(plain(en.formatMoney(5, 'CZK'))).toBe('••• Kč')
+    expect(plain(en.formatMoney(123_456_789, 'CZK'))).toBe('••• Kč')
+    expect(en.formatMoney(-1_190, 'EUR')).toBe('-€•••')
+    expect(en.formatMoney(2_845_000, 'USD', { signed: true })).toBe('+$•••')
+    expect(plain(cs.formatMoney(123_650, 'EUR'))).toBe('••• €')
+    expect(formatsFor('en-comma-hidden').formatMoney(-123_600, 'EUR')).toBe(
+      '-€•••',
+    )
+    expect(en.formatAmount(140_050)).toBe('•••')
+    expect(en.formatPercent(0.031, { signed: true })).toBe('+•••%')
+    expect(plain(cs.formatPercent(12.34))).toBe('••• %')
+  })
+
+  it('does not say in a short amount that it is millions', () => {
+    expect(plain(en.formatCompact(130_000_000, 'CZK'))).toBe('••• Kč')
+    expect(plain(cs.formatCompact(130_000_000, 'CZK'))).toBe('••• Kč')
+  })
+
+  it('keeps dates, counts and what is typed', () => {
+    expect(en.formatDate('2026-11-26')).toBe('26 November 2026')
+    expect(plain(en.formatCount(1_284))).toBe('1 284')
+    expect(plain(en.markThousands('1234.5'))).toBe('1 234.5')
+  })
+
+  it('splits into the same parts as a number', () => {
+    expect(splitAmount(en.formatMoney(-1_190, 'EUR'))).toMatchObject({
+      sign: '-',
+      before: '€',
+      whole: '•••',
+      after: '',
+    })
+    expect(splitAmount(en.formatMoney(1_190, 'CZK'))).toMatchObject({
+      before: '',
+      whole: '•••',
+      after: '\u00a0Kč',
+    })
+  })
+})

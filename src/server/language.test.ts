@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  isPageVersion,
   languageOf,
+  pageVersion,
+  partsOf,
   versionFor,
   versionOn,
+  VERSIONS,
   withoutLanguage,
 } from './language.ts'
 
@@ -51,4 +55,17 @@ describe('withoutLanguage', () => {
   ])('turns %s into %s', (path, shown) =>
     expect(withoutLanguage(path)).toBe(shown),
   )
+})
+
+describe('a page with numbers hidden (MON-145)', () => {
+  it.each(VERSIONS)('is %s with a mark, and back', (version) => {
+    const page = pageVersion(version, true)
+    expect(isPageVersion(page)).toBe(true)
+    expect(partsOf(page)).toEqual({ version, hidden: true })
+    expect(partsOf(pageVersion(version, false))).toEqual({
+      version,
+      hidden: false,
+    })
+    expect(withoutLanguage(`/${page}/accounts`)).toBe('/accounts')
+  })
 })

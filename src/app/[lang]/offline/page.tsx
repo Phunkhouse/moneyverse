@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { HiddenAsOnDevice } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
 
 import { QuickAddProvider } from '../(app)/_quickadd/QuickAddProvider.tsx'
@@ -15,8 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function OfflinePage() {
   return (
-    <QuickAddProvider offlinePage>
-      <OfflineScreen />
-    </QuickAddProvider>
+    <HiddenAsOnDevice>
+      <QuickAddProvider offlinePage>
+        <OfflineScreen />
+      </QuickAddProvider>
+    </HiddenAsOnDevice>
   )
 }

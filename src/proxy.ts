@@ -2,9 +2,12 @@ import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 import { BASE_CSP, newNonce, NONCE_HEADER, pageCsp } from './server/csp.ts'
 import {
+  HIDDEN,
+  HIDE_COOKIE,
   isVersion,
   LANGUAGE_COOKIE,
   LANGUAGE_HEADER,
+  pageVersion,
   versionOn,
 } from './server/language.ts'
 
@@ -14,7 +17,7 @@ const OPEN = /^\/(?:sign-in|invite|offline)(?:\/|$)/
 /**
  * Three jobs. It sends visitors without a session cookie to the sign-in page: an optimistic check
  * that does not validate the session, which every page and action does through `requireUser()`.
- * And it picks the page's version, its language and number format: a part of the route
+ * And it picks the page's version, its language, number format and whether numbers show: a part of the route
  * (src/app/[lang]) that the address never shows (ADR 0016). And it gives every page its
  * Content-Security-Policy with a nonce of its own (ADR 0022); next.config.ts covers the rest.
  */
@@ -25,7 +28,11 @@ export function proxy(request: NextRequest) {
   if (pathname.startsWith('/api/'))
     return withCsp(NextResponse.next(), BASE_CSP)
   const url = request.nextUrl.clone()
-  url.pathname = `/${versionOf(request)}${pathname === '/' ? '' : pathname}`
+  const page = pageVersion(
+    versionOf(request),
+    request.cookies.get(HIDE_COOKIE)?.value === HIDDEN,
+  )
+  url.pathname = `/${page}${pathname === '/' ? '' : pathname}`
 
   const nonce = newNonce()
   const csp = pageCsp(nonce, process.env.NODE_ENV === 'development')
