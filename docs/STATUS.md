@@ -13,14 +13,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 - **Live** at https://money.david-krapka.eu; merging to `main` deploys. The owner has entered real data, so the risk trigger "has real users" applies.
 - **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
-- **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed once MON-150 is merged. No report is kept in the repository.
-- **In review:** small cleanups and a test that keeps the database out of browser code (MON-150, branch `chore/small-cleanups`). No migration.
+- **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
+- **In review:** the version in Settings, and the starter pack's versioning rule (R-35, branch `feat/visible-version`, [runbook](runbook.md#versions)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-150.
+1. Review and merge the version in Settings. Once deployed, check that the line at the end of Settings opens the merged commit.
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `chore/small-cleanups`** with `main` at `939eb05`: format, lint, types, 795 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally. No file sent to the browser contains the database schema.
+- **Branch `feat/visible-version`** with `main` at `87c2868`: format, lint, types, 802 unit tests and the production build passed locally. `pnpm e2e`: 414 passed, five skipped, and one new test failed on its own pattern for a Czech date; corrected, and `version.spec.ts` passed after that.

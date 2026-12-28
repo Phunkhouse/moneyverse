@@ -16,9 +16,10 @@ import { AppearanceName } from '../../_theme/AppearanceSetting.tsx'
 import { monthStartName } from '../../_month/name.ts'
 import { SettingIcon } from './SettingIcon.tsx'
 import { SettingsLink } from './SettingsLink.tsx'
+import { Version } from './Version.tsx'
 import styles from './settings.module.scss'
 
-/** Every setting with what it is set to, and signing out under them. */
+/** Every setting with what it is set to, with signing out and the app's version under them. */
 export function SettingsList() {
   const { t, language } = useWords()
 
@@ -128,6 +129,7 @@ export function SettingsList() {
         </Suspense>
         <SignOutButton />
       </section>
+      <Version />
     </>
   )
 }

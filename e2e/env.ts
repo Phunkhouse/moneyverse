@@ -68,9 +68,15 @@ export const E2E_INVITE_FILE = `${PREFIX}-invite.txt`
 export const E2E_INVITE_UNVERIFIED_FILE = `${PREFIX}-invite-unverified.txt`
 /** A user of their own for changing how numbers are written, with something on every screen. */
 export const E2E_STATE_NUMBERS = `${PREFIX}-state-numbers.json`
+/** An invented commit. */
+export const E2E_COMMIT = '0123456789abcdef0123456789abcdef01234567'
+
 export const E2E_ENV = {
   DATABASE_URL: `file:${E2E_DB_FILE}`,
   DATABASE_AUTH_TOKEN: '',
   BETTER_AUTH_SECRET: 'e2e-only-secret-not-used-anywhere-else-0123456789',
   BETTER_AUTH_URL: E2E_URL,
+  // The commit Settings shows, as Vercel would name it.
+  VERCEL_GIT_COMMIT_SHA: E2E_COMMIT,
+  VERCEL_GIT_COMMIT_MESSAGE: 'feat: an invented change (#123)',
 }

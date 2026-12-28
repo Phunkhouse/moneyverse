@@ -70,6 +70,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     manage: 'Manage',
     account: 'Sign-in',
     signedIn: 'Signed in',
+    version: (number) => `Version ${number}`,
   },
   devices: {
     title: 'Devices and passkeys',

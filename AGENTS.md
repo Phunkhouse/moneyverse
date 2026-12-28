@@ -12,9 +12,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Governance
 
-- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `1.0.1`, moving component by component) and `seed-data` (accepted 2026-12-21) (checked against the pack's `1c3b787` on 2026-12-21: same content as `379276d`, so the MVP profile is current). The profile section below sets how much process this project uses.
+- Profile: `MVP`, from starter pack `69ea64b`, with recipes `next-fullstack`, `ci-strategy` (Standard), `claude-pr-review`, `discovery`, `vikunja-task-queue` and `subfloor-ui` (accepted 2026-12-19, [ADR 0007](docs/decisions/0007-subfloor-ui-foundation.md); installed at `1.0.1`, moving component by component) and `seed-data` (accepted 2026-12-21) (checked against the pack's `e481529` on 2026-12-28: its versioning rule is adopted; its optional CI shortcut for documentation-only PRs is not). The profile section below sets how much process this project uses.
 - Offers since setup: `subfloor-ui` accepted by the owner on 2026-12-19 (MON-4), `seed-data` on 2026-12-21. `self-hosted-runner` does not apply, because the repository is public.
-- Risk triggers that apply: stores personal data, handles money, has sign-in, is publicly reachable (the app runs on a subdomain behind a login), and has real users from the owner's first real entry (backups with a tested restore must exist before that). Overrides: none.
+- Risk triggers that apply: stores personal data, handles money, has sign-in, is publicly reachable (the app runs on a subdomain behind a login), and has real users from the owner's first real entry (backups with a tested restore must exist before that), and is used day to day (the version is in Settings; [runbook](docs/runbook.md#versions)). Overrides: none.
 - Only the owner changes the profile or an override.
 
 ## Sources of truth
@@ -114,6 +114,7 @@ These apply whatever the profile. Record the ones that apply under Governance.
 | Handles money         | Amounts computed on the server, idempotent operations, tests for rounding and failures.                   |
 | Has sign-in           | Authorization checked on the server for every route, and tests that one user cannot reach another's data. |
 | Has real users        | Backups with a tested restore, error monitoring and a rollback path.                                      |
+| Is used day to day    | A visible version that changes with each release and leads to its commit, even with a single user.        |
 | Is publicly reachable | Dependency and secret scanning, rate limits on endpoints open to abuse, security headers.                 |
 
 ## Git remote
