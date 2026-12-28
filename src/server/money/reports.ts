@@ -1,18 +1,10 @@
 // Reading the ledger: month-end balances (AC-8), net worth (AC-5, R-10) and spending by category
 // (AC-9), all converted to CZK on the server at the rate of the day (ADR 0003, AC-15). Volumes
 // are small (about 1,500 rows a year), so rows are loaded once and summed in memory.
-import type { Db } from '../db/client.ts'
 import { toCzk, divideRounded, toSafeNumber } from './arithmetic.ts'
 import { addMonths, lastDayOf, monthOf, monthsBetween } from './calendar.ts'
-import {
-  listAccounts,
-  listMonthValues,
-  listTransactions,
-  type ListedAccount,
-  type MonthValue,
-  type Transaction,
-} from './ledger.ts'
-import { loadRateBook, type RateBook } from './rates.ts'
+import type { ListedAccount, MonthValue, Transaction } from './ledger.ts'
+import type { RateBook } from './rates.ts'
 import {
   ACCOUNT_GROUP,
   VALUE_TRACKED,
@@ -155,16 +147,6 @@ export function changeThisYear(
   return tenths < MAX_CHANGE ? { minor, tenths: toSafeNumber(tenths) } : null
 }
 
-export async function monthEndBalances(db: Db, userId: string, range: Range) {
-  const [accounts, transactions, values, book] = await Promise.all([
-    listAccounts(db, userId),
-    listTransactions(db, userId),
-    listMonthValues(db, userId),
-    loadRateBook(db),
-  ])
-  return computeMonthEndBalances(accounts, transactions, values, book, range)
-}
-
 /** The accounts net worth counts: archived ones only when the user includes them (MON-68). */
 export function countedAccounts<T extends { account: { archived: boolean } }>(
   items: T[],
@@ -251,20 +233,6 @@ export function netWorthChange(
     BigInt(start.total),
   )
   return tenths < MAX_CHANGE ? { months, tenths: toSafeNumber(tenths) } : null
-}
-
-/**
- * Net worth of every account, archived ones too, for tests. A screen passes its accounts through
- * `countedAccounts` first (MON-68).
- */
-export async function netWorthByMonth(db: Db, userId: string, range: Range) {
-  const series = await monthEndBalances(db, userId, range)
-  const current = monthOf(range.today, range.monthStart)
-  const lastMonth = range.to < current ? range.to : current
-  return computeNetWorth(
-    series,
-    range.from <= lastMonth ? monthsBetween(range.from, lastMonth) : [],
-  )
 }
 
 /** The main category of a category: itself unless it is a subcategory (ADR 0015). */
@@ -433,19 +401,6 @@ export function computeSpending(
     estimated,
     missingRate,
   }
-}
-
-export async function spendingByCategory(
-  db: Db,
-  userId: string,
-  options: SpendingOptions,
-) {
-  const [accounts, transactions, book] = await Promise.all([
-    listAccounts(db, userId),
-    listTransactions(db, userId),
-    loadRateBook(db),
-  ])
-  return computeSpending(accounts, transactions, book, options)
 }
 
 export type MonthFlow = {

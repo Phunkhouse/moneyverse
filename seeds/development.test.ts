@@ -30,10 +30,8 @@ import {
   occurrencesOf,
 } from '../src/server/money/recurring.ts'
 import { loadRateBook } from '../src/server/money/rates.ts'
-import {
-  computeMonthlyFlows,
-  netWorthByMonth,
-} from '../src/server/money/reports.ts'
+import { computeMonthlyFlows } from '../src/server/money/reports.ts'
+import { netWorthByMonth } from '../src/server/test/reports.ts'
 import { CALENDAR_MONTH } from '../src/server/money/types.ts'
 import { createTestDb } from '../src/server/test/database.ts'
 import { seedDevelopment } from './development.ts'

@@ -13,7 +13,8 @@ import {
   type NewAccount,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import { countedAccounts, monthEndBalances } from './reports.ts'
+import { countedAccounts } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import { ACCOUNT_GROUP, CALENDAR_MONTH, type Currency } from './types.ts'
 
 // Balances by day themselves are tested with the everyday balance. Invented data only.

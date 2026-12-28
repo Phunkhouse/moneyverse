@@ -14,7 +14,7 @@ import {
   type NewAccount,
 } from './ledger.ts'
 import { loadRateBook } from './rates.ts'
-import { monthEndBalances } from './reports.ts'
+import { monthEndBalances } from '../test/reports.ts'
 import {
   ACCOUNT_TYPES,
   CALENDAR_MONTH,

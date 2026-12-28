@@ -23,12 +23,14 @@ import {
   countedAccounts,
   flowTotals,
   mainCategoryOf,
-  monthEndBalances,
-  netWorthByMonth,
   netWorthChange,
-  spendingByCategory,
   sumByMain,
 } from './reports.ts'
+import {
+  monthEndBalances,
+  netWorthByMonth,
+  spendingByCategory,
+} from '../test/reports.ts'
 import { CALENDAR_MONTH, type AccountType, type Currency } from './types.ts'
 
 // Invented accounts, amounts and rates only (public repository).

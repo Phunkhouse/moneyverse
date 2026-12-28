@@ -32,7 +32,7 @@ import {
   listRecurringMonths,
   updateRecurring,
 } from './recurring.ts'
-import { monthEndBalances, spendingByCategory } from './reports.ts'
+import { monthEndBalances, spendingByCategory } from '../test/reports.ts'
 import { exportLedger, importLedger, parseExportFile } from './transfer-file.ts'
 import { CALENDAR_MONTH, type Currency } from './types.ts'
 import sharp from 'sharp'
