@@ -91,6 +91,25 @@ export function dayTotals(
   )
 }
 
+/** How many entries Transactions shows at first, and how many more "Show older" adds (MON-142). */
+export const LIST_STEP = 100
+
+/**
+ * The newest entries: at least that many, or all there are. It never splits a day, so a day's total
+ * is always the whole of what the list shows for it. Takes them newest first.
+ */
+export function newestDays<T extends { date: Day }>(
+  entries: readonly T[],
+  atLeast: number,
+): T[] {
+  const last = entries.at(Math.max(atLeast, 1) - 1)
+  if (atLeast >= entries.length || !last) return entries.slice()
+  const end = entries.findIndex(
+    (entry, index) => index >= atLeast && entry.date !== last.date,
+  )
+  return entries.slice(0, end === -1 ? entries.length : end)
+}
+
 /** Null without anything to add up, such as transfers only. */
 export type Sum =
   | {

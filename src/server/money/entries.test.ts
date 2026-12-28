@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { CALENDAR_MONTH } from './types.ts'
 import type { Display } from './display.ts'
-import { dayTotals, monthInNumbers, sumOfDays, type Entry } from './entries.ts'
+import {
+  dayTotals,
+  monthInNumbers,
+  newestDays,
+  sumOfDays,
+  type Entry,
+} from './entries.ts'
 
 const entry = (part: Partial<Entry>): Entry => ({
   kind: 'expense',
@@ -186,5 +192,26 @@ describe('sumOfDays', () => {
       ),
     ).toBe('missingRate')
     expect(sumOfDays(dayTotals([entry({ kind: 'transfer' })]))).toBeNull()
+  })
+})
+
+describe('newestDays', () => {
+  const days = ['12', '12', '11', '11', '11', '10'].map((day) =>
+    entry({ date: `2026-12-${day}` }),
+  )
+  const taken = (atLeast: number) => newestDays(days, atLeast).length
+
+  it('takes whole days, so a day at the edge has its real total', () => {
+    expect([1, 2, 3, 4, 5].map(taken)).toEqual([2, 2, 5, 5, 5])
+    const newest = newestDays(days, 3)
+    expect(dayTotals(newest)['2026-12-11']).toEqual(
+      dayTotals(days)['2026-12-11'],
+    )
+  })
+
+  it('takes everything when there is no more, or one long day', () => {
+    expect([6, 7, 100].map(taken)).toEqual([6, 6, 6])
+    expect(newestDays([], 100)).toEqual([])
+    expect(newestDays(days.slice(2, 5), 1)).toHaveLength(3)
   })
 })

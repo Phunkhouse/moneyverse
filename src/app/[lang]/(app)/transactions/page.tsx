@@ -88,17 +88,17 @@ async function Count() {
   const { t } = await getWords()
 
   const user = await requireUser()
-  const { items } = await transactionsOverview(user.id)
-  return t.transactions.count(items.length)
+  const { newest } = await transactionsOverview(user.id)
+  return t.transactions.count(newest.count)
 }
 
 async function Transactions() {
   const { t, formatPeriod } = await getWords()
 
   const user = await requireUser()
-  const { items, totals, accounts, month, monthStart, today } =
+  const { newest, accounts, month, monthStart, today } =
     await transactionsOverview(user.id)
-  if (items.length === 0) {
+  if (newest.count === 0) {
     return (
       <Card>
         <EmptyState icon={<ListIcon />} title={t.transactions.title}>
@@ -113,12 +113,7 @@ async function Transactions() {
         month={month}
         period={periodOf(formatPeriod, month.month, monthStart)}
       />
-      <FilteredTransactions
-        items={items}
-        totals={totals}
-        accounts={accounts}
-        today={today}
-      />
+      <FilteredTransactions newest={newest} accounts={accounts} today={today} />
       <Note>{t.transactions.transfersNote}</Note>
     </>
   )
