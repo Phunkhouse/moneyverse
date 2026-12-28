@@ -1,7 +1,8 @@
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 import { LAUNCH_SCREENS, LAUNCH_THEMES, launchImage } from './launch.ts'
+import { openingPage } from './opening.ts'
 
 const ICONS = new URL('../../../public/icons/', import.meta.url)
 const images = LAUNCH_SCREENS.flatMap((screen) =>
@@ -24,4 +25,9 @@ test('every launch image is in use', async () => {
   expect(files.map((file) => `launch/${file}`).sort()).toEqual(
     images.map(({ file }) => file).sort(),
   )
+})
+
+test('the stored opening screen is the one in the code', async () => {
+  const file = new URL('../../../public/opening.html', import.meta.url)
+  expect(await readFile(file, 'utf8')).toBe(openingPage())
 })

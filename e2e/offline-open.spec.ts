@@ -189,6 +189,54 @@ test('shows the offline page when the connection hangs', async ({
   release()
 })
 
+test('shows the moving logo while the server is slow, then the page', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'cannot hold back the request')
+  await visit(page)
+  await page.close()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let asked = 0
+  await context.route('**/accounts', async (route) => {
+    asked++
+    await held
+    await route.continue()
+  })
+  const opened = await context.newPage()
+  await opened.goto('/accounts')
+  const logo = opened.getByRole('img', { name: 'moneyverse', exact: true })
+  await expect(logo).toBeVisible()
+  await expect(opened).toHaveTitle('moneyverse')
+  // Its own strict policy lets it move and ask for the page; it goes on moving while it waits.
+  const time = () =>
+    opened.evaluate(() => Number(document.getAnimations()[0].currentTime))
+  const before = await time()
+  await opened.waitForTimeout(500)
+  expect(await time()).toBeGreaterThan(before)
+
+  release()
+  await expect(opened.getByRole('heading', { level: 1 })).toHaveText('Accounts')
+  await expect(opened).toHaveURL('/accounts')
+  expect(asked).toBe(1)
+  // Back does not lead to the logo.
+  expect(await opened.evaluate(() => history.length)).toBeLessThanOrEqual(2)
+})
+
+test('the moving logo has no accessibility problems and stands still on request', async ({
+  page,
+}) => {
+  const moving = () => page.evaluate(() => document.getAnimations().length)
+  await page.goto('/opening.html')
+  await expect(page.getByRole('img', { name: 'moneyverse' })).toBeVisible()
+  expect(await moving()).toBe(2)
+  await expectAccessible(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await moving()).toBe(0)
+})
+
 test('keeps no page or answer with financial data on the device', async ({
   page,
 }) => {
@@ -221,7 +269,9 @@ test('keeps no page or answer with financial data on the device', async ({
   expect(stored.urls.some((url) => url.endsWith('.woff2'))).toBe(true)
   expect(
     stored.urls.filter(
-      (url) => url !== '/offline' && !url.startsWith('/_next/static/'),
+      (url) =>
+        !['/offline', '/opening.html'].includes(url) &&
+        !url.startsWith('/_next/static/'),
     ),
   ).toEqual([])
   expect(stored.form).toEqual([

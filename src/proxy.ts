@@ -55,9 +55,10 @@ export const config = {
   // Everything except the auth API, Next's own files, the icons, the manifest (browsers fetch
   // those without cookies), and cron routes, which check their own secret (Vercel Cron does not
   // follow redirects). /api/entries answers 401 itself, which tells the device's queue to wait for
-  // a sign-in; a redirect would look like a lost connection. /sw.js is the same for everyone.
+  // a sign-in; a redirect would look like a lost connection. /sw.js and
+  // /opening.html are the same for everyone.
   // Each exception matches a whole path segment, so `/icons-x` is still covered.
   matcher: [
-    '/((?!(?:api/auth|api/cron|api/entries|_next|icon\\.svg|apple-icon\\.png|favicon\\.ico|icons|sw\\.js|manifest\\.webmanifest)(?:/|$)).*)',
+    '/((?!(?:api/auth|api/cron|api/entries|_next|icon\\.svg|apple-icon\\.png|favicon\\.ico|icons|sw\\.js|opening\\.html|manifest\\.webmanifest)(?:/|$)).*)',
   ],
 }

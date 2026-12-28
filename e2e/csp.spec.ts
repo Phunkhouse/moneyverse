@@ -107,6 +107,7 @@ test('every answer has one policy, and each page a new nonce', async ({
   expect(first).not.toEqual(second)
   for (const path of [
     '/sw.js',
+    '/opening.html',
     '/icon.svg',
     '/manifest.webmanifest',
     '/icons/icon-192.png',

@@ -24,7 +24,7 @@ const besideTheProxy = [
   '/api/:path(auth/.*|cron/.*|entries)',
   '/_next/:path*',
   '/icons/:path*',
-  '/:file(icon\\.svg|apple-icon\\.png|favicon\\.ico|sw\\.js|manifest\\.webmanifest)',
+  '/:file(icon\\.svg|apple-icon\\.png|favicon\\.ico|sw\\.js|opening\\.html|manifest\\.webmanifest)',
 ]
 
 // Names the service worker's files (public/sw.js), so every build brings its own.

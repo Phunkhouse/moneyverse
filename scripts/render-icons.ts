@@ -11,9 +11,14 @@ import {
   launchImage,
 } from '../src/ui/brand/launch.ts'
 import { markSvg } from '../src/ui/brand/mark.ts'
+import {
+  OPENING_BG,
+  OPENING_MARK,
+  openingPage,
+} from '../src/ui/brand/opening.ts'
 
-const BG = '#f6f1ea'
-const BG_DARK = '#1c1815'
+const BG = OPENING_BG.light
+const BG_DARK = OPENING_BG.dark
 const LINE = '#e3d9cc'
 
 function placed(size: number, scale: number, theme: 'light' | 'dark') {
@@ -71,15 +76,14 @@ for (const { file, size } of icons) {
 }
 
 // Launch images: the mark alone in the middle, on the background the app opens with, so the first
-// page takes over without a flash.
-const LAUNCH_MARK = 128
+// page takes over without a flash. public/opening.html has it in the same place, moving.
 const launchDir = new URL('../public/icons/launch/', import.meta.url)
 await rm(launchDir, { recursive: true, force: true })
 await mkdir(launchDir, { recursive: true })
 for (const screen of LAUNCH_SCREENS)
   for (const theme of LAUNCH_THEMES) {
     const { width, height, file } = launchImage(screen, theme)
-    const size = LAUNCH_MARK * screen.scale
+    const size = OPENING_MARK * screen.scale
     await sharp({
       create: {
         width,
@@ -95,6 +99,12 @@ for (const screen of LAUNCH_SCREENS)
       )
     console.log(`public/icons/${file}`)
   }
+
+await writeFile(
+  new URL('../public/opening.html', import.meta.url),
+  openingPage(),
+)
+console.log('public/opening.html')
 
 // Next links app/apple-icon.png itself; setting metadata.icons would hide the file icons.
 await writeFile(

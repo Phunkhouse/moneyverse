@@ -138,5 +138,6 @@ describe('proxy matcher', () => {
     '/icons/icon-192.png',
     '/manifest.webmanifest',
     '/sw.js',
+    '/opening.html',
   ])('skips %s', (path) => expect(matches(path)).toBe(false))
 })
