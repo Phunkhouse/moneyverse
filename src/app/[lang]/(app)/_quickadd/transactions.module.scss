@@ -167,3 +167,11 @@ $columns: 800px;
   font-size: var(--fs-xs);
   color: var(--ink-3);
 }
+
+.older {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) 0;
+}

@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ListPart } from '@/app/_lib/money.ts'
 import { LIST_STEP, type DayTotal } from '@/server/money/entries.ts'
 import { SEARCH_MAX_LENGTH, tidyQuery } from '@/server/money/search.ts'
 import type { AccountLook } from '@/server/money/types.ts'
 import {
   AccountMark,
-  Button,
   ChoiceChips,
   Money,
   Note,
@@ -15,11 +14,11 @@ import {
   Skeleton,
 } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
-import { TransactionList } from '../_quickadd/TransactionList.tsx'
+import { LongList } from '../_quickadd/LongList.tsx'
 import { TransactionListSkeleton } from '../_quickadd/TransactionListSkeleton.tsx'
-import { findTransactionsAction, type Found } from './actions.ts'
 import { transactionSearch } from './search.ts'
 import styles from './transactions.module.scss'
+import { useFound } from './useFound.ts'
 
 type Totals = Record<string, DayTotal>
 type Props = {
@@ -38,8 +37,6 @@ type Props = {
 
 const ALL = 'all'
 const NONE: Totals = {}
-/** How long typing rests before the server is asked. */
-const REST_MS = 250
 
 /**
  * The list with its search and its filter by account. It holds the newest entries only (MON-142):
@@ -115,29 +112,13 @@ export function FilteredTransactions({ newest, accounts, today }: Props) {
     : (part?.totals ?? account?.totals ?? newest.totals)
   const sum = search ? summed?.sum : null
 
-  // The button moves away or disappears, so the focus goes to the first entry it brought.
-  const panel = useRef<HTMLDivElement>(null)
-  const focusFrom = useRef<number | null>(null)
-  useEffect(() => {
-    if (failed) focusFrom.current = null
-    const from = focusFrom.current
-    if (from === null || items.length <= from) return
-    focusFrom.current = null
-    panel.current
-      ?.querySelectorAll<HTMLElement>('[role="row"] button')
-      .item(from)
-      ?.focus({ preventScroll: true })
-  }, [items, failed])
-  const showOlder = () => {
-    focusFrom.current = items.length
+  const showOlder = () =>
     setOlder({
       search,
       accountId,
       atLeast: items.length + LIST_STEP,
       attempt: older.attempt + 1,
     })
-  }
-  const loadingOlder = more && !failed && atLeast > items.length
   const problem = failed && !whole && (
     <Note tone="problem">{t.transactions.onlyNewest}</Note>
   )
@@ -149,10 +130,7 @@ export function FilteredTransactions({ newest, accounts, today }: Props) {
           label={t.transactions.search}
           placeholder={t.transactions.searchIn}
           value={query}
-          onValueChange={(next) => {
-            focusFrom.current = null
-            setQuery(next)
-          }}
+          onValueChange={setQuery}
           maxLength={SEARCH_MAX_LENGTH}
           className={styles.search}
         />
@@ -170,10 +148,7 @@ export function FilteredTransactions({ newest, accounts, today }: Props) {
               })),
             ]}
             value={accountId ?? ALL}
-            onValueChange={(next) => {
-              focusFrom.current = null
-              setChosen(next)
-            }}
+            onValueChange={setChosen}
             className={styles.filter}
           />
         )}
@@ -206,27 +181,19 @@ export function FilteredTransactions({ newest, accounts, today }: Props) {
       </p>
       {!more && problem}
       {items.length > 0 ? (
-        <div className={styles.panel} ref={panel}>
-          <TransactionList
+        <div className={styles.panel}>
+          <LongList
+            question={`${accountId} ${search}`}
             label={account?.name ?? t.transactions.title}
             items={items}
             totals={totals}
             today={today}
             accountId={accountId}
+            more={more}
+            loading={atLeast > items.length}
+            failed={failed}
+            onOlder={showOlder}
           />
-          {more && (
-            <div className={styles.older}>
-              <Button
-                variant="ghost"
-                onClick={showOlder}
-                busy={loadingOlder}
-                busyLabel={t.transactions.loadingOlder}
-              >
-                {t.transactions.showOlder}
-              </Button>
-              {problem}
-            </div>
-          )}
         </div>
       ) : settled ? (
         <Note>
@@ -245,71 +212,4 @@ export function FilteredTransactions({ newest, accounts, today }: Props) {
       )}
     </>
   )
-}
-
-type Question = {
-  newest: ListPart
-  search: string
-  accountId: string | undefined
-  atLeast: number
-  /** Grows with every press of "Show older", so that a failed one can be tried again. */
-  attempt: number
-}
-
-const same = (a: Question | null, b: Question) =>
-  a?.newest === b.newest &&
-  a.search === b.search &&
-  a.accountId === b.accountId &&
-  a.atLeast === b.atLeast &&
-  a.attempt === b.attempt
-
-/**
- * What the server last found, and whether it could not be reached for what is asked now. It is asked
- * when older entries may matter or a search needs its totals, and again when an entry changes.
- */
-function useFound({ newest, search, accountId, atLeast, attempt }: Question) {
-  const [answer, setAnswer] = useState<(Question & { found: Found }) | null>(
-    null,
-  )
-  const [failure, setFailure] = useState<Question | null>(null)
-  const lastSearch = useRef('')
-  const ask =
-    search !== '' ||
-    (newest.more && (accountId !== undefined || atLeast > LIST_STEP))
-  useEffect(() => {
-    const typed = search !== lastSearch.current
-    lastSearch.current = search
-    if (!ask) return
-    let current = true
-    const question = { newest, search, accountId, atLeast, attempt }
-    const timer = setTimeout(
-      async () => {
-        try {
-          const found = await findTransactionsAction(
-            search,
-            accountId ?? null,
-            // With every entry here, all their days need totals.
-            newest.more ? atLeast : newest.count,
-          )
-          if (!current) return
-          setAnswer({ ...question, found })
-          // The same question may have failed before.
-          setFailure(null)
-        } catch {
-          // Offline, for example: the list still filters what it has, without totals.
-          if (current) setFailure(question)
-        }
-      },
-      typed ? REST_MS : 0,
-    )
-    return () => {
-      current = false
-      clearTimeout(timer)
-    }
-  }, [ask, newest, search, accountId, atLeast, attempt])
-  return {
-    answer,
-    failed:
-      ask && same(failure, { newest, search, accountId, atLeast, attempt }),
-  }
 }

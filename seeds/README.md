@@ -58,7 +58,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | An archived main category with one subcategory archived earlier | `cat-car`, `cat-car-fuel`, `cat-car-wash`, `tx-car-fuel` | Klára → Categories → Archived | present |
 | Category never used | `cat-unused` | Klára → + → Search categories → All categories | present |
 | Search (R-6): "káva" by name, "kava" also the category "Restaurace a kavárny", "účtenka" by note, "transfer" for transfers, in several currencies | `tx-with-note`, `tx-eur-recent` and the regular entries | Klára → Transactions, search | present |
-| More entries than Transactions shows at first (MON-142), so older ones come with "Show older"; and a short list without it | the regular entries; `edge-tx-large` | Klára → Transactions, the end of the list; Okrajové → Transactions | present |
+| More entries than Transactions (MON-142) or an account's page (MON-144) shows at first, so older ones come with "Show older"; and a short list without it | the regular entries; `edge-tx-large` | Klára → Transactions, or Accounts → the most used account, the end of the list; Okrajové → Transactions | present |
 | Entry with a note, and one without any text | `tx-with-note`, `tx-without-text` | Klára → Transactions, yesterday | present |
 | The account quick add pre-fills | `tx-today` | Klára → +, the card is chosen | present |
 | A past description last saved under another category, and one whose category is archived (MON-113) | `tx-shop-before`, `tx-shop-last`; `cat-daycare` | Klára → + → search "zahr" (comes with Dárky) and "škol" (only the description) | present |

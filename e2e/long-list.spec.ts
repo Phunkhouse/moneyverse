@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { expectAccessible } from './axe.ts'
 import { E2E_STATE_LONG, E2E_STATE_LONG_CHANGING } from './env.ts'
 
-// Transactions draws the newest entries and asks for older ones (MON-142). The ledger has three
+// Transactions and an account's page draw the newest entries and ask for older ones (MON-142,
+// MON-144). The ledger has three
 // entries of 100 Kč on each of the last 80 days, so the hundredth is in the middle of a day.
 
 const parts = (page: Page) => {
@@ -16,6 +17,18 @@ const parts = (page: Page) => {
     /** The headings of the days, with their totals. */
     days: main.getByRole('row').filter({ has: page.getByRole('rowheader') }),
   }
+}
+
+/** The page of the account with all entries but the oldest. */
+async function openAccount(page: Page) {
+  await page.goto('/accounts')
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Běžný účet/ })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Běžný účet' }),
+  ).toBeVisible()
 }
 
 test.describe('an unchanged long list', () => {
@@ -112,6 +125,40 @@ test.describe('an unchanged long list', () => {
     await expect(result).toContainText('1 entry')
     await expect(problem).toHaveCount(0)
   })
+
+  test("an account's page opens with whole days, and older ones come when asked", async ({
+    page,
+    context,
+  }) => {
+    await openAccount(page)
+    const { main, entries, older, days } = parts(page)
+    await expect(entries).toHaveCount(102)
+    await expect(days.last()).toHaveText(/[−-]300\sKč$/)
+    await expectAccessible(page)
+
+    await context.setOffline(true)
+    await older.click()
+    const problem = main.getByText('older transactions may be missing')
+    await expect(problem).toBeVisible()
+    await expect(entries).toHaveCount(102)
+    await context.setOffline(false)
+
+    await older.click()
+    await expect(entries).toHaveCount(204)
+    await expect(problem).toHaveCount(0)
+    await expect(entries.nth(102)).toBeFocused()
+    await expect(days.last()).toHaveText(/[−-]300\sKč$/)
+
+    // Only this account's: the one entry of the other account is older still.
+    await older.click()
+    await expect(entries).toHaveCount(240)
+    await expect(older).toHaveCount(0)
+    // The chart has a table of its own.
+    await expect(
+      main.getByRole('table', { name: 'Transactions' }).getByRole('rowheader'),
+    ).toHaveCount(80)
+    await expect(days.last()).toHaveText(/[−-]300\sKč$/)
+  })
 })
 
 test.describe('changing a long list', () => {
@@ -126,6 +173,23 @@ test.describe('changing a long list', () => {
     await expect(entries).toHaveCount(204)
 
     // The edit sheet of an older entry works as any other.
+    await entries.nth(203).click()
+    const sheet = page.getByRole('dialog', { name: 'Edit transaction' })
+    await sheet.getByRole('button', { name: 'Delete transaction' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(entries).toHaveCount(203)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(entries).toHaveCount(204)
+  })
+
+  test("an account's page keeps the older ones shown after a change", async ({
+    page,
+  }) => {
+    await openAccount(page)
+    const { entries, older } = parts(page)
+    await older.click()
+    await expect(entries).toHaveCount(204)
+
     await entries.nth(203).click()
     const sheet = page.getByRole('dialog', { name: 'Edit transaction' })
     await sheet.getByRole('button', { name: 'Delete transaction' }).click()

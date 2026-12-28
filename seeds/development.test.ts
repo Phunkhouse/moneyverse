@@ -217,13 +217,20 @@ describe('development seed', { timeout: 30_000 }, () => {
     }
   })
 
-  it('has a list longer than Transactions shows at first, and shorter ones', async () => {
+  it('has lists longer than what is shown at first, and shorter ones', async () => {
     const { db, cleanup } = await seeded(new Date('2026-12-21T10:00:00Z'))
     try {
       const count = async (userId: string) =>
         (await listTransactions(db, userId)).length
       expect(await count('usr-full')).toBeGreaterThan(2 * LIST_STEP)
       expect(await count('usr-edge')).toBeLessThan(LIST_STEP)
+      // An account's page has its own list (MON-144).
+      const used = Map.groupBy(
+        await listTransactions(db, 'usr-full'),
+        (tx) => tx.accountId,
+      )
+      const most = Math.max(...[...used.values()].map((all) => all.length))
+      expect(most).toBeGreaterThan(LIST_STEP)
     } finally {
       await cleanup()
     }
