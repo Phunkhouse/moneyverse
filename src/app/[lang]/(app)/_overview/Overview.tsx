@@ -216,7 +216,7 @@ function BudgetSpending({
     <Card
       hero
       icon={<TagIcon />}
-      title={t.charts.spentIn(formatMonthName(data.month))}
+      title={t.budgets.summary(formatMonthName(data.month))}
       href="/plan"
       leadsTo={t.budgets.open}
       aside={
