@@ -1,8 +1,14 @@
 import { createClient } from '@libsql/client'
+import type { ResultSet } from '@libsql/client'
 import { drizzle } from 'drizzle-orm/libsql'
+import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core'
 import * as schema from './schema.ts'
 
-export type Db = ReturnType<typeof createDb>
+/** The database or an open transaction on it: what both can do, so queries run on either. */
+export type Db = BaseSQLiteDatabase<'async', ResultSet, typeof schema>
+
+/** The database itself, with its client. */
+export type Database = ReturnType<typeof createDb>
 
 /**
  * Opens the database. `url` is a Turso `libsql://` URL in production and a `file:` path locally and

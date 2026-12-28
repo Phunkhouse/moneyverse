@@ -40,8 +40,7 @@ export async function saveAccountOrder(
 ): Promise<void> {
   if (new Set(ids).size !== ids.length)
     throw new MoneyError('INVALID', 'An account is in the order twice')
-  await db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  await db.transaction(async (t) => {
     const accounts = await listAccounts(t, userId)
     const mine = new Set(accounts.map((a) => a.id))
     // Another user's account is reported exactly like a missing one.

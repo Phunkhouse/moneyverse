@@ -13,16 +13,16 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 - **Live** at https://money.david-krapka.eu; merging to `main` deploys. The owner has entered real data, so the risk trigger "has real users" applies.
 - **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
-- **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Of those of 2026-12-28 (architecture, cleanup, web quality), MON-150 is left. No report is kept in the repository.
-- **In review:** this page cut back to one page (MON-148, branch `docs/status-one-page`). Documentation only.
+- **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed once MON-150 is merged. No report is kept in the repository.
+- **In review:** small cleanups and a test that keeps the database out of browser code (MON-150, branch `chore/small-cleanups`). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-148.
+1. Review and merge MON-150.
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
-3. On the iPhone:
+3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
    - Remove the app from the home screen and add it again. Look at the icon in light and dark, and at the logo while the app opens after a long pause.
    - Try quick add's category search, `rb.cz` as an account's website, and a private debt account.
@@ -35,11 +35,10 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 
 No blockers.
 
-- **Due since 2026-12-27:** whether Vercel or Turso puts an idle project to sleep, and Vercel Hobby's limits (H-3, [O-04](assumptions.md#open)).
+- **Due since 2026-12-27:** whether Vercel or Turso puts an idle project to sleep, and Vercel Hobby's limits (MON-8: H-3, [O-04](assumptions.md#open)).
 - **Waiting for the owner or H-4:** [O-14](assumptions.md#open).
 - **Open questions:** Q-1, Q-3, Q-6 and Q-8 to Q-10 ([SPEC](SPEC.md#planning-and-open-questions)).
 
 ## Last verified
 
-- **Code:** `main` at `9ad74f8`. Format, lint, types, 793 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally on the same code, and CI passed on PR #147.
-- **Since then:** only `docs/STATUS.md` and `docs/runbook.md` changed; the format check passed.
+- **Branch `chore/small-cleanups`** from `ddac371`: format, lint, types, 795 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally. No file sent to the browser contains the database schema.

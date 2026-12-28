@@ -769,10 +769,7 @@ export async function importLedger(
           website: picture.website,
         }),
       )
-  return db.transaction(async (tx) => {
-    // The transaction handle has the same query API as the database; the ledger functions only
-    // use that API.
-    const t = tx as unknown as Db
+  return db.transaction(async (t) => {
     const [accounts, categories, transactions] = await Promise.all([
       listAccounts(t, userId),
       listCategories(t, userId),

@@ -93,8 +93,7 @@ export async function deleteAccount(
   accountId: string,
   typedName: string,
 ): Promise<void> {
-  await db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  await db.transaction(async (t) => {
     const account = await findAccount(t, userId, accountId)
     if (!account.archived)
       throw new MoneyError('INVALID', 'Only an archived account can be deleted')

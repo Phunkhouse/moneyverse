@@ -141,7 +141,6 @@ const colours = [
   's1',
   's2',
   's3',
-  's4',
 ]
 
 /** The board "Budget card · situations": the share of the budget left after each day of 30. */

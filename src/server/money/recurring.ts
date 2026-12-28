@@ -380,8 +380,7 @@ export async function confirmRecurring(
   today: Day,
   changes: ConfirmChanges = {},
 ): Promise<Transaction> {
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  return db.transaction(async (t) => {
     const found = await occurrence(t, userId, id, month)
     if (found.transaction) return found.transaction
     if (found.skipped)
@@ -429,8 +428,7 @@ export async function skipRecurring(
   id: string,
   month: Month,
 ) {
-  await db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  await db.transaction(async (t) => {
     const found = await occurrence(t, userId, id, month)
     if (found.skipped) return
     if (found.transaction)
@@ -454,8 +452,7 @@ export async function unskipRecurring(
   id: string,
   month: Month,
 ) {
-  await db.transaction(async (tx) => {
-    const t = tx as unknown as Db
+  await db.transaction(async (t) => {
     const found = await occurrence(t, userId, id, month)
     if (!found.skipped) return
     await t

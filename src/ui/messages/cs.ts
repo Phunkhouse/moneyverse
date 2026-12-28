@@ -115,7 +115,6 @@ export const cs = {
     archive: 'Archivovat',
     unarchive: 'Obnovit',
     archived: 'Archivované',
-    edit: 'Upravit',
   },
   money: {
     estimated:
@@ -460,7 +459,6 @@ export const cs = {
     netWorth: 'Čisté jmění',
     assets: 'Majetek',
     debts: 'Dluhy',
-    approx: (value: string) => `≈ ${value}`,
     groups: {
       everyday: 'Každodenní',
       savings: 'Spoření',
@@ -497,7 +495,6 @@ export const cs = {
         'Peníze, které jste půjčili přímo nebo přes fond. Zadejte, jakou mají hodnotu teď, bez toho, co už se vrátilo.',
       openedOn: 'Ke dni',
       currencyFixed: (currency: string) => `V ${currency}. Měnu změnit nejde.`,
-      icon: 'Ikona',
       iconFrom: 'Ikona účtu',
       iconSet: 'Ze sady',
       iconWebsite: 'Z webu',

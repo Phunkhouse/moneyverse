@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { convertCategoryBudgets, listBudgets } from '../money/budgets.ts'
 import { listCategories } from '../money/ledger.ts'
 import { ICON_COLORS, ICONS } from '../money/types.ts'
-import { createDb, type Db } from './client.ts'
+import { createDb, type Database } from './client.ts'
 
 // Invented data only (public repository).
 /** A database with every migration before the given one, and rows written as they were then. */
@@ -31,7 +31,7 @@ async function databaseBefore(index: number, statements: string[]) {
 }
 
 /** Runs one migration's statements where foreign keys stay on: there the file's PRAGMA does nothing. */
-async function runWithForeignKeys(db: Db, file: string) {
+async function runWithForeignKeys(db: Database, file: string) {
   const text = await readFile(`drizzle/${file}.sql`, 'utf8')
   await db.transaction(async (tx) => {
     for (const statement of text.split('--> statement-breakpoint'))
@@ -41,7 +41,7 @@ async function runWithForeignKeys(db: Db, file: string) {
 
 describe('0019_custom_repeat rebuilds the recurring payments', () => {
   let dir: string
-  let db: Db
+  let db: Database
 
   /** Everything before 0019, with a payment that has a confirmed and a skipped month. */
   beforeEach(async () => {
@@ -95,7 +95,7 @@ describe('0020_custom_budgets converts the budgets per category', () => {
   // The bus came after the migration, which therefore does not know its colour.
   const iconsThen = ICONS.filter((icon) => icon !== 'bus')
   let dir: string
-  let db: Db
+  let db: Database
 
   const category = (
     id: string,
