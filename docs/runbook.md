@@ -55,6 +55,14 @@ Merging to `main` deploys to production automatically. If the PR adds a file in 
 
 Check a deploy by opening the site and signing in. An iPhone keeps the icon and launch image from when the app was added to its home screen, so after a change to them remove the app and add it again.
 
+## Versions
+
+- **What it is:** a number, the commit the running build was made from and the day it was built, such as `Version 0.1.150 · 87c2868 · 28 December 2026`, as in Systerna (owner, 2026-12-28). The number is the major and minor version in `package.json`, then the merged pull request's number, so `0.1.150` is pull request 150. There are no Git tags: every merge deploys, so the commit names the release.
+- **Where it is shown:** the last line of Settings, which links to the commit on GitHub. A build that does not know its commit, such as a local one, shows only `0.1` and the day.
+- **Where it is set:** the last part sets itself; the owner changes the major or minor in `package.json` for a big step. `next.config.ts` reads the commit from Vercel's `VERCEL_GIT_COMMIT_SHA` and `VERCEL_GIT_COMMIT_MESSAGE`, which need the project's system environment variables to be exposed.
+- **When it changes:** with every deployment from a new commit. The number can be lower than the one before when an older pull request is merged later; the day tells which build is newer. After a rollback the line shows the version that was promoted.
+- **Is a phone up to date?** Compare the line with the last commit on `main`. If it is older, close the app fully and open it again.
+
 ## Exchange rates
 
 - **Daily:** Vercel Cron calls `/api/cron/rates` once a day at 15:00 UTC (Hobby runs it somewhere in that hour; `vercel.json`). It needs `CRON_SECRET` in Vercel's Production environment variables; without it the route answers 503 and conversions after the last checked day are marked estimated. Check a run in the Vercel project's Cron Jobs or logs. A run fetches at most the latest seven days without a rate, so after a longer outage the following runs fill the rest; for a gap of weeks, the backfill below is quicker.

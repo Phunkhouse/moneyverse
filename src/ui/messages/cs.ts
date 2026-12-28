@@ -60,6 +60,7 @@ export const cs = {
     manage: 'Správa',
     account: 'Přihlášení',
     signedIn: 'Přihlášeno',
+    version: (number: string) => `Verze ${number}`,
   },
   devices: {
     title: 'Zařízení a klíče',

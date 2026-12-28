@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 import { BASE_CSP } from './src/server/csp.ts'
+import packageJson from './package.json' with { type: 'json' }
 import { ACTION_MAX_BYTES } from './src/server/money/limits.ts'
+import { versionNumber } from './src/server/version.ts'
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -44,7 +46,16 @@ const oldAddresses = {
 }
 
 const nextConfig: NextConfig = {
-  env: { BUILD_VERSION: buildVersion },
+  env: {
+    BUILD_VERSION: buildVersion,
+    // The version shown in Settings (docs/runbook.md). Only Vercel names the commit.
+    BUILD_NUMBER: versionNumber(
+      packageJson.version,
+      process.env.VERCEL_GIT_COMMIT_MESSAGE,
+    ),
+    BUILD_TIME: new Date().toISOString(),
+    BUILD_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
