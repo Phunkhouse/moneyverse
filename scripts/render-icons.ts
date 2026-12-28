@@ -1,8 +1,15 @@
-// Renders the app icons (public/icons/, src/app/icon.svg, apple-icon.png and favicon.ico) and the
-// logo files in docs/design/brand/logo/ from the mark in src/ui/brand/mark.ts. Run after changing it: pnpm icons:render. The files are committed; this is not part of the build.
-import { mkdir, writeFile } from 'node:fs/promises'
+// Renders the app icons (public/icons/, src/app/icon.svg, apple-icon.png and favicon.ico), the
+// launch images (public/icons/launch/, listed in src/ui/brand/launch.ts) and the logo files in docs/design/brand/logo/ from the mark in src/ui/brand/mark.ts. Run after changing it: pnpm icons:render. The files are committed; this is not part of the build.
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { ImageResponse } from 'next/og.js'
+import sharp from 'sharp'
+import {
+  LAUNCH_SCREENS,
+  LAUNCH_THEMES,
+  launchImage,
+} from '../src/ui/brand/launch.ts'
 import { markSvg } from '../src/ui/brand/mark.ts'
 
 const BG = '#f6f1ea'
@@ -62,6 +69,32 @@ for (const { file, size } of icons) {
   )
   console.log(`public/icons/${file}`)
 }
+
+// Launch images: the mark alone in the middle, on the background the app opens with, so the first
+// page takes over without a flash.
+const LAUNCH_MARK = 128
+const launchDir = new URL('../public/icons/launch/', import.meta.url)
+await rm(launchDir, { recursive: true, force: true })
+await mkdir(launchDir, { recursive: true })
+for (const screen of LAUNCH_SCREENS)
+  for (const theme of LAUNCH_THEMES) {
+    const { width, height, file } = launchImage(screen, theme)
+    const size = LAUNCH_MARK * screen.scale
+    await sharp({
+      create: {
+        width,
+        height,
+        channels: 3,
+        background: theme === 'light' ? BG : BG_DARK,
+      },
+    })
+      .composite([{ input: await renderPng(mark(theme), size) }])
+      .png({ palette: true, compressionLevel: 9 })
+      .toFile(
+        fileURLToPath(new URL(`../public/icons/${file}`, import.meta.url)),
+      )
+    console.log(`public/icons/${file}`)
+  }
 
 // Next links app/apple-icon.png itself; setting metadata.icons would hide the file icons.
 await writeFile(

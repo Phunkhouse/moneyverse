@@ -6,6 +6,7 @@ import { headers } from 'next/headers'
 import { themeScript } from '@subfloor/core'
 import { NONCE_HEADER } from '@/server/csp.ts'
 import { PAGE_LANG, VERSIONS } from '@/server/language.ts'
+import { LAUNCH_IMAGES } from '@/ui/brand/launch.ts'
 import { LanguageProvider } from '@/ui/use-words.client.tsx'
 import { getWords } from '@/ui/use-words.server.ts'
 import { THEME_STORAGE_KEY } from '@/ui/theme.ts'
@@ -48,7 +49,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s · ${name}` },
     description,
     applicationName: name,
-    appleWebApp: { capable: true, title: name, statusBarStyle: 'default' },
+    appleWebApp: {
+      capable: true,
+      title: name,
+      statusBarStyle: 'default',
+      startupImage: LAUNCH_IMAGES,
+    },
+    // `capable` above writes only the tag without "apple-", and iOS then leaves the images out.
+    other: { 'apple-mobile-web-app-capable': 'yes' },
     formatDetection: { telephone: false },
   }
 }

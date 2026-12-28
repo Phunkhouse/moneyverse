@@ -90,7 +90,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Category search** (MON-102, PR #100, merged, deployed): quick add's category is chosen in a search, with recent ones first, instead of chips. The owner's try on the iPhone is open. No migration.
 - **Spending as blocks** (MON-106, PR #101, merged, deployed, owner checked on a phone): Overview's budget card shows the month's spending as blocks, one per budget and as large as its spending, instead of the arc. No migration.
 - **Settings as a list** (MON-108, PR #104, merged, deployed, owner checked on a phone): Settings is a list with details. From 760 px the chosen setting opens beside the list, on a phone as its own page; Categories and Data are inside it at their old addresses. A new start of the month is saved at once, with Undo. No migration.
-- In review (branch `fix/plan-view`): **Plan always shows the view its address names** (MON-143), also when it is left at once after choosing Budgets or Calendar; the view is no longer kept a second time in the page. `e2e/navigation.spec.ts`. No migration.
+- **Plan always shows the view its address names** (MON-143, PR #139, merged), also when it is left at once after choosing Budgets or Calendar; the view is no longer kept a second time in the page. `e2e/navigation.spec.ts`. No migration.
 - **Transactions opens with the newest entries** (MON-142, PR #138, merged, deployed), at least 100 in whole days, and "Show older" adds 100 at a time. The search, the filter by account, the counts and the sums cover every entry; the server finds them (`findTransactionsAction`). With five years of invented entries the entry sheet opens there in 0.2 s instead of 5.4 s, at a phone's simulated speed. `e2e/long-list.spec.ts`. No migration.
 - **Each list is read once per page** (MON-141, PR #137, merged, deployed). Every part of a page shares one query for entries, accounts, categories, monthly values, rates and the session check (React's `cache()` in `src/app/_lib/`), only within one render. Overview sends 17 queries instead of 45. No migration.
 - **GitHub Actions named by full commit, and pnpm 12.30.1** (MON-139, PR #136, merged, deployed), with monthly Dependabot updates for the actions; `pnpm audit` is clean, and the pinned Claude review works. No migration.
@@ -131,14 +131,15 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Larger balance, calmer dark mode** (MON-93, PR #93, merged): the everyday balance takes half of Overview's row on a computer and is larger on a phone, net worth has a taller strip, and in dark mode the balance, main buttons and everything chosen are brown instead of cream. No migration.
 - **Large amounts** (MON-89, PR #92, merged): in Geist's digits, with small, quiet decimals and currency. No migration.
 - **Older website icons** (PR #89, merged): a website's icon also loads from an older ICO file that holds only bitmaps, such as rb.cz's ([ADR 0013](decisions/0013-account-pictures.md)). No migration.
+- **Launch image on iPhones** (branch `feat/launch-image`, in review): the logo instead of an empty screen until the first page comes. It hides the wait, probably Vercel waking the server (one sample: first answer 1.1 s, then about 0.12 s), and does not shorten it. An app already added has to be added again. `e2e/launch-image.spec.ts`. No migration.
 - **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-143, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
-2. Add the app to the iPhone's home screen again and look at the icon in light and dark; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
+1. Review and merge the launch image's pull request, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
+2. Once the launch image is deployed, add the app to the iPhone's home screen again and look at the icon in light and dark, and at the logo while the app opens after a long pause; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
 
@@ -155,7 +156,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 737 tests, the production build and `pnpm e2e` (393 tests, four more skipped in WebKit) passed. (`.claude/` left out of format, lint and tests: another worktree's files are there.)
-- **Revision:** branch `fix/plan-view`, from `main` at `9fac35a`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 764 tests, the production build and `pnpm e2e` (394 passed, four skipped) passed. In the iOS 27 simulator (iPhone 17), with every page held back for 6 s, the logo stood until the page came.
+- **Revision:** branch `feat/launch-image`, from `main` at `073b470`, with this commit's changes.
 - **Working tree:** this branch's changes only.
-- **Not run:** a real phone, Firefox, Vercel.
+- **Not run:** a real phone, other iPhone sizes, Firefox, Vercel.
