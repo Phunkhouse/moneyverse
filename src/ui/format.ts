@@ -1,6 +1,12 @@
 // Shared formatters (R-25, AC-16, ADR 0016). Every amount and date on screen goes through these;
 // never build such strings by hand. A component gets them from `useWords()`, in its language.
-import { languageOf, type Language, type Version } from '@/server/language.ts'
+import {
+  languageOf,
+  partsOf,
+  type Language,
+  type PageVersion,
+  type Version,
+} from '@/server/language.ts'
 
 export const CURRENCIES = ['CZK', 'EUR', 'USD'] as const
 export type Currency = (typeof CURRENCIES)[number]
@@ -47,11 +53,14 @@ const firstOf = (month: string) => parseIsoDate(`${month}-01` as IsoDate)
 const thousandsMark = (version: Version) =>
   version === 'en-comma' ? ',' : '\u00a0'
 
+/** What stands for a hidden number: always as long, so that its size does not show (MON-145). */
+export const DOTS = '•••'
+
 /** A formatted amount's parts, for a large figure; together they are the same text. */
 export function splitAmount(text: string) {
   // Up to two digits after the last mark are decimals: thousands have three.
   const [, sign, before, whole, decimals = '', after = ''] =
-    /^([-−+]?)(\D*)(\d.*?)([.,]\d{0,2})?(\s\D+)?$/u.exec(text) ??
+    /^([-−+]?)(\D*)(•••|\d.*?)([.,]\d{0,2})?(\s\D+)?$/u.exec(text) ??
     ([text, '', '', text] as const)
   return {
     sign,
@@ -270,14 +279,29 @@ function createFormats(version: Version) {
 
 export type Formats = ReturnType<typeof createFormats>
 
-const made = new Map<Version, Formats>()
+/** The same with dots for every amount and percentage. Signs, currencies, dates and counts stay. */
+function hiding(formats: Formats): Formats {
+  const dots = (text: string) => text.replace(/\d(?:.*\d)?/, DOTS)
+  return {
+    ...formats,
+    formatMoney: (...args) => dots(formats.formatMoney(...args)),
+    formatAmount: (...args) => dots(formats.formatAmount(...args)),
+    // As a whole amount: "1.3m" with dots would still say that it is millions.
+    formatCompact: (minor, currency) =>
+      dots(formats.formatMoney(minor, currency, { decimals: 'never' })),
+    formatPercent: (...args) => dots(formats.formatPercent(...args)),
+  }
+}
 
-/** The formatters of a language and number format; made once each. */
-export function formatsFor(version: Version): Formats {
-  let formats = made.get(version)
+const made = new Map<PageVersion, Formats>()
+
+/** The formatters of a page's version; made once each. */
+export function formatsFor(page: PageVersion): Formats {
+  let formats = made.get(page)
   if (!formats) {
-    formats = createFormats(version)
-    made.set(version, formats)
+    const { version, hidden } = partsOf(page)
+    formats = hidden ? hiding(formatsFor(version)) : createFormats(version)
+    made.set(page, formats)
   }
   return formats
 }

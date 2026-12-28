@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, type CSSProperties, type ReactNode } from 'react'
 import { categoriesOf, settingsOf } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import {
@@ -11,8 +11,10 @@ import {
 import { getWords } from '@/ui/use-words.server.ts'
 import { useWords } from '#words'
 import { SignOutButton } from '../../_shell/SignOutButton.tsx'
+import { HideNumbers } from '../../_hiding/HideNumbers.tsx'
 import { AppearanceName } from '../../_theme/AppearanceSetting.tsx'
 import { monthStartName } from '../../_month/name.ts'
+import { SettingIcon } from './SettingIcon.tsx'
 import { SettingsLink } from './SettingsLink.tsx'
 import styles from './settings.module.scss'
 
@@ -38,6 +40,14 @@ export function SettingsList() {
             title={t.settings.language}
             value={t.settings.languages[language]}
           />
+          {/* Set right here, so that it is quick to reach before showing the app to someone. */}
+          <li
+            className={styles.toggle}
+            style={{ '--tint': 'var(--plum)' } as CSSProperties}
+          >
+            <SettingIcon name="hidden" />
+            <HideNumbers className={styles.switch} />
+          </li>
         </Group>
         <Group title={t.settings.money}>
           <SettingsLink

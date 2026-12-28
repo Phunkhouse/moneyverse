@@ -60,6 +60,14 @@ describe('proxy', () => {
     expect(servedFrom('mv-lang=en', '/sign-in')).toBe('/en/sign-in')
   })
 
+  it('serves pages with numbers hidden where the device asks for it', () => {
+    expect(servedFrom(`${SESSION}; mv-lang=cs; mv-hide=1`, '/plan')).toBe(
+      '/cs-hidden/plan',
+    )
+    expect(servedFrom(`${SESSION}; mv-hide=1`)).toBe('/en-hidden')
+    expect(servedFrom(`${SESSION}; mv-hide=0`)).toBe('/en')
+  })
+
   it('serves a device that remembers nothing in its own language, or English', () => {
     const on = (language: string) =>
       servedFrom(undefined, '/invite', { 'accept-language': language })

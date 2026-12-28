@@ -39,6 +39,7 @@ export const cs = {
     backTo: 'Zpět na Nastavení',
     look: 'Zobrazení',
     language: 'Jazyk',
+    hideNumbers: 'Skrýt čísla',
     languageIntro: 'Změní se s ním i data a čísla.',
     // Shown in English only (MON-112): the Czech comma starts the decimals.
     numberFormat: 'Formát čísel',

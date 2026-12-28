@@ -1,4 +1,10 @@
-import { languageOf, type Language, type Version } from '@/server/language.ts'
+import {
+  languageOf,
+  partsOf,
+  type Language,
+  type PageVersion,
+  type Version,
+} from '@/server/language.ts'
 import { formatsFor, type Formats } from './format.ts'
 import { messages, type Messages } from './messages/index.ts'
 
@@ -8,22 +14,31 @@ import { messages, type Messages } from './messages/index.ts'
  */
 export type Words = Formats & {
   version: Version
+  /** The version, and whether numbers are hidden. */
+  page: PageVersion
+  hidden: boolean
+  /** The formatters that never hide a number: for a field and what is being typed in it. */
+  exact: Formats
   language: Language
   t: Messages
 }
 
-const made = new Map<Version, Words>()
+const made = new Map<PageVersion, Words>()
 
-export function wordsFor(version: Version): Words {
-  let words = made.get(version)
+export function wordsFor(page: PageVersion): Words {
+  let words = made.get(page)
   if (!words) {
+    const { version, hidden } = partsOf(page)
     words = {
-      ...formatsFor(version),
+      ...formatsFor(page),
       version,
+      page,
+      hidden,
+      exact: formatsFor(version),
       language: languageOf(version),
       t: messages[version],
     }
-    made.set(version, words)
+    made.set(page, words)
   }
   return words
 }

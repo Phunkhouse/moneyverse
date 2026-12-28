@@ -50,6 +50,7 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     backTo: 'Back to Settings',
     look: 'Look',
     language: 'Language',
+    hideNumbers: 'Hide numbers',
     languageIntro: 'Dates and numbers change with it.',
     numberFormat: 'Number format',
     numberFormats: {

@@ -7,7 +7,7 @@ import styles from './Figure.module.scss'
  */
 export function figureEms(text: string) {
   const { sign, before, whole, decimals, after } = splitAmount(text)
-  const digits = whole.replace(/\D/g, '').length
+  const digits = whole.replace(/[^\d•]/g, '').length
   return (
     (sign.length + digits) * 0.62 +
     (whole.length - digits) * 0.3 +

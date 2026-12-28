@@ -78,7 +78,12 @@ for (const { device, width, height } of [
     }) => {
       for (const path of ['appearance', 'currency', 'month']) {
         await page.goto(`/settings/${path}`)
-        await sameWeight(page.getByRole('main').locator('.sf-choice__label'))
+        // Its options only: the list beside it has a switch, "Hide numbers".
+        await sameWeight(
+          page
+            .getByRole('main')
+            .locator('.sf-choice:has([type=radio]) .sf-choice__label'),
+        )
       }
     })
 

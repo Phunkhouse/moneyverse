@@ -98,7 +98,7 @@ function fieldsOf(item: TransactionItem): EntryPayload {
 
 /** The quick add sheet (W-4): keypad first, then the category; last account and today filled in. */
 export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
-  const { t, formatMoney, currencySymbol, decimalMark, markThousands } =
+  const { t, formatMoney, exact, currencySymbol, decimalMark, markThousands } =
     useWords()
 
   const from = edit ? fieldsOf(edit) : waiting?.payload
@@ -497,7 +497,7 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
         )}
         <Button block onClick={save} disabled={!valid} busy={pending}>
           {verb}
-          {minor > 0 && ` · ${formatMoney(minor, currency)}`}
+          {minor > 0 && ` · ${exact.formatMoney(minor, currency)}`}
         </Button>
       </div>
     </div>
