@@ -54,6 +54,8 @@ import {
   E2E_STATE_LANGUAGE,
   E2E_STATE_NUMBERS,
   E2E_STATE_LIST,
+  E2E_STATE_LONG,
+  E2E_STATE_LONG_CHANGING,
   E2E_STATE_MONTH,
   E2E_STATE_OFFLINE,
   E2E_STATE_PICTURES,
@@ -525,6 +527,22 @@ export default async function globalSetup() {
   await seedList(listUser.id)
   await writeState(E2E_STATE_LIST, await signedSession(listUser.id))
 
+  for (const [name, file] of [
+    ['long', E2E_STATE_LONG],
+    ['long-changing', E2E_STATE_LONG_CHANGING],
+  ] as const) {
+    const longUser = await internalAdapter.createUser(
+      {
+        email: `e2e-${name}@example.test`,
+        name: 'Uživatel s dlouhým seznamem',
+        emailVerified: false,
+      },
+      { method: 'e2e-setup' },
+    )
+    await seedLongList(longUser.id)
+    await writeState(file, await signedSession(longUser.id))
+  }
+
   // One without a choice, so in English, and one who chose Czech on another device: here nothing
   // is remembered yet. The same ledger, named in their language.
   const englishUser = await internalAdapter.createUser(
@@ -990,6 +1008,38 @@ export default async function globalSetup() {
         date: today,
       },
     })
+  }
+
+  /** Three entries of 100 Kč on each of the last 80 days, and one from 200 days ago. */
+  async function seedLongList(userId: string) {
+    const today = todayInPrague()
+    const [bank, old] = await Promise.all(
+      ['Běžný účet', 'Starý účet'].map((name) =>
+        createAccount(db, userId, {
+          name,
+          type: 'checking',
+          currency: 'CZK',
+          openedOn: addDays(today, -300),
+        }),
+      ),
+    )
+    const food = await createCategory(db, userId, {
+      kind: 'expense',
+      name: 'Jídlo',
+    })
+    const add = (accountId: string, daysAgo: number, what: string) =>
+      createTransaction(db, userId, crypto.randomUUID(), {
+        kind: 'expense',
+        date: addDays(today, -daysAgo),
+        accountId,
+        amountMinor: 10_000,
+        categoryId: food.id,
+        what,
+      })
+    for (let day = 0; day < 80; day++)
+      for (const what of ['Rohlíky', 'Oběd', 'Večeře'])
+        await add(bank.id, day, what)
+    await add(old.id, 200, 'Nejstarší nákup')
   }
 
   async function seedList(userId: string) {

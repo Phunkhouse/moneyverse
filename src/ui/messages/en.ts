@@ -258,6 +258,10 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     nothingFound: 'Nothing found.',
     tryAnotherWord: 'Try another word.',
     tryAllAccounts: 'Try another word, or choose all accounts.',
+    showOlder: 'Show older',
+    loadingOlder: 'Loading…',
+    onlyNewest:
+      'The server isn’t responding, so older transactions may be missing here.',
     columns: {
       date: 'Date',
       name: 'Name',

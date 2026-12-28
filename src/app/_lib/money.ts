@@ -38,7 +38,13 @@ import {
 } from '@/server/money/worth-graph.ts'
 import { everydayBalance, TREND_DAYS } from '@/server/money/everyday.ts'
 import { displayIn, type Display } from '@/server/money/display.ts'
-import { dayTotals, monthInNumbers } from '@/server/money/entries.ts'
+import {
+  dayTotals,
+  LIST_STEP,
+  monthInNumbers,
+  newestDays,
+  type DayTotal,
+} from '@/server/money/entries.ts'
 import {
   countByAccount,
   getSettings,
@@ -486,9 +492,35 @@ export async function transactionItems(
     })
 }
 
+/** The newest part of a list, in whole days, with what is true of all of it (MON-142). */
+export type ListPart = {
+  items: TransactionItem[]
+  /** Of the days in this part. */
+  totals: Record<string, DayTotal>
+  /** How many entries there are, with the older ones that are not in this part. */
+  count: number
+  more: boolean
+}
+
+export function listPart(
+  items: TransactionItem[],
+  atLeast: number,
+  accountId: string | undefined,
+  display: Display,
+): ListPart {
+  const newest = newestDays(items, atLeast)
+  return {
+    items: newest,
+    totals: dayTotals(newest, accountId, display),
+    count: items.length,
+    more: newest.length < items.length,
+  }
+}
+
 /**
- * Transakce: every entry with the day totals for all accounts and for each filter, and the month
- * in numbers. All sums are made here, so a filter only chooses among them.
+ * Transakce: the newest entries with the day totals for all accounts and for each filter, and the
+ * month in numbers. All sums are made here, so a filter only chooses among them. Older entries, and
+ * what a search or a filter finds among them, come from `findTransactionsAction`.
  */
 export const transactionsOverview = cache(async (userId: string) => {
   const { compareNames } = await getWords()
@@ -512,10 +544,10 @@ export const transactionsOverview = cache(async (userId: string) => {
     use(item.toAccountId, item.toAccountName)
   }
   const month = monthInNumbers(items, monthOf(today, monthStart), monthStart)
+  const newest = listPart(items, LIST_STEP, undefined, display)
   return {
     today,
-    items,
-    totals: dayTotals(items, undefined, display),
+    newest,
     /** Accounts with entries, the most used first. */
     accounts: [...used.values()]
       .sort((a, b) => b.entries - a.entries || compareNames(a.name, b.name))
@@ -523,7 +555,8 @@ export const transactionsOverview = cache(async (userId: string) => {
         const look = looks.get(id)
         if (!look) return []
         const { icon, color, picture } = look
-        const totals = dayTotals(items, id, display)
+        // Of the newest entries only; the days are whole, so these are the days' real totals.
+        const totals = dayTotals(newest.items, id, display)
         return [{ id, name, icon, color, picture, totals }]
       }),
     month: {
