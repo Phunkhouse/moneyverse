@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `chore/small-cleanups`** from `ddac371`: format, lint, types, 795 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally. No file sent to the browser contains the database schema.
+- **Branch `chore/small-cleanups`** with `main` at `939eb05`: format, lint, types, 795 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally. No file sent to the browser contains the database schema.

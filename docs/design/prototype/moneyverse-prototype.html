@@ -1092,8 +1092,8 @@ function vHome(){
     ${due.length?`<div class="banner span"><p>${due.length} investment${due.length>1?"s need their":" needs its"} November value.</p><button type="button" class="btn" data-act="open-snap">Update</button></div>`:""}
     <div class="span"><div class="card-head" style="padding:0 2px"><h3>Accounts</h3><button type="button" class="more" data-act="go" data-v="accounts">All ${ACCOUNTS.length}</button></div>
       ${ACCOUNTS.filter(a=>a.id!=="ret"&&a.id!=="fund").map(a=>acctRow(a)).join("")}</div>
-    <button type="button" class="spend span" data-act="plan" data-v="budgets" aria-label="November spending: ${esc(fmtD(spent))} of ${esc(fmtD(bud))}. Open budgets">
-      <div class="card-head" style="margin:0"><h3>November spending</h3><span aria-hidden="true" style="color:var(--ink-2)">›</span></div>
+    <button type="button" class="spend span" data-act="plan" data-v="budgets" aria-label="November budget: ${esc(fmtD(spent))} of ${esc(fmtD(bud))}. Open budgets">
+      <div class="card-head" style="margin:0"><h3>November budget</h3><span aria-hidden="true" style="color:var(--ink-2)">›</span></div>
       ${arcGauge(sp,spent,bud,dayFrac)}
       <div style="display:flex;justify-content:center;gap:12px;margin-top:10px;font-size:12px"><span class="delta ${left>=0?"up":"down"}">${esc(fmtD(Math.abs(left)))} ${left>=0?"left":"over"}</span><span class="muted">4 days to go</span></div>
     </button>
