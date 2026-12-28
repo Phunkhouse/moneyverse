@@ -43,6 +43,7 @@ import {
   setLanguage,
   setMonthStart,
   setNumberFormat,
+  setRemindersClosedFor,
 } from './ledger.ts'
 import {
   listPictures,
@@ -70,6 +71,7 @@ import {
   type IconName,
   type AccountType,
   type Currency,
+  type Month,
   type MonthStart,
   VALUE_REMINDERS,
   type ValueReminder,
@@ -77,7 +79,7 @@ import {
 
 export const FILE_FORMAT = 'moneyverse-export'
 // Icons, colours, account pictures, value reminders, the month's start, budgets, recurring payments,
-// deleted accounts, the order of accounts and the everyday setting came later without a new version: a file without them still imports, and an app that does not know them ignores them.
+// deleted accounts, the order of accounts, the everyday setting and the closed reminder came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -140,6 +142,8 @@ export type ExportFile = {
   numberFormat?: NumberFormat
   /** Net worth and its charts count archived accounts too (MON-68). */
   includeArchived?: boolean
+  /** The month whose values reminder the user closed (R-9); left out when none is. */
+  remindersClosedFor?: Month
   /** Amounts in CZK, each from its month until the budget's next one; 0 ends it (ADR 0021). */
   customBudgets?: Omit<Budget, 'id'>[]
   /** Only in files from before ADR 0021: a budget per category, converted by the import. */
@@ -262,6 +266,9 @@ export async function exportLedger(
     ...(settings.language && { language: settings.language }),
     ...(settings.numberFormat && { numberFormat: settings.numberFormat }),
     includeArchived: settings.includeArchived,
+    ...(settings.remindersClosedFor && {
+      remindersClosedFor: settings.remindersClosedFor,
+    }),
     customBudgets: budgets.map(
       ({ name, icon, color, categoryIds, amounts }) => ({
         name,
@@ -539,6 +546,7 @@ export function parseExportFile(text: string): ExportFile {
     language,
     numberFormat,
     includeArchived,
+    remindersClosedFor,
   } = root
   if (monthStart !== undefined && !isMonthStart(monthStart))
     throw invalid('monthStart')
@@ -552,6 +560,8 @@ export function parseExportFile(text: string): ExportFile {
     throw invalid('numberFormat')
   if (includeArchived !== undefined && typeof includeArchived !== 'boolean')
     throw invalid('includeArchived')
+  if (remindersClosedFor !== undefined && !isMonth(remindersClosedFor))
+    throw invalid('remindersClosedFor')
   const budgetCategories = new Set(
     categories.filter((c) => c.kind === 'expense').map((c) => c.id),
   )
@@ -699,6 +709,7 @@ export function parseExportFile(text: string): ExportFile {
     ...(language !== undefined && { language }),
     ...(numberFormat !== undefined && { numberFormat }),
     ...(includeArchived !== undefined && { includeArchived }),
+    ...(remindersClosedFor !== undefined && { remindersClosedFor }),
     ...(budgets !== undefined && { budgets }),
     ...(customBudgets !== undefined && { customBudgets }),
     ...(recurring !== undefined && { recurring }),
@@ -996,6 +1007,8 @@ export async function importLedger(
       await setNumberFormat(t, userId, file.numberFormat)
     if (file.includeArchived !== undefined)
       await setIncludeArchived(t, userId, file.includeArchived)
+    if (file.remindersClosedFor !== undefined)
+      await setRemindersClosedFor(t, userId, file.remindersClosedFor)
 
     const archivedAccounts = file.accounts
       .filter((a) => a.archived && !a.deleted)

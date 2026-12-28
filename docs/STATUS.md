@@ -137,13 +137,14 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 - **Words level with their icons** (PR #126, merged). Text lines were up to 1/64 px short of whole pixels, so Chromium drew words a pixel too high, most visibly in card titles ([ADR 0007](decisions/0007-subfloor-ui-foundation.md)). No migration.
 - **A switch in Settings hides numbers** (MON-145, PR #144, merged, [ADR 0023](decisions/0023-hiding-numbers.md)): every amount and percentage is `•••`, on this device only, also offline; names and the shapes of charts stay. `e2e/hide-numbers.spec.ts`. No migration.
 - **Three small flaws from the web quality audit** (MON-149, PR #145, merged). Notes on coloured cards are strong enough to read in the light theme (WCAG AA); Settings fits a 320 px phone, its cards now with the mockup's side padding, which the card's own used to override; Language, Devices and passkeys, and Data skip no heading level on a phone. `e2e/a11y.spec.ts`. No migration.
-- In review (branch `test/money-loaders`): **tests for the money logic behind the screens** (MON-146), `src/app/_lib/money.test.ts`. Each of the ten mistakes planted in `money.ts` now fails a unit test; before, the full suite caught two. Vitest has stand-ins for `server-only` and `next/root-params`, so tests can import `src/app/_lib`. The app does not change.
+- **Tests for the money logic behind the screens** (MON-146, PR #146, merged), `src/app/_lib/money.test.ts`. Each of the ten mistakes planted in `money.ts` now fails a unit test; before, the full suite caught two. Vitest has stand-ins for `server-only` and `next/root-params`, so tests can import `src/app/_lib`. The app does not change.
+- In review (branch `test/export-columns`): **the export cannot lose a field unnoticed** (MON-147). `src/server/money/transfer-file-columns.test.ts` fills every ledger column, exports, imports and compares; a new column or table fails it until the file carries it or the test says why not. The one setting that was missing, a closed values reminder, is now in the file; older files still import. No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-146, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
+1. Review and merge MON-147, then the checks in MON-140. Open an amount field on the iPhone that offered the code (MON-109).
 2. The launch image and the rippling logo are deployed: open the app once with a connection, then add the app to the iPhone's home screen again and look at the icon in light and dark, and at the logo while the app opens after a long pause; try `rb.cz` in the deployed app; add a private debt account (MON-71) (MON-57's check of a real bank's address is the `rb.cz` try).
 3. MON-37: the Healthchecks.io alert (runbook "Cloud backups" step 9).
 4. MON-6 and MON-7: the walkthrough, then H-1 and H-4.
@@ -161,5 +162,5 @@ The MVP in [SPEC.md](SPEC.md) (D-3) is built. Next work comes from the Vikunja q
 
 ## Last verified
 
-- **Commands:** format:check, lint, typecheck, 791 tests, the production build and `pnpm e2e` (413 passed, five skipped) all passed.
-- **Revision:** branch `test/money-loaders`, from `main` at `c98161d`, with this commit's changes.
+- **Commands:** format:check, lint, typecheck, 793 tests, the production build and `pnpm e2e` (413 passed, five skipped) all passed.
+- **Revision:** branch `test/export-columns`, from `main` at `b961d57`, with this commit's changes.

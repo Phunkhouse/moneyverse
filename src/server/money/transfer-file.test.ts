@@ -17,6 +17,7 @@ import {
   setNumberFormat,
   setMonthStart,
   setMonthValue,
+  setRemindersClosedFor,
   updateAccount,
   updateCategory,
 } from './ledger.ts'
@@ -698,6 +699,9 @@ describe('export and re-import (AC-13)', () => {
     expect(() =>
       parseExportFile(broken((f) => (f.numberFormat = 'dot'))),
     ).toThrow('numberFormat')
+    expect(() =>
+      parseExportFile(broken((f) => (f.remindersClosedFor = '2026-13'))),
+    ).toThrow('remindersClosedFor')
     expect(() => parseExportFile(broken((f) => (f.language = 'de')))).toThrow(
       'language',
     )
@@ -893,16 +897,18 @@ describe('export and re-import (AC-13)', () => {
       false,
     ])
     await setIncludeArchived(db, other, true)
+    await setRemindersClosedFor(db, other, '2026-10')
     // Not chosen, so not in the file: the default may change (ADR 0016).
     expect(older).not.toHaveProperty('language')
     expect(older).not.toHaveProperty('numberFormat')
+    expect(older).not.toHaveProperty('remindersClosedFor')
     await importLedger(db, other, parseExportFile(JSON.stringify(older)))
     expect(await getSettings(db, other)).toEqual({
       monthStart: 15,
       displayCurrency: 'EUR',
       language: 'en',
       numberFormat: 'comma',
-      remindersClosedFor: null,
+      remindersClosedFor: '2026-10',
       includeArchived: true,
     })
   })
