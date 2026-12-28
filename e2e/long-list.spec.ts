@@ -96,7 +96,9 @@ test.describe('an unchanged long list', () => {
     await search.fill('nejstarsi')
     await expect(problem).toBeVisible()
     await expect(result).toBeEmpty()
+    // The older ones are asked for again by themselves; that fails too before the connection is back.
     await search.fill('')
+    await expect(problem).toBeVisible()
 
     await context.setOffline(false)
     await older.click()
