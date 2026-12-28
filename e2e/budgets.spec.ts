@@ -50,7 +50,7 @@ test('budgets are set, show what is over, and can be undone (R-14, AC-10)', asyn
   await page.goto('/')
   // Overview draws a block per budget, and says to a screen reader what is over (MON-106).
   const spending = main.locator('section').filter({
-    has: page.getByRole('heading', { name: /spending/ }),
+    has: page.getByRole('heading', { name: /^\w+ budget\b/ }),
   })
   const blocks = spending.getByRole('listitem')
   await expect(

@@ -14,13 +14,13 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 - **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Of those of 2026-12-28 (architecture, cleanup, web quality), MON-150 is left. No report is kept in the repository.
-- **In review:** this page cut back to one page (MON-148, branch `docs/status-one-page`). Documentation only.
+- **In review:** Overview's card for a month with budgets is titled "<Month> budget" (related to MON-106, branch `fix/overview-budget-title`). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge MON-148.
+1. Review and merge the title change (branch `fix/overview-budget-title`).
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone:
    - Open an amount field where a verification code was offered (MON-109).
@@ -42,4 +42,4 @@ No blockers.
 ## Last verified
 
 - **Code:** `main` at `9ad74f8`. Format, lint, types, 793 unit tests, the production build and `pnpm e2e` (413 passed, five skipped) passed locally on the same code, and CI passed on PR #147.
-- **Since then:** only `docs/STATUS.md` and `docs/runbook.md` changed; the format check passed.
+- **In review:** `fix/overview-budget-title`, on `main` at `ddac371`: `pnpm verify` (793 unit tests) and `pnpm e2e budgets card-heads your-month --project=phone` (7 passed) passed locally. The full end-to-end suite was not run locally; CI runs it.

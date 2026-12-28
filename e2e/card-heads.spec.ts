@@ -86,7 +86,7 @@ test.describe('titles that lead somewhere', () => {
     const main = page.getByRole('main')
     for (const { title, url } of [
       { title: /^Accounts \d+$/, url: '/accounts' },
-      { title: /^\w+ spending.*Budgets$/, url: '/plan' },
+      { title: /^\w+ budget\b.*Budgets$/, url: '/plan' },
       { title: /^Coming up.*Calendar$/, url: '/plan?view=calendar' },
     ]) {
       await page.goto('/')
