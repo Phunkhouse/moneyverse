@@ -24,7 +24,7 @@ export default function DataPage() {
       <div className={styles.cards}>
         <section className={styles.card}>
           <DownloadIcon />
-          <h3>{t.data.exportTitle}</h3>
+          <h2>{t.data.exportTitle}</h2>
           <div className={styles.stack}>
             <p className={styles.muted}>{t.data.exportBody}</p>
             <ButtonLink
@@ -39,7 +39,7 @@ export default function DataPage() {
         </section>
         <section className={styles.card}>
           <UploadIcon />
-          <h3>{t.data.importTitle}</h3>
+          <h2>{t.data.importTitle}</h2>
           <ImportForm />
         </section>
       </div>

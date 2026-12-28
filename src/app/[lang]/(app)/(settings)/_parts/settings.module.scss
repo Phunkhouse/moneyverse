@@ -42,10 +42,13 @@
 
 .groups {
   display: grid;
+  // Never wider than the screen, whatever is in a row.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
 }
 
-.group {
+// With the element, to win over the card's own padding in any order of the style files.
+section.group {
   padding: 14px var(--sp-2) var(--sp-2);
 
   > header {

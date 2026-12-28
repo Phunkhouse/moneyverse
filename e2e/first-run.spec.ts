@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectAccessible } from './axe.ts'
 import { E2E_STATE_FIRST } from './env.ts'
 
 // Přehled before there is anything to show: the first steps, ticked off as they are done.
@@ -57,6 +58,9 @@ test('the first steps lead to accounts, a budget and a recurring payment, and go
   await expect(page).toHaveURL('/plan')
   await page.getByRole('link', { name: 'Add category' }).click()
   await expect(page).toHaveURL('/categories')
+  // The notes on the coloured cards, which only show without categories (MON-149).
+  await expect(page.getByText('No income categories yet.')).toBeVisible()
+  await expectAccessible(page)
   await page.getByRole('button', { name: 'Add category' }).click()
   const category = page.getByRole('dialog')
   await category.getByLabel('Name').fill('Jídlo')

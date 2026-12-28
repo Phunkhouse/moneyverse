@@ -59,7 +59,7 @@ function NumberFormatSetting() {
   )
   return (
     <section aria-labelledby={title} className={styles.numbers}>
-      <h3 id={title}>{t.settings.numberFormat}</h3>
+      <h2 id={title}>{t.settings.numberFormat}</h2>
       <div className={styles.ground}>
         <ChoiceCards<NumberFormat>
           {...choice}

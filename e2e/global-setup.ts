@@ -313,6 +313,8 @@ export default async function globalSetup() {
       [
         ['Běžný účet', 5_000_000],
         ['Staré spoření', 1_250_000],
+        // In the same group, which then says that it includes an archived account.
+        ['Nové spoření', 0],
       ] as const
     ).map(([name, openingBalanceMinor], i) =>
       createAccount(db, archivedUser.id, {
