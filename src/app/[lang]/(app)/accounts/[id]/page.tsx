@@ -4,12 +4,13 @@ import { Suspense } from 'react'
 import { getDb } from '@/app/_lib/db.ts'
 import {
   accountDetail,
+  listPart,
   monthValuesData,
   transactionItems,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
 import { deletionOf } from '@/server/money/delete-account.ts'
-import { dayTotals } from '@/server/money/entries.ts'
+import { LIST_STEP } from '@/server/money/entries.ts'
 import { VALUE_TRACKED } from '@/server/money/types.ts'
 import { LineChart } from '@/ui/charts/Chart.tsx'
 import { ChartPlaceholder } from '@/ui/charts/ChartPlaceholder.tsx'
@@ -27,7 +28,6 @@ import {
 import { ListIcon } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
 import { getWords } from '@/ui/use-words.server.ts'
-import { TransactionList } from '../../_quickadd/TransactionList.tsx'
 import { Screen } from '../../_shell/Screen.tsx'
 import { MonthValuesButton } from '../../_values/MonthValues.tsx'
 import { ReminderSetting } from '../../_values/ReminderSetting.tsx'
@@ -37,6 +37,7 @@ import { AccountSkeleton } from '../AccountSkeletons.tsx'
 import { openingForForm } from '../view.ts'
 import styles from './account.module.scss'
 import { AccountActions } from './AccountActions.tsx'
+import { AccountEntries } from './AccountEntries.tsx'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords()
@@ -360,12 +361,11 @@ async function Transactions({
       {items.length === 0 ? (
         <Note>{t.accounts.noTransactions}</Note>
       ) : (
-        <TransactionList
-          label={t.accounts.transactionsTitle}
-          items={items}
-          totals={dayTotals(items, account.id, display)}
-          today={today}
+        <AccountEntries
+          key={account.id}
+          newest={listPart(items, LIST_STEP, account.id, display)}
           accountId={account.id}
+          today={today}
         />
       )}
     </Card>

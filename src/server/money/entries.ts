@@ -91,7 +91,7 @@ export function dayTotals(
   )
 }
 
-/** How many entries Transactions shows at first, and how many more "Show older" adds (MON-142). */
+/** How many entries a long list shows at first, and how many more "Show older" adds (MON-142). */
 export const LIST_STEP = 100
 
 /**
