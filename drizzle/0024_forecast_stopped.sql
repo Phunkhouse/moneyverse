@@ -1,0 +1,1 @@
+ALTER TABLE `forecast` ADD `stopped_on` text;

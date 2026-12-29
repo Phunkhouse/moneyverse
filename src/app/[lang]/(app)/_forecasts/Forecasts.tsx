@@ -1,27 +1,43 @@
 'use client'
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import type { ForecastView, forecastsOverview } from '@/app/_lib/money.ts'
 import { daysBetween } from '@/server/money/calendar.ts'
 import type { ForecastState } from '@/server/money/forecasts.ts'
 import { ForecastChart, type ForecastTone } from '@/ui/charts/ForecastChart.tsx'
 import type { Currency, IsoDate } from '@/ui/format.ts'
 import {
+  Button,
+  ButtonLink,
   Card,
+  Disclosure,
+  EmptyState,
   Figure,
   figureEms,
   Money,
   Row,
   RowList,
+  Sheet,
   SpotIcon,
 } from '@/ui/kit/index.ts'
 import {
+  ChartsIcon,
   CheckCircleIcon,
   ClockIcon,
   CrossCircleIcon,
   EqualCircleIcon,
+  PlusIcon,
 } from '@/ui/kit/icons.tsx'
 import { useWords } from '#words'
+import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
+import { undoForecastAction } from './actions.ts'
+import { ForecastForm } from './ForecastForm.tsx'
 import styles from './forecasts.module.scss'
 
 export type ForecastsData = Awaited<ReturnType<typeof forecastsOverview>>
@@ -35,17 +51,120 @@ const LOOKS: Record<ForecastState, { tone: ForecastTone; icon: ReactNode }> = {
   not_paid_off: { tone: 'bad', icon: <CrossCircleIcon /> },
 }
 
-/** Plán's forecasts (R-36, MON-125): one large, the others in a list that opens them there. */
+/** Plán's forecasts (R-36, MON-125, MON-126) and the sheet that sets one up. */
 export function Forecasts({ data }: { data: ForecastsData }) {
   const { t } = useWords()
 
+  const { notify } = useQuickAdd()
   const [chosen, setChosen] = useState<string | null>(null)
+  // What the sheet opens on, kept while it closes.
+  const [form, setForm] = useState<
+    Pick<ComponentProps<typeof ForecastForm>, 'edit'>
+  >({})
+  const [open, setOpen] = useState(false)
+  const show = (next: typeof form) => {
+    setForm(next)
+    setOpen(true)
+  }
+  return (
+    <>
+      {data.forecasts.length === 0 ? (
+        <NoForecasts
+          canAdd={data.choices.some((c) => !c.archived)}
+          onAdd={() => show({})}
+        />
+      ) : (
+        <List
+          data={data}
+          chosen={chosen}
+          onChoose={setChosen}
+          onAdd={() => show({})}
+          onEdit={(edit) => show({ edit })}
+        />
+      )}
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={form.edit ? t.forecasts.editTitle : t.forecasts.add}
+      >
+        <ForecastForm
+          choices={data.choices}
+          {...form}
+          onDone={(id, message, undo) => {
+            setOpen(false)
+            // What was just saved is the one to look at.
+            setChosen(id)
+            if (!form.edit) window.scrollTo({ top: 0 })
+            notify({
+              message,
+              undo: undo
+                ? async () => {
+                    const result = await undoForecastAction(undo)
+                    return result.status === 'ok'
+                      ? { message: t.quickAdd.undone }
+                      : { message: result.message, problem: true }
+                  }
+                : undefined,
+            })
+          }}
+        />
+      </Sheet>
+    </>
+  )
+}
+
+function NoForecasts({
+  canAdd,
+  onAdd,
+}: {
+  canAdd: boolean
+  onAdd: () => void
+}) {
+  const { t } = useWords()
+
+  return (
+    <Card>
+      <EmptyState
+        icon={<ChartsIcon />}
+        title={t.forecasts.emptyTitle}
+        action={
+          canAdd ? (
+            <Button onClick={onAdd}>
+              <PlusIcon />
+              {t.forecasts.add}
+            </Button>
+          ) : (
+            <ButtonLink href="/categories">{t.budgets.toCategories}</ButtonLink>
+          )
+        }
+      >
+        {canAdd ? t.forecasts.empty : t.forecasts.noCategories}
+      </EmptyState>
+    </Card>
+  )
+}
+
+/** One large, the others in a list that opens them there. */
+function List({
+  data: { currency, forecasts },
+  chosen,
+  onChoose,
+  onAdd,
+  onEdit,
+}: {
+  data: ForecastsData
+  chosen: string | null
+  onChoose: (id: string) => void
+  onAdd: () => void
+  onEdit: (forecast: ForecastView) => void
+}) {
+  const { t } = useWords()
+
   const name = useRef<HTMLHeadingElement>(null)
-  const { currency, forecasts } = data
   const main = forecasts.find((f) => f.id === chosen) ?? forecasts[0]
   const others = forecasts.filter((f) => f !== main)
   const open = (id: string) => {
-    setChosen(id)
+    onChoose(id)
     // The row is gone from the list, so the reader goes on at the top, where it went.
     window.scrollTo({ top: 0 })
     name.current?.focus({ preventScroll: true })
@@ -60,9 +179,12 @@ export function Forecasts({ data }: { data: ForecastsData }) {
               {main.name}
             </h2>
             <p className={styles.about}>
-              {main.category}, <Period forecast={main} />
+              {main.category}, <Period round={main.round} />
             </p>
           </div>
+          <Button variant="pill" onClick={() => onEdit(main)}>
+            {t.forecasts.edit}
+          </Button>
         </header>
         <Verdict forecast={main} currency={currency} />
         <ForecastChart
@@ -91,8 +213,22 @@ export function Forecasts({ data }: { data: ForecastsData }) {
         <Pace forecast={main} currency={currency} />
         <Purchases forecast={main} currency={currency} />
       </div>
-      {others.length > 0 && (
-        <Card title={t.forecasts.others}>
+      {main.past.length > 0 && <Past forecast={main} currency={currency} />}
+      {others.length === 0 ? (
+        <Button variant="ghost" onClick={onAdd} className={styles.add}>
+          <PlusIcon />
+          {t.forecasts.add}
+        </Button>
+      ) : (
+        <Card
+          title={t.forecasts.others}
+          action={
+            <Button variant="pill" onClick={onAdd}>
+              <PlusIcon />
+              {t.forecasts.add}
+            </Button>
+          }
+        >
           <RowList>
             {others.map((f) => (
               <li key={f.id}>
@@ -111,9 +247,8 @@ export function Forecasts({ data }: { data: ForecastsData }) {
   )
 }
 
-function Period({ forecast }: { forecast: ForecastView }) {
+function Period({ round: { from, to } }: Pick<ForecastView, 'round'>) {
   const { formatDate } = useWords()
-  const { from, to } = forecast.round
   return (
     <>
       <span>{formatDate(from as IsoDate)} –</span>{' '}
@@ -202,6 +337,55 @@ function Why({
       : t.forecasts.between(about(-best), about(-worst), end)
   }
   return <p className={styles.why}>{text()}</p>
+}
+
+/** So many rounds are in view; those before them are folded. */
+const RECENT = 5
+
+/** The verdicts of the finished rounds, the newest first. */
+function Past({
+  forecast: { past },
+  currency,
+}: {
+  forecast: ForecastView
+  currency: Currency
+}) {
+  const { t } = useWords()
+
+  const list = (rounds: ForecastView['past']) => (
+    <ul className={styles.rounds}>
+      {rounds.map(({ round, state, figure }) => (
+        <li key={round.from}>
+          <span>
+            <Period round={round} />
+          </span>
+          <State state={state} />
+          <span className={styles.result}>
+            <Money minor={figure} currency={currency} />{' '}
+            {t.forecasts.words[state]}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+  const earlier = past.slice(RECENT)
+  return (
+    <Card title={t.forecasts.past}>
+      {list(past.slice(0, RECENT))}
+      {earlier.length > 0 && (
+        <Disclosure title={t.forecasts.earlier} count={earlier.length}>
+          {list(earlier)}
+        </Disclosure>
+      )}
+      {past.some((one) => one.missingRate || one.estimated) && (
+        <p className={styles.note}>
+          {past.some((one) => one.missingRate)
+            ? t.forecasts.missingRate
+            : t.charts.estimatedNote}
+        </p>
+      )}
+    </Card>
+  )
 }
 
 /** What is spent in a month beside what the cost allows. */

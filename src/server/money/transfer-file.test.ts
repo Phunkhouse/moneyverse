@@ -863,6 +863,7 @@ describe('export and re-import (AC-13)', () => {
       [{ categoryId: 'nowhere' }, 'categoryId'],
       [{ startsOn: '2026-02-30' }, 'startsOn'],
       [{ repeats: 1 }, 'repeats'],
+      [{ repeats: false, stoppedOn: '2026-02-30' }, 'stoppedOn'],
       [{ costs: [{ ...cost, validFrom: '2026-13-01' }] }, 'validFrom'],
       [{ costs: [] }, 'needs a cost'],
       [{ costs: [cost, cost] }, 'repeated day'],

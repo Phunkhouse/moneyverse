@@ -949,6 +949,32 @@ function forecasts(
         { validFrom: secondRound, amountMinor: 60_000 * CZK },
       ],
     },
+    // Repeated once, then stopped in its second round, which has ended.
+    {
+      ...once(
+        'fc-stopped',
+        'Kino bez členství',
+        'cat-fun',
+        'Členství v kině',
+        monthsBefore(today, 14),
+        90_000 * CZK,
+      ),
+      months: 6,
+      stoppedOn: monthsBefore(today, 7),
+    },
+    // Enough finished rounds to fold the oldest, some over the cost.
+    {
+      ...once(
+        'fc-monthly',
+        'Káva a obědy za měsíc',
+        'cat-restaurants',
+        'Vaření doma',
+        monthsBefore(today, 8),
+        crowns((year(['cat-restaurants'], begun) / 365) * 30.4),
+      ),
+      months: 1,
+      repeats: true,
+    },
   ]
 }
 

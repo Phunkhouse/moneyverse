@@ -175,6 +175,23 @@ async function fill(userId: string) {
     months: 2,
     repeats: true,
   })
+  const stopped = id()
+  await db.insert(schema.forecast).values({
+    id: stopped,
+    userId,
+    name: 'Kola místo lístků',
+    categoryId: food,
+    comparedWith: 'Kupón',
+    startsOn: '2026-01-31',
+    months: 3,
+    stoppedOn: '2026-06-10',
+  })
+  await db.insert(schema.forecastCost).values({
+    forecastId: stopped,
+    userId,
+    validFrom: '2026-01-31',
+    amountMinor: 90_000,
+  })
   await db.insert(schema.forecastCost).values([
     {
       forecastId: tickets,

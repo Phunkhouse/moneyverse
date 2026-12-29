@@ -111,7 +111,9 @@ export type SeedBudget = {
 }
 
 /** `category` is the key of what it follows. */
-export type SeedForecast = Omit<Forecast, 'id' | 'categoryId'> & {
+export type SeedForecast = Omit<Forecast, 'id' | 'categoryId' | 'stoppedOn'> & {
+  /** Left out: it was not stopped in a later round. */
+  stoppedOn?: Day
   key: string
   category: string
 }
@@ -229,6 +231,7 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
       db,
       userId,
       checkForecast({
+        stoppedOn: null,
         ...forecast,
         id: uid(key),
         categoryId: uid(category),

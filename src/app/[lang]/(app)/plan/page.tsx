@@ -4,11 +4,10 @@ import { Suspense } from 'react'
 import {
   budgetsOverview,
   forecastsOverview,
-  hasForecasts,
   recurringOverview,
 } from '@/app/_lib/money.ts'
 import { requireUser } from '@/app/_lib/session.ts'
-import { ChartsIcon, PlanIcon } from '@/ui/kit/icons.tsx'
+import { PlanIcon } from '@/ui/kit/icons.tsx'
 import {
   ButtonLink,
   Card,
@@ -25,7 +24,7 @@ import { Calendar } from '../_recurring/Calendar.tsx'
 import { CalendarSkeleton } from '../_recurring/CalendarSkeleton.tsx'
 import { Screen } from '../_shell/Screen.tsx'
 import styles from './plan.module.scss'
-import { PlanSwitch, PlanViews } from './PlanViews.tsx'
+import { PlanViews } from './PlanViews.tsx'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getWords()
@@ -42,17 +41,12 @@ export default function PlanPage() {
       <Suspense
         fallback={
           <Skeleton className={styles.views}>
-            <SkeletonBox shape="button" width={178} height={52} />
+            <SkeletonBox shape="button" width={272} height={52} />
             <BudgetsSkeleton />
           </Skeleton>
         }
       >
         <PlanViews
-          switcher={
-            <Suspense fallback={<PlanSwitch />}>
-              <SwitchData />
-            </Suspense>
-          }
           budgets={
             <Suspense
               fallback={
@@ -102,32 +96,9 @@ async function CalendarData() {
   return <Calendar data={await recurringOverview(user.id)} />
 }
 
-async function SwitchData() {
-  const user = await requireUser()
-  return <PlanSwitch forecasts={await hasForecasts(user.id)} />
-}
-
 async function ForecastsData() {
   const user = await requireUser()
-  return <ForecastsView data={await forecastsOverview(user.id)} />
-}
-
-function ForecastsView({
-  data,
-}: {
-  data: Awaited<ReturnType<typeof forecastsOverview>>
-}) {
-  const { t } = useWords()
-
-  if (data.forecasts.length === 0)
-    return (
-      <Card>
-        <EmptyState icon={<ChartsIcon />} title={t.forecasts.emptyTitle}>
-          {t.forecasts.empty}
-        </EmptyState>
-      </Card>
-    )
-  return <Forecasts data={data} />
+  return <Forecasts data={await forecastsOverview(user.id)} />
 }
 
 function BudgetsView({

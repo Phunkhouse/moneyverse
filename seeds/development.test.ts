@@ -258,6 +258,8 @@ describe('development seed', { timeout: 30_000 }, () => {
       expect(more).toEqual([])
       expect(first).toMatchObject({ finished: true, state: 'paid_off' })
       expect(second.costCzk).not.toBe(first.costCzk)
+      expect(reports('fc-stopped').map((r) => r.finished)).toEqual([true, true])
+      expect(reports('fc-monthly').length).toBeGreaterThan(6)
     } finally {
       await cleanup()
     }

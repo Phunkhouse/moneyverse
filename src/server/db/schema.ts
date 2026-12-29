@@ -419,6 +419,8 @@ export const forecast = sqliteTable(
     months: integer('months').notNull(),
     // Starts again when it ends: its rounds are worked out from `startsOn`.
     repeats: integer('repeats', { mode: 'boolean' }).notNull().default(false),
+    // The day repeating was switched off: the round it is in is the last one. Null without rounds to keep.
+    stoppedOn: text('stopped_on'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
