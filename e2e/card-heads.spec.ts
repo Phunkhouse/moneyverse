@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { E2E_STATE_CZECH, E2E_STATE_ENGLISH, E2E_URL } from './env.ts'
 
 // MON-129: a card's title is the link to its page, and its corner has only actions, as soft pills.
+// Every head is as high as a pill, so titles stand level in all cards.
 
 /** What breaks the pattern on the page now, in words. */
 const broken = (page: Page) =>
@@ -28,6 +29,22 @@ const broken = (page: Page) =>
     for (const head of document.querySelectorAll('main section > header')) {
       if (!head.getClientRects().length) continue
       const box = head.getBoundingClientRect()
+      const title = head.querySelector('h2')!
+      const line = title.getBoundingClientRect()
+      const middle = line.top + line.height / 2 - box.top
+      // A longer title may take more lines.
+      if (box.height < 32 || Math.abs(middle - box.height / 2) > 0.5)
+        found.push(`not level: ${name(title)}`)
+      const card = head.parentElement!
+      const { paddingTop, paddingLeft } = getComputedStyle(card)
+      const at = card.getBoundingClientRect()
+      // On a phone some cards are only a part of the page.
+      if (
+        paddingTop !== '0px' &&
+        (Math.abs(box.top - at.top - parseFloat(paddingTop) - 1) > 0.5 ||
+          Math.abs(box.left - at.left - parseFloat(paddingLeft) - 1) > 0.5)
+      )
+        found.push(`not as far from the card's edge: ${name(title)}`)
       for (const el of head.querySelectorAll('a, button, .sf-segmented')) {
         // The sheet a button opens is beside it, closed.
         if (!el.getClientRects().length) continue
@@ -70,6 +87,8 @@ for (const { name, state, lang, width } of [
         '/plan?view=calendar',
         '/accounts',
         '/charts',
+        // On a computer it has Settings' compact groups beside it, which are lower.
+        ...(width < 760 ? ['/categories'] : []),
       ]) {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
