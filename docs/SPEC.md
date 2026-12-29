@@ -48,6 +48,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-33 | Overview starts with the everyday balance: the accounts chosen as everyday money, less card debt, in the currency totals are shown in (owner, 2026-12-23, MON-78, [ADR 0020](decisions/0020-everyday-balance.md)) |
 | R-34 | A switch in Settings hides every amount and percentage behind dots, on this device only, to show the app to someone (owner, 2026-12-28, MON-145, [ADR 0023](decisions/0023-hiding-numbers.md)) |
 | R-35 | Settings shows the version in use as a readable number, with its commit and the day it was built, and links to the commit (owner, 2026-12-28, [runbook](runbook.md#versions)) |
+| R-36 | A forecast follows the spending of one expense category over 1 to 24 months and compares it with a cost to beat, to test whether another way costs less; it can start again when it ends (owner, 2026-12-26 and 2026-12-29, MON-122, [ADR 0024](decisions/0024-forecasts.md)). Being built: stored so far, not shown |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 | R-14 | Monthly budgets in CZK, each with a name, icon, colour and any expense categories, with progress and overspending; a category is in one budget at most; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md); owner, 2026-12-24, MON-97, [ADR 0021](decisions/0021-custom-budgets.md)) |
 | R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, or any other number of months or years up to 10 years (owner, 2026-12-24, MON-96), on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |
@@ -87,13 +88,14 @@ The dashboard shows net worth and its trend and this month's spending; from ther
 ### All screens
 
 - [ ] **AC-12** Without logging in, no page or data endpoint returns financial data, and sign-up without an invite fails; test (R-17)
-- [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are in the file since R-14 (MON-33), recurring payments since R-15 (MON-34).
+- [x] **AC-13** One action downloads all accounts, transactions, snapshots and budgets in a file that can be imported again; test (R-18) — Covered by `transfer-file.test.ts` (round trip, empty-ledger rule, all or nothing) and `e2e/export-import.spec.ts` (PR #12). Budgets are in the file since R-14 (MON-33), recurring payments since R-15 (MON-34), forecasts since R-36 (MON-123).
 - [ ] **AC-14** The app installs to a phone home screen and is usable at 375 px and 1280 px wide; walkthrough (R-24)
 - [ ] **AC-15** An expense on a EUR account keeps its EUR amount, counts in CZK totals and budgets at that day's rate, and a CZK to EUR transfer records both amounts; if no rate is available, the last known rate is used and marked; test (R-23)
 - [ ] **AC-16** Every screen is in the chosen language: in English with amounts like 1 234.50 Kč and dates like 26 November 2026, in Czech with 1 234,50 Kč and 26. 11. 2026; walkthrough (R-25)
 
 - [x] **AC-10** A budget that is over is shown in a distinct state with the amount over (R-14) — Covered by `budgets.test.ts` and `e2e/budgets.spec.ts` (MON-33).
 - [x] **AC-11** A monthly payment appears on every due day in the calendar, and a due one is posted only after one tap (R-15, R-16) — Covered by `recurring.test.ts` and `e2e/recurring.spec.ts` (MON-34).
+- [ ] **AC-17** A forecast can be followed from its first day to its verdict: it says when it is too early to tell, then whether the spending is heading under or over the cost, and at the end whether it paid off; a later change of the cost leaves finished rounds as they were; test (R-36)
 
 ## Data and trust boundaries
 

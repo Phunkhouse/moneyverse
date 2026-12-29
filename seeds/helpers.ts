@@ -17,6 +17,11 @@ import { saveAccountOrder } from '../src/server/money/account-order.ts'
 import { writeBudget } from '../src/server/money/budgets.ts'
 import { deleteAccount } from '../src/server/money/delete-account.ts'
 import {
+  checkForecast,
+  writeForecast,
+  type Forecast,
+} from '../src/server/money/forecasts.ts'
+import {
   createTransaction,
   nameKey,
   setDisplayCurrency,
@@ -105,6 +110,12 @@ export type SeedBudget = {
   amounts: { validFrom: Month; amountMinor: number }[]
 }
 
+/** `category` is the key of what it follows. */
+export type SeedForecast = Omit<Forecast, 'id' | 'categoryId'> & {
+  key: string
+  category: string
+}
+
 /** `entry.date` is the first day it is due, `entry.what` the name. */
 export type SeedRecurring = {
   key: string
@@ -121,6 +132,7 @@ export type SeedLedger = {
   transactions: SeedTransaction[]
   values: SeedValue[]
   budgets?: SeedBudget[]
+  forecasts?: SeedForecast[]
   recurring?: SeedRecurring[]
   /** Left out: the calendar month (R-31). */
   monthStart?: MonthStart
@@ -212,6 +224,16 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
       id: uid(key),
       categoryIds: categories.map(uid),
     })
+  for (const { key, category, ...forecast } of ledger.forecasts ?? [])
+    await writeForecast(
+      db,
+      userId,
+      checkForecast({
+        ...forecast,
+        id: uid(key),
+        categoryId: uid(category),
+      }),
+    )
   for (const r of ledger.recurring ?? []) {
     const id = uid(r.key)
     const everyMonths = r.everyMonths ?? 1

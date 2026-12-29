@@ -111,6 +111,10 @@ export function monthsBefore(day: Day, count: number): Day {
   return same < last ? same : last
 }
 
+/** The same day `count` calendar months later, or that month's last day when it is shorter. */
+export const monthsAfter = (day: Day, count: number): Day =>
+  monthsBefore(day, -count)
+
 /** How many days `to` is after `from`. */
 export function daysBetween(from: Day, to: Day): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)

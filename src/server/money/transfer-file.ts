@@ -27,6 +27,12 @@ import {
 import { isDay, isMonth, isMonthStart } from './calendar.ts'
 import { emptied } from './delete-account.ts'
 import {
+  checkForecast,
+  listForecasts,
+  writeForecast,
+  type Forecast,
+} from './forecasts.ts'
+import {
   assertName,
   createAccount,
   createCategory,
@@ -79,7 +85,7 @@ import {
 
 export const FILE_FORMAT = 'moneyverse-export'
 // Icons, colours, account pictures, value reminders, the month's start, budgets, recurring payments,
-// deleted accounts, the order of accounts, the everyday setting and the closed reminder came later without a new version: a file without them still imports, and an app that does not know them ignores them.
+// deleted accounts, the order of accounts, the everyday setting, the closed reminder and forecasts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -148,6 +154,8 @@ export type ExportFile = {
   customBudgets?: Omit<Budget, 'id'>[]
   /** Only in files from before ADR 0021: a budget per category, converted by the import. */
   budgets?: CategoryBudgetRow[]
+  /** What a category's spending is compared with, each cost for the rounds from its day (ADR 0024). */
+  forecasts?: Omit<Forecast, 'id'>[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
   recurring?: {
     id: string
@@ -178,6 +186,7 @@ export async function exportLedger(
     values,
     settings,
     budgets,
+    forecasts,
     recurring,
     decisions,
     pictures,
@@ -189,6 +198,7 @@ export async function exportLedger(
     listMonthValues(db, userId),
     getSettings(db, userId),
     listBudgets(db, userId),
+    listForecasts(db, userId),
     listRecurring(db, userId),
     listRecurringMonths(db, userId),
     listPictures(db, userId),
@@ -278,6 +288,15 @@ export async function exportLedger(
         amounts,
       }),
     ),
+    forecasts: forecasts.map((f) => ({
+      name: f.name,
+      categoryId: f.categoryId,
+      comparedWith: f.comparedWith,
+      startsOn: f.startsOn,
+      months: f.months,
+      repeats: f.repeats,
+      costs: f.costs,
+    })),
     recurring: recurring.sort(byDate).map((r) => ({
       id: r.id,
       name: r.name,
@@ -624,6 +643,35 @@ export function parseExportFile(text: string): ExportFile {
             amounts,
           }
         })
+  const forecasts =
+    root.forecasts === undefined
+      ? undefined
+      : list(root.forecasts, 'forecasts').map((raw, i) => {
+          const where = `forecasts[${i}]`
+          const f = object(raw, where)
+          const day = (value: unknown, what: string) => {
+            if (!isDay(value)) throw invalid(`${where}.${what}`)
+            return value
+          }
+          const categoryId = str(f.categoryId, `${where}.categoryId`)
+          if (!budgetCategories.has(categoryId))
+            throw invalid(`${where}.categoryId`)
+          return {
+            name: str(f.name, `${where}.name`),
+            categoryId,
+            comparedWith: str(f.comparedWith, `${where}.comparedWith`),
+            startsOn: day(f.startsOn, 'startsOn'),
+            months: int(f.months, `${where}.months`),
+            repeats: bool(f.repeats, `${where}.repeats`),
+            costs: list(f.costs, `${where}.costs`).map((rawCost) => {
+              const c = object(rawCost, `${where}.costs`)
+              return {
+                validFrom: day(c.validFrom, 'costs.validFrom'),
+                amountMinor: int(c.amountMinor, `${where}.costs.amountMinor`),
+              }
+            }),
+          }
+        })
   const transactionIds = new Set(transactions.map((t) => t.id))
   const usedTransactions = new Set<string>()
   const recurring =
@@ -712,6 +760,7 @@ export function parseExportFile(text: string): ExportFile {
     ...(remindersClosedFor !== undefined && { remindersClosedFor }),
     ...(budgets !== undefined && { budgets }),
     ...(customBudgets !== undefined && { customBudgets }),
+    ...(forecasts !== undefined && { forecasts }),
     ...(recurring !== undefined && { recurring }),
   }
 }
@@ -945,6 +994,17 @@ export async function importLedger(
         name: assertName(b.name, 'customBudgets.name'),
         categoryIds: b.categoryIds.map((id) => categoryMap.get(id)!.id),
       })
+
+    for (const f of file.forecasts ?? [])
+      await writeForecast(
+        t,
+        userId,
+        checkForecast({
+          ...f,
+          id: crypto.randomUUID(),
+          categoryId: categoryMap.get(f.categoryId)!.id,
+        }),
+      )
 
     // Few rows, so each goes through the ledger's own rules.
     const transactionMap = new Map(

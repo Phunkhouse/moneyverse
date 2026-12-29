@@ -194,6 +194,19 @@ export function edgeLedger(today: Day): SeedLedger {
         ],
       },
     ],
+    // The longest texts and the largest cost, with nothing spent.
+    forecasts: [
+      {
+        key: 'edge-fc-longest',
+        name: 'Nejdelší možný název předpovědi, 40 zn.!',
+        category: 'edge-cat-nothing',
+        comparedWith: 'Nejdelší srovnání!',
+        startsOn: start,
+        months: 24,
+        repeats: true,
+        costs: [{ validFrom: start, amountMinor: 9_999_999_99 }],
+      },
+    ],
     // An order of their own (MON-72): on Accounts, and another on Overview across the groups.
     accountOrder: ['edge-acc-usd', 'edge-acc-long-name'],
     overviewOrder: ['edge-acc-large', 'edge-acc-usd', 'edge-acc-long-name'],
