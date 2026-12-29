@@ -257,6 +257,28 @@ test('the moving logo has no accessibility problems and stands still on request'
   expect(await moving()).toBe(0)
 })
 
+test('the moving logo stays where the launch image has it when iOS corrects the height', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { get: () => true })
+    Object.defineProperty(screen, 'height', { get: () => 874 })
+  })
+  const middle = async () => {
+    const box = await page
+      .getByRole('img', { name: 'moneyverse' })
+      .boundingBox()
+    return box && box.y + box.height / 2
+  }
+  // An app opened from the home screen first gets the whole screen's height, then the height below
+  // the 62 px status bar (measured on iOS 27).
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.goto('/opening.html')
+  expect(await middle()).toBe(437)
+  await page.setViewportSize({ width: 402, height: 812 })
+  await expect.poll(middle).toBe(437 - 62)
+})
+
 test('keeps no page or answer with financial data on the device', async ({
   page,
 }) => {

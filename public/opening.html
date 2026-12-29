@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-bkK2lSmLPGHDvoqLFLx+I4CPx6FpAh9xjMc+auF7gfY='; script-src 'sha256-Aal8UAUin1/RWdu8/9SGWVgsjpwmkKi99/FdUu5yx0k='; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-bkK2lSmLPGHDvoqLFLx+I4CPx6FpAh9xjMc+auF7gfY='; script-src 'sha256-VGSvygKTeAETu4GLippHWqg0MN1ikvZV6dE1C1d7guE='; connect-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1ea">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1815">
@@ -26,7 +26,8 @@ path{fill:var(--ink)}
 </style>
 <script>
 try{const t=localStorage.getItem('mv-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}
-if(navigator.standalone)document.documentElement.style.setProperty('--middle',innerHeight-screen.height/2+'px');
+const middle=()=>document.documentElement.style.setProperty('--middle',innerHeight-screen.height/2+'px');
+if(navigator.standalone){middle();addEventListener('resize',middle)}
 if(location.pathname!=='/opening.html')fetch('/opening.html?for='+encodeURIComponent(location.pathname+location.search)).catch(()=>{}).then(()=>location.reload());
 </script>
 </head>
