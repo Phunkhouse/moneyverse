@@ -13,6 +13,7 @@ const screens = [
   '/accounts',
   '/plan',
   '/plan?view=calendar',
+  '/plan?view=forecasts',
   '/charts',
   '/categories',
   '/settings',

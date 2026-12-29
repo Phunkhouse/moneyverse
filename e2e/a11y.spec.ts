@@ -118,7 +118,11 @@ test.describe('in Czech', () => {
     context.addCookies([{ name: 'mv-lang', value: 'cs', url: E2E_URL }]),
   )
 
-  for (const path of [...screens, '/plan?view=calendar'])
+  for (const path of [
+    ...screens,
+    '/plan?view=calendar',
+    '/plan?view=forecasts',
+  ])
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path)
       await page.waitForLoadState('networkidle')

@@ -6,6 +6,7 @@ import { defaultAccountLook } from '@/server/money/types.ts'
 import { Brand, Mark } from '@/ui/brand/Brand.tsx'
 import { ColumnChart, LineChart, PairedBars } from '@/ui/charts/Chart.tsx'
 import { Downhill } from '@/ui/charts/Downhill.tsx'
+import { ForecastChart } from '@/ui/charts/ForecastChart.tsx'
 import {
   SpendingBlocks,
   type SpendingBlock,
@@ -171,6 +172,52 @@ const downhills: {
     title: 'Poslední den',
     left: [...fast, ...Array(14).fill(18), 16],
     tone: 'even',
+  },
+]
+
+/** Spending that grows evenly to an amount in crowns, with a purchase every ten days. */
+const spending = (days: number, crowns: number) =>
+  Array.from(
+    { length: days + 1 },
+    (_, day) =>
+      Math.round((Math.floor(day / 10) / Math.floor(days / 10 || 1)) * crowns) *
+      100,
+  )
+
+const forecastCharts: (Pick<
+  ComponentProps<typeof ForecastChart>,
+  'spentByDay' | 'likely' | 'tone'
+> & { title: string; finished?: boolean })[] = [
+  {
+    title: 'Ještě nezačal',
+    spentByDay: [0],
+    likely: null,
+    tone: 'early',
+  },
+  {
+    title: 'Popisek ceny až za dneškem',
+    spentByDay: spending(20, 200),
+    likely: null,
+    tone: 'early',
+  },
+  {
+    title: 'Vychází to',
+    spentByDay: spending(200, 1_200),
+    likely: { low: 180_000, mid: 220_000, high: 260_000 },
+    tone: 'good',
+  },
+  {
+    title: 'Cena jen v legendě, rozmezí ji hned přesáhne',
+    spentByDay: spending(40, 1_500),
+    likely: { low: 900_000, mid: 1_400_000, high: 2_400_000 },
+    tone: 'bad',
+  },
+  {
+    title: 'Cena jen v legendě, útrata ji přesáhla na začátku',
+    spentByDay: spending(365, 12_000),
+    likely: null,
+    tone: 'bad',
+    finished: true,
   },
 ]
 
@@ -688,6 +735,24 @@ export function KitGallery() {
               }
               word={tone === 'over' ? 'přes' : 'zbývá'}
               labels={{ first: '8. 11.', today: 'Dnes', last: '7. 12.' }}
+            />
+          </Card>
+        ))}
+      </section>
+
+      <section className={styles.section}>
+        <h2>Odhad proti ceně</h2>
+        {forecastCharts.map(({ title, finished = false, ...chart }) => (
+          <Card key={title} hero title={title}>
+            <ForecastChart
+              label={title}
+              from="2026-02-01"
+              days={365}
+              cost={365_000}
+              costName="Roční kupón"
+              finished={finished}
+              currency="CZK"
+              {...chart}
             />
           </Card>
         ))}

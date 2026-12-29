@@ -19,6 +19,7 @@ const signedOut = { cookies: [], origins: [] }
 /** Every screen, with an account and an address that do not exist. */
 const SCREENS = [
   ...['/', '/accounts', '/transactions', '/plan', '/plan?view=calendar'],
+  '/plan?view=forecasts',
   ...[
     '/charts',
     '/categories',

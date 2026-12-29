@@ -14,13 +14,13 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 - **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
-- **Being built:** forecasts, a third view in Plan (MON-122, [ADR 0024](decisions/0024-forecasts.md)), in four parts. Part 1, the data (MON-123), is live. **In review:** part 2, the calculation (MON-124, branch `feat/forecasts-calculation`), without a migration. Nothing is visible in the app yet.
+- **Being built:** forecasts, a third view in Plan (MON-122, [ADR 0024](decisions/0024-forecasts.md)), in four parts. Parts 1 and 2, the data (MON-123) and the calculation (MON-124), are live. **In review:** part 3, the view (MON-125, branch `feat/forecasts-view`), without a migration. Only someone who has a forecast sees it, so nothing changes in the live app until part 4.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge part 2 of forecasts (MON-124).
+1. Review and merge part 3 of forecasts (MON-125).
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
@@ -29,7 +29,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 4. The alert for a failed backup (MON-37).
 5. The walkthrough (MON-6), then two weeks of daily logging and the investment values (MON-7: H-1, H-4).
 
-**Then:** forecasts part 3, the view (MON-125), and part 4, the form with rounds (MON-126).
+**Then:** forecasts part 4 (MON-126): the form, past rounds, and the view for everyone.
 
 ## Blockers and open questions
 
@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `feat/forecasts-calculation`** on `main` at `a999ff1`: format, lint, types, 837 unit tests and the production build passed locally. No browser tests ran locally, as no screen uses the calculation yet; CI runs them.
+- **Branch `feat/forecasts-view`** on `main` at `2e63f38`: format, lint, types, 853 unit tests, the production build and the whole browser suite passed locally.

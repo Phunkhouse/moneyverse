@@ -1,0 +1,165 @@
+@use '../../../../ui/styles/figure';
+@use '../../../../ui/styles/breakpoints' as bp;
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+
+  @include bp.wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+
+  > div {
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: var(--fs-lg);
+    overflow-wrap: anywhere;
+
+    // Focused only when a forecast from the list opens here.
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
+}
+
+.about {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+// ---- The states ----
+
+.early {
+  --tone: var(--ink-2);
+  --fill: var(--ink-3);
+}
+
+.good {
+  --tone: var(--pos);
+  --fill: var(--chart-pos);
+}
+
+.close {
+  --tone: var(--warn);
+  --fill: var(--chart-warn);
+}
+
+.bad {
+  --tone: var(--neg);
+  --fill: var(--neg);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tone);
+
+  svg {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+  }
+}
+
+.verdict {
+  container-type: inline-size;
+  margin: var(--sp-4) 0 var(--sp-3);
+
+  .state {
+    font-weight: var(--w-head);
+  }
+}
+
+.figure {
+  // Down from its size only when the amount would not fit; the words after it may wrap.
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25em;
+  font-size: min(42px, 100cqi / var(--ems));
+  --line-height: 1.15;
+  @include figure.type;
+
+  > span:last-child {
+    font-family: var(--font-body);
+    font-size: var(--fs-md);
+    font-weight: var(--w-text);
+    --line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
+  @include bp.wide {
+    font-size: min(52px, 100cqi / var(--ems));
+  }
+}
+
+.why {
+  max-width: 60ch;
+  margin-top: var(--sp-1);
+  color: var(--ink-2);
+}
+
+.note {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+// ---- The pace ----
+
+.bars {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px var(--sp-3);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bar {
+  flex: 1 0 100%;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--fill, var(--ink-3));
+  }
+}

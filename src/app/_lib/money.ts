@@ -25,6 +25,17 @@ import {
   type BudgetReport,
   type BudgetUse,
 } from '@/server/money/budgets.ts'
+import {
+  computeForecast,
+  listForecasts,
+  purchasesIn,
+  roundsOf,
+} from '@/server/money/forecasts.ts'
+import {
+  moreLikeThese,
+  showForecast,
+  type ShownForecast,
+} from '@/server/money/forecast-view.ts'
 import { byGroup } from '@/server/money/account-order.ts'
 import { firstOfDays, GROUP_DAYS, groupsByDay } from '@/server/money/by-day.ts'
 import { netWorthByWeek } from '@/server/money/by-week.ts'
@@ -1406,5 +1417,92 @@ export async function insightsData(userId: string): Promise<InsightsData> {
       }))
       .sort(largestOfYear),
     ranges: { 6: rangeOf(6), 12: rangeOf(12), all: rangeOf(months.length) },
+  }
+}
+
+// ---- Forecasts (R-36) ----
+
+const forecastsOf = cache((userId: string) => listForecasts(getDb(), userId))
+
+export const hasForecasts = async (userId: string) =>
+  (await forecastsOf(userId)).length > 0
+
+export type ForecastView = Look &
+  ShownForecast & {
+    /** The followed category, with its main one's name. */
+    category: string
+    comparedWith: string
+    /** The first day of the next round, or null when this is the last one. */
+    nextFrom: Day | null
+    purchases: {
+      count: number
+      /** How many more like these fit under the cost; null without any to go by. */
+      more: number | null
+      /** The three newest, each in its account's currency. */
+      latest: {
+        id: string
+        what: string
+        date: Day
+        amountMinor: number
+        currency: Currency
+      }[]
+    }
+  }
+
+/** Every forecast in its current round, for Plán: the running ones first. */
+export async function forecastsOverview(userId: string) {
+  const today = todayInPrague()
+  const [forecasts, accounts, categories, transactions, book, display] =
+    await Promise.all([
+      forecastsOf(userId),
+      accountsOf(userId),
+      categoriesOf(userId),
+      transactionsOf(userId),
+      rateBook(),
+      displayOf(userId),
+    ])
+  const ledger = { accounts, categories, transactions, book }
+  const views = forecasts.map((forecast): ForecastView => {
+    const round = roundsOf(forecast, today).at(-1)!
+    const report = computeForecast(forecast, round, today, ledger)
+    const category = categories.find((c) => c.id === forecast.categoryId)!
+    // One rate for the whole round, so that its amounts can be compared: the last day's, or today's.
+    const day = round.to < today ? round.to : today
+    const bought =
+      report.day === 0 ? [] : purchasesIn(category.id, round, ledger)
+    const shown = showForecast(report, (czk) => display.onDay(czk, day))
+    return {
+      ...shown,
+      estimated: report.estimated || display.estimatedOn(day),
+      id: forecast.id,
+      name: forecast.name,
+      icon: category.icon,
+      color: category.color,
+      category: category.fullName,
+      comparedWith: forecast.comparedWith,
+      nextFrom: forecast.repeats ? addDays(round.to, 1) : null,
+      purchases: {
+        count: bought.length,
+        more: moreLikeThese(shown, bought.length),
+        latest: bought
+          .toSorted(newestFirst)
+          .slice(0, 3)
+          .map((tx) => ({
+            id: tx.id,
+            what:
+              tx.what?.trim() ||
+              categories.find((c) => c.id === tx.categoryId)!.name,
+            date: tx.date,
+            amountMinor: tx.amountMinor,
+            currency: accounts.find((a) => a.id === tx.accountId)!.currency,
+          })),
+      },
+    }
+  })
+  return {
+    currency: display.currency,
+    forecasts: views.toSorted(
+      (a, b) => Number(a.finished) - Number(b.finished),
+    ),
   }
 }

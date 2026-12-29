@@ -1,0 +1,103 @@
+.early {
+  --tone: var(--ink-3);
+}
+
+.good {
+  --tone: var(--chart-pos);
+}
+
+.close {
+  --tone: var(--chart-warn);
+}
+
+.bad {
+  --tone: var(--neg);
+}
+
+.area,
+.range {
+  fill: var(--tone);
+  opacity: 0.2;
+}
+
+.range {
+  opacity: 0.26;
+}
+
+.line,
+.forecast,
+.cost,
+.floor,
+.today {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forecast {
+  stroke-width: 2.5;
+  stroke-dasharray: 1 7;
+}
+
+.cost {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.floor {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.today {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+// `text` as well, to be stronger than the axis labels' own rule.
+text.label {
+  fill: var(--ink-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  i {
+    flex: none;
+    width: 18px;
+  }
+}
+
+.lineKey {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+
+.forecastKey {
+  border-top: 3px dotted var(--tone);
+}
+
+.rangeKey {
+  height: 11px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 32%, transparent);
+}
+
+.costKey {
+  border-top: 2px dashed var(--ink-2);
+}

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { ChartEnds } from './ChartEnds.tsx'
 import { cornerIsFree, downhill } from './downhill.ts'
 import { FigureParts, figureEms } from '../kit/Figure.tsx'
 import styles from './Downhill.module.scss'
@@ -85,11 +86,11 @@ export function Downhill({
           <i className={styles.dot} style={{ left, top }} />
         </div>
       </div>
-      <p className={styles.ends} style={{ '--at': today.x } as CSSProperties}>
-        <span>{labels.first}</span>
-        <b>{labels.today}</b>
-        <span>{labels.last}</span>
-      </p>
+      <ChartEnds
+        first={labels.first}
+        last={labels.last}
+        today={{ at: today.x, label: labels.today }}
+      />
     </div>
   )
 }
