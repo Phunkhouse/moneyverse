@@ -37,6 +37,7 @@ const NOT_EXPORTED: Record<string, string> = {
   'account_picture.data': 'made again from the picture in the file',
   'account_picture.hash': 'made again from the picture in the file',
   'custom_budget_category.category_kind': 'always "expense"',
+  'forecast.category_kind': 'always "expense"',
 }
 
 // Invented data only (public repository).
@@ -163,6 +164,31 @@ async function fill(userId: string) {
     validFrom: '2026-09',
     amountMinor: 600_000,
   })
+  const tickets = id()
+  await db.insert(schema.forecast).values({
+    id: tickets,
+    userId,
+    name: 'Obědy v kantýně',
+    categoryId: food,
+    comparedWith: 'Předplacené menu',
+    startsOn: '2026-08-31',
+    months: 2,
+    repeats: true,
+  })
+  await db.insert(schema.forecastCost).values([
+    {
+      forecastId: tickets,
+      userId,
+      validFrom: '2026-08-31',
+      amountMinor: 180_000,
+    },
+    {
+      forecastId: tickets,
+      userId,
+      validFrom: '2026-10-31',
+      amountMinor: 195_000,
+    },
+  ])
   const payment = { userId, accountId: bank, everyMonths: 3 }
   await db.insert(schema.recurring).values([
     {

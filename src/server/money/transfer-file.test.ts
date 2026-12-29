@@ -23,6 +23,7 @@ import {
 } from './ledger.ts'
 import { findPicture, preparePicture, setPicture } from './pictures.ts'
 import { listBudgets, writeBudget } from './budgets.ts'
+import { listForecasts, saveForecast } from './forecasts.ts'
 import {
   confirmRecurring,
   createRecurring,
@@ -833,6 +834,69 @@ describe('export and re-import (AC-13)', () => {
     delete good.recurring
     await importLedger(db, other, parseExportFile(JSON.stringify(good)))
     expect(await listBudgets(db, other)).toEqual([])
+  })
+
+  it('brings forecasts back, refuses broken ones, and takes a file without any', async () => {
+    await seed(me)
+    const food = (await listCategories(db, me)).find((c) => c.name === 'Jídlo')!
+    const save = (today: string, costMinor: number) =>
+      saveForecast(db, me, today, crypto.randomUUID(), {
+        name: `Obědy ${today}`,
+        categoryId: food.id,
+        comparedWith: 'Menu',
+        startsOn: '2026-01-31',
+        months: 3,
+        repeats: true,
+        costMinor,
+      })
+    await save('2026-02-01', 100_000)
+    await save('2026-10-01', 120_000)
+    const good = JSON.parse(exportText(await exportLedger(db, me)))
+    expect(good.forecasts).toHaveLength(2)
+    const income = good.categories.find(
+      (c: { kind: string }) => c.kind === 'income',
+    )
+    const [first] = good.forecasts
+    const cost = first.costs[0]
+    for (const [change, message] of [
+      [{ categoryId: income.id }, 'categoryId'],
+      [{ categoryId: 'nowhere' }, 'categoryId'],
+      [{ startsOn: '2026-02-30' }, 'startsOn'],
+      [{ repeats: 1 }, 'repeats'],
+      [{ costs: [{ ...cost, validFrom: '2026-13-01' }] }, 'validFrom'],
+      [{ costs: [] }, 'needs a cost'],
+      [{ costs: [cost, cost] }, 'repeated day'],
+      [{ costs: [{ ...cost, amountMinor: 0 }] }, 'cost must be'],
+      [{ months: 25 }, 'months must be'],
+      [{ name: '' }, 'name must have'],
+    ] as const) {
+      const forecasts = [{ ...first, ...change }]
+      await expect(
+        (async () =>
+          importLedger(
+            db,
+            other,
+            parseExportFile(JSON.stringify({ ...good, forecasts })),
+          ))(),
+      ).rejects.toThrow(message)
+    }
+    // Refused whole: nothing of the file is left.
+    expect(await listCategories(db, other)).toEqual([])
+
+    await importLedger(db, other, parseExportFile(JSON.stringify(good)))
+    const again = JSON.parse(exportText(await exportLedger(db, other)))
+    const plain = (file: typeof good) =>
+      file.forecasts
+        .map((f: object) => ({ ...f, categoryId: '' }))
+        .sort((a: { name: string }, b: { name: string }) =>
+          a.name.localeCompare(b.name),
+        )
+    expect(plain(again)).toEqual(plain(good))
+
+    const third = await createTestUser(db, 'Starší soubor')
+    delete good.forecasts
+    await importLedger(db, third, parseExportFile(JSON.stringify(good)))
+    expect(await listForecasts(db, third)).toEqual([])
   })
 
   it('converts the budgets per category of an older file (ADR 0021)', async () => {

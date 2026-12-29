@@ -29,3 +29,4 @@ Copy `template.md` to `0001-short-title.md` and increment numbers without renumb
 | [0021 Custom budgets](0021-custom-budgets.md) | accepted |
 | [0022 Content-Security-Policy with nonces](0022-content-security-policy.md) | accepted |
 | [0023 Hiding numbers](0023-hiding-numbers.md) | accepted |
+| [0024 Forecasts and their rounds](0024-forecasts.md) | proposed |

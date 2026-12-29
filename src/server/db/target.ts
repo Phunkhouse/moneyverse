@@ -123,6 +123,8 @@ export const EXPECTED_TABLES = [
   'custom_budget',
   'custom_budget_category',
   'custom_budget_amount',
+  'forecast',
+  'forecast_cost',
   'recurring',
   'recurring_month',
   'user_setting',

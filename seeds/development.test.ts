@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import * as schema from '../src/server/db/schema.ts'
 import { ICON_GROUPS } from '../src/server/money/types.ts'
 import {
+  addDays,
   addMonths,
   monthOf,
   todayInPrague,
@@ -24,6 +25,11 @@ import {
   listMonthValues,
   listTransactions,
 } from '../src/server/money/ledger.ts'
+import {
+  costOf,
+  listForecasts,
+  roundsOf,
+} from '../src/server/money/forecasts.ts'
 import {
   listRecurring,
   listRecurringMonths,
@@ -85,15 +91,15 @@ describe('development seed', { timeout: 30_000 }, () => {
       const readme = await readFile('seeds/README.md', 'utf8')
       const keys = [...readme.matchAll(/^\|.*\| present \|$/gm)].flatMap(
         ([row]) =>
-          [...row.matchAll(/`([a-z-]*(?:acc|cat|tx|rec|bud)-[a-z-]+)`/g)].map(
-            ([, key]) => key,
-          ),
+          [
+            ...row.matchAll(/`([a-z-]*(?:acc|cat|tx|rec|bud|fc)-[a-z-]+)`/g),
+          ].map(([, key]) => key),
       )
       expect(keys.length).toBeGreaterThan(20)
       const ids = new Set(
         (
           await db.all<{ id: string }>(
-            sql`select id from money_account union all select id from category union all select id from money_transaction union all select id from recurring union all select id from custom_budget`,
+            sql`select id from money_account union all select id from category union all select id from money_transaction union all select id from recurring union all select id from custom_budget union all select id from forecast`,
           )
         ).map((r) => r.id),
       )
@@ -210,6 +216,27 @@ describe('development seed', { timeout: 30_000 }, () => {
       expect(waiting.map((o) => o.recurringId)).toEqual(
         expect.arrayContaining([uid('rec-phone'), uid('rec-hosting')]),
       )
+    } finally {
+      await cleanup()
+    }
+  })
+
+  it.each(DAYS)('has forecasts at every stage on %s', async (day) => {
+    const { db, cleanup } = await seeded(new Date(`${day}T10:00:00Z`))
+    try {
+      const forecasts = new Map(
+        (await listForecasts(db, 'usr-full')).map((f) => [f.id, f]),
+      )
+      const at = (key: string) => {
+        const forecast = forecasts.get(uid(key))!
+        const rounds = roundsOf(forecast, day)
+        return { rounds, costs: rounds.map((r) => costOf(forecast.costs, r)) }
+      }
+      expect(at('fc-paid-off').rounds[0].to < day).toBe(true)
+      expect(at('fc-too-early').rounds[0].from >= addDays(day, -30)).toBe(true)
+      const { rounds, costs } = at('fc-second-round')
+      expect(rounds).toHaveLength(2)
+      expect(costs[0]).not.toBe(costs[1])
     } finally {
       await cleanup()
     }

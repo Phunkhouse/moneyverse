@@ -400,6 +400,62 @@ export const customBudgetAmount = sqliteTable(
   ],
 )
 
+// What a category's spending over a period is compared with (R-36, ADR 0024). Spending is never stored.
+export const forecast = sqliteTable(
+  'forecast',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    categoryId: text('category_id').notNull(),
+    // Always 'expense': the composite key then refuses an income category.
+    categoryKind: text('category_kind', { enum: ['expense'] })
+      .notNull()
+      .default('expense'),
+    comparedWith: text('compared_with').notNull(),
+    startsOn: text('starts_on').notNull(),
+    months: integer('months').notNull(),
+    // Starts again when it ends: its rounds are worked out from `startsOn`.
+    repeats: integer('repeats', { mode: 'boolean' }).notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique('forecast_id_user_unique').on(table.id, table.userId),
+    foreignKey({
+      columns: [table.categoryId, table.userId, table.categoryKind],
+      foreignColumns: [category.id, category.userId, category.kind],
+    }).onDelete('cascade'),
+    index('forecast_user_idx').on(table.userId),
+    index('forecast_category_idx').on(table.categoryId),
+    check('forecast_category_kind', sql`${table.categoryKind} = 'expense'`),
+    check('forecast_months', sql`${table.months} between 1 and 24`),
+  ],
+)
+
+// The cost to beat in CZK for the rounds that start on a day or later, until the next row, so a
+// finished round keeps the cost it was measured by.
+export const forecastCost = sqliteTable(
+  'forecast_cost',
+  {
+    forecastId: text('forecast_id').notNull(),
+    userId: text('user_id').notNull(),
+    validFrom: text('valid_from').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.forecastId, table.validFrom] }),
+    foreignKey({
+      columns: [table.forecastId, table.userId],
+      foreignColumns: [forecast.id, forecast.userId],
+    }).onDelete('cascade'),
+    index('forecast_cost_user_idx').on(table.userId),
+    check('forecast_cost_amount_minor', sql`${table.amountMinor} > 0`),
+  ],
+)
+
 // A payment, income or transfer that repeats (R-15, ADR 0010). It never becomes a transaction by
 // itself. Its day is the day of `startsOn`, or the last one of a shorter month.
 export const recurring = sqliteTable(

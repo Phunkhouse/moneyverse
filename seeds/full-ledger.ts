@@ -2,8 +2,11 @@
 import {
   addDays,
   addMonths,
+  daysBetween,
   lastDayOf,
   monthOf,
+  monthsAfter,
+  monthsBefore,
   monthsBetween,
 } from '../src/server/money/calendar.ts'
 import {
@@ -19,6 +22,7 @@ import {
   transfer,
   uid,
   type SeedBudget,
+  type SeedForecast,
   type SeedLedger,
   type SeedRecurring,
   type SeedTransaction,
@@ -694,6 +698,7 @@ export function fullLedger(today: Day): SeedLedger {
     transactions,
     values: investmentValues(months, current),
     budgets: budgets(transactions, current),
+    forecasts: forecasts(transactions, today),
     recurring: recurring(transactions, today),
   }
 }
@@ -820,6 +825,130 @@ function budgets(
       ['cat-daycare'],
       3_000,
     ),
+  ]
+}
+
+/**
+ * A forecast in each state (R-36). Each cost is set from what the category's spending is heading for,
+ * so the state holds on any day.
+ */
+function forecasts(
+  transactions: SeedTransaction[],
+  today: Day,
+): SeedForecast[] {
+  const spent = (categories: string[], from: Day, to: Day) => {
+    const ids = categories.map(uid)
+    return transactions.reduce(
+      (sum, { input }) =>
+        input.kind === 'expense' &&
+        ids.includes(input.categoryId) &&
+        input.date >= from &&
+        input.date <= to
+          ? sum + input.amountMinor
+          : sum,
+      0,
+    )
+  }
+  /** To whole tens of crowns. */
+  const crowns = (minor: number) => Math.round(minor / 10 / CZK) * 10 * CZK
+  /** A year's spending at the pace since `from`. */
+  const year = (categories: string[], from: Day) =>
+    (spent(categories, from, today) / (daysBetween(from, today) + 1)) * 365
+  const begun = monthsBefore(today, 8)
+  const once = (
+    key: string,
+    name: string,
+    category: string,
+    comparedWith: string,
+    startsOn: Day,
+    amountMinor: number,
+  ): SeedForecast => ({
+    key,
+    name,
+    category,
+    comparedWith,
+    startsOn,
+    months: 12,
+    repeats: false,
+    costs: [{ validFrom: startsOn, amountMinor }],
+  })
+  const yearAgo = monthsBefore(today, 14)
+  const yearAgoEnd = addDays(monthsAfter(yearAgo, 12), -1)
+  const secondRound = monthsAfter(monthsBefore(today, 9), 6)
+  return [
+    // Follows a main category, so its subcategories count too.
+    once(
+      'fc-on-track',
+      'Jízdenky místo kupónu',
+      'cat-transport',
+      'Roční kupón',
+      begun,
+      crowns(year(['cat-transport', 'cat-transport-other'], begun) * 1.6),
+    ),
+    once(
+      'fc-too-close',
+      'Obědy venku',
+      'cat-restaurants',
+      'Obědy v kantýně',
+      begun,
+      crowns(year(['cat-restaurants'], begun)),
+    ),
+    once(
+      'fc-not-working-out',
+      'Každá služba zvlášť',
+      'cat-subscriptions',
+      'Společný balíček',
+      begun,
+      crowns(year(['cat-subscriptions'], begun) * 0.8),
+    ),
+    once(
+      'fc-too-early',
+      'Knihy z obchodu',
+      'cat-fun',
+      'Průkaz do knihovny',
+      addDays(today, -10),
+      3_000 * CZK,
+    ),
+    once(
+      'fc-paid-off',
+      'Lékárna bez balíčku',
+      'cat-health',
+      'Zdravotní balíček',
+      yearAgo,
+      crowns(spent(['cat-health'], yearAgo, yearAgoEnd) * 1.3),
+    ),
+    // Over the cost before its end.
+    once(
+      'fc-not-paid-off',
+      'Nové oblečení',
+      'cat-clothes',
+      'Půjčovna šatů',
+      begun,
+      crowns(spent(['cat-clothes'], begun, today) * 0.7),
+    ),
+    // In its second round, whose cost went up; the first keeps its own.
+    {
+      key: 'fc-second-round',
+      name: 'Nákupy bez rozvozu',
+      category: 'cat-groceries',
+      comparedWith: 'Rozvoz potravin',
+      startsOn: monthsBefore(today, 9),
+      months: 6,
+      repeats: true,
+      costs: [
+        {
+          validFrom: monthsBefore(today, 9),
+          amountMinor: crowns(
+            spent(
+              ['cat-groceries'],
+              monthsBefore(today, 9),
+              addDays(secondRound, -1),
+            ) * 1.2,
+          ),
+        },
+        { validFrom: secondRound, amountMinor: 60_000 * CZK },
+      ],
+    },
   ]
 }
 
