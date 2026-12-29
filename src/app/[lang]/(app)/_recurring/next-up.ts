@@ -26,3 +26,10 @@ export function monthlyArrivals(
   }
   return sums
 }
+
+/** A day's year where its month and number alone would mislead: a year or more from today. */
+export function farYear(day: string, today: string): string | null {
+  const month = (of: string) =>
+    Number(of.slice(0, 4)) * 12 + Number(of.slice(5, 7))
+  return Math.abs(month(day) - month(today)) >= 12 ? day.slice(0, 4) : null
+}

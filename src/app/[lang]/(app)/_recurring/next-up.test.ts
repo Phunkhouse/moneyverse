@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyArrivals, nextUp } from './next-up.ts'
+import { farYear, monthlyArrivals, nextUp } from './next-up.ts'
 
 describe('nextUp', () => {
   it('puts what waits first, then what comes next, and leaves out what is done', () => {
@@ -13,6 +13,17 @@ describe('nextUp', () => {
     const items = states.map((state, id) => ({ id, state }))
     expect(nextUp(items).map((i) => i.id)).toEqual([2, 1, 4])
     expect(nextUp(items, 2).map((i) => i.id)).toEqual([2, 1])
+  })
+})
+
+describe('farYear', () => {
+  it('names the year only from the same month of another year on', () => {
+    const today = '2026-12-29'
+    expect(farYear('2027-01-02', today)).toBeNull()
+    expect(farYear('2027-11-30', today)).toBeNull()
+    expect(farYear('2027-12-01', today)).toBe('2027')
+    expect(farYear('2028-12-29', today)).toBe('2028')
+    expect(farYear('2025-12-30', today)).toBe('2025')
   })
 })
 

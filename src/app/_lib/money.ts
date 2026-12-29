@@ -906,6 +906,7 @@ type RecurringLook = {
   toCurrency: 'CZK' | 'EUR' | 'USD' | null
   accountName: string
   toAccountName: string | null
+  /** Its own name, without its main category's: a row has room for little more. */
   categoryName: string | null
   categoryIcon: IconName | null
   categoryColor: ColorName | null
@@ -1011,7 +1012,7 @@ export const recurringOverview = cache(
         toCurrency: target?.currency ?? null,
         accountName: nameOf(account),
         toAccountName: target && nameOf(target),
-        categoryName: category?.fullName ?? null,
+        categoryName: category?.name ?? null,
         categoryIcon: category?.icon ?? null,
         categoryColor: category?.color ?? null,
         everyMonths: payment.everyMonths,

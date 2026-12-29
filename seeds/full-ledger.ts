@@ -905,6 +905,15 @@ function recurring(
       ),
       everyMonths: 3,
     },
+    // On the same day as the one above, so the lists show its date once.
+    payment(
+      'rec-pet-insurance',
+      'Pojištění psa',
+      addDays(today, 5),
+      'acc-checking',
+      'cat-household',
+      320 * CZK,
+    ),
     {
       ...payment(
         'rec-domain',

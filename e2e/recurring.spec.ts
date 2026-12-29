@@ -56,9 +56,9 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   await expect(other).toBeHidden()
   await expect(state('Confirmed')).toBeVisible()
   await expect(confirm).toHaveCount(0)
-  await expect(
-    main.getByRole('button', { name: /^Telefon.*Monthly/ }),
-  ).toContainText(czk(-499_00))
+  await expect(main.getByRole('button', { name: /^Telefon/ })).toContainText(
+    czk(-499_00),
+  )
   await page.goto('/transactions')
   await expect(main.getByText(czk(-612_50)).first()).toBeVisible()
 
@@ -73,7 +73,7 @@ test('a recurring payment waits for a tap, and a month can be skipped (R-15, R-1
   await expect(state('Skipped')).toHaveCount(0)
 
   // Ended, it is no longer due; Undo brings it back.
-  const row = main.getByRole('button', { name: /^Telefon.*Monthly/ })
+  const row = main.getByRole('button', { name: /^Telefon/ })
   await row.click()
   await page.getByRole('button', { name: 'End payment' }).click()
   await expect(row).toHaveCount(0)
@@ -108,8 +108,7 @@ test('a payment repeats every few months or years (R-15, MON-96)', async ({
   const repeats = form.getByLabel('Repeats')
   const every = form.getByLabel('Repeat every')
   const unit = form.getByLabel('Unit')
-  const row = (cadence: string) =>
-    main.getByRole('button', { name: new RegExp(`^Antivir.*${cadence}`) })
+  const row = main.getByRole('button', { name: /^Antivir/ })
   const save = async () => {
     await form.getByRole('button', { name: 'Save payment' }).click()
     await expect(form).toBeHidden()
@@ -131,20 +130,20 @@ test('a payment repeats every few months or years (R-15, MON-96)', async ({
   await unit.selectOption('years')
   await save()
 
-  // Confirmed, the next one is two years ahead, past the calendar's end.
+  // Confirmed, the next one is two years ahead, so the row shows its year beside the leaf.
   const year = new Date().getFullYear()
   await main.getByRole('button', { name: /^Confirm Antivir/ }).click()
-  await expect(row('Every 2 years')).toContainText(String(year + 2))
+  await expect(row.getByText(`· ${year + 2}`, { exact: true })).toBeVisible()
 
   // It opens as it was set; twelve months are a year, one of the named choices.
-  await row('Every 2 years').click()
+  await row.click()
   await expect(repeats).toHaveValue('custom')
   await expect(every).toHaveValue('2')
   await expect(unit).toHaveValue('years')
   await unit.selectOption('months')
   await every.fill('12')
   await save()
-  await row('Yearly').click()
+  await row.click()
   await expect(repeats).toHaveValue('12')
   await expect(every).toHaveCount(0)
 })

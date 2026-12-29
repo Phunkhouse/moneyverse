@@ -23,6 +23,7 @@ import {
   ChoiceCards,
   ChoiceChips,
   CountField,
+  DateLeaf,
   Disclosure,
   EmptyState,
   Figure,
@@ -524,6 +525,22 @@ export function KitGallery() {
               </li>
               <li>
                 <Row
+                  lead={<DateLeaf day="2026-12-30" />}
+                  title="Nájem"
+                  meta="Lístek s datem"
+                  trail={<Money minor={-1_500_000} currency="CZK" />}
+                />
+              </li>
+              <li>
+                <Row
+                  lead={<DateLeaf day="2026-12-04" attention />}
+                  title="Elektřina"
+                  meta="Čeká na potvrzení"
+                  trail={<Money minor={-185_000} currency="CZK" />}
+                />
+              </li>
+              <li>
+                <Row
                   title="Účet v EUR"
                   meta="Odkaz na podrobnosti"
                   href="#"
@@ -602,7 +619,15 @@ export function KitGallery() {
         <Card title="Načítání: tvary a jejich rohy">
           <Skeleton announce={false} className={styles.grid}>
             {(
-              ['card', 'tile', 'field', 'chart', 'button', 'round'] as const
+              [
+                'card',
+                'tile',
+                'field',
+                'chart',
+                'button',
+                'round',
+                'leaf',
+              ] as const
             ).map((shape) => (
               <div key={shape}>
                 {shape}
