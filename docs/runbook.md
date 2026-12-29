@@ -51,7 +51,7 @@ Merging to `main` deploys to production automatically. If the PR adds a file in 
 1. `git switch main && git pull`, then `pnpm db:backup`. The backup must be made from `main`: its check compares the file with the code's migrations, and the PR's branch already has one more than production.
 2. `git switch <the PR's branch>`, then `pnpm db:migrate:prod`. Check that it ends with all tables present.
 
-**Production has every migration up to `0022_drop_budget`** (owner, 2026-12-26). Update this line after each `pnpm db:migrate:prod`.
+**Production has every migration up to `0023_forecasts`** (owner, 2026-12-29). Update this line after each `pnpm db:migrate:prod`.
 
 Check a deploy by opening the site and signing in. An iPhone keeps the icon and launch image from when the app was added to its home screen, so after a change to them remove the app and add it again.
 

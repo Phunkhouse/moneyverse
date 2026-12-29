@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest'
 import * as schema from '../src/server/db/schema.ts'
 import { ICON_GROUPS } from '../src/server/money/types.ts'
 import {
-  addDays,
   addMonths,
   monthOf,
   todayInPrague,
@@ -26,7 +25,7 @@ import {
   listTransactions,
 } from '../src/server/money/ledger.ts'
 import {
-  costOf,
+  computeForecast,
   listForecasts,
   roundsOf,
 } from '../src/server/money/forecasts.ts'
@@ -221,22 +220,44 @@ describe('development seed', { timeout: 30_000 }, () => {
     }
   })
 
-  it.each(DAYS)('has forecasts at every stage on %s', async (day) => {
+  it.each(DAYS)('has a forecast in every state on %s', async (day) => {
     const { db, cleanup } = await seeded(new Date(`${day}T10:00:00Z`))
     try {
-      const forecasts = new Map(
-        (await listForecasts(db, 'usr-full')).map((f) => [f.id, f]),
-      )
-      const at = (key: string) => {
-        const forecast = forecasts.get(uid(key))!
-        const rounds = roundsOf(forecast, day)
-        return { rounds, costs: rounds.map((r) => costOf(forecast.costs, r)) }
+      const [stored, categories, accounts, transactions, book] =
+        await Promise.all([
+          listForecasts(db, 'usr-full'),
+          listCategories(db, 'usr-full'),
+          listAccounts(db, 'usr-full'),
+          listTransactions(db, 'usr-full'),
+          loadRateBook(db),
+        ])
+      const reports = (key: string) => {
+        const forecast = stored.find((f) => f.id === uid(key))!
+        return roundsOf(forecast, day).map((round) =>
+          computeForecast(forecast, round, day, {
+            categories,
+            accounts,
+            transactions,
+            book,
+          }),
+        )
       }
-      expect(at('fc-paid-off').rounds[0].to < day).toBe(true)
-      expect(at('fc-too-early').rounds[0].from >= addDays(day, -30)).toBe(true)
-      const { rounds, costs } = at('fc-second-round')
-      expect(rounds).toHaveLength(2)
-      expect(costs[0]).not.toBe(costs[1])
+      for (const [key, state] of [
+        ['fc-too-early', 'too_early'],
+        ['fc-on-track', 'on_track'],
+        ['fc-too-close', 'too_close'],
+        ['fc-not-working-out', 'not_working_out'],
+        ['fc-paid-off', 'paid_off'],
+        ['fc-not-paid-off', 'not_paid_off'],
+      ])
+        expect(reports(key).map((r) => r.state)).toEqual([state])
+      expect(reports('fc-paid-off')[0].finished).toBe(true)
+      expect(reports('fc-not-paid-off')[0].finished).toBe(false)
+      // The first round keeps the cost it was measured by.
+      const [first, second, ...more] = reports('fc-second-round')
+      expect(more).toEqual([])
+      expect(first).toMatchObject({ finished: true, state: 'paid_off' })
+      expect(second.costCzk).not.toBe(first.costCzk)
     } finally {
       await cleanup()
     }

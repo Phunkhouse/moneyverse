@@ -27,13 +27,15 @@ The owner decided on 2026-12-26 the name "Forecasts" and the design, and on 2026
 - Rounds are worked out from the start, the length and "Start again when it ends", not stored. Changing the start, the length or the category therefore changes finished rounds too; only the cost is kept.
 - A cost counts from a day on, and a round is measured by the one that counted on its first day. The cost of a forecast that has ended for good can still be corrected: its last round is the current one.
 
-**Calculation** (built in MON-124)
+**Calculation** (`computeForecast`, MON-124)
 
 - Pace: spent ÷ days so far, also those without a purchase. Forecast: spent + pace × days left.
 - Range: the same with the slowest and the fastest of the whole time and each third of it.
 - No forecast in the first 30 days; for a period under 6 months, in the first sixth of it, but at least 14 days.
 - States: too early to tell; on track; too close to call while the range crosses the cost; not working out; it paid off; it didn't pay off, as soon as spending reaches the cost.
-- Forecast amounts are rounded to 50 Kč, those of a finished round are exact.
+- Forecast amounts are rounded to 50 Kč, but never under what is already spent. Those of a finished round are exact. States are decided on exact amounts.
+- A round has its final verdict the day after its last one. An entry dated ahead counts today, and one without a rate not at all, as in budgets.
+- A refund is an income in this app, so it does not lower the spending.
 
 **Storage** (migration `0023`)
 
