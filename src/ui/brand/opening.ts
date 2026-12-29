@@ -33,13 +33,15 @@ path{fill:var(--ink)}
 `
 
 // The theme chosen in Settings, then the middle of the whole screen, where the launch image has the
-// mark: below the status bar the page is shorter than the screen. Then it asks the service worker, which
+// mark: below the status bar the page is shorter than the screen. iOS first gives the whole screen's
+// height and corrects it a moment later, so it measures again then. Then it asks the service worker, which
 // answers once the page has come, and loads the address again to get it. Not sooner: WebKit stops
 // drawing a page that is being left (seen on iOS 27). Not at the file's own address, which would only
 // bring this screen again.
 const js = `
 try{const t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}
-if(navigator.standalone)document.documentElement.style.setProperty('--middle',innerHeight-screen.height/2+'px');
+const middle=()=>document.documentElement.style.setProperty('--middle',innerHeight-screen.height/2+'px');
+if(navigator.standalone){middle();addEventListener('resize',middle)}
 if(location.pathname!=='/opening.html')fetch('/opening.html?for='+encodeURIComponent(location.pathname+location.search)).catch(()=>{}).then(()=>location.reload());
 `
 
