@@ -32,7 +32,7 @@ export function SkeletonLine({
 }
 
 /** What a box stands for, which decides its corners. */
-type Shape = 'card' | 'tile' | 'field' | 'chart' | 'button' | 'round'
+type Shape = 'card' | 'tile' | 'field' | 'chart' | 'button' | 'round' | 'leaf'
 
 /** Anything but text still loading. Its corners are set here only, never on a screen. */
 export function SkeletonBox({
@@ -61,6 +61,7 @@ export function SkeletonButton({
 export function SkeletonRows({
   count,
   lead = false,
+  leaf = false,
   meta = 0,
   trail = false,
   trailSub = false,
@@ -70,6 +71,8 @@ export function SkeletonRows({
   count: number
   /** With an icon, as categories, transactions and accounts have. */
   lead?: boolean
+  /** With a date's leaf instead, as recurring payments have. */
+  leaf?: boolean
   /** How many smaller lines are under the title. */
   meta?: 0 | 1 | 2
   /** With an amount at the end. */
@@ -90,7 +93,11 @@ export function SkeletonRows({
               raised={raised}
               tint={tint}
               lead={
-                lead && <SkeletonBox shape="round" width={38} height={38} />
+                leaf ? (
+                  <SkeletonBox shape="leaf" />
+                ) : (
+                  lead && <SkeletonBox shape="round" width={38} height={38} />
+                )
               }
               title={<SkeletonLine width={index % 2 ? '45%' : '60%'} />}
               meta={

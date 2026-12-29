@@ -60,7 +60,7 @@ export function CalendarSkeleton() {
           title={<SkeletonLine width={136} />}
           action={<SkeletonButton pill width={126} />}
         >
-          <SkeletonRows count={5} lead meta={2} trail />
+          <SkeletonRows count={5} leaf meta={1} trail />
         </Card>
       </div>
     </div>

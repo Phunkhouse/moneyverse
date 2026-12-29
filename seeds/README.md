@@ -105,6 +105,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | What a budget covers (ADR 0021): a main category without a subcategory that is in another budget, two categories together, a subcategory only, no category, only an archived one (not shown) | `bud-food`, `bud-going-out`; `bud-bills`; `bud-clubs` with `cat-kids`, `tx-kids-shoes`, `tx-kids-clubs`, `tx-kids-clubs-before`; `bud-reserve`; `bud-daycare` | Klára → Plan, Overview, Charts | present |
 | Categories without any budget | `first-cat-transport` | Petr → Plan | present |
 | Recurring payments (R-15, R-16): confirmed every month, a few days late, due today in euros, every three months, once a year | `rec-rent`, `rec-phone`, `rec-hosting`, `rec-insurance`, `rec-domain` | Klára → Plan → Calendar, Overview | present |
+| Two payments on one day, whose lists show the date once (MON-103) | `rec-insurance`, `rec-pet-insurance` | Klára → Plan → Calendar | present |
 | Custom cadences (MON-96): every 2 months, and every 2 years with the next one past the calendar's end | `rec-water`, `rec-antivirus` | Klára → Plan → Calendar | present |
 | Recurring income and transfers, one into dollars; what arrives every month in Accounts | `rec-salary`, `rec-to-savings`, `rec-to-brokerage` | Klára → Plan → Calendar, Accounts | present |
 | A month skipped (R-30), a payment that ended, and one on the 31st | `rec-gym`, `rec-magazine`, `rec-month-end` | Klára → Plan → Calendar, last month and next February | present |

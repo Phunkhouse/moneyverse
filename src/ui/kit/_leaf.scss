@@ -1,0 +1,14 @@
+// A date's leaf in a row (DateLeaf) and its loading shape. A list indents by `$indent` what belongs
+// under a row's text; the Row's own gap makes up the rest.
+$width: 44px;
+$height: 46px;
+$radius: 12px;
+$after: 4px;
+$indent: calc($width + $after + var(--sp-3));
+
+@mixin place {
+  align-self: start;
+  width: $width;
+  min-height: $height;
+  margin: 3px $after 3px 0;
+}

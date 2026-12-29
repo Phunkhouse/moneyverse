@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page: no list of merged pull requests, which Git and the Vikunja queue keep. The long list up to PR #147 is in Git: `git show 9ad74f8:docs/STATUS.md`.
 
-Updated: 2026-12-28 by Claude Code
+Updated: 2026-12-29 by Claude Code
 
 ## Goal
 
@@ -14,13 +14,13 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 - **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
-- **In review:** the version in Settings, and the starter pack's versioning rule (R-35, branch `feat/visible-version`, [runbook](runbook.md#versions)). No migration.
+- **In review:** the date leaf in the lists of recurring payments (MON-103, branch `feat/payment-date-leaf`, [design](design/README.md#shapes-and-components)). No migration.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the version in Settings. Once deployed, check that the line at the end of Settings opens the merged commit.
+1. Review and merge the date leaf (MON-103), then look at Overview and Plan, Calendar on the phone.
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `feat/visible-version`** with `main` at `87c2868`: format, lint, types, 802 unit tests and the production build passed locally. `pnpm e2e`: 414 passed, five skipped, and one new test failed on its own pattern for a Czech date; corrected, and `version.spec.ts` passed after that.
+- **Branch `feat/payment-date-leaf`** with `main` at `711e98f`: format, lint, types, 803 unit tests, and the production build passed locally. `pnpm e2e`: 413 passed, five skipped, and two WebKit tests failed while other checks ran beside it (`account-picture`, `narrow-charts`); both files then passed three times in a row. Looked at in the local app at 320, 390 and 1280 px, in light, dark and Czech; not on a real phone.

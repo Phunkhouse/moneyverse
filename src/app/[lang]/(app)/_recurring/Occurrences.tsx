@@ -9,6 +9,8 @@ import {
   Banner,
   Button,
   DateField,
+  DateLeaf,
+  DateLeafGap,
   Money,
   Row,
   RowList,
@@ -24,6 +26,7 @@ import {
   skipRecurringAction,
   type Done,
 } from './actions.ts'
+import { farYear } from './next-up.ts'
 import styles from './recurring.module.scss'
 
 type Look = Pick<
@@ -44,14 +47,37 @@ export function RecurringAmount({ of }: { of: Look }) {
   )
 }
 
-export function RecurringIcon({ of }: { of: Look }) {
+/**
+ * The smaller line under a payment's name: what it is for and its account. The leaf beside it is
+ * silent, so `date` says the day to a screen reader; `year` shows where the leaf could mislead.
+ */
+export function RecurringAbout({
+  of,
+  date,
+  year,
+}: {
+  of: Look & Parameters<typeof whereOf>[0] & { categoryName: string | null }
+  date?: string
+  year?: string | null
+}) {
   return (
-    <SpotIcon
-      name={of.kind === 'transfer' ? 'transfer' : (of.categoryIcon ?? 'tag')}
-      tint={of.categoryColor ?? undefined}
-    />
+    <span className={styles.about}>
+      {date && <span className="sr-only">{date}, </span>}
+      <SpotIcon
+        small
+        name={of.kind === 'transfer' ? 'transfer' : (of.categoryIcon ?? 'tag')}
+        tint={of.categoryColor ?? undefined}
+      />
+      <span className={styles.what}>
+        {[of.categoryName, whereOf(of)].filter(Boolean).join(' · ')}
+      </span>
+      {year && <span>· {year}</span>}
+    </span>
   )
 }
+
+/** Payments on one day show its leaf once: whether the row above has the same day. */
+export const sameDay = (above: string | undefined, day: string) => above === day
 
 /** "Běžný účet → Spoření" for a transfer, otherwise the account. */
 export function whereOf(
@@ -71,7 +97,7 @@ export function Occurrences({
 }: {
   items: RecurringOccurrence[]
   today: string
-  /** Leave the day out under a heading that already says it. */
+  /** Leave the leaf out under a heading that already says the day. */
   dated?: boolean
   /** Přehled: only confirming, the rest is on Plán. */
   brief?: boolean
@@ -122,7 +148,8 @@ export function Occurrences({
   return (
     <>
       <RowList>
-        {items.map((item) => {
+        {items.map((item, i) => {
+          const same = dated && sameDay(items[i - 1]?.dueOn, item.dueOn)
           const about = (
             <span className="sr-only">
               {t.recurring.about(
@@ -132,9 +159,21 @@ export function Occurrences({
             </span>
           )
           return (
-            <li key={`${item.recurringId}:${item.month}`}>
+            <li
+              key={`${item.recurringId}:${item.month}`}
+              className={same ? styles.same : undefined}
+            >
               <Row
-                lead={<RecurringIcon of={item} />}
+                lead={
+                  !dated ? undefined : same ? (
+                    <DateLeafGap />
+                  ) : (
+                    <DateLeaf
+                      day={item.dueOn as IsoDate}
+                      attention={item.state === 'due'}
+                    />
+                  )
+                }
                 title={
                   <span className={styles.name}>
                     {item.name}
@@ -145,13 +184,20 @@ export function Occurrences({
                     )}
                   </span>
                 }
-                meta={[
-                  dated &&
-                    formatDayShort(item.dueOn as IsoDate, today as IsoDate),
-                  whereOf(item),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                meta={
+                  <RecurringAbout
+                    of={item}
+                    date={
+                      dated
+                        ? formatDayShort(
+                            item.dueOn as IsoDate,
+                            today as IsoDate,
+                          )
+                        : undefined
+                    }
+                    year={dated ? farYear(item.dueOn, today) : null}
+                  />
+                }
                 trail={<RecurringAmount of={item} />}
                 trailSub={
                   item.converted ? (
@@ -162,11 +208,13 @@ export function Occurrences({
                 }
               />
               {item.state === 'due' && item.archived && (
-                <p className={styles.archived}>{t.recurring.archived}</p>
+                <p className={dated ? styles.archivedDated : styles.archived}>
+                  {t.recurring.archived}
+                </p>
               )}
               {(item.state === 'due' ||
                 (!brief && item.state !== 'confirmed')) && (
-                <div className={styles.actions}>
+                <div className={dated ? styles.actionsDated : styles.actions}>
                   {item.state === 'due' && !item.archived && (
                     <>
                       <ActionChip

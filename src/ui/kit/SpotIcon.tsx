@@ -292,8 +292,7 @@ const ICONS: Record<SpotIconName, ReactNode> = {
   transfer: <path d="M4 8h15l-4-4M20 16H5l4 4" />,
 }
 
-type Props =
-  { name: IconName | 'transfer'; tint?: Tint } | { name: IconName; tint: Tint }
+type Props = { name: SpotIconName; tint?: Tint; small?: boolean }
 
 /** The icon's lines alone, in the colour of the text around it. Decorative. */
 export function LineIcon({ name }: { name: SpotIconName }) {
@@ -314,11 +313,14 @@ export function LineIcon({ name }: { name: SpotIconName }) {
   )
 }
 
-/** The icon of a category, account or transfer in a row. Decorative: the row names it. */
-export function SpotIcon({ name, tint }: Props) {
+/**
+ * The icon of a category, account or transfer in a row, `small` inside its smaller line of text.
+ * Decorative: the row names it.
+ */
+export function SpotIcon({ name, tint, small = false }: Props) {
   return (
     <span
-      className={styles.spot}
+      className={small ? styles.small : styles.spot}
       style={
         {
           '--tint': `var(--${tint ?? (name === 'transfer' ? 'slate' : ICON_COLORS[name]) ?? 'sage'})`,

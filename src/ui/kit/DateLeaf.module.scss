@@ -1,0 +1,42 @@
+@use './leaf';
+@use '../styles/figure';
+
+.leaf {
+  @include leaf.place;
+
+  overflow: hidden;
+  border-radius: leaf.$radius;
+  background: var(--pill);
+  text-align: center;
+}
+
+.gap {
+  @include leaf.place;
+}
+
+.month,
+.day {
+  display: block;
+}
+
+.month {
+  background: color-mix(in srgb, var(--terra) 38%, var(--surface));
+  font-size: 10.5px;
+  font-weight: var(--w-name);
+  line-height: 17px;
+}
+
+.day {
+  padding: 5px 0 6px;
+  font-size: 17px;
+  line-height: 18px;
+  @include figure.type;
+}
+
+.attention {
+  color: var(--warn);
+
+  .month {
+    background: var(--warn-soft);
+  }
+}

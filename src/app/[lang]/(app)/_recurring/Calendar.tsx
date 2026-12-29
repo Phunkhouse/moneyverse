@@ -7,6 +7,8 @@ import type { IsoDate } from '@/ui/format.ts'
 import {
   Button,
   Card,
+  DateLeaf,
+  DateLeafGap,
   EmptyState,
   IconButton,
   Money,
@@ -26,14 +28,19 @@ import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
 import { endRecurringAction } from './actions.ts'
 import { calendarGrid } from './calendar-grid.ts'
-import { Occurrences, RecurringAmount, RecurringIcon } from './Occurrences.tsx'
+import { farYear } from './next-up.ts'
+import {
+  Occurrences,
+  RecurringAbout,
+  RecurringAmount,
+  sameDay,
+} from './Occurrences.tsx'
 import { RecurringForm } from './RecurringForm.tsx'
 import styles from './recurring.module.scss'
 
 /** Plán's calendar (R-15, R-16): the month, what waits for a tap, and the payments themselves. */
 export function Calendar({ data }: { data: RecurringData }) {
-  const { t, formatMonthLong, formatDate, formatDayLong, formatDayMonth } =
-    useWords()
+  const { t, formatMonthLong, formatDayLong, formatDayShort } = useWords()
 
   const { data: quickAdd, notify } = useQuickAdd()
   const { today, months, occurrences } = data
@@ -256,34 +263,49 @@ export function Calendar({ data }: { data: RecurringData }) {
             <Note>{t.recurring.emptyTitle}</Note>
           ) : (
             <RowList>
-              {data.payments.map((payment) => (
-                <li key={payment.id}>
-                  <Row
-                    lead={<RecurringIcon of={payment} />}
-                    title={payment.name}
-                    meta={
-                      <>
-                        {t.recurring.every(payment.everyMonths)} ·{' '}
-                        {/* The target alone: both names do not fit a phone. */}
-                        {payment.toAccountName
-                          ? `→ ${payment.toAccountName}`
-                          : payment.accountName}
-                        <br />
-                        {(payment.nextOn < today
-                          ? t.recurring.dueOn
-                          : t.recurring.nextOn)(
-                          // Past the calendar's year a day needs its own.
-                          (payment.nextOn.slice(0, 7) > months.at(-1)!
-                            ? formatDate
-                            : formatDayMonth)(payment.nextOn as IsoDate),
-                        )}
-                      </>
-                    }
-                    trail={<RecurringAmount of={payment} />}
-                    onClick={() => open(payment)}
-                  />
-                </li>
-              ))}
+              {data.payments.map((payment, i) => {
+                const same = sameDay(
+                  data.payments[i - 1]?.nextOn,
+                  payment.nextOn,
+                )
+                const due = payment.nextOn <= today
+                return (
+                  <li
+                    key={payment.id}
+                    className={same ? styles.same : undefined}
+                  >
+                    <Row
+                      lead={
+                        same ? (
+                          <DateLeafGap />
+                        ) : (
+                          <DateLeaf
+                            day={payment.nextOn as IsoDate}
+                            attention={due}
+                          />
+                        )
+                      }
+                      title={payment.name}
+                      meta={
+                        <RecurringAbout
+                          of={payment}
+                          date={(payment.nextOn < today
+                            ? t.recurring.dueOn
+                            : t.recurring.nextOn)(
+                            formatDayShort(
+                              payment.nextOn as IsoDate,
+                              today as IsoDate,
+                            ),
+                          )}
+                          year={farYear(payment.nextOn, today)}
+                        />
+                      }
+                      trail={<RecurringAmount of={payment} />}
+                      onClick={() => open(payment)}
+                    />
+                  </li>
+                )
+              })}
             </RowList>
           )}
         </Card>

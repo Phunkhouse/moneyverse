@@ -69,7 +69,7 @@ export function OverviewSkeleton() {
         </div>
         <div className={styles.all}>
           <Card title={<LinkedTitle width={88} />}>
-            <SkeletonRows count={3} lead meta={1} trail />
+            <SkeletonRows count={3} leaf meta={1} trail />
           </Card>
         </div>
       </div>

@@ -1,3 +1,5 @@
+@use './leaf';
+
 // The one place for the shapes' corners: each has those of what it stands for.
 .line,
 .button {
@@ -22,4 +24,10 @@
 
 .chart {
   --sf-radius-skeleton: 12px;
+}
+
+.leaf {
+  @include leaf.place;
+
+  --sf-radius-skeleton: #{leaf.$radius};
 }
