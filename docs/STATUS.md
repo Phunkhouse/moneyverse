@@ -20,7 +20,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 
 **Owner:**
 
-1. Approve ADR 0024, back up, run migration `0023`, then merge part 1 of forecasts (MON-123).
+1. Back up, run migration `0023`, then merge part 1 of forecasts (MON-123).
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).

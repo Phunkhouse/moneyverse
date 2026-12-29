@@ -1,7 +1,7 @@
 # 0024. Forecasts and their rounds
 
 Date: 2026-12-29  
-Status: proposed
+Status: accepted
 
 ## Context
 
