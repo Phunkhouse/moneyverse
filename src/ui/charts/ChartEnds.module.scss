@@ -1,0 +1,41 @@
+// Inside a container with `container-type: inline-size`, as wide as the chart.
+
+// The widest date ("30 Sept"), half of "Today" and a gap, for the size of the dates.
+$dates: 6.2em;
+
+.ends {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  min-height: 20px;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  --line-height: 1.5;
+  color: var(--ink-2);
+
+  // Under its day, but never past the chart's edge. A percentage is its own width.
+  b {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    font-weight: var(--w-head);
+    color: var(--accent);
+    translate: clamp(
+      var(--at) * -100cqi,
+      -50%,
+      (1 - var(--at)) * 100cqi - 100%
+    );
+  }
+
+  // A date gives way to "Today": it closes when the room up to that day is less than the date,
+  // half of "Today" and a gap.
+  span {
+    --room: var(--at) * 100cqi;
+    overflow: hidden;
+    max-width: clamp(0px, (var(--room) - #{$dates}) * 999, 100%);
+    white-space: nowrap;
+  }
+
+  span:last-child {
+    --room: (1 - var(--at)) * 100cqi;
+  }
+}

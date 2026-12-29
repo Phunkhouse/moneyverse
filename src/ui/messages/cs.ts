@@ -630,6 +630,77 @@ export const cs = {
     view: 'Zobrazení plánu',
     budgets: 'Rozpočty',
     calendar: 'Kalendář',
+    forecasts: 'Odhady',
+  },
+  forecasts: {
+    emptyTitle: 'Vyšlo by něco jiného levněji?',
+    empty:
+      'Vyberte kategorii, období a cenu, se kterou ji chcete porovnat. Podle toho, co utrácíte, odhad ukáže, jestli se to vyplatí.',
+    states: {
+      too_early: 'Zatím nelze říct',
+      on_track: 'Vychází to',
+      too_close: 'Je to těsné',
+      not_working_out: 'Nevychází to',
+      paid_off: 'Vyplatilo se to',
+      not_paid_off: 'Nevyplatilo se to',
+    },
+    // After the large figure: "1 250 Kč asi ušetříte".
+    words: {
+      too_early: 'zatím utraceno',
+      on_track: 'asi ušetříte',
+      too_close: 'asi celkem',
+      not_working_out: 'asi proděláte',
+      paid_off: 'ušetřeno',
+      not_paid_off: 'proděláno',
+      over: 'už navíc',
+    },
+    startsOn: (day: string) => `Začíná ${day}.`,
+    waits: (days: number, day: string) =>
+      `Odhad začne po ${days} dnech, ${day}.`,
+    between: (from: string, to: string, day: string) =>
+      from === to
+        ? `Asi ${from} do ${day}, pokud tempo vydrží.`
+        : `Mezi ${from} a ${to} do ${day}, pokud tempo vydrží.`,
+    close: (saving: string, losing: string, day: string) =>
+      `Do ${day} to může skončit kdekoli mezi úsporou ${saving} a ztrátou ${losing}.`,
+    // The name stands in brackets, where it needs no other form.
+    reached: (cost: string, name: string, days: number) =>
+      `Útrata dosáhla ${cost} (${name}) ${
+        days === 0
+          ? 'poslední den.'
+          : `a do konce ${days >= 2 && days <= 4 ? 'zbývají' : 'zbývá'} ${count(days, 'den', 'dny', 'dní')}.`
+      }`,
+    final: (spent: string, cost: string, name: string) =>
+      `Utratili jste ${spent} místo ${cost} (${name}).`,
+    chart: (name: string) => `${name}: útrata den po dni`,
+    day: 'Den',
+    spent: 'Utraceno',
+    forecast: 'Odhad',
+    range: 'Pravděpodobné rozmezí',
+    likely: (from: string, to: string) =>
+      from === to ? `asi ${from}` : `asi ${from} až ${to}`,
+    about: (amount: string) => `asi ${amount}`,
+    pace: 'Vaše tempo',
+    youSpend: 'Utrácíte',
+    youSpent: 'Utráceli jste',
+    breakEven: 'Bod zvratu',
+    aMonth: (amount: string) => `${amount} měsíčně`,
+    unknown: 'Zatím neznámé',
+    room: (left: string, more: number | null) =>
+      `Můžete utratit ještě ${left}${
+        more
+          ? `, asi ${count(more, 'nákup', 'nákupy', 'nákupů')} jako dosud,`
+          : ''
+      } a pořád se to vyplatí.`,
+    cheaper: (name: string) => `Tentokrát vyšlo levněji: ${name}.`,
+    next: (day: string) => `Další kolo začíná ${day}.`,
+    once: 'Tento odhad se neopakuje.',
+    purchases: 'Nákupy',
+    bought: (n: number) => count(n, 'nákup', 'nákupy', 'nákupů'),
+    noPurchases: 'Zatím žádný nákup.',
+    others: 'Další odhady',
+    missingRate:
+      'Některé nákupy v EUR nebo USD nejde přepočítat, protože chybí kurz ČNB. Odhad je zatím nezahrnuje.',
   },
   recurring: {
     previous: 'Předchozí měsíc',

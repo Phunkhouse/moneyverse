@@ -40,6 +40,7 @@ test('no screen needs anything the policy refuses', async ({ page }) => {
     account!,
     '/plan',
     '/plan?view=calendar',
+    '/plan?view=forecasts',
     '/charts',
     '/settings',
     '/settings/appearance',

@@ -430,30 +430,43 @@ export function computeForecast(
   }
 }
 
+/** What was bought in the followed category in a round; a main one brings its subcategories. */
+export function purchasesIn(
+  categoryId: string,
+  round: Round,
+  {
+    categories,
+    transactions,
+  }: Pick<Parameters<typeof computeForecast>[3], 'categories' | 'transactions'>,
+): Transaction[] {
+  const followed = new Set([
+    categoryId,
+    ...categories.filter((c) => c.parentId === categoryId).map((c) => c.id),
+  ])
+  return transactions.filter(
+    (tx) =>
+      tx.kind === 'expense' &&
+      tx.categoryId !== null &&
+      followed.has(tx.categoryId) &&
+      tx.date >= round.from &&
+      tx.date <= round.to,
+  )
+}
+
 /** The running total of what the followed category cost, in CZK at each day's rate. */
 function spendingIn(
   categoryId: string,
   round: Round,
   day: number,
-  {
-    categories,
-    accounts,
-    transactions,
-    book,
-  }: Parameters<typeof computeForecast>[3],
+  ledger: Parameters<typeof computeForecast>[3],
 ) {
-  const followed = new Set([
-    categoryId,
-    ...categories.filter((c) => c.parentId === categoryId).map((c) => c.id),
-  ])
+  const { accounts, book } = ledger
   const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
   const spent = Array.from({ length: day + 1 }, () => 0n)
   let estimated = false
   let missingRate = false
-  for (const tx of transactions) {
-    if (tx.kind !== 'expense' || !tx.categoryId || !followed.has(tx.categoryId))
-      continue
-    if (day === 0 || tx.date < round.from || tx.date > round.to) continue
+  // Before the start there is nothing to count yet, also when an entry is dated ahead.
+  for (const tx of day === 0 ? [] : purchasesIn(categoryId, round, ledger)) {
     const converted = convertToCzk(
       book,
       tx.amountMinor,

@@ -23,6 +23,7 @@ import {
 } from '../src/server/money/ledger.ts'
 import { createRecurring } from '../src/server/money/recurring.ts'
 import { saveBudget } from '../src/server/money/budgets.ts'
+import { saveForecast } from '../src/server/money/forecasts.ts'
 import {
   exchangeRate,
   exchangeRateDay,
@@ -32,6 +33,7 @@ import {
 import {
   addDays,
   addMonths,
+  monthsAfter,
   todayInPrague,
 } from '../src/server/money/calendar.ts'
 import {
@@ -51,6 +53,7 @@ import {
   E2E_STATE_EMPTY,
   E2E_STATE_ENGLISH,
   E2E_STATE_FIRST,
+  E2E_STATE_FORECASTS,
   E2E_STATE_LANGUAGE,
   E2E_STATE_NUMBERS,
   E2E_STATE_LIST,
@@ -562,6 +565,7 @@ export default async function globalSetup() {
     ],
     categories: ['Food', 'Dining out', 'Housing', 'Salary'],
     payment: 'Rent',
+    forecast: ['Cooking at home', 'Meal plan'],
   })
   await writeState(E2E_STATE_ENGLISH, await signedSession(englishUser.id))
   const czechUser = await internalAdapter.createUser(
@@ -580,6 +584,7 @@ export default async function globalSetup() {
     ],
     categories: ['Jídlo', 'Restaurace', 'Bydlení', 'Výplata'],
     payment: 'Nájem',
+    forecast: ['Vaření doma', 'Obědy v kantýně'],
   })
   await writeState(E2E_STATE_CZECH, await signedSession(czechUser.id))
 
@@ -608,8 +613,20 @@ export default async function globalSetup() {
     ],
     categories: ['Food', 'Dining out', 'Housing', 'Salary'],
     payment: 'Rent',
+    forecast: ['Cooking at home', 'Meal plan'],
   })
   await writeState(E2E_STATE_NUMBERS, await signedSession(numbersUser.id))
+
+  const forecastsUser = await internalAdapter.createUser(
+    {
+      email: 'e2e-forecasts@example.test',
+      name: 'Forecaster',
+      emailVerified: false,
+    },
+    { method: 'e2e-setup' },
+  )
+  await seedForecasts(forecastsUser.id)
+  await writeState(E2E_STATE_FORECASTS, await signedSession(forecastsUser.id))
 
   const descriptionsUser = await internalAdapter.createUser(
     {
@@ -932,7 +949,13 @@ export default async function globalSetup() {
 
   async function seedNamed(
     userId: string,
-    names: { accounts: string[]; categories: string[]; payment: string },
+    names: {
+      accounts: string[]
+      categories: string[]
+      payment: string
+      /** Its name and what it is compared with. */
+      forecast: [string, string]
+    },
   ) {
     const [bankName, cardName, savingsName, travelName, fundName, oldName] =
       names.accounts
@@ -1010,6 +1033,53 @@ export default async function globalSetup() {
         date: today,
       },
     })
+    await saveForecast(db, userId, today, crypto.randomUUID(), {
+      name: names.forecast[0],
+      categoryId: food.id,
+      comparedWith: names.forecast[1],
+      startsOn: addDays(today, -40),
+      months: 12,
+      repeats: false,
+      costMinor: 5_000_000,
+    })
+  }
+
+  /** A ticket for 100 Kč every ten days, against a pass; one just begun and one that ended. */
+  async function seedForecasts(userId: string) {
+    const today = todayInPrague()
+    const account = await createAccount(db, userId, {
+      name: 'Everyday',
+      type: 'checking',
+      currency: 'CZK',
+      openedOn: addDays(today, -500),
+    })
+    const [tickets, books] = [
+      await createCategory(db, userId, { kind: 'expense', name: 'Tickets' }),
+      await createCategory(db, userId, { kind: 'expense', name: 'Books' }),
+    ]
+    for (let daysAgo = 9; daysAgo < 100; daysAgo += 10)
+      await createTransaction(db, userId, crypto.randomUUID(), {
+        kind: 'expense',
+        date: addDays(today, -daysAgo),
+        accountId: account.id,
+        amountMinor: 10_000,
+        categoryId: tickets.id,
+        what: `Ticket ${daysAgo} days ago`,
+      })
+    for (const [name, categoryId, comparedWith, startsOn, costMinor] of [
+      ['Last year', books.id, 'Library card', monthsAfter(today, -14), 90_000],
+      ['Tickets or a pass', tickets.id, 'Yearly pass', addDays(today, -99)],
+      ['Books this year', books.id, 'Library card', addDays(today, -4)],
+    ] as const)
+      await saveForecast(db, userId, today, crypto.randomUUID(), {
+        name,
+        categoryId,
+        comparedWith,
+        startsOn,
+        months: 12,
+        repeats: false,
+        costMinor: costMinor ?? 1_000_000,
+      })
   }
 
   /** Three entries of 100 Kč on each of the last 80 days, and one from 200 days ago. */

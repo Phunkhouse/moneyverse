@@ -88,6 +88,28 @@ export const CheckIcon = () => (
   </svg>
 )
 
+export const CheckCircleIcon = () => (
+  <svg {...base} strokeWidth={2}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8.2 12.4l2.6 2.6 5-5.6" />
+  </svg>
+)
+
+/** Two lines in a circle: about equal. */
+export const EqualCircleIcon = () => (
+  <svg {...base} strokeWidth={2}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8.5 10h7M8.5 14h7" />
+  </svg>
+)
+
+export const CrossCircleIcon = () => (
+  <svg {...base} strokeWidth={2}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9 9l6 6M15 9l-6 6" />
+  </svg>
+)
+
 export const CloseIcon = () => (
   <svg {...base}>
     <path d="M6 6l12 12M18 6L6 18" />

@@ -601,6 +601,73 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     view: 'Plan view',
     budgets: 'Budgets',
     calendar: 'Calendar',
+    forecasts: 'Forecasts',
+  },
+  forecasts: {
+    emptyTitle: 'Would another way cost less?',
+    empty:
+      'Pick a category, a period and a cost to beat. As you log spending, the forecast shows whether it pays off.',
+    states: {
+      too_early: 'Too early to tell',
+      on_track: 'On track',
+      too_close: 'Too close to call',
+      not_working_out: 'Not working out',
+      paid_off: 'It paid off',
+      not_paid_off: 'It didn’t pay off',
+    },
+    words: {
+      too_early: 'spent so far',
+      on_track: 'likely saved',
+      too_close: 'likely total',
+      not_working_out: 'likely lost',
+      paid_off: 'saved',
+      not_paid_off: 'lost',
+      over: 'over already',
+    },
+    startsOn: (day) => `It starts on ${day}.`,
+    waits: (days, day) =>
+      `The forecast starts after ${count(days, 'day')}, on ${day}.`,
+    between: (from, to, day) =>
+      from === to
+        ? `About ${from} by ${day}, if you keep this pace.`
+        : `Between ${from} and ${to} by ${day}, if you keep this pace.`,
+    close: (saving, losing, day) =>
+      `By ${day} you could end anywhere from saving ${saving} to losing ${losing}.`,
+    reached: (cost, name, days) =>
+      `Spending reached ${cost} (${name}) ${
+        days === 0
+          ? 'on the last day.'
+          : `with ${count(days, 'day')} still to go.`
+      }`,
+    final: (spent, cost, name) =>
+      `You spent ${spent} instead of ${cost} (${name}).`,
+    chart: (name) => `${name}: spending day by day`,
+    day: 'Day',
+    spent: 'Spent',
+    forecast: 'Forecast',
+    range: 'Likely range',
+    likely: (from, to) =>
+      from === to ? `about ${from}` : `about ${from} to ${to}`,
+    about: (amount) => `about ${amount}`,
+    pace: 'Your pace',
+    youSpend: 'You spend',
+    youSpent: 'You spent',
+    breakEven: 'Break-even',
+    aMonth: (amount) => `${amount} a month`,
+    unknown: 'Not known yet',
+    room: (left, more) =>
+      `You can spend ${left} more${
+        more ? `, about ${count(more, 'purchase')} like yours,` : ''
+      } and still come out ahead.`,
+    cheaper: (name) => `Cheaper this time: ${name}.`,
+    next: (day) => `The next round starts on ${day}.`,
+    once: 'This forecast doesn’t repeat.',
+    purchases: 'Purchases',
+    bought: (n) => count(n, 'purchase'),
+    noPurchases: 'Nothing bought yet.',
+    others: 'Other forecasts',
+    missingRate:
+      'Some EUR or USD purchases can’t be converted, because their ČNB rate is missing. The forecast leaves them out for now.',
   },
   recurring: {
     previous: 'Previous month',

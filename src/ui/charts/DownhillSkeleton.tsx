@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { SkeletonBox, SkeletonLine } from '../kit/Skeleton.tsx'
+import ends from './ChartEnds.module.scss'
 import styles from './Downhill.module.scss'
 
 /** Downhill still loading, in its own layout. */
@@ -19,7 +20,7 @@ export function DownhillSkeleton() {
           <SkeletonBox shape="chart" height="100%" />
         </div>
       </div>
-      <div className={styles.ends}>
+      <div className={ends.ends}>
         <SkeletonLine width={40} />
         <SkeletonLine width={40} />
       </div>

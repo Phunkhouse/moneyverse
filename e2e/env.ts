@@ -68,6 +68,8 @@ export const E2E_INVITE_FILE = `${PREFIX}-invite.txt`
 export const E2E_INVITE_UNVERIFIED_FILE = `${PREFIX}-invite-unverified.txt`
 /** A user of their own for changing how numbers are written, with something on every screen. */
 export const E2E_STATE_NUMBERS = `${PREFIX}-state-numbers.json`
+/** A user of their own with forecasts (R-36). */
+export const E2E_STATE_FORECASTS = `${PREFIX}-state-forecasts.json`
 /** An invented commit. */
 export const E2E_COMMIT = '0123456789abcdef0123456789abcdef01234567'
 
