@@ -6,25 +6,12 @@
 }
 
 .head {
+  // As high as a pill or a switch, also without one, so that titles stand level in every card.
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--sp-2);
+  min-height: 32px;
   margin-bottom: var(--sp-4);
-
-  // Words share a baseline. A pill or a switch is taller than the title: they share their middle. A
-  // linked title gets the same height, so it stands level with one that has a pill in the next card.
-  &:has(> h2 > .link),
-  &:has(
-    > .action
-      :is(
-        :global(.sf-button),
-        :global(.sf-segmented),
-        :global(.sf-skeleton__box)
-      )
-  ) {
-    align-items: center;
-    min-height: 32px;
-  }
 
   // Not a sheet's title: one opened from the card's action is inside it.
   > h2 {
@@ -98,14 +85,15 @@
 // The panel for a screen's key figure.
 .hero {
   padding: var(--sp-5);
-  border: 0;
+  // Kept, so that what is inside stands where it does in the other cards.
+  border-color: transparent;
   background: var(--panel);
   --pill: var(--pill-on-panel);
 }
 
 // A card in one of the named colours, mixed into the page.
 .tinted {
-  border: 0;
+  border-color: transparent;
   background: color-mix(in srgb, var(--tint) 18%, var(--bg));
   // The secondary colour is about 4.1:1 on these.
   --figure-quiet: color-mix(in srgb, var(--ink-2) 70%, var(--ink));

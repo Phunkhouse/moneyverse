@@ -52,6 +52,8 @@ section.group {
   padding: 14px var(--sp-2) var(--sp-2);
 
   > header {
+    // A compact list: no pills here to stand level with.
+    min-height: 0;
     margin-bottom: var(--sp-1);
     padding: 0 10px;
   }
