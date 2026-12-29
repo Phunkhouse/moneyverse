@@ -155,7 +155,9 @@ export type ExportFile = {
   /** Only in files from before ADR 0021: a budget per category, converted by the import. */
   budgets?: CategoryBudgetRow[]
   /** What a category's spending is compared with, each cost for the rounds from its day (ADR 0024). */
-  forecasts?: Omit<Forecast, 'id'>[]
+  forecasts?: (Omit<Forecast, 'id' | 'stoppedOn'> & {
+    stoppedOn?: string | null
+  })[]
   /** Payments that repeat, with the months confirmed (a transaction) or skipped (ADR 0010). */
   recurring?: {
     id: string
@@ -295,6 +297,7 @@ export async function exportLedger(
       startsOn: f.startsOn,
       months: f.months,
       repeats: f.repeats,
+      stoppedOn: f.stoppedOn,
       costs: f.costs,
     })),
     recurring: recurring.sort(byDate).map((r) => ({
@@ -663,6 +666,10 @@ export function parseExportFile(text: string): ExportFile {
             startsOn: day(f.startsOn, 'startsOn'),
             months: int(f.months, `${where}.months`),
             repeats: bool(f.repeats, `${where}.repeats`),
+            stoppedOn:
+              f.stoppedOn === undefined || f.stoppedOn === null
+                ? null
+                : day(f.stoppedOn, 'stoppedOn'),
             costs: list(f.costs, `${where}.costs`).map((rawCost) => {
               const c = object(rawCost, `${where}.costs`)
               return {
@@ -1003,6 +1010,7 @@ export async function importLedger(
           ...f,
           id: crypto.randomUUID(),
           categoryId: categoryMap.get(f.categoryId)!.id,
+          stoppedOn: f.stoppedOn ?? null,
         }),
       )
 

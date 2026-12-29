@@ -11,15 +11,15 @@ import {
   listCategories,
   type Transaction,
 } from './ledger.ts'
+import {
+  MAX_COMPARED_WITH,
+  MAX_COST_MINOR,
+  MAX_FORECAST_MONTHS,
+  MAX_FORECAST_NAME,
+} from './limits.ts'
 import type { RateBook } from './rates.ts'
 import { convertToCzk } from './reports.ts'
 import { MoneyError, type Currency, type Day } from './types.ts'
-
-export const MAX_FORECAST_NAME = 40
-export const MAX_COMPARED_WITH = 18
-export const MAX_FORECAST_MONTHS = 24
-/** Under 10 million Kč. */
-export const MAX_COST_MINOR = 999_999_999
 
 /** A cost to beat, for the rounds that start on its day or later, until the next one. */
 export type ForecastCost = { validFrom: Day; amountMinor: number }
@@ -35,6 +35,8 @@ export type Forecast = {
   months: number
   /** Starts again when it ends. */
   repeats: boolean
+  /** When repeating was switched off in a later round, which is then the last one. */
+  stoppedOn: Day | null
   costs: ForecastCost[]
 }
 
@@ -63,6 +65,7 @@ export async function listForecasts(
     startsOn: f.startsOn,
     months: f.months,
     repeats: f.repeats,
+    stoppedOn: f.stoppedOn,
     costs: costs
       .filter((c) => c.forecastId === f.id)
       .map(({ validFrom, amountMinor }) => ({ validFrom, amountMinor })),
@@ -83,15 +86,20 @@ export function roundsOf(
     startsOn,
     months,
     repeats,
-  }: Pick<Forecast, 'startsOn' | 'months' | 'repeats'>,
+    stoppedOn = null,
+  }: Pick<Forecast, 'startsOn' | 'months' | 'repeats'> &
+    Partial<Pick<Forecast, 'stoppedOn'>>,
   today: Day,
 ): Round[] {
   const startOf = (n: number) => monthsAfter(startsOn, n * months)
   const rounds: Round[] = []
+  // Without a day to go on to, the first round is the only one.
+  const until =
+    repeats || (stoppedOn !== null && stoppedOn > today) ? today : stoppedOn
   do {
     const n = rounds.length
     rounds.push({ from: startOf(n), to: addDays(startOf(n + 1), -1) })
-  } while (repeats && rounds.at(-1)!.to < today)
+  } while (until !== null && rounds.at(-1)!.to < until)
   return rounds
 }
 
@@ -110,13 +118,14 @@ export function costOf(costs: ForecastCost[], round: Round): number {
 /** A forecast as a change found it: null when it did not exist. */
 export type ForecastBefore = { id: string; forecast: Forecast | null }
 
-export type ForecastInput = Omit<Forecast, 'id' | 'costs'> & {
+export type ForecastInput = Omit<Forecast, 'id' | 'costs' | 'stoppedOn'> & {
   costMinor: number
 }
 
 /**
  * Creates or changes a forecast. The id is chosen by the client, so a repeated save is the same
- * forecast. A new cost counts from the current round on. Returns what to give `restoreForecast` to
+ * forecast. A new cost counts from the current round on. Once it no longer repeats, the round running
+ * today is the last one, and those before it stay. Returns what to give `restoreForecast` to
  * undo it, or null when nothing changed.
  */
 export async function saveForecast(
@@ -130,6 +139,7 @@ export async function saveForecast(
   const next = checkForecast({
     ...input,
     id: forecastId,
+    stoppedOn: null,
     costs: [{ validFrom: input.startsOn, amountMinor: costMinor }],
   })
   return db.transaction(async (t) => {
@@ -137,6 +147,12 @@ export async function saveForecast(
       (await listForecasts(t, userId)).find((f) => f.id === next.id) ?? null
     await assertFollowed(t, userId, next.categoryId, old)
     if (old) {
+      if (!next.repeats)
+        next.stoppedOn = !old.repeats
+          ? old.stoppedOn
+          : roundsOf({ ...next, repeats: true }, today).length > 1
+            ? today
+            : null
       const round = roundsOf(next, today).at(-1)!
       const sameCost = costOf(old.costs, round) === costMinor
       if (
@@ -229,6 +245,11 @@ export function checkForecast(input: Forecast): Forecast {
     startsOn: assertDay(input.startsOn, 'startsOn'),
     months,
     repeats,
+    // Missing in a file or an undo from before it was kept.
+    stoppedOn:
+      repeats || input.stoppedOn == null
+        ? null
+        : assertDay(input.stoppedOn, 'stoppedOn'),
     costs,
   }
 }

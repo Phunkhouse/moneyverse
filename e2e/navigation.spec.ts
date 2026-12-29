@@ -176,7 +176,7 @@ for (const width of [375, 1280])
   })
 
 test('a screen’s subtitle shows on a computer only', async ({ page }) => {
-  const line = page.getByText('Budgets and recurring payments')
+  const line = page.getByText('Budgets, payments and forecasts')
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/plan')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan')

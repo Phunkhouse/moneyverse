@@ -30,6 +30,8 @@ import {
   listForecasts,
   purchasesIn,
   roundsOf,
+  type Forecast,
+  type Round,
 } from '@/server/money/forecasts.ts'
 import {
   moreLikeThese,
@@ -1422,16 +1424,20 @@ export async function insightsData(userId: string): Promise<InsightsData> {
 
 // ---- Forecasts (R-36) ----
 
-const forecastsOf = cache((userId: string) => listForecasts(getDb(), userId))
-
-export const hasForecasts = async (userId: string) =>
-  (await forecastsOf(userId)).length > 0
-
 export type ForecastView = Look &
   ShownForecast & {
     /** The followed category, with its main one's name. */
     category: string
     comparedWith: string
+    /** What the form starts from; the cost is the current round's, in CZK. */
+    saved: Pick<Forecast, 'categoryId' | 'startsOn' | 'months' | 'repeats'> & {
+      costMinor: number
+    }
+    /** The finished rounds before the one shown, the newest first. */
+    past: Pick<
+      ShownForecast,
+      'round' | 'state' | 'figure' | 'estimated' | 'missingRate'
+    >[]
     /** The first day of the next round, or null when this is the last one. */
     nextFrom: Day | null
     purchases: {
@@ -1454,26 +1460,58 @@ export async function forecastsOverview(userId: string) {
   const today = todayInPrague()
   const [forecasts, accounts, categories, transactions, book, display] =
     await Promise.all([
-      forecastsOf(userId),
+      listForecasts(getDb(), userId),
       accountsOf(userId),
       categoriesOf(userId),
       transactionsOf(userId),
       rateBook(),
       displayOf(userId),
     ])
-  const ledger = { accounts, categories, transactions, book }
   const views = forecasts.map((forecast): ForecastView => {
-    const round = roundsOf(forecast, today).at(-1)!
-    const report = computeForecast(forecast, round, today, ledger)
+    const rounds = roundsOf(forecast, today)
+    const round = rounds.at(-1)!
     const category = categories.find((c) => c.id === forecast.categoryId)!
-    // One rate for the whole round, so that its amounts can be compared: the last day's, or today's.
-    const day = round.to < today ? round.to : today
+    // Only what the forecast is about, as it may have many short rounds to go through.
+    const ledger = {
+      accounts,
+      categories,
+      book,
+      transactions: purchasesIn(
+        category.id,
+        { from: rounds[0].from, to: round.to },
+        { categories, transactions },
+      ),
+    }
+    const showRound = (one: Round) => {
+      const report = computeForecast(forecast, one, today, ledger)
+      // One rate for the whole round, so that its amounts can be compared: the last day's, or today's.
+      const day = one.to < today ? one.to : today
+      return {
+        ...showForecast(report, (czk) => display.onDay(czk, day)),
+        costCzk: report.costCzk,
+        estimated: report.estimated || display.estimatedOn(day),
+      }
+    }
+    const { costCzk, ...shown } = showRound(round)
     const bought =
-      report.day === 0 ? [] : purchasesIn(category.id, round, ledger)
-    const shown = showForecast(report, (czk) => display.onDay(czk, day))
+      shown.day === 0 ? [] : purchasesIn(category.id, round, ledger)
     return {
       ...shown,
-      estimated: report.estimated || display.estimatedOn(day),
+      saved: {
+        categoryId: category.id,
+        startsOn: forecast.startsOn,
+        months: forecast.months,
+        repeats: forecast.repeats,
+        costMinor: costCzk,
+      },
+      past: rounds
+        .slice(0, -1)
+        .reverse()
+        .map((one) => {
+          const { round, state, figure, estimated, missingRate } =
+            showRound(one)
+          return { round, state, figure, estimated, missingRate }
+        }),
       id: forecast.id,
       name: forecast.name,
       icon: category.icon,
@@ -1499,8 +1537,16 @@ export async function forecastsOverview(userId: string) {
       },
     }
   })
+  const expenses = categories.filter((c) => c.kind === 'expense')
+  const followed = new Set(forecasts.map((f) => f.categoryId))
   return {
     currency: display.currency,
+    /** What a forecast can follow, subcategories after their main one; archived ones only if one does. */
+    choices: expenses
+      .filter((c) => c.parentId === null)
+      .flatMap((c) => [c, ...expenses.filter((s) => s.parentId === c.id)])
+      .filter((c) => !c.archived || followed.has(c.id))
+      .map(({ id, fullName, archived }) => ({ id, fullName, archived })),
     forecasts: views.toSorted(
       (a, b) => Number(a.finished) - Number(b.finished),
     ),

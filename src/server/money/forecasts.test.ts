@@ -52,6 +52,21 @@ describe('roundsOf', () => {
     ])
   })
 
+  it('ends with the round it was stopped in, however much later', () => {
+    const stopped = (stoppedOn: string, today: string) =>
+      roundsOf(
+        { startsOn: '2026-01-31', months: 1, repeats: false, stoppedOn },
+        today,
+      ).map((r) => r.to)
+    const two = ['2026-02-27', '2026-03-30']
+    expect(stopped('2026-02-28', '2026-03-01')).toEqual(two)
+    expect(stopped('2026-03-30', '2028-01-01')).toEqual(two)
+    expect(stopped('2026-02-27', '2028-01-01')).toEqual(['2026-02-27'])
+    // Before the start, and a day still ahead: no round is made up.
+    expect(stopped('2025-01-01', '2028-01-01')).toEqual(['2026-02-27'])
+    expect(stopped('2099-01-01', '2026-03-01')).toEqual(two)
+  })
+
   it('covers a leap day', () => {
     expect(rounds('2027-02-28', 12, true, '2028-02-29')).toEqual([
       { from: '2027-02-28', to: '2028-02-27' },
@@ -384,6 +399,7 @@ describe('saved forecasts', () => {
       {
         id,
         ...fields,
+        stoppedOn: null,
         costs: [{ validFrom: '2026-01-01', amountMinor: costMinor }],
       },
     ])
@@ -418,6 +434,31 @@ describe('saved forecasts', () => {
     expect(roundsOf(saved, TODAY).map((r) => costOf(saved.costs, r))).toEqual([
       365_000, 400_000,
     ])
+  })
+
+  it('finishes the round it is stopped in, and keeps those before it', async () => {
+    const ends = async (today: string) =>
+      roundsOf((await listForecasts(db, me))[0], today).map((r) => r.to)
+    const both = ['2026-06-30', '2026-12-31']
+    await save()
+    const stop = await save({ repeats: false })
+    expect(await ends('2028-01-01')).toEqual(both)
+    // Another change much later leaves the last round where it was.
+    await save({ repeats: false, name: 'Jinak' }, '2028-01-01')
+    expect(await ends('2028-01-01')).toEqual(both)
+    // Undone or switched on again, it goes on.
+    await save({ repeats: true }, '2027-02-01')
+    expect(await ends('2027-02-01')).toEqual([...both, '2027-06-30'])
+    await restoreForecast(db, me, stop!)
+    expect(await ends('2027-02-01')).toHaveLength(3)
+  })
+
+  it('has one round when it is stopped in the first', async () => {
+    await save({}, '2026-03-01')
+    await save({ repeats: false }, '2026-03-01')
+    const [saved] = await listForecasts(db, me)
+    expect(saved.stoppedOn).toBeNull()
+    expect(roundsOf(saved, TODAY)).toHaveLength(1)
   })
 
   it('undoes a new one, a change and a deletion', async () => {

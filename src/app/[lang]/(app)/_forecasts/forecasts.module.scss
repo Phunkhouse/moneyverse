@@ -1,4 +1,5 @@
 @use '../../../../ui/styles/figure';
+@use '../../../../ui/styles/sheet';
 @use '../../../../ui/styles/breakpoints' as bp;
 
 .page {
@@ -23,7 +24,13 @@
   gap: var(--sp-3);
 
   > div {
+    flex: 1;
     min-width: 0;
+  }
+
+  > button {
+    flex: none;
+    align-self: flex-start;
   }
 
   h2 {
@@ -161,5 +168,65 @@
     height: 100%;
     border-radius: inherit;
     background: var(--fill, var(--ink-3));
+  }
+}
+
+// ---- Past rounds ----
+
+.rounds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px var(--sp-3);
+    padding: var(--sp-3) 0;
+
+    + li {
+      border-top: 1px solid var(--line);
+    }
+
+    // The dates over the verdict and its amount.
+    > span:first-child {
+      flex: 1 0 100%;
+
+      > span {
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .state {
+    font-size: var(--fs-sm);
+  }
+}
+
+.result {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.add {
+  justify-self: start;
+}
+
+// ---- The form ----
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.save {
+  @include sheet.foot;
+  display: grid;
+  gap: var(--sp-3);
+
+  > [role='status']:empty {
+    display: none;
   }
 }

@@ -25,6 +25,7 @@ The owner decided on 2026-12-26 the name "Forecasts" and the design, and on 2026
 
 - A round lasts from its first day until the day before the same day `months` later, or before the last day of a shorter month. Every round is counted from the forecast's start, so one from the 31st returns to the 31st.
 - Rounds are worked out from the start, the length and "Start again when it ends", not stored. Changing the start, the length or the category therefore changes finished rounds too; only the cost is kept.
+- Once "Start again when it ends" is switched off in a later round, that round is the last one and those before it stay. The day it was switched off is kept for this (`stopped_on`), and is empty when it was in the first round. Switched on again, the rounds go on from the same start (added with MON-126).
 - A cost counts from a day on, and a round is measured by the one that counted on its first day. The cost of a forecast that has ended for good can still be corrected: its last round is the current one.
 
 **Calculation** (`computeForecast`, MON-124)
@@ -37,9 +38,9 @@ The owner decided on 2026-12-26 the name "Forecasts" and the design, and on 2026
 - A round has its final verdict the day after its last one. An entry dated ahead counts today, and one without a rate not at all, as in budgets.
 - A refund is an income in this app, so it does not lower the spending.
 
-**Storage** (migration `0023`)
+**Storage** (migrations `0023` and `0024`)
 
-- `forecast`: name, category, what it is compared with, start, length of 1 to 24 months, and whether it repeats. Its key refuses an income category and another user's.
+- `forecast`: name, category, what it is compared with, start, length of 1 to 24 months, whether it repeats, and the day it stopped. Its key refuses an income category and another user's.
 - `forecast_cost`: a cost in CZK minor units, above 0, from a day on.
 
 **Export** writes them under a new key, `forecasts`, and keeps the file version. An older file imports without any.
@@ -53,5 +54,5 @@ The owner decided on 2026-12-26 the name "Forecasts" and the design, and on 2026
 ## Consequences
 
 - Correcting an old transaction, or moving a category, can change a finished round's verdict.
-- MON-126 has to tell the user that a new start, length or category also applies to finished rounds, and settles where their verdicts are shown.
+- The form says that finished rounds are recalculated once the start, length or category is changed, and their verdicts are in a card of their own, a line each (owner, 2026-12-29, MON-126).
 - The previous release ignores the new tables, so going back to it needs no migration.
