@@ -11,16 +11,16 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 ## State
 
 - **Live** at https://money.david-krapka.eu; merging to `main` deploys. The owner has entered real data, so the risk trigger "has real users" applies.
-- **Database:** production has every migration up to `0022`. The branch in review adds `0023`, which the owner runs ([runbook](runbook.md#deploy)).
+- **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
-- **Being built:** forecasts, a third view in Plan (MON-122, [ADR 0024](decisions/0024-forecasts.md)), in four parts. **In review:** part 1, the data (MON-123, branch `feat/forecasts-data`); nothing is visible in the app yet. The date leaf (MON-103) is live and closed.
+- **Being built:** forecasts, a third view in Plan (MON-122, [ADR 0024](decisions/0024-forecasts.md)), in four parts. Part 1, the data (MON-123), is live. **In review:** part 2, the calculation (MON-124, branch `feat/forecasts-calculation`), without a migration. Nothing is visible in the app yet.
 
 ## Next step
 
 **Owner:**
 
-1. Back up, run migration `0023`, then merge part 1 of forecasts (MON-123).
+1. Review and merge part 2 of forecasts (MON-124).
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
@@ -29,7 +29,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 4. The alert for a failed backup (MON-37).
 5. The walkthrough (MON-6), then two weeks of daily logging and the investment values (MON-7: H-1, H-4).
 
-**Then:** forecasts part 2, the calculation (MON-124), then the view (MON-125) and the form with rounds (MON-126).
+**Then:** forecasts part 3, the view (MON-125), and part 4, the form with rounds (MON-126).
 
 ## Blockers and open questions
 
@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `feat/forecasts-data`** on `main` at `c956fdb`: format, lint, types, 823 unit tests and the production build passed locally. Migration `0023` ran on a copy of the seeded database with every row kept. Of the browser tests, only the export, import and budget ones ran locally, on the phone project (5 passed); CI runs the rest.
+- **Branch `feat/forecasts-calculation`** on `main` at `a999ff1`: format, lint, types, 837 unit tests and the production build passed locally. No browser tests ran locally, as no screen uses the calculation yet; CI runs them.

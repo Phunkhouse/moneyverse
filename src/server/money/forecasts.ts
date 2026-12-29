@@ -3,10 +3,17 @@
 import { and, eq, ne } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { forecast, forecastCost } from '../db/schema.ts'
-import { assertMinor } from './arithmetic.ts'
-import { addDays, assertDay, monthsAfter } from './calendar.ts'
-import { assertId, assertName, listCategories } from './ledger.ts'
-import { MoneyError, type Day } from './types.ts'
+import { assertMinor, divideRounded, toSafeNumber } from './arithmetic.ts'
+import { addDays, assertDay, daysBetween, monthsAfter } from './calendar.ts'
+import {
+  assertId,
+  assertName,
+  listCategories,
+  type Transaction,
+} from './ledger.ts'
+import type { RateBook } from './rates.ts'
+import { convertToCzk } from './reports.ts'
+import { MoneyError, type Currency, type Day } from './types.ts'
 
 export const MAX_FORECAST_NAME = 40
 export const MAX_COMPARED_WITH = 18
@@ -287,4 +294,179 @@ export async function writeForecast(
   await db
     .insert(forecastCost)
     .values(costs.map((c) => ({ ...c, forecastId: id, userId })))
+}
+
+// ---- Against spending ----
+
+export type ForecastState =
+  | 'too_early'
+  | 'on_track'
+  | 'too_close'
+  | 'not_working_out'
+  | 'paid_off'
+  /** Also before the end, as soon as spending reaches the cost. */
+  | 'not_paid_off'
+
+export type ForecastReport = {
+  round: Round
+  state: ForecastState
+  /** Which day of the round today is, of how many: 0 before it starts, the last one once it ended. */
+  day: number
+  days: number
+  finished: boolean
+  costCzk: number
+  spentCzk: number
+  /** 0 at the start, then what was spent by the end of each day up to `day`. */
+  spentByDay: number[]
+  /** What is spent in a month at the pace so far. */
+  paceCzk: number
+  /** What can be spent in a month to end up at the cost. */
+  breakEvenCzk: number
+  /** What the round is heading for, to 50 Kč; null while it is too early and once it ended. */
+  likely: { czk: number; lowCzk: number; highCzk: number } | null
+  /** The first day with a forecast. */
+  forecastFrom: Day
+  estimated: boolean
+  missingRate: boolean
+}
+
+/** Average days in a month, in tenths. */
+const MONTH_TENTHS = 304n
+/** Forecast amounts are shown to 50 Kč. */
+const LIKELY_STEP = 5_000n
+
+/** How many days are too few to forecast from: 30, or a sixth of a short round but at least 14. */
+const tooFewDays = (days: number) =>
+  Math.max(14, Math.min(30, Math.round(days / 6)))
+
+/** Amounts of haléře that need not be whole, compared exactly. */
+type Fraction = { of: bigint; by: bigint }
+const less = (a: Fraction, b: Fraction) => a.of * b.by < b.of * a.by
+
+/**
+ * A round against its cost (ADR 0024). The state is decided on exact amounts, not on the rounded
+ * ones. As in budgets, an entry dated ahead counts today, and one without a rate not at all.
+ */
+export function computeForecast(
+  forecast: Pick<Forecast, 'categoryId' | 'costs'>,
+  round: Round,
+  today: Day,
+  ledger: {
+    categories: { id: string; parentId: string | null }[]
+    accounts: { id: string; currency: Currency }[]
+    transactions: Transaction[]
+    book: RateBook
+  },
+): ForecastReport {
+  const days = daysBetween(round.from, round.to) + 1
+  const finished = round.to < today
+  const day = Math.min(days, Math.max(0, daysBetween(round.from, today) + 1))
+  const costCzk = costOf(forecast.costs, round)
+  const { byDay, estimated, missingRate } = spendingIn(
+    forecast.categoryId,
+    round,
+    day,
+    ledger,
+  )
+  const spent = byDay[day]
+  const left = BigInt(days - day)
+
+  // The whole time and each third of it: the forecast, then the ends of the range.
+  const totalAtPaceOf = (from: number, to: number): Fraction => {
+    const by = BigInt(to - from)
+    return { of: spent * by + (byDay[to] - byDay[from]) * left, by }
+  }
+  const wait = tooFewDays(days)
+  let range: { mid: Fraction; low: Fraction; high: Fraction } | null = null
+  if (!finished && day > wait) {
+    const mid = totalAtPaceOf(0, day)
+    const cut = (n: number) => Math.floor((day * n) / 3)
+    const all = [
+      mid,
+      ...[0, 1, 2].map((n) => totalAtPaceOf(cut(n), cut(n + 1))),
+    ]
+    range = {
+      mid,
+      low: all.reduce((a, b) => (less(b, a) ? b : a)),
+      high: all.reduce((a, b) => (less(a, b) ? b : a)),
+    }
+  }
+
+  const cost: Fraction = { of: BigInt(costCzk), by: 1n }
+  const stateNow = (): ForecastState => {
+    if (spent >= cost.of) return 'not_paid_off'
+    if (finished) return 'paid_off'
+    if (!range) return 'too_early'
+    if (less(range.high, cost)) return 'on_track'
+    if (less(cost, range.low)) return 'not_working_out'
+    return 'too_close'
+  }
+  /** Never under what is already spent. */
+  const shown = ({ of, by }: Fraction) => {
+    const rounded = divideRounded(of, by * LIKELY_STEP) * LIKELY_STEP
+    return toSafeNumber(rounded < spent ? spent : rounded)
+  }
+  const aMonth = (amount: bigint, inDays: number) =>
+    toSafeNumber(divideRounded(amount * MONTH_TENTHS, BigInt(inDays) * 10n))
+  return {
+    round,
+    state: stateNow(),
+    day,
+    days,
+    finished,
+    costCzk,
+    spentCzk: toSafeNumber(spent),
+    spentByDay: byDay.map(toSafeNumber),
+    paceCzk: day === 0 ? 0 : aMonth(spent, day),
+    breakEvenCzk: aMonth(cost.of, days),
+    likely: range && {
+      czk: shown(range.mid),
+      lowCzk: shown(range.low),
+      highCzk: shown(range.high),
+    },
+    forecastFrom: addDays(round.from, wait),
+    estimated,
+    missingRate,
+  }
+}
+
+/** The running total of what the followed category cost, in CZK at each day's rate. */
+function spendingIn(
+  categoryId: string,
+  round: Round,
+  day: number,
+  {
+    categories,
+    accounts,
+    transactions,
+    book,
+  }: Parameters<typeof computeForecast>[3],
+) {
+  const followed = new Set([
+    categoryId,
+    ...categories.filter((c) => c.parentId === categoryId).map((c) => c.id),
+  ])
+  const currencyOf = new Map(accounts.map((a) => [a.id, a.currency]))
+  const spent = Array.from({ length: day + 1 }, () => 0n)
+  let estimated = false
+  let missingRate = false
+  for (const tx of transactions) {
+    if (tx.kind !== 'expense' || !tx.categoryId || !followed.has(tx.categoryId))
+      continue
+    if (day === 0 || tx.date < round.from || tx.date > round.to) continue
+    const converted = convertToCzk(
+      book,
+      tx.amountMinor,
+      currencyOf.get(tx.accountId)!,
+      tx.date,
+    )
+    estimated ||= converted.estimated
+    if (converted.czk === null) missingRate = true
+    else
+      spent[Math.min(day, daysBetween(round.from, tx.date) + 1)] += BigInt(
+        converted.czk,
+      )
+  }
+  let sum = 0n
+  return { byDay: spent.map((s) => (sum += s)), estimated, missingRate }
 }
