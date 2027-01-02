@@ -11,7 +11,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 ## State
 
 - **Live** at https://money.david-krapka.eu; merging to `main` deploys. The owner has entered real data, so the risk trigger "has real users" applies.
-- **Database:** production has every migration up to `0024_forecast_stopped` ([runbook](runbook.md#deploy)).
+- **Database:** production has every migration up to `0025_automatic_confirmation` ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
 - **In review:** a calculator in quick add (branch `feat/amount-calculator`), without a migration.
@@ -20,7 +20,7 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 
 **Owner:**
 
-1. Review and merge the calculator (`feat/amount-calculator`). Confirm that production has migration `0025` (automatic confirmation, #159, is merged), so that the runbook can say so.
+1. Review and merge the calculator (`feat/amount-calculator`).
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
