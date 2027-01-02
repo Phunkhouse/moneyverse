@@ -9,7 +9,9 @@ import {
   listTransactions,
   updateAccount,
 } from './ledger.ts'
+import { timeInPrague } from './calendar.ts'
 import {
+  confirmAutomatic,
   confirmRecurring,
   createRecurring,
   dueDayIn,
@@ -180,7 +182,7 @@ describe('recurring payments in the database', () => {
   })
   const create = (input = phone(), id: string = crypto.randomUUID()) =>
     createRecurring(db, me, id, input)
-  const states = async (to = '2026-12') => {
+  const states = async (to = '2026-12', today = TODAY, time = '10:00') => {
     const [payments, decisions, transactions] = await Promise.all([
       listRecurring(db, me),
       listRecurringMonths(db, me),
@@ -190,8 +192,11 @@ describe('recurring payments in the database', () => {
       payments,
       decisions,
       new Set(transactions.map((t) => t.id)),
-      { today: TODAY, to },
-    ).map((o) => `${o.dueOn} ${o.state}`)
+      { today, time, to },
+    ).map(
+      (o) =>
+        `${o.dueOn} ${o.state}${o.automaticAt ? ` at ${o.automaticAt}` : ''}`,
+    )
   }
 
   it('records nothing until it is confirmed, however late (AC-11)', async () => {
@@ -435,6 +440,159 @@ describe('recurring payments in the database', () => {
       confirmRecurring(db, me, id, '2026-11', TODAY),
     ).rejects.toMatchObject({ code: 'INVALID' })
     expect(await listRecurringMonths(db, me)).toEqual([])
+  })
+
+  describe('confirmed automatically', () => {
+    const automatic = (date: string, from = TODAY, at = '12:00') =>
+      phone({
+        automatic: { at, from },
+        entry: { ...phone().entry, date } as RecurringInput['entry'],
+      })
+    const pass = (today: string, time: string) =>
+      confirmAutomatic(db, me, { today, time })
+
+    it('is recorded on its day once the time has come, and only once', async () => {
+      await create(automatic('2026-11-26'))
+      expect(await states()).toEqual([
+        '2026-11-26 due at 12:00',
+        '2026-12-26 planned at 12:00',
+      ])
+      expect(await pass(TODAY, '11:59')).toEqual({
+        changed: false,
+        next: '12:00',
+      })
+      expect(await listTransactions(db, me)).toEqual([])
+
+      // Two screens that load together record one.
+      // A local file refuses the second writer where Turso makes it wait.
+      await Promise.allSettled([pass(TODAY, '12:00'), pass(TODAY, '12:00')])
+      await pass(TODAY, '12:00')
+      expect(await pass(TODAY, '18:00')).toEqual({ changed: false, next: null })
+      expect(await listTransactions(db, me)).toMatchObject([
+        { date: '2026-11-26', amountMinor: 499_00, what: 'Telefon' },
+      ])
+      expect(await states()).toEqual([
+        '2026-11-26 confirmed',
+        '2026-12-26 planned at 12:00',
+      ])
+    })
+
+    it('is recorded for every month nobody looked, each on its own day', async () => {
+      await create(automatic('2026-11-30'))
+      await pass('2027-02-28', '11:00')
+      expect(
+        (await listTransactions(db, me)).map((t) => t.date).sort(),
+      ).toEqual(['2026-11-30', '2026-12-30', '2027-01-30'])
+      expect(await states('2027-02', '2027-02-28', '11:00')).toContain(
+        '2027-02-28 due at 12:00',
+      )
+    })
+
+    it('leaves older months, skipped ones and deleted ones to a tap', async () => {
+      const { id } = await create(automatic('2026-10-20'))
+      await skipRecurring(db, me, id, '2026-12')
+      await pass('2027-01-20', '12:00')
+      const [january, ...others] = await listTransactions(db, me)
+      expect(january.date).toBe('2027-01-20')
+      expect(others).toEqual([])
+
+      await deleteTransaction(db, me, january.id)
+      expect(await pass('2027-01-20', '12:30')).toEqual({
+        changed: false,
+        next: null,
+      })
+      expect(await states('2027-01', '2027-01-20', '12:30')).toEqual([
+        '2026-10-20 due',
+        '2026-11-20 due',
+        '2026-12-20 skipped',
+        '2027-01-20 due',
+      ])
+      await confirmRecurring(db, me, id, '2027-01', '2027-01-20')
+      expect(await listTransactions(db, me)).toHaveLength(1)
+    })
+
+    it('can be confirmed by hand before its time', async () => {
+      const { id } = await create(automatic('2026-11-26'))
+      await confirmRecurring(db, me, id, '2026-11', TODAY, {
+        amountMinor: 520_00,
+      })
+      await pass(TODAY, '12:00')
+      expect(await listTransactions(db, me)).toMatchObject([
+        { amountMinor: 520_00 },
+      ])
+    })
+
+    it('waits with an archived account or category, and after it ended', async () => {
+      const { id } = await create(automatic('2026-11-26'))
+      await setRecurringEnded(db, me, id, true)
+      expect((await pass(TODAY, '12:00')).changed).toBe(false)
+      await setRecurringEnded(db, me, id, false)
+      await updateAccount(db, me, bank, { archived: true })
+      expect((await pass(TODAY, '12:00')).changed).toBe(false)
+      expect(await listTransactions(db, me)).toEqual([])
+      await updateAccount(db, me, bank, { archived: false })
+      expect((await pass(TODAY, '12:00')).changed).toBe(true)
+    })
+
+    it('moves a transfer with both amounts, and income', async () => {
+      await create({
+        everyMonths: 1,
+        automatic: { at: '08:30', from: TODAY },
+        entry: {
+          kind: 'transfer',
+          date: TODAY,
+          accountId: bank,
+          toAccountId: euro,
+          amountMinor: 2_500_00,
+          toAmountMinor: 100_00,
+          what: 'Do eur',
+        },
+      })
+      await pass(TODAY, '08:30')
+      expect(await listTransactions(db, me)).toMatchObject([
+        { kind: 'transfer', amountMinor: 2_500_00, toAmountMinor: 100_00 },
+      ])
+    })
+
+    it('keeps the day it became automatic when its time changes, and can be turned off', async () => {
+      const { id } = await create(automatic('2026-11-26'))
+      const later = (at: string) => automatic('2026-11-26', '2027-03-01', at)
+      expect(await updateRecurring(db, me, id, later('18:00'))).toMatchObject({
+        automaticAt: '18:00',
+        automaticFrom: TODAY,
+      })
+      expect(await updateRecurring(db, me, id, phone())).toMatchObject({
+        automaticAt: null,
+        automaticFrom: null,
+      })
+      expect((await pass('2026-12-31', '23:59')).changed).toBe(false)
+      // Turned on again, it starts from that day.
+      expect(await updateRecurring(db, me, id, later('18:00'))).toMatchObject({
+        automaticFrom: '2027-03-01',
+      })
+    })
+
+    it('refuses a time that is none', async () => {
+      for (const at of ['24:00', '9:00', '12:60', 'noon', ''])
+        await expect(
+          create(automatic('2026-11-26', TODAY, at)),
+        ).rejects.toMatchObject({ code: 'INVALID' })
+    })
+
+    it("never records another user's payment (AC-12)", async () => {
+      await create(automatic('2026-11-26'))
+      const other = await createTestUser(db, 'Jiný')
+      expect(
+        await confirmAutomatic(db, other, { today: TODAY, time: '12:00' }),
+      ).toEqual({ changed: false, next: null })
+      expect(await listTransactions(db, me)).toEqual([])
+    })
+
+    it('goes by Czech time, in summer and winter', () => {
+      expect(timeInPrague(new Date('2026-12-01T11:00:00Z'))).toBe('12:00')
+      expect(timeInPrague(new Date('2026-07-01T10:00:00Z'))).toBe('12:00')
+      expect(timeInPrague(new Date('2026-12-01T23:05:00Z'))).toBe('00:05')
+    })
   })
 
   it("never reaches another user's payments (AC-12)", async () => {

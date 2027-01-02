@@ -114,6 +114,14 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     clear: 'Clear',
     invalid: 'Enter a date such as {example}.',
   },
+  timeField: {
+    open: 'Choose a time',
+    close: 'Close',
+    hour: 'Hour',
+    minute: 'Minute',
+    clear: 'Clear',
+    invalid: 'Enter a time such as {example}.',
+  },
   common: {
     loading: 'Loading…',
     clearSearch: 'Clear search',
@@ -761,6 +769,13 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     nextDue: 'Next due',
     dayHint: 'In a shorter month it falls on the last day.',
     dateTooEarly: (day) => `Enter ${day} or a later day.`,
+    automatic: 'Confirm automatically',
+    automaticHint: 'For payments that are always the same amount.',
+    automaticTime: 'Time on the due day',
+    automaticTimeHint: 'Noon, unless you change it.',
+    timeInvalid: 'Enter a time such as 14:30.',
+    automaticAt: (time) =>
+      time === null ? 'Automatic' : `Automatic at ${time}`,
     save: 'Save payment',
     saved: 'Payment saved',
     end: 'End payment',

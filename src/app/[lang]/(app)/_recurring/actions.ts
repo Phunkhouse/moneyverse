@@ -1,7 +1,7 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { isDay } from '@/server/money/calendar.ts'
+import { isDay, isTime } from '@/server/money/calendar.ts'
 import { findAccount, type TransactionInput } from '@/server/money/ledger.ts'
 import { parseAmount } from '@/server/money/parse.ts'
 import {
@@ -71,9 +71,14 @@ export type RecurringPayload = {
   date: string | null
   /** The next day it is due, as the form showed it: an edit starts from there. */
   nextOn: string
+  /** The time it is confirmed by itself on the due day, such as `12:00`; null for a tap. */
+  automaticAt: string | null
 }
 
-/** Sets up or changes a recurring payment (R-15). Nothing is recorded until it is confirmed. */
+/**
+ * Sets up or changes a recurring payment (R-15). Nothing is recorded until it is confirmed, by a tap
+ * or at the payment's own time from today on (ADR 0010).
+ */
 export async function saveRecurringAction(
   payload: RecurringPayload,
 ): Promise<Done> {
@@ -105,6 +110,8 @@ export async function saveRecurringAction(
       else if (payload.date < earliest)
         fields.date = t.recurring.dateTooEarly(formatDate(earliest as IsoDate))
     }
+    if (payload.automaticAt !== null && !isTime(payload.automaticAt))
+      fields.automaticAt = t.recurring.timeInvalid
     const crosses =
       transfer &&
       Object.keys(fields).length === 0 &&
@@ -132,7 +139,14 @@ export async function saveRecurringAction(
           toAmountMinor: typed.amounts.toAmount,
         }
       : { ...common, kind, categoryId: payload.categoryId }
-    const input = { entry, everyMonths: payload.everyMonths }
+    const input = {
+      entry,
+      everyMonths: payload.everyMonths,
+      automatic:
+        payload.automaticAt === null
+          ? null
+          : { at: payload.automaticAt, from: today },
+    }
     if (payload.mode === 'create')
       await createRecurring(db, user.id, payload.id, input)
     else

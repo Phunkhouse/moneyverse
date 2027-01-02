@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { farYear, monthlyArrivals, nextUp } from './next-up.ts'
+import { farYear, monthlyArrivals, nextUp, waits } from './next-up.ts'
 
 describe('nextUp', () => {
   it('puts what waits first, then what comes next, and leaves out what is done', () => {
@@ -13,6 +13,14 @@ describe('nextUp', () => {
     const items = states.map((state, id) => ({ id, state }))
     expect(nextUp(items).map((i) => i.id)).toEqual([2, 1, 4])
     expect(nextUp(items, 2).map((i) => i.id)).toEqual([2, 1])
+  })
+})
+
+describe('waits', () => {
+  it('is true only for a due payment that is not confirmed by itself', () => {
+    expect(waits({ state: 'due', automaticAt: null })).toBe(true)
+    expect(waits({ state: 'due', automaticAt: '12:00' })).toBe(false)
+    expect(waits({ state: 'planned', automaticAt: null })).toBe(false)
   })
 })
 

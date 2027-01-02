@@ -1,0 +1,16 @@
+@use 'field';
+
+// Subfloor's TimeField in the kit's field look (_field.scss).
+.field {
+  @include field.field;
+}
+
+.control {
+  @include field.control;
+
+  // The browser's own field, under the drawn one: WebKit's time parts are taller than a line of
+  // text, so with padding it would make both taller than other fields. Subfloor leaves it out too.
+  &:global(.sf-time__native) {
+    padding-block: 0;
+  }
+}

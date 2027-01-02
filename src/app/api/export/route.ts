@@ -1,5 +1,6 @@
 import { connection } from 'next/server'
-import { todayInPrague } from '@/server/money/calendar.ts'
+import { timeInPrague, todayInPrague } from '@/server/money/calendar.ts'
+import { confirmAutomatic } from '@/server/money/recurring.ts'
 import { exportLedger, exportText } from '@/server/money/transfer-file.ts'
 import { getAuth } from '../../_lib/auth.ts'
 import { getDb } from '../../_lib/db.ts'
@@ -12,7 +13,13 @@ export async function GET(request: Request) {
   await connection()
   const session = await getAuth().api.getSession({ headers: request.headers })
   if (!session) return new Response('Unauthorized', { status: 401 })
-  const file = await exportLedger(getDb(), session.user.id)
+  const db = getDb()
+  // As on every screen, so the file has the automatic payments whose time has passed.
+  await confirmAutomatic(db, session.user.id, {
+    today: todayInPrague(),
+    time: timeInPrague(),
+  })
+  const file = await exportLedger(db, session.user.id)
   return new Response(exportText(file), {
     headers: {
       'content-type': 'application/json; charset=utf-8',

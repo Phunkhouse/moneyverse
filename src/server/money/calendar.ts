@@ -128,6 +128,20 @@ export function monthsBetween(from: Month, to: Month): Month[] {
   return months
 }
 
+/** A time of day such as `08:30`, from `00:00` to `23:59`. */
+export function isTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
+
+/** The time of day in Czech time, such as `08:30`; texts like it compare in order. */
+export function timeInPrague(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(now)
+}
+
 /** Today in Czech time, the app's calendar (R-25). */
 export function todayInPrague(now: Date = new Date()): Day {
   return new Intl.DateTimeFormat('en-CA', {

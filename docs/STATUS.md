@@ -2,7 +2,7 @@
 
 Rewritten, not appended, at every handoff and whenever the state changes materially. Under one page: no list of merged pull requests, which Git and the Vikunja queue keep. The long list up to PR #147 is in Git: `git show 9ad74f8:docs/STATUS.md`.
 
-Updated: 2026-12-29 by Claude Code
+Updated: 2027-01-02 by Claude Code
 
 ## Goal
 
@@ -11,16 +11,16 @@ The MVP in [SPEC.md](SPEC.md) (D-3) and the redesign ([design](design/README.md)
 ## State
 
 - **Live** at https://money.david-krapka.eu; merging to `main` deploys. The owner has entered real data, so the risk trigger "has real users" applies.
-- **Database:** production has every migration in the repository ([runbook](runbook.md#deploy)).
+- **Database:** production has every migration up to `0024_forecast_stopped` ([runbook](runbook.md#deploy)).
 - **Backups** run every night on the owner's Raspberry Pi, with a tested restore ([runbook](runbook.md#backup-and-restore)). A failed night sends no alert yet (MON-37).
 - **Audits:** those of 2026-12-26 (correctness, security, performance) are fixed, except the owner's checks in MON-140. Those of 2026-12-28 (architecture, cleanup, web quality) are fixed. No report is kept in the repository.
-- **In review:** every card head has the same height (branch `fix/card-heads`), without a migration.
+- **In review:** recurring payments that confirm themselves at a set time (branch `feat/automatic-confirmation`), with migration `0025_automatic_confirmation`.
 
 ## Next step
 
 **Owner:**
 
-1. Review and merge the card heads (`fix/card-heads`).
+1. Automatic confirmation (`feat/automatic-confirmation`): back up and run migration `0025` ([runbook](runbook.md#deploy)), then merge.
 2. Checks in production: MON-140, and `turso db shell moneyverse "PRAGMA foreign_keys"` prints `1` (MON-9).
 3. On the iPhone (MON-151, except the first):
    - Open an amount field where a verification code was offered (MON-109).
@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `fix/card-heads`** on `main` at `d21f1e7`: format, lint, types, 856 unit tests and the production build passed locally. In the browser suite 424 tests passed and 1 failed (`navigation.spec.ts`, "the bar stays in its place" at 375 px: it measured while the page was still loading); it then passed 12 repeats at every width.
+- **Branch `feat/automatic-confirmation`** on `main` at `5812500`: format, lint, types, 869 unit tests, the production build and the whole browser suite passed locally. Not tried on a real phone or with Turso.

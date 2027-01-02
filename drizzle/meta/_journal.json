@@ -176,6 +176,13 @@
       "when": 1798547919745,
       "tag": "0024_forecast_stopped",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1798884688648,
+      "tag": "0025_automatic_confirmation",
+      "breakpoints": true
     }
   ]
 }

@@ -49,6 +49,7 @@ import {
   Switch,
   Tag,
   TextField,
+  TimeField,
   ThemeMenu,
 } from '@/ui/kit/index.ts'
 import { ClockIcon, ListIcon, PlanIcon, PlusIcon } from '@/ui/kit/icons.tsx'
@@ -531,6 +532,7 @@ export function KitGallery() {
                 min={1}
                 max={120}
               />
+              <TimeField label="Čas" defaultValue="12:00" />
               <TextField
                 label="Nedostupné"
                 disabled

@@ -11,6 +11,14 @@ export function nextUp<T extends Pick<RecurringOccurrence, 'state'>>(
   ].slice(0, count)
 }
 
+/** When a payment is confirmed by itself unless another time is chosen. */
+export const NOON = '12:00'
+
+/** Whether only a tap confirms it: its day has come, and it will not be confirmed by itself. */
+export const waits = (
+  of: Pick<RecurringOccurrence, 'state' | 'automaticAt'>,
+): boolean => of.state === 'due' && of.automaticAt === null
+
 /** What monthly transfers bring to each account, in its own currency. */
 export function monthlyArrivals(
   payments: Pick<

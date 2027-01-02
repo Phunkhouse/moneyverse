@@ -24,7 +24,7 @@ import {
   type Budget,
   type CategoryBudgetRow,
 } from './budgets.ts'
-import { isDay, isMonth, isMonthStart } from './calendar.ts'
+import { addDays, isDay, isMonth, isMonthStart, isTime } from './calendar.ts'
 import { emptied } from './delete-account.ts'
 import {
   checkForecast,
@@ -85,7 +85,7 @@ import {
 
 export const FILE_FORMAT = 'moneyverse-export'
 // Icons, colours, account pictures, value reminders, the month's start, budgets, recurring payments,
-// deleted accounts, the order of accounts, the everyday setting, the closed reminder and forecasts came later without a new version: a file without them still imports, and an app that does not know them ignores them.
+// deleted accounts, the order of accounts, the everyday setting, the closed reminder, forecasts and automatic confirmation came later without a new version: a file without them still imports, and an app that does not know them ignores them.
 export const FILE_VERSION = 1
 
 export type ExportFile = {
@@ -170,6 +170,9 @@ export type ExportFile = {
     toAmountMinor: number | null
     everyMonths: number
     startsOn: string
+    /** Confirmed by itself at this time, for the days from the other on; missing when it waits. */
+    automaticAt?: string
+    automaticFrom?: string
     ended: boolean
     months: { month: string; dueOn: string; transactionId: string | null }[]
   }[]
@@ -311,6 +314,20 @@ export async function exportLedger(
       toAmountMinor: r.toAmountMinor,
       everyMonths: r.everyMonths,
       startsOn: r.startsOn,
+      ...(r.automaticAt !== null &&
+        r.automaticFrom !== null && {
+          automaticAt: r.automaticAt,
+          // A month whose transaction was deleted is not in the file, and must not be recorded again.
+          automaticFrom: decisions
+            .filter(
+              (d) =>
+                d.recurringId === r.id &&
+                d.transactionId !== null &&
+                !saved.has(d.transactionId),
+            )
+            .map((d) => addDays(d.dueOn, 1))
+            .reduce((a, b) => (b > a ? b : a), r.automaticFrom),
+        }),
       ended: r.ended,
       months: decisions
         .filter(
@@ -703,6 +720,17 @@ export function parseExportFile(text: string): ExportFile {
             throw invalid(`${where}.toAccountId`)
           if (!isEveryMonths(everyMonths)) throw invalid(`${where}.everyMonths`)
           if (!isDay(startsOn)) throw invalid(`${where}.startsOn`)
+          const automatic =
+            r.automaticAt === undefined
+              ? undefined
+              : {
+                  automaticAt: str(r.automaticAt, `${where}.automaticAt`),
+                  automaticFrom: str(r.automaticFrom, `${where}.automaticFrom`),
+                }
+          if (automatic && !isTime(automatic.automaticAt))
+            throw invalid(`${where}.automaticAt`)
+          if (automatic && !isDay(automatic.automaticFrom))
+            throw invalid(`${where}.automaticFrom`)
           const seen = new Set<string>()
           const months = list(r.months, `${where}.months`).map((one, j) => {
             const at = `${where}.months[${j}]`
@@ -745,6 +773,7 @@ export function parseExportFile(text: string): ExportFile {
                 : int(r.toAmountMinor, `${where}.toAmountMinor`),
             everyMonths,
             startsOn,
+            ...automatic,
             ended: bool(r.ended, `${where}.ended`),
             months,
           }
@@ -1028,6 +1057,10 @@ export async function importLedger(
       }
       const created = await createRecurring(t, userId, crypto.randomUUID(), {
         everyMonths: r.everyMonths,
+        automatic:
+          r.automaticAt !== undefined && r.automaticFrom !== undefined
+            ? { at: r.automaticAt, from: r.automaticFrom }
+            : null,
         entry:
           r.kind === 'transfer'
             ? {

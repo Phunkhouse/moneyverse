@@ -14,6 +14,7 @@ import {
   lastDayOf,
   monthOf,
   monthsBetween,
+  timeInPrague,
   todayInPrague,
 } from '@/server/money/calendar.ts'
 import {
@@ -69,6 +70,7 @@ import {
 } from '@/server/money/ledger.ts'
 import { loadRateBook } from '@/server/money/rates.ts'
 import {
+  confirmAutomatic,
   listRecurring,
   listRecurringMonths,
   nextDueOn,
@@ -121,8 +123,44 @@ export const categoriesOf = cache((userId: string) =>
   listCategories(getDb(), userId),
 )
 
+/** Per user, what is being recorded at the moment: requests that come together wait for one. */
+const recording = new Map<string, ReturnType<typeof recordAutomatic>>()
+
+async function recordAutomatic(userId: string) {
+  try {
+    return await confirmAutomatic(getDb(), userId, {
+      today: todayInPrague(),
+      time: timeInPrague(),
+    })
+  } catch (error) {
+    // The screen still opens; what was not recorded waits for a tap or the next time. Another
+    // server may have been recording it, so the lists are read again.
+    console.error(
+      'Automatic confirmation failed:',
+      error instanceof Error ? error.message : error,
+    )
+    return { changed: true, next: null }
+  }
+}
+
+/** Records the automatic payments whose time has passed (ADR 0010), once per request. */
+const automaticOf = cache((userId: string) => {
+  let running = recording.get(userId)
+  if (!running) {
+    running = recordAutomatic(userId).finally(() => recording.delete(userId))
+    recording.set(userId, running)
+  }
+  return running
+})
+
+/** Reads beside recording the automatic payments, and once more only when one was recorded. */
+async function afterAutomatic<T>(userId: string, read: () => Promise<T>) {
+  const [{ changed }, found] = await Promise.all([automaticOf(userId), read()])
+  return changed ? read() : found
+}
+
 const transactionsOf = cache((userId: string) =>
-  listTransactions(getDb(), userId),
+  afterAutomatic(userId, () => listTransactions(getDb(), userId)),
 )
 
 const monthValuesOf = cache((userId: string) =>
@@ -345,6 +383,8 @@ export type QuickAddData = {
   /** Whose data this is; entries waiting on the device are kept per user. */
   userId: string
   today: string
+  /** When today's next automatic payment is recorded: an open app then loads the screen anew. */
+  automaticNext?: string | null
   accounts: AccountChoice[]
   /** Active categories, most used and recent first. */
   categories: CategoryChoice[]
@@ -360,10 +400,11 @@ export type QuickAddData = {
 
 export async function quickAddData(userId: string): Promise<QuickAddData> {
   const { compareNames } = await getWords()
-  const [accounts, categories, transactions] = await Promise.all([
+  const [accounts, categories, transactions, automatic] = await Promise.all([
     accountsOf(userId),
     categoriesOf(userId),
     transactionsOf(userId),
+    automaticOf(userId),
   ])
   const scores = categoryScores(transactions)
   const accountChoice = (a: (typeof accounts)[number]): AccountChoice => ({
@@ -388,6 +429,7 @@ export async function quickAddData(userId: string): Promise<QuickAddData> {
   return {
     userId,
     today: todayInPrague(),
+    automaticNext: automatic.next,
     accounts: byGroup(
       accounts.filter((a) => !a.archived),
       (a) => a.type,
@@ -941,6 +983,10 @@ export type RecurringPayment = RecurringLook & {
   toAccountId: string | null
   /** The first month not decided yet: what editing changes from. */
   nextOn: string
+  /** When a due one is confirmed by itself, such as `12:00`; null when it waits for a tap. */
+  automaticAt: string | null
+  /** `nextOn` has come, and only a tap confirms it. */
+  waiting: boolean
 }
 
 export type RecurringData = {
@@ -984,7 +1030,7 @@ export const recurringOverview = cache(
       transactionsOf(userId),
       rateBook(),
       listRecurring(db, userId),
-      listRecurringMonths(db, userId),
+      afterAutomatic(userId, () => listRecurringMonths(db, userId)),
       displayOf(userId),
     ])
     // A month confirmed by a transfer may have lost one of its accounts since (ADR 0018).
@@ -1036,6 +1082,7 @@ export const recurringOverview = cache(
 
     const all = occurrencesOf(payments, decisions, transactionIds, {
       today,
+      time: timeInPrague(),
       to,
     })
     const summed = all.map(({ transactionId, ...occurrence }) => {
@@ -1045,7 +1092,11 @@ export const recurringOverview = cache(
       const day = recorded?.date ?? occurrence.dueOn
       const inCzk = convertToCzk(book, shown.amountMinor, shown.currency, day)
       const converted = convertedOn(display, day, shown.currency, inCzk)
-      return { ...inCzk, item: { ...shown, ...occurrence, converted } }
+      const automaticAt = shown.archived ? null : occurrence.automaticAt
+      return {
+        ...inCzk,
+        item: { ...shown, ...occurrence, automaticAt, converted },
+      }
     })
     const occurrences: RecurringOccurrence[] = summed.map((o) => o.item)
     /** The calendar has calendar months, so they are converted by their own last day. */
@@ -1068,6 +1119,11 @@ export const recurringOverview = cache(
         missingRate: sums.missingRate,
       }
     }
+    const waiting = new Set(
+      occurrences
+        .filter((o) => o.state === 'due' && o.automaticAt === null)
+        .map((o) => `${o.recurringId}:${o.dueOn}`),
+    )
     const first = occurrences[0]?.month ?? current
     const months = monthsBetween(first < current ? first : current, to)
     return {
@@ -1080,14 +1136,19 @@ export const recurringOverview = cache(
       ),
       payments: payments
         .filter((p) => !p.ended)
-        .map((p) => ({
-          ...look(p, p),
-          id: p.id,
-          accountId: p.accountId,
-          categoryId: p.categoryId,
-          toAccountId: p.toAccountId,
-          nextOn: nextDueOn(p, decisions, transactionIds),
-        }))
+        .map((p) => {
+          const nextOn = nextDueOn(p, decisions, transactionIds)
+          return {
+            ...look(p, p),
+            id: p.id,
+            accountId: p.accountId,
+            categoryId: p.categoryId,
+            toAccountId: p.toAccountId,
+            nextOn,
+            automaticAt: p.automaticAt,
+            waiting: waiting.has(`${p.id}:${nextOn}`),
+          }
+        })
         .sort(
           (a, b) =>
             a.nextOn.localeCompare(b.nextOn) || compareNames(a.name, b.name),

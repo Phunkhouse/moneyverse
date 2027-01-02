@@ -181,6 +181,9 @@
   // The chosen day in a date field's calendar, as everything chosen.
   --sf-calendar-selected-bg: var(--chosen);
   --sf-calendar-selected-color: var(--on-chosen);
+  // And the chosen hour and minute in a time field's lists.
+  --sf-time-lists-selected-bg: var(--chosen);
+  --sf-time-lists-selected-color: var(--on-chosen);
   --sf-color-backdrop: rgba(28, 24, 21, 0.45);
   // Chips (ChoiceChips, ActionChip): a surface with a line, the chosen one filled, as primary buttons.
   --sf-choice-checked-bg: var(--chosen);

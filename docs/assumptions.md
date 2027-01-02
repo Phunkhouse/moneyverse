@@ -16,7 +16,7 @@ When an entry changes, update the rules and tests that depend on it in the same 
 | C-06 | Setup: starter pack MVP profile, Standard CI, public repository, Claude PR review, small custom UI kit like Systerna's; backlog in `docs/BACKLOG.md`, moved to the Vikunja queue (`MON`) by the owner on 2026-12-16; the owner merges | Owner, 2026-11-26, in the setup session; 2026-12-16 for the queue | `AGENTS.md`, ADR 0002 |
 | C-07 | ČNB publishes free daily CZK rates for EUR and USD that a server can fetch (was O-12) | ČNB API documentation `https://api.cnb.cz/cnbapi/api-docs`, read and called 2026-11-27: `/exrates/daily` and `/exrates/daily-year`; a weekend returns the previous list with its `validFor` | `src/server/money/rates.ts`, AC-15, ADR 0005 |
 | C-08 | Budgets are monthly limits without rollover (was O-07, A-8) | Owner, 2026-12-22 (answers Q-4, MON-33) | R-14, ADR 0009 |
-| C-09 | Recurring payments are recorded only after the owner confirms them (was O-06, A-7) | Owner, 2026-12-22 (answers Q-5, MON-34) | R-15, R-16, ADR 0010 |
+| C-09 | Recurring payments are recorded only after the owner confirms them (was O-06, A-7), except those the owner sets to confirm themselves | Owner, 2026-12-22 (answers Q-5, MON-34) and 2027-01-02 | R-15, R-16, ADR 0010 |
 
 ## Open
 

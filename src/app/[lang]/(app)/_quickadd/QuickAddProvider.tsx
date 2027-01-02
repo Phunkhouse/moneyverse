@@ -17,7 +17,7 @@ import type { QuickAddData, TransactionItem } from '@/app/_lib/money.ts'
 import type { WaitingEntry } from '@/app/_outbox/entry.ts'
 import { remove, restore, start } from '@/app/_outbox/outbox.ts'
 import { prepareOffline } from '@/app/_outbox/prepare.ts'
-import { todayInPrague } from '@/ui/format.ts'
+import { timeInPrague, todayInPrague } from '@/ui/format.ts'
 import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
@@ -135,19 +135,23 @@ export function QuickAddProvider({
   const idle = session === null && notice === null
 
   // An app left open shows the day it was loaded on. Looked at again on a new day, it loads the
-  // screen anew (MON-131), but not under an open sheet; saving there does that anyway.
+  // screen anew (MON-131), and so once an automatic payment's time has passed (ADR 0010), but not under an open sheet; saving there does that anyway.
   const loadedOn = data?.today
+  const automaticNext = data?.automaticNext ?? null
   useEffect(() => {
     if (!loadedOn || !idle || offlinePage) return
     let asked = false
     const look = () => {
       if (asked || document.visibilityState !== 'visible') return
-      if (loadedOn === todayInPrague()) return
+      const recorded = automaticNext !== null && automaticNext <= timeInPrague()
+      if (loadedOn === todayInPrague() && !recorded) return
       asked = true
-      // Without a connection it is tried again the next time.
-      void refreshAction().catch(() => {
-        asked = false
-      })
+      // Without a connection, or with this device's clock ahead, it is tried again the next time.
+      void refreshAction()
+        .catch(() => {})
+        .finally(() => {
+          asked = false
+        })
     }
     // A sheet or toast may have been in the way.
     look()
@@ -158,7 +162,7 @@ export function QuickAddProvider({
       document.removeEventListener('visibilitychange', look)
       window.removeEventListener('focus', look)
     }
-  }, [loadedOn, idle, offlinePage])
+  }, [loadedOn, automaticNext, idle, offlinePage])
 
   const value = useMemo(
     () => ({ data, setData, open, openWaiting, notify, dismiss, idle }),
