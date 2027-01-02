@@ -49,6 +49,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 | R-34 | A switch in Settings hides every amount and percentage behind dots, on this device only, to show the app to someone (owner, 2026-12-28, MON-145, [ADR 0023](decisions/0023-hiding-numbers.md)) |
 | R-35 | Settings shows the version in use as a readable number, with its commit and the day it was built, and links to the commit (owner, 2026-12-28, [runbook](runbook.md#versions)) |
 | R-36 | A forecast follows the spending of one expense category over 1 to 24 months and compares it with a cost to beat, to test whether another way costs less; it can start again when it ends (owner, 2026-12-26 and 2026-12-29, MON-122, [ADR 0024](decisions/0024-forecasts.md)). Set up, changed and deleted in Plan (MON-126) |
+| R-37 | The amount of an entry can be worked out on its keypad with − + × ÷, opened by an icon; only the result is saved (owner, 2027-01-02) |
 | R-31 | A month can start on a day the user sets, the 2nd to the 28th or the last day; calendar months are the default (owner, 2026-12-22, MON-32, [ADR 0008](decisions/0008-your-month.md)) |
 | R-14 | Monthly budgets in CZK, each with a name, icon, colour and any expense categories, with progress and overspending; a category is in one budget at most; no rollover (owner, 2026-12-22, MON-33, [ADR 0009](decisions/0009-budgets.md); owner, 2026-12-24, MON-97, [ADR 0021](decisions/0021-custom-budgets.md)) |
 | R-15 | Recurring payments, income and transfers, every month, 3 months, 6 months or year, or any other number of months or years up to 10 years (owner, 2026-12-24, MON-96), on a calendar in Plán (owner, 2026-12-22, MON-34, [ADR 0010](decisions/0010-recurring-payments.md)) |
@@ -63,7 +64,7 @@ Status words: **confirmed** (by whom, date), **decided** (link), **assumption**,
 
 ### W-4 Log a transaction
 
-The owner opens the app from the home screen, types the amount on a keypad that is ready immediately, taps a category (most used and recent first) and saves; the last used account and today's date are already filled in. What and note are optional. A wrong entry is undone from the confirmation, or edited or deleted later; a missing category is added on the Categories page. The search beside the recent categories finds past descriptions too, which bring their last category (D-9).
+The owner opens the app from the home screen, types the amount on a keypad that is ready immediately, taps a category (most used and recent first) and saves; the last used account and today's date are already filled in. What and note are optional. A wrong entry is undone from the confirmation, or edited or deleted later; a missing category is added on the Categories page. The search beside the recent categories finds past descriptions too, which bring their last category (D-9). An icon opens a calculator for an amount that has to be worked out first (R-37).
 
 - [ ] **AC-1** From the home screen, an expense with amount and category is saved in 3 taps after typing the amount, with today's date and the last used account filled in; walkthrough (R-1)
 - [x] **AC-2** A credit card payment moves money from checking to the card, changes both balances, and does not appear in spending totals; test (R-2) — Covered by `src/server/money/reports.test.ts` (credit card payment), with the screens since PR #7 (Claude Code, 2026-11-28).

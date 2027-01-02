@@ -27,7 +27,6 @@ import { todayInPrague, type Currency } from '@/ui/format.ts'
 import {
   AccountMark,
   AmountField,
-  applyKey,
   Banner,
   Button,
   ChoiceChips,
@@ -45,6 +44,18 @@ import {
   updateTransactionAction,
   type UndoOp,
 } from './actions.ts'
+import {
+  applyCalculationKey,
+  isCalculation,
+  isSign,
+  MAX_MINOR,
+  minorToAmount,
+  resultOf,
+  showCalculation,
+  SHOWN_SIGNS,
+  SIGNS,
+  textToMinor,
+} from './calculation.ts'
 import { CategoryPicker } from './CategoryPicker.tsx'
 import styles from './quickadd.module.scss'
 
@@ -63,13 +74,6 @@ function minorToText(minor: number) {
   return `${whole},${String(cents).padStart(2, '0').replace(/0$/, '')}`
 }
 
-/** Keypad text to minor units, for the save button's label only; the server parses again. */
-function textToMinor(text: string) {
-  if (!text) return 0
-  const [whole, fraction = ''] = text.split(',')
-  return Number(whole || '0') * 100 + Number(fraction.padEnd(2, '0'))
-}
-
 /** How the toast's Undo reverses what the sheet did. */
 export type SheetUndo =
   | UndoOp
@@ -84,6 +88,10 @@ type Props = {
   edit?: TransactionItem
   /** An entry still waiting on this device to change. */
   waiting?: WaitingEntry
+  /** The calculator is open: a row of signs over the keypad. */
+  calculating: boolean
+  /** A sign typed on a computer opens it. */
+  onCalculating: () => void
   onSaved: (notice: { message: string; undo?: SheetUndo }) => void
 }
 
@@ -97,7 +105,14 @@ function fieldsOf(item: TransactionItem): EntryPayload {
 }
 
 /** The quick add sheet (W-4): keypad first, then the category; last account and today filled in. */
-export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
+export function QuickAddForm({
+  data,
+  edit,
+  waiting,
+  calculating,
+  onCalculating,
+  onSaved,
+}: Props) {
   const { t, formatMoney, exact, currencySymbol, decimalMark, markThousands } =
     useWords()
 
@@ -122,7 +137,8 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
   const [today] = useState(() => todayInPrague())
   const [id] = useState(() => edit?.id ?? waiting?.id ?? crypto.randomUUID())
   const [kind, setKind] = useState<Kind>(from?.kind ?? 'expense')
-  const [amount, setAmount] = useState(from?.amount ?? '')
+  /** The amount as typed, or a calculation that gives it: "600-200". */
+  const [typed, setTyped] = useState(from?.amount ?? '')
   const [categoryId, setCategoryId] = useState<string | null>(
     from?.categoryId ?? null,
   )
@@ -168,11 +184,28 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
     account?.currency ?? edit?.currency ?? waiting?.look.currency ?? 'CZK'
   const crossCurrency =
     kind === 'transfer' && !!toAccount && toAccount.currency !== currency
-  const minor = textToMinor(amount)
+  const calculation = isCalculation(typed)
+  // For what is shown and sent; the server parses the amount again.
+  const result = calculation ? resultOf(typed) : textToMinor(typed)
+  const minor = result ?? 0
+  const amount = calculation ? minorToAmount(Math.max(minor, 0)) : typed
+  // Closing the calculator keeps its result as the amount.
+  if (calculation && !calculating)
+    setTyped(minor > 0 && minor <= MAX_MINOR ? amount : '')
+  const noAmount = !calculation
+    ? null
+    : result === null
+      ? t.quickAdd.divideByZero
+      : result <= 0
+        ? t.quickAdd.notPositive
+        : result > MAX_MINOR
+          ? t.quickAdd.tooLarge
+          : null
   // Said here, as an entry saved without a connection would be refused only later (MON-134).
   const wrongDay = date !== '' && !isDay(date)
   const valid =
     minor > 0 &&
+    !noAmount &&
     !!account &&
     // Empty while the date field is cleared: nothing is saved until a day is chosen again.
     date !== '' &&
@@ -280,9 +313,9 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
 
   // On a computer, digits typed anywhere outside a text field go to the amount; Enter saves.
   // While the search is open, it has the keys.
-  const keysRef = useRef({ save, picking })
+  const keysRef = useRef({ save, picking, onCalculating })
   useEffect(() => {
-    keysRef.current = { save, picking }
+    keysRef.current = { save, picking, onCalculating }
   })
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -302,10 +335,12 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
       if (inField) return
       if (
         /^\d$/.test(event.key) ||
-        [',', '.', 'Backspace'].includes(event.key)
+        [',', '.', 'Backspace'].includes(event.key) ||
+        isSign(event.key)
       ) {
         event.preventDefault()
-        setAmount((current) => applyKey(current, event.key))
+        if (isSign(event.key)) keysRef.current.onCalculating()
+        setTyped((current) => applyCalculationKey(current, event.key))
       }
     }
     document.addEventListener('keydown', onKey)
@@ -335,7 +370,15 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
     )
   }
 
-  const amountText = `${markThousands((amount || '0').replace(',', decimalMark))}\u00a0${currencySymbol(currency)}`
+  const showNumber = (text: string) =>
+    markThousands(text.replace(',', decimalMark))
+  const amountText = `${
+    result === null
+      ? '0'
+      : calculation
+        ? `${minor < 0 ? '−' : ''}${showNumber(minorToAmount(minor))}`
+        : showNumber(typed || '0')
+  }\u00a0${currencySymbol(currency)}`
   const yesterday = addDays(today, -1)
   return (
     <div className={styles.form}>
@@ -359,13 +402,19 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
         />
       </div>
 
+      {calculating && (
+        <p className={styles.calculation}>
+          <span>{calculation && showCalculation(typed, showNumber)}</span>
+        </p>
+      )}
       {/* Read out as it changes; not a status role, which the toast uses. */}
       <p
         className={[
           styles.amount,
           kind === 'income' && styles.income,
           // More than 6 characters typed, at .amount's 56 px, do not fit a phone beside the currency.
-          amount.length > 6 && styles.long,
+          (calculation ? minorToAmount(minor) : typed).length > 6 &&
+            styles.long,
         ]
           .filter(Boolean)
           .join(' ')}
@@ -377,7 +426,18 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
       </p>
 
       <Keypad
-        onKey={(key) => setAmount((current) => applyKey(current, key))}
+        onKey={(key) =>
+          setTyped((current) => applyCalculationKey(current, key))
+        }
+        extra={
+          calculating
+            ? SIGNS.map((key) => ({
+                key,
+                shown: SHOWN_SIGNS[key],
+                label: t.quickAdd.signs[key],
+              }))
+            : undefined
+        }
         labels={{
           backspace: t.quickAdd.backspace,
           decimal: t.quickAdd.decimal,
@@ -496,8 +556,8 @@ export function QuickAddForm({ data, edit, waiting, onSaved }: Props) {
           </Button>
         )}
         <Button block onClick={save} disabled={!valid} busy={pending}>
-          {verb}
-          {minor > 0 && ` · ${exact.formatMoney(minor, currency)}`}
+          {noAmount ?? verb}
+          {!noAmount && minor > 0 && ` · ${exact.formatMoney(minor, currency)}`}
         </Button>
       </div>
     </div>

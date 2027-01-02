@@ -17,8 +17,10 @@
   isolation: isolate;
   display: flex;
   justify-content: center;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
+  // As tall with small digits as with large ones, so that no key moves under the finger.
+  height: calc(var(--fs-3xl) * 1.1);
   container-type: inline-size;
   --largest: var(--fs-3xl);
   @include figure.type;
@@ -42,6 +44,24 @@
   border-radius: 50%;
   background: var(--ochre);
   opacity: 0.4;
+}
+
+// What is being worked out, over its result. One line, whose end shows when it is longer: another
+// line would move the keys under the finger.
+.calculation {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-height: 22px;
+  margin-bottom: calc(-1 * var(--sp-2));
+  color: var(--ink-2);
+  line-height: 22px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  > span {
+    margin-inline: auto;
+  }
 }
 
 .income {

@@ -18,6 +18,7 @@ import type { WaitingEntry } from '@/app/_outbox/entry.ts'
 import { remove, restore, start } from '@/app/_outbox/outbox.ts'
 import { prepareOffline } from '@/app/_outbox/prepare.ts'
 import { timeInPrague, todayInPrague } from '@/ui/format.ts'
+import { CalculatorIcon } from '@/ui/kit/icons.tsx'
 import { Sheet, Toast } from '@/ui/kit/index.ts'
 import { useWords } from '#words'
 import type { Messages } from '@/ui/messages/index.ts'
@@ -81,15 +82,18 @@ export function QuickAddProvider({
     edit?: TransactionItem
     waiting?: WaitingEntry
   } | null>(null)
+  const [calculating, setCalculating] = useState(false)
   const [notice, setNotice] = useState<Shown | null>(null)
   const [, startUndo] = useTransition()
 
   const open = useCallback((edit?: TransactionItem) => {
     setNotice(null)
+    setCalculating(false)
     setSession({ key: Date.now(), edit })
   }, [])
   const openWaiting = useCallback((waiting: WaitingEntry) => {
     setNotice(null)
+    setCalculating(false)
     setSession({ key: Date.now(), waiting })
   }, [])
   const close = useCallback(() => setSession(null), [])
@@ -181,6 +185,16 @@ export function QuickAddProvider({
               ? t.quickAdd.editTitle
               : t.quickAdd.newTitle
         }
+        toggle={
+          session && !session.edit?.locked && data && canEnter(data, session)
+            ? {
+                label: t.quickAdd.calculator,
+                icon: <CalculatorIcon />,
+                pressed: calculating,
+                onClick: () => setCalculating(!calculating),
+              }
+            : undefined
+        }
       >
         {session?.edit?.locked && (
           <LockedTransfer
@@ -197,6 +211,8 @@ export function QuickAddProvider({
             data={data}
             edit={session.edit}
             waiting={session.waiting}
+            calculating={calculating}
+            onCalculating={() => setCalculating(true)}
             onSaved={({ message, undo: op }) => {
               close()
               notify({
@@ -221,6 +237,13 @@ export function QuickAddProvider({
     </QuickAddContext.Provider>
   )
 }
+
+/** Without an account to take it from there is no amount to enter, as in QuickAddForm. */
+const canEnter = (
+  data: QuickAddData,
+  entry: { edit?: TransactionItem; waiting?: WaitingEntry },
+) =>
+  !!entry.edit || !!entry.waiting || data.accounts.some((a) => !a.valueTracked)
 
 async function undoSheet(t: Messages, op: SheetUndo) {
   const undone = { message: t.quickAdd.undone }

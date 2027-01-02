@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible, settled } from './axe.ts'
 import { categoryField, chooseCategory, searchClosed } from './entry.ts'
 
 // AC-1 and AC-3 on a phone-sized screen, against invented data from global-setup.ts.
@@ -253,4 +254,95 @@ test('a click elsewhere in the form closes the search on a computer', async ({
   await sheet.getByRole('radio', { name: 'Yesterday' }).click()
   await expect(sheet.getByRole('radio', { name: 'Yesterday' })).toBeChecked()
   await expect(page.getByRole('searchbox')).toBeHidden()
+})
+
+test('works out an amount with the calculator, and saves the result only (R-37)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const sheet = await openQuickAdd(page, '/transactions')
+  const key = (name: string) => sheet.getByRole('button', { name, exact: true })
+  const calculator = key('Calculator')
+  const amount = sheet.getByRole('paragraph').filter({ hasText: 'Amount: ' })
+  await expect(key('Minus')).toHaveCount(0)
+  // A tap while the sheet still slides in would scroll it.
+  await settled(page)
+  await typeAmount(sheet, '600')
+  await calculator.click()
+  await expect(calculator).toHaveAttribute('aria-pressed', 'true')
+  await settled(page)
+
+  // The first sign and a longer calculation move no key under the finger.
+  const top = async () => (await key('7').boundingBox())!.y
+  const before = await top()
+  await key('Minus').click()
+  await typeAmount(sheet, '200')
+  await key('Minus').click()
+  await typeAmount(sheet, '100')
+  await expect(sheet.getByText('600 − 200 − 100')).toBeVisible()
+  await expect(amount).toHaveText(/300\sKč/)
+  for (let i = 0; i < 9; i++) {
+    await key('Plus').click()
+    await typeAmount(sheet, '1000')
+  }
+  await expect(amount).toHaveText(/9\s300\sKč/)
+  expect(await top()).toBe(before)
+  // Nor does a result so long that its digits are smaller.
+  await key('Times').click()
+  await typeAmount(sheet, '9000')
+  await expect(amount).toHaveText(/9\s008\s300\sKč/)
+  expect(await top()).toBe(before)
+  for (let i = 0; i < 5; i++) await key('Delete digit').click()
+  await expect(key('0')).toBeInViewport({ ratio: 1 })
+  await expect(
+    sheet.getByRole('button', { name: /Save expense/ }),
+  ).toBeInViewport({ ratio: 1 })
+  await expectAccessible(page)
+
+  // Nothing to save, and the button says why.
+  await key('Divided by').click()
+  await typeAmount(sheet, '0')
+  await expect(key('Can’t divide by zero')).toBeDisabled()
+  await key('Delete digit').click()
+  await typeAmount(sheet, '1')
+  await key('Minus').click()
+  await typeAmount(sheet, '9999')
+  await expect(key('The result must be more than zero')).toBeDisabled()
+  for (let i = 0; i < 3; i++) await key('Delete digit').click()
+
+  // Closed, the result is the amount, which the keypad goes on with.
+  await calculator.click()
+  await expect(key('Minus')).toHaveCount(0)
+  await expect(amount).toHaveText(/9\s291\sKč/)
+  await key('Delete digit').click()
+  await chooseCategory(sheet, 'Jídlo')
+  await sheet.getByRole('button', { name: /Save expense/ }).click()
+  await expect(page.getByRole('status')).toContainText('Saved 929 Kč · Jídlo')
+
+  // The next entry opens with the calculator closed.
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('status')).toContainText('Undone')
+  const next = await openQuickAdd(page)
+  await expect(
+    next.getByRole('button', { name: 'Calculator' }),
+  ).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('typing a sign on a computer opens the calculator, and Enter saves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const sheet = await openQuickAdd(page)
+  const calculator = sheet.getByRole('button', { name: 'Calculator' })
+  await page.keyboard.type('600-200*2/3')
+  await expect(calculator).toHaveAttribute('aria-pressed', 'true')
+  await expect(sheet.getByText('600 − 200 × 2 ÷ 3')).toBeVisible()
+  // In a text field a sign is only a sign.
+  await sheet.getByLabel('Description (optional)').fill('1-1')
+  await expect(sheet.getByText('600 − 200 × 2 ÷ 3')).toBeVisible()
+  await chooseCategory(sheet, 'Jídlo')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status')).toContainText('Saved 466.67 Kč · 1-1')
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('status')).toContainText('Undone')
 })

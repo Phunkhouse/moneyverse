@@ -14,6 +14,13 @@ type Props = {
   back?: { label: string; onClick: () => void }
   /** Quiet words at the end of the header. */
   aside?: ReactNode
+  /** A round icon button before ×, which switches something in the sheet on and off. */
+  toggle?: {
+    label: string
+    icon: ReactNode
+    pressed: boolean
+    onClick: () => void
+  }
   /** As tall as a sheet can be, whatever is in it. */
   full?: boolean
   /** What takes the focus once it has closed, when not the opener. */
@@ -51,6 +58,7 @@ export function Sheet({
   title,
   back,
   aside,
+  toggle,
   full,
   returnFocus,
   children,
@@ -74,7 +82,7 @@ export function Sheet({
       }
       closeButton={!back}
       headerActions={
-        back && (
+        back ? (
           <button
             type="button"
             className="sf-dialog__action"
@@ -83,6 +91,18 @@ export function Sheet({
           >
             <BackIcon />
           </button>
+        ) : (
+          toggle && (
+            <button
+              type="button"
+              className={`sf-dialog__action ${styles.toggle}`}
+              aria-label={toggle.label}
+              aria-pressed={toggle.pressed}
+              onClick={toggle.onClick}
+            >
+              {toggle.icon}
+            </button>
+          )
         )
       }
       returnFocus={returnFocus}
