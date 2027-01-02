@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `feat/automatic-confirmation`** on `main` at `5812500`: format, lint, types, 869 unit tests, the production build and the whole browser suite passed locally. Not tried on a real phone or with Turso.
+- **Branch `feat/automatic-confirmation`** on `main` at `5812500`: format, lint, types, 871 unit tests, the production build and the whole browser suite passed locally. Not tried on a real phone or with Turso.

@@ -1,9 +1,9 @@
 import { connection } from 'next/server'
-import { timeInPrague, todayInPrague } from '@/server/money/calendar.ts'
-import { confirmAutomatic } from '@/server/money/recurring.ts'
+import { todayInPrague } from '@/server/money/calendar.ts'
 import { exportLedger, exportText } from '@/server/money/transfer-file.ts'
 import { getAuth } from '../../_lib/auth.ts'
 import { getDb } from '../../_lib/db.ts'
+import { recordAutomatic } from '../../_lib/money.ts'
 
 /**
  * Downloads the signed-in user's whole ledger as JSON (R-18, AC-13). The session is checked
@@ -15,10 +15,7 @@ export async function GET(request: Request) {
   if (!session) return new Response('Unauthorized', { status: 401 })
   const db = getDb()
   // As on every screen, so the file has the automatic payments whose time has passed.
-  await confirmAutomatic(db, session.user.id, {
-    today: todayInPrague(),
-    time: timeInPrague(),
-  })
+  await recordAutomatic(session.user.id)
   const file = await exportLedger(db, session.user.id)
   return new Response(exportText(file), {
     headers: {

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
+import { recurring } from '../db/schema.ts'
 import { createTestDb, createTestUser } from '../test/database.ts'
 import {
   createAccount,
@@ -570,6 +572,17 @@ describe('recurring payments in the database', () => {
       expect(await updateRecurring(db, me, id, later('18:00'))).toMatchObject({
         automaticFrom: '2027-03-01',
       })
+    })
+
+    it('passes over a payment without the day it became automatic', async () => {
+      const { id } = await create(automatic('2026-11-26'))
+      await create(automatic('2026-11-26'))
+      await db
+        .update(recurring)
+        .set({ automaticFrom: null })
+        .where(eq(recurring.id, id))
+      expect((await pass(TODAY, '12:00')).changed).toBe(true)
+      expect(await listTransactions(db, me)).toHaveLength(1)
     })
 
     it('refuses a time that is none', async () => {

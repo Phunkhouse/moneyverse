@@ -14,7 +14,7 @@ import {
   lastDayOf,
   monthOf,
   monthsBetween,
-  timeInPrague,
+  nowInPrague,
   todayInPrague,
 } from '@/server/money/calendar.ts'
 import {
@@ -126,14 +126,12 @@ export const categoriesOf = cache((userId: string) =>
 /** Per user, what is being recorded at the moment: requests that come together wait for one. */
 const recording = new Map<string, ReturnType<typeof recordAutomatic>>()
 
-async function recordAutomatic(userId: string) {
+/** Also for the export. Never throws, so neither depends on it. */
+export async function recordAutomatic(userId: string) {
   try {
-    return await confirmAutomatic(getDb(), userId, {
-      today: todayInPrague(),
-      time: timeInPrague(),
-    })
+    return await confirmAutomatic(getDb(), userId, nowInPrague())
   } catch (error) {
-    // The screen still opens; what was not recorded waits for a tap or the next time. Another
+    // The screen still opens and the export still downloads; what was not recorded waits for a tap or the next time. Another
     // server may have been recording it, so the lists are read again.
     console.error(
       'Automatic confirmation failed:',
@@ -1011,7 +1009,7 @@ export const recurringOverview = cache(
   async (userId: string): Promise<RecurringData> => {
     const { compareNames, t } = await getWords()
     const db = getDb()
-    const today = todayInPrague()
+    const { today, time } = nowInPrague()
     const current = today.slice(0, 7)
     const to = addMonths(current, 12)
     const [
@@ -1082,7 +1080,7 @@ export const recurringOverview = cache(
 
     const all = occurrencesOf(payments, decisions, transactionIds, {
       today,
-      time: timeInPrague(),
+      time,
       to,
     })
     const summed = all.map(({ transactionId, ...occurrence }) => {

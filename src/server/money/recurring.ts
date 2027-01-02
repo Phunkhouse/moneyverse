@@ -524,6 +524,7 @@ export async function confirmAutomatic(
         eq(recurring.userId, userId),
         eq(recurring.ended, false),
         isNotNull(recurring.automaticAt),
+        isNotNull(recurring.automaticFrom),
         eq(moneyAccount.archived, false),
         sql`coalesce(${target.archived}, 0) = 0`,
         sql`coalesce(${category.archived}, 0) = 0`,

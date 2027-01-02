@@ -142,6 +142,14 @@ export function timeInPrague(now: Date = new Date()): string {
   }).format(now)
 }
 
+/** The day and the time from one reading of the clock, so that midnight cannot fall between them. */
+export function nowInPrague(now: Date = new Date()): {
+  today: Day
+  time: string
+} {
+  return { today: todayInPrague(now), time: timeInPrague(now) }
+}
+
 /** Today in Czech time, the app's calendar (R-25). */
 export function todayInPrague(now: Date = new Date()): Day {
   return new Intl.DateTimeFormat('en-CA', {
