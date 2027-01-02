@@ -32,7 +32,8 @@
   }
 
   // A 36 px circle inside the 44 px touch target.
-  :global(.sf-dialog__close) {
+  :global(.sf-dialog__close),
+  .toggle {
     border-radius: 50%;
     background: var(--surface-2);
     box-shadow: inset 0 0 0 4px var(--bg);
@@ -42,6 +43,11 @@
       width: 18px;
       height: 18px;
     }
+  }
+
+  .toggle[aria-pressed='true'] {
+    background: var(--chosen);
+    color: var(--on-chosen);
   }
 
   :global(.sf-dialog__body) {

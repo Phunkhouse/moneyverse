@@ -4,6 +4,27 @@
   gap: var(--sp-2);
 }
 
+.withExtra {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.extra {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+
+  .key {
+    background: var(--surface-2);
+    font-weight: var(--w-head);
+
+    &:active {
+      background: var(--accent-soft);
+    }
+  }
+}
+
 .key {
   min-height: 52px;
   border: 0;

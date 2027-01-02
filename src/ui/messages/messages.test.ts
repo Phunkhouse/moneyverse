@@ -43,6 +43,7 @@ const SAME = [
   /^charts\.worth\.(periods\.\d\.short$|on\()/,
   /^budgets\.blockOf\(/,
   /^plan\.title$/,
+  /^quickAdd\.signs\.[-+]$/,
 ]
 
 describe('how often a payment repeats', () => {

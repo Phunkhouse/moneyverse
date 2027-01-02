@@ -35,15 +35,21 @@ export function applyKey(amount: string, key: string): string {
   return whole.length >= 9 ? amount : amount + key
 }
 
-type Props = {
-  onKey: (key: Key) => void
+type Props<Extra extends string> = {
+  onKey: (key: Key | Extra) => void
   labels: { backspace: string; decimal: string }
+  /** A row of further keys over the digits, such as a calculator's signs. */
+  extra?: { key: Extra; shown: string; label: string }[]
 }
 
 /** The on-screen amount keypad (W-4): ready as soon as the sheet opens. */
-export function Keypad({ onKey, labels }: Props) {
+export function Keypad<Extra extends string = never>({
+  onKey,
+  labels,
+  extra,
+}: Props<Extra>) {
   const { decimalMark } = useWords()
-  return (
+  const keypad = (
     <div className={styles.keypad}>
       {KEYS.map((key) => (
         <button
@@ -62,6 +68,25 @@ export function Keypad({ onKey, labels }: Props) {
           {key === ',' ? decimalMark : key}
         </button>
       ))}
+    </div>
+  )
+  if (!extra) return keypad
+  return (
+    <div className={styles.withExtra}>
+      <div className={styles.extra}>
+        {extra.map(({ key, shown, label }) => (
+          <button
+            key={key}
+            type="button"
+            className={styles.key}
+            aria-label={label}
+            onClick={() => onKey(key)}
+          >
+            {shown}
+          </button>
+        ))}
+      </div>
+      {keypad}
     </div>
   )
 }

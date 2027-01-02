@@ -161,6 +161,13 @@ const texts = ({ count, entries, example }: Counting): Messages => ({
     amount: 'Amount',
     backspace: 'Delete digit',
     decimal: 'Decimal point',
+    /** The button in the sheet's header that opens a row of signs over the keypad. */
+    calculator: 'Calculator',
+    signs: { '-': 'Minus', '+': 'Plus', '*': 'Times', '/': 'Divided by' },
+    /** On the save button, in place of its name, while a calculation gives no amount. */
+    divideByZero: 'Can’t divide by zero',
+    notPositive: 'The result must be more than zero',
+    tooLarge: 'The result is too large',
     category: 'Category',
     /** Over the search while no category is chosen: it finds past descriptions too. */
     whatOrCategory: 'What',
