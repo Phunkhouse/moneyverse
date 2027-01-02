@@ -28,8 +28,9 @@ import { useWords } from '#words'
 import { useQuickAdd } from '../_quickadd/QuickAddProvider.tsx'
 import { endRecurringAction } from './actions.ts'
 import { calendarGrid } from './calendar-grid.ts'
-import { farYear } from './next-up.ts'
+import { farYear, waits } from './next-up.ts'
 import {
+  AutomaticTag,
   Occurrences,
   RecurringAbout,
   RecurringAmount,
@@ -61,9 +62,7 @@ export function Calendar({ data }: { data: RecurringData }) {
     setDay(months[to] === current ? today : null)
   }
   const onDay = (of: string) => occurrences.filter((o) => o.dueOn === of)
-  const waiting = occurrences.filter(
-    (o) => o.state === 'due' && o.dueOn !== day,
-  )
+  const waiting = occurrences.filter((o) => waits(o) && o.dueOn !== day)
   const { lead, days } = calendarGrid(month)
   const totals = data.totals[month]
   const noAccounts = quickAdd?.accounts.every((a) => a.valueTracked) ?? false
@@ -160,7 +159,7 @@ export function Calendar({ data }: { data: RecurringData }) {
           ))}
           {days.map((one, i) => {
             const items = onDay(one)
-            const open = items.some((o) => o.state === 'due')
+            const open = items.some(waits)
             return (
               <button
                 key={one}
@@ -268,7 +267,6 @@ export function Calendar({ data }: { data: RecurringData }) {
                   data.payments[i - 1]?.nextOn,
                   payment.nextOn,
                 )
-                const due = payment.nextOn <= today
                 return (
                   <li
                     key={payment.id}
@@ -281,11 +279,18 @@ export function Calendar({ data }: { data: RecurringData }) {
                         ) : (
                           <DateLeaf
                             day={payment.nextOn as IsoDate}
-                            attention={due}
+                            attention={payment.waiting}
                           />
                         )
                       }
-                      title={payment.name}
+                      title={
+                        <span className={styles.name}>
+                          {payment.name}
+                          {payment.automaticAt !== null && (
+                            <AutomaticTag at={payment.automaticAt} />
+                          )}
+                        </span>
+                      }
                       meta={
                         <RecurringAbout
                           of={payment}

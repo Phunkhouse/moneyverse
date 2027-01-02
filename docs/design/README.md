@@ -2,7 +2,7 @@
 
 The approved design is the owner's redesign of 2026-12-16, in two parts:
 
-- **[Mockups](mockups/)**, 19 boards: they decide layout and content.
+- **[Mockups](mockups/)**, 20 boards: they decide layout and content.
 - **[Clickable prototype](prototype/moneyverse-prototype.html)**: it decides dark mode, behaviour and whatever the mockups don't show.
 
 Open the files in a browser. They load DM Sans from Google Fonts, so they look right only when online. All numbers are invented sample data, and all copy is English; the app has it in English and Czech ([ADR 0016](../decisions/0016-languages.md)).
@@ -19,7 +19,7 @@ The app rebuilds the design as React components with SCSS Modules ([ADR 0002](..
 | [Účty](mockups/04-accounts.html), [account detail](mockups/05-account-detail.html), [account icon](mockups/12-account-icon.html) | [Účty](mockups/d2-accounts.html) |
 | [Transakce](mockups/06-transactions.html), [quick add](mockups/07-add-transaction.html), [investment values](mockups/08-investment-values.html) | [Transakce](mockups/d3-transactions.html) |
 | [Grafy](mockups/11-charts.html) | |
-| [Budgets](mockups/09-plan-budgets.html), later: [calendar](mockups/10-plan-calendar.html) | [Budgets](mockups/d4-budgets.html) |
+| [Budgets](mockups/09-plan-budgets.html), later: [calendar](mockups/10-plan-calendar.html), [recurring payment](mockups/13-recurring-payment.html) | [Budgets](mockups/d4-budgets.html) |
 | [Settings](mockups/14-settings.html), each setting's page included | [Settings](mockups/d5-settings.html) |
 
 The [logo](mockups/logo.html) has its own board. Screens without a design (sign-in, invite, categories, export, errors) follow the same system (MON-36, see "Screens without a board" below).
@@ -105,6 +105,7 @@ In a large figure the currency and the decimals are 56 % of its size, at least 1
 - **Save stays in view** in the forms with icons (owner, 2026-12-23, MON-70): pinned to the sheet's end as quick add's, with what went wrong beside it. A failed save goes to the first wrong field.
 - **Rows:** on Přehled, accounts are rows tinted by their colour (13 % over the surface, the most that keeps the small text at 4.5:1); on Účty, light rows inside a tinted group card.
 - **Recurring payments by date** (owner, 2026-12-28, MON-103, variant A2 of [Payments, date first](https://claude.ai/artifact/8ZgyKW4TQ5JFGTshjerEz8)): in "Coming up", "Waiting to be confirmed" and Calendar's list of all payments, a row starts with its day as a calendar leaf (`DateLeaf`, 44 px wide): the short month on a terracotta strip over the day, without the weekday. The small line under the name has an 18 px spot icon (`SpotIcon` with `small`), the category's own name and the account, or "From → To" for a transfer. Payments on one day show the leaf once, and the line between them starts at the text. The leaf is amber once the payment is due. A payment a year or more away has its year at the end of the small line. Under a day picked in the calendar there is no leaf, because the card's title is the date. How often a payment repeats is only in its form. Screen readers hear the whole date in every row.
+- **Confirm automatically** (owner, 2027-01-02, [preview](https://claude.ai/artifact/W2DfHJtaQ7e4gpudcFg4n7), private; [ADR 0010](../decisions/0010-recurring-payments.md)): a switch at the end of a recurring payment's form, off by default. On, it shows a time field (`TimeField`) set to 12:00. The payment then has a neutral tag in "Coming up", Calendar and its list of all payments: "Automatic" (Automaticky) at noon, and any other time by name, "Automatic at 18:00" (Automaticky · 18:00). Until that time nothing asks for attention: the leaf is not amber, the day has no red dot, and Overview has no Confirm. In Calendar it can still be confirmed, changed or skipped. Once recorded it is an ordinary transaction.
 - **Charts:** an ink line over a flat, tinted area, with a spot on the last value.
 - **First steps:** a checklist on Přehled until there is both an account and an investment (owner, 2026-12-21; the boards don't say when it goes).
 - **Everyday balance** (owner, 2026-12-23, MON-78, [ADR 0020](../decisions/0020-everyday-balance.md)): Přehled's key figure, on ink, or on its own brown in the dark theme (owner, 2026-12-23, MON-93, [boards](https://claude.ai/artifact/4GxcMb6AchYphRqRvvfgd9), page "B, half width"). Under it, over the full width, are the last 14 days (see "Balance by day"). Below or, from 1100 px, beside it, sharing the other half of the row, stands a tile for each account in it, in the account's colour and its own currency, credit cards last. On a phone the unit is left out where it is the total's, and long amounts stand two in a row instead of three. A foreign account shows its converted value instead of its type. The switch is in the account's form, which the boards don't have.
@@ -166,6 +167,6 @@ None open.
 8. **Grafy** drops the "Zůstatky účtů" card once each account's page has its own balance chart, which then covers AC-8.
 9. **Net worth is split** into the four account groups Účty uses: Každodenní, Spoření, Investice, Penze.
 10. **Navigation** shows icons without names at every width (owner, 2026-12-23, MON-87), chosen from [three variants](https://claude.ai/artifact/5X9fRzECJYziJQmy34co3M): B's header and A's dock. It replaced labelled pills from 760 px and a bottom bar with the **+** in the middle.
-11. **Payment calendar:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30).
+11. **Payment calendar:** an unconfirmed payment is labelled "Nepotvrzeno", and one month can be skipped without ending the recurring payment (R-30). Since 2027-01-02 a payment can confirm itself ("Confirm automatically" above).
 
 Applied without a decision, because the project's rules already say so: all copy in the user's language with its formats ([ADR 0016](../decisions/0016-languages.md)), its decimal mark on the keypad, and 4.5:1 contrast for small text (see "Contrast" above).

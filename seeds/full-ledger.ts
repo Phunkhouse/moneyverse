@@ -1104,6 +1104,29 @@ function recurring(
       everyMonths: 24,
       months: { [addMonths(current, -2)]: null },
     },
+    // Confirmed by themselves: today at noon, and in two days at another time.
+    {
+      ...payment(
+        'rec-cloud',
+        'Úložiště fotek',
+        today,
+        'acc-card',
+        'cat-subscriptions',
+        79 * CZK,
+      ),
+      automatic: { at: '12:00', from: today },
+    },
+    {
+      ...payment(
+        'rec-tv',
+        'Televizní poplatek',
+        addDays(today, 2),
+        'acc-checking',
+        'cat-household',
+        150 * CZK,
+      ),
+      automatic: { at: '18:00', from: today },
+    },
     // On the 31st, so on the last day of a shorter month.
     payment(
       'rec-month-end',

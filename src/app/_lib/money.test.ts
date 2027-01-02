@@ -257,6 +257,28 @@ describe('recurring payments', () => {
     ])
   })
 
+  it('has an automatic payment in every list once its time has passed', async () => {
+    const bank = await account('Běžný účet')
+    const { id: accountId } = bank
+    await createRecurring(db, me, crypto.randomUUID(), {
+      everyMonths: 1,
+      automatic: { at: '00:00', from: TODAY },
+      entry: {
+        kind: 'expense',
+        date: TODAY,
+        accountId,
+        categoryId: await category('Služby'),
+        amountMinor: 49_900,
+        what: 'Telefon',
+      },
+    })
+    const { payments, occurrences } = await recurringOverview(me)
+    const items = await transactionItems(me)
+    expect(items.map((i) => [i.what, i.date])).toEqual([['Telefon', TODAY]])
+    expect(occurrences[0].state).toBe('confirmed')
+    expect(payments[0]).toMatchObject({ automaticAt: '00:00', waiting: false })
+  })
+
   it('cannot be confirmed with an archived category or account', async () => {
     const bank = await account('Běžný účet')
     const old = await account('Starý účet')

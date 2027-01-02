@@ -112,6 +112,7 @@ The test checks that every enum value appears; this table lists shapes no enum e
 | Custom cadences (MON-96): every 2 months, and every 2 years with the next one past the calendar's end | `rec-water`, `rec-antivirus` | Klára → Plan → Calendar | present |
 | Recurring income and transfers, one into dollars; what arrives every month in Accounts | `rec-salary`, `rec-to-savings`, `rec-to-brokerage` | Klára → Plan → Calendar, Accounts | present |
 | A month skipped (R-30), a payment that ended, and one on the 31st | `rec-gym`, `rec-magazine`, `rec-month-end` | Klára → Plan → Calendar, last month and next February | present |
+| Confirmed automatically (ADR 0010): today at noon, recorded once the app is opened after it, and in two days at 18:00 | `rec-cloud`, `rec-tv` | Klára → Plan → Calendar, Overview | present |
 | A payment that waits with an archived category | `rec-daycare` | Klára → Plan → Calendar | present |
 | A recurring payment with a name of 80 characters | `edge-rec-long-name` | Okrajové → Plan → Calendar | present |
 | Signed-in devices and passkeys (MON-136): this device, a phone, an unknown one; a passkey with a name and one without | `ses-phone`, `ses-unknown`, `pk-named`, `pk-unnamed` | Klára → Settings, Devices and passkeys | present |

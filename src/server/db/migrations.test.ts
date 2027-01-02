@@ -62,7 +62,8 @@ describe('0019_custom_repeat rebuilds the recurring payments', () => {
   })
   const expectSame = async (before: Awaited<ReturnType<typeof all>>) => {
     expect(before.months).toHaveLength(2)
-    expect(await all()).toEqual(before)
+    // Later migrations may add columns.
+    expect(await all()).toMatchObject(before)
     expect(await db.all(sql`pragma foreign_key_check`)).toEqual([])
     expect(
       await db.all(

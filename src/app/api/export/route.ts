@@ -3,6 +3,7 @@ import { todayInPrague } from '@/server/money/calendar.ts'
 import { exportLedger, exportText } from '@/server/money/transfer-file.ts'
 import { getAuth } from '../../_lib/auth.ts'
 import { getDb } from '../../_lib/db.ts'
+import { recordAutomatic } from '../../_lib/money.ts'
 
 /**
  * Downloads the signed-in user's whole ledger as JSON (R-18, AC-13). The session is checked
@@ -12,7 +13,10 @@ export async function GET(request: Request) {
   await connection()
   const session = await getAuth().api.getSession({ headers: request.headers })
   if (!session) return new Response('Unauthorized', { status: 401 })
-  const file = await exportLedger(getDb(), session.user.id)
+  const db = getDb()
+  // As on every screen, so the file has the automatic payments whose time has passed.
+  await recordAutomatic(session.user.id)
+  const file = await exportLedger(db, session.user.id)
   return new Response(exportText(file), {
     headers: {
       'content-type': 'application/json; charset=utf-8',

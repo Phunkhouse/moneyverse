@@ -123,6 +123,8 @@ export type SeedRecurring = {
   key: string
   entry: TransactionInput
   everyMonths?: number
+  /** Confirmed by itself at this time, for the days from `from` on. */
+  automatic?: { at: string; from: Day }
   ended?: boolean
   /** Months confirmed by a transaction of the ledger, by its key, or skipped (null). */
   months?: Record<Month, string | null>
@@ -240,7 +242,11 @@ export async function writeLedger(db: Db, userId: string, ledger: SeedLedger) {
   for (const r of ledger.recurring ?? []) {
     const id = uid(r.key)
     const everyMonths = r.everyMonths ?? 1
-    await createRecurring(db, userId, id, { entry: r.entry, everyMonths })
+    await createRecurring(db, userId, id, {
+      entry: r.entry,
+      everyMonths,
+      automatic: r.automatic,
+    })
     if (r.ended)
       await db
         .update(recurring)

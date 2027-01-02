@@ -26,7 +26,7 @@ import {
   skipRecurringAction,
   type Done,
 } from './actions.ts'
-import { farYear } from './next-up.ts'
+import { farYear, NOON, waits } from './next-up.ts'
 import styles from './recurring.module.scss'
 
 type Look = Pick<
@@ -73,6 +73,14 @@ export function RecurringAbout({
       </span>
       {year && <span>· {year}</span>}
     </span>
+  )
+}
+
+/** "Automatic" on a payment confirmed by itself; noon goes without saying, any other time is named. */
+export function AutomaticTag({ at }: { at: string }) {
+  const { t } = useWords()
+  return (
+    <Tag tone="neutral">{t.recurring.automaticAt(at === NOON ? null : at)}</Tag>
   )
 }
 
@@ -170,17 +178,21 @@ export function Occurrences({
                   ) : (
                     <DateLeaf
                       day={item.dueOn as IsoDate}
-                      attention={item.state === 'due'}
+                      attention={waits(item)}
                     />
                   )
                 }
                 title={
                   <span className={styles.name}>
                     {item.name}
-                    {item.state !== 'planned' && (
-                      <Tag tone={TONE[item.state]}>
-                        {t.recurring[STATE[item.state]]}
-                      </Tag>
+                    {item.automaticAt !== null ? (
+                      <AutomaticTag at={item.automaticAt} />
+                    ) : (
+                      item.state !== 'planned' && (
+                        <Tag tone={TONE[item.state]}>
+                          {t.recurring[STATE[item.state]]}
+                        </Tag>
+                      )
                     )}
                   </span>
                 }
@@ -212,8 +224,7 @@ export function Occurrences({
                   {t.recurring.archived}
                 </p>
               )}
-              {(item.state === 'due' ||
-                (!brief && item.state !== 'confirmed')) && (
+              {(waits(item) || (!brief && item.state !== 'confirmed')) && (
                 <div className={dated ? styles.actionsDated : styles.actions}>
                   {item.state === 'due' && !item.archived && (
                     <>

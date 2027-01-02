@@ -477,6 +477,10 @@ export const recurring = sqliteTable(
     toAmountMinor: integer('to_amount_minor'),
     everyMonths: integer('every_months').notNull(),
     startsOn: text('starts_on').notNull(),
+    // Confirmed without a tap once this time has passed on the due day, Czech time as `12:00`, for
+    // the days from `automaticFrom` on. Both are null when it waits for a tap (ADR 0010).
+    automaticAt: text('automatic_at'),
+    automaticFrom: text('automatic_from'),
     // Ended: nothing more is due; what was confirmed or skipped stays.
     ended: integer('ended', { mode: 'boolean' }).notNull().default(false),
     createdAt: createdAt(),

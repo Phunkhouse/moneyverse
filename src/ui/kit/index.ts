@@ -35,6 +35,7 @@ export { TextTiles } from './TextTiles.tsx'
 export { ChoiceChips } from './ChoiceChips.tsx'
 export { applyKey, Keypad } from './Keypad.tsx'
 export { ThemeMenu } from './ThemeMenu.tsx'
+export { TimeField } from './TimeField.tsx'
 export { Toast } from './Toast.tsx'
 export { Note } from './Note.tsx'
 export {

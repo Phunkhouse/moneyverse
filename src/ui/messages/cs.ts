@@ -105,6 +105,14 @@ export const cs = {
     clear: 'Vymazat',
     invalid: 'Zadejte datum, například {example}.',
   },
+  timeField: {
+    open: 'Vybrat čas',
+    close: 'Zavřít',
+    hour: 'Hodina',
+    minute: 'Minuta',
+    clear: 'Vymazat',
+    invalid: 'Zadejte čas, například {example}.',
+  },
   common: {
     loading: 'Načítání…',
     clearSearch: 'Vymazat hledání',
@@ -797,6 +805,14 @@ export const cs = {
     nextDue: 'Příští termín',
     dayHint: 'V kratším měsíci připadne na jeho poslední den.',
     dateTooEarly: (day: string) => `Zadejte den od ${day}.`,
+    automatic: 'Potvrzovat automaticky',
+    automaticHint: 'Pro platby, které mají vždy stejnou částku.',
+    automaticTime: 'Čas v den splatnosti',
+    automaticTimeHint: 'V poledne, pokud ho nezměníte.',
+    timeInvalid: 'Zadejte čas, například 14:30.',
+    /** On a payment; without a time when it is noon. */
+    automaticAt: (time: string | null) =>
+      time === null ? 'Automaticky' : `Automaticky · ${time}`,
     save: 'Uložit platbu',
     saved: 'Platba uložena',
     end: 'Ukončit platbu',

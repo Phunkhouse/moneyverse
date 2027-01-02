@@ -202,7 +202,7 @@ describe('development seed', { timeout: 30_000 }, () => {
         payments,
         decisions,
         new Set(transactions.map((t) => t.id)),
-        { today: day, to: addMonths(day.slice(0, 7), 12) },
+        { today: day, time: '11:00', to: addMonths(day.slice(0, 7), 12) },
       )
       expect(new Set(found.map((o) => o.state))).toEqual(
         new Set(['confirmed', 'skipped', 'due', 'planned']),
@@ -210,7 +210,12 @@ describe('development seed', { timeout: 30_000 }, () => {
       expect(new Set(payments.map((p) => p.everyMonths))).toEqual(
         new Set([1, 2, 3, 12, 24]),
       )
-      const waiting = found.filter((o) => o.state === 'due')
+      expect(new Set(found.map((o) => o.automaticAt))).toEqual(
+        new Set([null, '12:00', '18:00']),
+      )
+      const waiting = found.filter(
+        (o) => o.state === 'due' && o.automaticAt === null,
+      )
       expect(waiting.length).toBeLessThan(6)
       expect(waiting.map((o) => o.recurringId)).toEqual(
         expect.arrayContaining([uid('rec-phone'), uid('rec-hosting')]),

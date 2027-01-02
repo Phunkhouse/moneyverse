@@ -12,11 +12,14 @@ import {
   Note,
   Segmented,
   Select,
+  Switch,
   TextField,
+  TimeField,
 } from '@/ui/kit/index.ts'
 import { todayInPrague } from '@/ui/format.ts'
 import { useWords } from '#words'
 import { endRecurringAction, saveRecurringAction } from './actions.ts'
+import { NOON } from './next-up.ts'
 import styles from './recurring.module.scss'
 
 /** The cadences offered by name; any other is "Custom". */
@@ -78,6 +81,8 @@ export function RecurringForm({
     : named
   // From the device: the data can be from before midnight (MON-131).
   const [date, setDate] = useState(() => edit?.nextOn ?? todayInPrague())
+  const [automatic, setAutomatic] = useState(Boolean(edit?.automaticAt))
+  const [time, setTime] = useState(edit?.automaticAt ?? NOON)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -115,6 +120,7 @@ export function RecurringForm({
         everyMonths,
         date: edit && date === edit.nextOn ? null : date,
         nextOn: edit?.nextOn ?? date,
+        automaticAt: automatic ? time : null,
       })
       if (result.status === 'ok') return onSaved()
       setErrors(result.fields ?? {})
@@ -257,6 +263,21 @@ export function RecurringForm({
         onValueChange={setDate}
         error={errors.date}
       />
+      <Switch
+        label={t.recurring.automatic}
+        hint={t.recurring.automaticHint}
+        checked={automatic}
+        onCheckedChange={setAutomatic}
+      />
+      {automatic && (
+        <TimeField
+          label={t.recurring.automaticTime}
+          hint={t.recurring.automaticTimeHint}
+          value={time}
+          onValueChange={setTime}
+          error={errors.automaticAt}
+        />
+      )}
       {message && <Banner tone="problem">{message}</Banner>}
       <Button type="submit" block busy={pending}>
         {t.recurring.save}

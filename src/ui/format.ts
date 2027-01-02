@@ -311,6 +311,15 @@ export function formatMonthNumeric(month: string): string {
   return `${Number(month.slice(5))}/${month.slice(2, 4)}`
 }
 
+/** The time in Czech time, such as `08:30`, whatever the language; texts like it compare in order. */
+export function timeInPrague(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(now)
+}
+
 /** Today in Czech time (Europe/Prague) as an ISO day; whatever the language (ADR 0016). */
 export function todayInPrague(now: Date = new Date()): IsoDate {
   // en-CA formats as YYYY-MM-DD.

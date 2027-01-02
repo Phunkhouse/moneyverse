@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recurring payment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mv button{font:inherit;color:inherit;cursor:pointer}
+.mv .n{font-variant-numeric:tabular-nums}
+.mv .lk{border:0;background:none;font-size:13px;min-height:44px;padding:0;font-weight:500;color:#93492f}
+.mv .row{display:flex;align-items:center;gap:12px;padding:9px 0}
+.mv .sub{font-size:12px;color:#6f655c}
+.mv .chipb{white-space:nowrap;border:1px solid #e0d4c4;background:#fbf8f3;border-radius:99px;height:38px;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.mv .on{background:#2a2420;color:#f6f1ea;border-color:#2a2420}
+</style>
+</head>
+<body>
+<div class="mv" style="width:390px;box-sizing:border-box;background:#f6f1ea;color:#2a2420;font-family:'DM Sans',sans-serif;font-size:15px;padding:16px 20px 20px;display:grid;gap:16px">
+<header style="display:flex;align-items:center;justify-content:space-between"><h1 style="margin:0;font-size:18px;font-weight:600">Edit recurring payment</h1><button type="button" aria-label="Close" style="width:36px;height:36px;border:0;border-radius:50%;background:#efe4d6;color:#6f655c;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+<div role="group" aria-label="Kind" style="justify-self:start;display:inline-flex;padding:4px;border-radius:99px;background:#efe4d6"><button type="button" aria-pressed="true" style="border:0;border-radius:99px;height:44px;padding:0 15px;background:#2a2420;color:#f6f1ea;font-weight:500;font-size:13px">Expense</button><button type="button" aria-pressed="false" style="border:0;border-radius:99px;height:44px;padding:0 15px;background:none;font-weight:500;font-size:13px">Income</button><button type="button" aria-pressed="false" style="border:0;border-radius:99px;height:44px;padding:0 15px;background:none;font-weight:500;font-size:13px">Transfer</button></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Name</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">Internet</div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Amount (CZK)</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">599</div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Account</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">Current (CZK)<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f655c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Category</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">Utilities<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f655c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Repeats</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">Monthly<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f655c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Next due</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">03/12/2026<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6f655c" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></svg></div></div>
+<div style="display:flex;gap:12px;min-height:44px"><button type="button" role="switch" aria-checked="true" aria-label="Confirm automatically" style="flex:none;position:relative;width:46px;height:28px;border:0;border-radius:14px;background:#2a2420"><i style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fbf8f3"></i></button><div style="flex:1"><div>Confirm automatically</div><div style="font-size:13px;color:#6f655c">For payments that are always the same amount.</div></div></div>
+<div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Time on the due day</div><div style="font-size:13px;color:#6f655c;margin-bottom:5px">Noon, unless you change it.</div><div class="n" style="display:flex;justify-content:space-between;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #e3d9cc;border-radius:14px;background:#fbf8f3">12:00<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6f655c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div></div>
+<button type="button" style="height:44px;border:0;border-radius:99px;background:#2a2420;color:#f6f1ea;font-weight:600;font-size:14px">Save payment</button>
+<button type="button" style="height:44px;border:0;border-radius:99px;background:#efe4d6;font-weight:600;font-size:14px">End payment</button>
+<p style="margin:0;font-size:13px;color:#6f655c">Confirmed transactions stay.</p>
+</div>
+</body>
+</html>

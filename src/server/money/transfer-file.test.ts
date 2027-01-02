@@ -25,6 +25,7 @@ import { findPicture, preparePicture, setPicture } from './pictures.ts'
 import { listBudgets, writeBudget } from './budgets.ts'
 import { listForecasts, saveForecast } from './forecasts.ts'
 import {
+  confirmAutomatic,
   confirmRecurring,
   createRecurring,
   listRecurring,
@@ -706,6 +707,52 @@ describe('export and re-import (AC-13)', () => {
     expect(() => parseExportFile(broken((f) => (f.language = 'de')))).toThrow(
       'language',
     )
+  })
+
+  it('keeps automatic confirmation, and does not record a deleted month again', async () => {
+    await seed(me)
+    const [accounts, categories] = await Promise.all([
+      listAccounts(db, me),
+      listCategories(db, me),
+    ])
+    const { id } = await createRecurring(db, me, crypto.randomUUID(), {
+      everyMonths: 1,
+      automatic: { at: '18:30', from: '2026-08-01' },
+      entry: {
+        kind: 'expense',
+        date: '2026-08-31',
+        accountId: accounts.find((a) => a.name === 'Běžný účet')!.id,
+        categoryId: categories.find((c) => c.kind === 'expense' && !c.archived)!
+          .id,
+        amountMinor: 29_900,
+        what: 'Filmy online',
+      },
+    })
+    await confirmRecurring(db, me, id, '2026-08', '2026-11-26')
+    const gone = await confirmRecurring(db, me, id, '2026-09', '2026-11-26')
+    await deleteTransaction(db, me, gone.id)
+
+    const file = JSON.parse(JSON.stringify(await exportLedger(db, me)))
+    await importLedger(db, other, parseExportFile(JSON.stringify(file)))
+    const [copy] = await listRecurring(db, other)
+    expect(copy).toMatchObject({
+      automaticAt: '18:30',
+      automaticFrom: '2026-10-01',
+    })
+    await confirmAutomatic(db, other, { today: '2026-10-31', time: '18:30' })
+    expect(
+      (await listRecurringMonths(db, other)).map((m) => m.month).sort(),
+    ).toEqual(['2026-08', '2026-10'])
+
+    for (const change of [{ automaticAt: '25:00' }, { automaticFrom: 'x' }])
+      expect(() =>
+        parseExportFile(
+          JSON.stringify({
+            ...file,
+            recurring: [{ ...file.recurring[0], ...change }],
+          }),
+        ),
+      ).toThrow(Object.keys(change)[0])
   })
 
   it('keeps recurring payments with their confirmed and skipped months', async () => {

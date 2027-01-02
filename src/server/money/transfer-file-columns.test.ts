@@ -222,6 +222,8 @@ async function fill(userId: string) {
     {
       ...payment,
       id: saving,
+      automaticAt: '18:30',
+      automaticFrom: '2026-09-01',
       name: 'Spoření',
       kind: 'transfer',
       amountMinor: 100_000,

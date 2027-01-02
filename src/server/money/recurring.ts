@@ -1,11 +1,24 @@
 // Recurring payments (R-15, R-16, R-30, ADR 0010). A payment is due at most once in a calendar
-// month, so the payment and the month name one occurrence. It becomes a transaction only when the
-// user confirms it; until then it stays unconfirmed, however late.
-import { and, eq } from 'drizzle-orm'
+// month, so the payment and the month name one occurrence. It becomes a transaction when the user
+// confirms it, or by itself at a time the user set; until then it stays unconfirmed, however late.
+import { and, eq, gte, isNotNull, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/sqlite-core'
 import type { Db } from '../db/client.ts'
-import { moneyTransaction, recurring, recurringMonth } from '../db/schema.ts'
+import {
+  category,
+  moneyAccount,
+  moneyTransaction,
+  recurring,
+  recurringMonth,
+} from '../db/schema.ts'
 import { toSafeNumber } from './arithmetic.ts'
-import { addMonths, assertDay, assertMonth, monthsBetween } from './calendar.ts'
+import {
+  addMonths,
+  assertDay,
+  assertMonth,
+  isTime,
+  monthsBetween,
+} from './calendar.ts'
 import {
   assertId,
   assertName,
@@ -56,6 +69,8 @@ export type Occurrence = {
   state: OccurrenceState
   /** The transaction that confirmed it. */
   transactionId: string | null
+  /** When it will be confirmed by itself; null when it waits for a tap, or is decided. */
+  automaticAt: string | null
 }
 
 type Decision = Pick<
@@ -94,15 +109,26 @@ export function nextDueOn(
 /**
  * Every occurrence up to the month `to`, by day: what was confirmed or skipped, everything
  * unconfirmed since the start, and what is planned. A decision whose transaction has been deleted
- * no longer counts.
+ * no longer counts. `time` is today's, which decides whether an automatic one is still to come: once
+ * its time has passed and it is still not recorded, it waits for a tap like any other.
  */
 export function occurrencesOf(
-  payments: Pick<Recurring, 'id' | 'startsOn' | 'everyMonths' | 'ended'>[],
+  payments: Pick<
+    Recurring,
+    | 'id'
+    | 'startsOn'
+    | 'everyMonths'
+    | 'ended'
+    | 'automaticAt'
+    | 'automaticFrom'
+  >[],
   decisions: Decision[],
   transactionIds: ReadonlySet<string>,
-  { today, to }: { today: Day; to: Month },
+  { today, time, to }: { today: Day; time: string; to: Month },
 ): Occurrence[] {
   const found: Occurrence[] = []
+  // A month confirmed once waits for a tap after its transaction is deleted.
+  const touched = new Set(decisions.map((d) => `${d.recurringId}:${d.month}`))
   const decided = new Set<string>()
   for (const d of standing(decisions, transactionIds)) {
     decided.add(`${d.recurringId}:${d.month}`)
@@ -113,6 +139,7 @@ export function occurrencesOf(
       dueOn: d.dueOn,
       state: d.transactionId === null ? 'skipped' : 'confirmed',
       transactionId: d.transactionId,
+      automaticAt: null,
     })
   }
   for (const payment of payments) {
@@ -126,6 +153,12 @@ export function occurrencesOf(
         dueOn,
         state: dueOn <= today ? 'due' : 'planned',
         transactionId: null,
+        automaticAt:
+          isAutomaticOn(payment, dueOn) &&
+          !isPast(payment.automaticAt, dueOn, { today, time }) &&
+          !touched.has(`${payment.id}:${month}`)
+            ? payment.automaticAt
+            : null,
       })
     }
   }
@@ -133,6 +166,23 @@ export function occurrencesOf(
     a.dueOn < b.dueOn ? -1 : a.dueOn > b.dueOn ? 1 : 0,
   )
 }
+
+type Automatic = Pick<Recurring, 'automaticAt' | 'automaticFrom'>
+
+/** Whether a payment due on this day is confirmed by itself: not one from before that was set. */
+const isAutomaticOn = <T extends Automatic>(
+  payment: T,
+  dueOn: Day,
+): payment is T & { automaticAt: string } =>
+  payment.automaticAt !== null &&
+  payment.automaticFrom !== null &&
+  dueOn >= payment.automaticFrom
+
+const isPast = (
+  at: string,
+  dueOn: Day,
+  { today, time }: { today: Day; time: string },
+) => dueOn < today || (dueOn === today && at <= time)
 
 export type RecurringTotals = {
   /** Payments and transfers, planned ones too: what leaves the accounts in the month. */
@@ -191,18 +241,22 @@ async function getRecurring(db: Db, userId: string, id: string) {
 export type RecurringInput = {
   entry: TransactionInput
   everyMonths: number
+  /** Confirmed by itself at this time, for the days from `from` on; left out, it waits for a tap. */
+  automatic?: { at: string; from: Day } | null
 }
 
 async function toRow(
   db: Db,
   userId: string,
-  { entry, everyMonths }: RecurringInput,
+  { entry, everyMonths, automatic = null }: RecurringInput,
 ) {
   if (!isEveryMonths(everyMonths))
     throw new MoneyError(
       'INVALID',
       `everyMonths must be a whole number from 1 to ${MAX_EVERY_MONTHS}`,
     )
+  if (automatic && !isTime(automatic.at))
+    throw new MoneyError('INVALID', 'automatic.at must be a time of day')
   const name = assertName(entry.what, 'what')
   const valid = await validateEntry(db, userId, entry)
   return {
@@ -216,6 +270,8 @@ async function toRow(
     toAmountMinor: valid.toAmountMinor,
     everyMonths,
     startsOn: valid.date,
+    automaticAt: automatic?.at ?? null,
+    automaticFrom: automatic && assertDay(automatic.from, 'automatic.from'),
   }
 }
 
@@ -239,7 +295,7 @@ export async function createRecurring(
  * Changes what is still to come; months already confirmed or skipped stay as they were.
  * `keepSchedule` leaves the days alone while the cadence is the same, so a payment on the 31st does
  * not move to the 30th because a shorter month was next. Otherwise it starts again from the entry's
- * date.
+ * date. One that is automatic already keeps the day it became so, whatever its new time.
  */
 export async function updateRecurring(
   db: Db,
@@ -252,6 +308,8 @@ export async function updateRecurring(
   const row = await toRow(db, userId, input)
   if (keepSchedule && row.everyMonths === existing.everyMonths)
     row.startsOn = existing.startsOn
+  if (row.automaticFrom !== null && existing.automaticFrom !== null)
+    row.automaticFrom = existing.automaticFrom
   const [updated] = await db
     .update(recurring)
     .set(row)
@@ -284,6 +342,10 @@ export function toRecurringInput(row: Recurring): RecurringInput {
   }
   return {
     everyMonths: row.everyMonths,
+    automatic:
+      row.automaticAt !== null && row.automaticFrom !== null
+        ? { at: row.automaticAt, from: row.automaticFrom }
+        : null,
     entry:
       row.kind === 'transfer'
         ? {
@@ -370,7 +432,8 @@ export type ConfirmChanges = {
 
 /**
  * Records a due payment as a transaction. The check and both writes are one database transaction,
- * so confirming again, by a double tap or in another tab, returns the first one.
+ * so confirming again, by a double tap or in another tab, returns the first one. `untouched` refuses
+ * a month that has any decision, also one whose transaction was deleted.
  */
 export async function confirmRecurring(
   db: Db,
@@ -379,9 +442,12 @@ export async function confirmRecurring(
   month: Month,
   today: Day,
   changes: ConfirmChanges = {},
+  { untouched = false } = {},
 ): Promise<Transaction> {
   return db.transaction(async (t) => {
     const found = await occurrence(t, userId, id, month)
+    if (untouched && found.row)
+      throw new MoneyError('CONFLICT', 'This month is already decided')
     if (found.transaction) return found.transaction
     if (found.skipped)
       throw new MoneyError('CONFLICT', 'This month was skipped')
@@ -419,6 +485,91 @@ export async function confirmRecurring(
     })
     return created
   })
+}
+
+/**
+ * Records every automatic payment whose time has passed (ADR 0010), each once, on its due day. There
+ * is no job: the app calls this before it reads the transactions, so they are there whenever someone
+ * looks. Left to a tap: a month that was confirmed or skipped before, also if its transaction was
+ * deleted since, and a payment whose account or category is archived.
+ *
+ * `changed` says the transactions have to be read again; `next` is the time today when one is due.
+ */
+export async function confirmAutomatic(
+  db: Db,
+  userId: string,
+  { today, time }: { today: Day; time: string },
+): Promise<{ changed: boolean; next: string | null }> {
+  const target = alias(moneyAccount, 'target')
+  const main = alias(category, 'main')
+  const rows = await db
+    .select({ payment: recurring, month: recurringMonth.month })
+    .from(recurring)
+    .innerJoin(moneyAccount, eq(moneyAccount.id, recurring.accountId))
+    .leftJoin(target, eq(target.id, recurring.toAccountId))
+    .leftJoin(category, eq(category.id, recurring.categoryId))
+    .leftJoin(main, eq(main.id, category.parentId))
+    .leftJoin(
+      recurringMonth,
+      and(
+        eq(recurringMonth.recurringId, recurring.id),
+        gte(
+          recurringMonth.month,
+          sql`substr(${recurring.automaticFrom}, 1, 7)`,
+        ),
+      ),
+    )
+    .where(
+      and(
+        eq(recurring.userId, userId),
+        eq(recurring.ended, false),
+        isNotNull(recurring.automaticAt),
+        isNotNull(recurring.automaticFrom),
+        eq(moneyAccount.archived, false),
+        sql`coalesce(${target.archived}, 0) = 0`,
+        sql`coalesce(${category.archived}, 0) = 0`,
+        sql`coalesce(${main.archived}, 0) = 0`,
+      ),
+    )
+  const payments = new Map(rows.map((r) => [r.payment.id, r.payment]))
+  const decided = new Set(rows.map((r) => `${r.payment.id}:${r.month}`))
+  let changed = false
+  let next: string | null = null
+  for (const payment of payments.values()) {
+    const first = [payment.startsOn, payment.automaticFrom!].sort().at(-1)!
+    for (const month of monthsBetween(first.slice(0, 7), today.slice(0, 7))) {
+      const dueOn = dueDayIn(payment, month)
+      if (
+        dueOn === null ||
+        dueOn > today ||
+        !isAutomaticOn(payment, dueOn) ||
+        decided.has(`${payment.id}:${month}`)
+      )
+        continue
+      if (!isPast(payment.automaticAt, dueOn, { today, time })) {
+        if (next === null || payment.automaticAt < next)
+          next = payment.automaticAt
+        continue
+      }
+      try {
+        await confirmRecurring(
+          db,
+          userId,
+          payment.id,
+          month,
+          today,
+          {},
+          { untouched: true },
+        )
+        changed = true
+      } catch (error) {
+        if (!(error instanceof MoneyError)) throw error
+        // Another request recorded it first. Anything else leaves it waiting for a tap.
+        if (error.code === 'CONFLICT') changed = true
+      }
+    }
+  }
+  return { changed, next }
 }
 
 /** Leaves one month out without ending the payment (R-30); a month ahead can be skipped too. */
