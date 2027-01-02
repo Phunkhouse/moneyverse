@@ -334,6 +334,9 @@ test('typing a sign on a computer opens the calculator, and Enter saves', async 
   await page.setViewportSize({ width: 1280, height: 900 })
   const sheet = await openQuickAdd(page)
   const calculator = sheet.getByRole('button', { name: 'Calculator' })
+  // Without an amount there is nothing to calculate with.
+  await page.keyboard.type('-')
+  await expect(calculator).toHaveAttribute('aria-pressed', 'false')
   await page.keyboard.type('600-200*2/3')
   await expect(calculator).toHaveAttribute('aria-pressed', 'true')
   await expect(sheet.getByText('600 − 200 × 2 ÷ 3')).toBeVisible()
@@ -345,4 +348,25 @@ test('typing a sign on a computer opens the calculator, and Enter saves', async 
   await expect(page.getByRole('status')).toContainText('Saved 466.67 Kč · 1-1')
   await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('status')).toContainText('Undone')
+})
+
+test('a result too large to save shows no amount, and the button says so', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const sheet = await openQuickAdd(page)
+  const amount = sheet.getByRole('paragraph').filter({ hasText: 'Amount: ' })
+  const big = '999999999'
+  await page.keyboard.type(`${big}*${big}*${big}`)
+  await expect(
+    sheet.getByRole('button', { name: 'The result is too large' }),
+  ).toBeDisabled()
+  await expect(amount).toHaveText(/^Amount: 0\sKč/)
+  // As far below zero.
+  for (let i = 0; i < 30; i++) await page.keyboard.press('Backspace')
+  await page.keyboard.type(`1-${big}*${big}*${big}`)
+  await expect(
+    sheet.getByRole('button', { name: 'The result must be more than zero' }),
+  ).toBeDisabled()
+  await expect(amount).toHaveText(/^Amount: 0\sKč/)
 })

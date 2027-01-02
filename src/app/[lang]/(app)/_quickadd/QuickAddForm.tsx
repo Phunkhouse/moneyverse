@@ -313,9 +313,9 @@ export function QuickAddForm({
 
   // On a computer, digits typed anywhere outside a text field go to the amount; Enter saves.
   // While the search is open, it has the keys.
-  const keysRef = useRef({ save, picking, onCalculating })
+  const keysRef = useRef({ save, picking, typed, onCalculating })
   useEffect(() => {
-    keysRef.current = { save, picking, onCalculating }
+    keysRef.current = { save, picking, typed, onCalculating }
   })
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -339,7 +339,8 @@ export function QuickAddForm({
         isSign(event.key)
       ) {
         event.preventDefault()
-        if (isSign(event.key)) keysRef.current.onCalculating()
+        if (isSign(event.key) && keysRef.current.typed)
+          keysRef.current.onCalculating()
         setTyped((current) => applyCalculationKey(current, event.key))
       }
     }
@@ -372,12 +373,12 @@ export function QuickAddForm({
 
   const showNumber = (text: string) =>
     markThousands(text.replace(',', decimalMark))
+  // Without a result, or with one too long to write out, the save button says what is wrong.
+  const shown = Math.abs(minor) > MAX_MINOR ? 0 : minor
   const amountText = `${
-    result === null
-      ? '0'
-      : calculation
-        ? `${minor < 0 ? '−' : ''}${showNumber(minorToAmount(minor))}`
-        : showNumber(typed || '0')
+    calculation
+      ? `${shown < 0 ? '−' : ''}${showNumber(minorToAmount(shown))}`
+      : showNumber(typed || '0')
   }\u00a0${currencySymbol(currency)}`
   const yesterday = addDays(today, -1)
   return (
@@ -413,7 +414,7 @@ export function QuickAddForm({
           styles.amount,
           kind === 'income' && styles.income,
           // More than 6 characters typed, at .amount's 56 px, do not fit a phone beside the currency.
-          (calculation ? minorToAmount(minor) : typed).length > 6 &&
+          (calculation ? minorToAmount(shown) : typed).length > 6 &&
             styles.long,
         ]
           .filter(Boolean)

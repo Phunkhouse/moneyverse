@@ -41,4 +41,4 @@ No blockers.
 
 ## Last verified
 
-- **Branch `feat/amount-calculator`** on `main` at `ef1f8ec`: format, lint, types, 895 unit tests, the production build and the whole browser suite (431 passed, 5 skipped) passed locally. Not tried on a real phone.
+- **Branch `feat/amount-calculator`** on `main` at `ef1f8ec`: format, lint, types, 895 unit tests, the production build and the whole browser suite (433 passed, 5 skipped) passed locally. Not tried on a real phone.
